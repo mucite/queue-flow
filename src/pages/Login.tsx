@@ -1,0 +1,118 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import axios from '../api/axios';
+import Layout from '../components/Layout';
+
+export default function Login() {
+    const { t } = useTranslation();
+    const [phone, setPhone] = useState('');
+    const [password, setPassword] = useState('');
+    const [role, setRole] = useState('CUSTOMER');
+    const [error, setError] = useState('');
+    const navigate = useNavigate();
+
+    const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const digits = e.target.value.replace(/\D/g, '');
+        let formatted = digits;
+
+        if (digits.length > 0 && digits[0] !== '0') {
+            formatted = '';
+        } else if (digits.length > 1 && !['7', '9'].includes(digits[1])) {
+            formatted = digits[0];
+        } else {
+            formatted = digits.slice(0, 10);
+        }
+
+        setPhone(formatted);
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+
+        const phoneRegex = /^(09|07)\d{8}$/;
+        if (!phoneRegex.test(phone)) {
+            setError(t('login.phoneError'));
+            return;
+        }
+
+        if (password.length < 6 || password.length > 12) {
+            setError(t('login.passwordError'));
+            return;
+        }
+
+        try {
+            const res = await axios.post('/auth/login', { phone, password, role });
+            localStorage.setItem('token', res.data.token);
+            localStorage.setItem('role', res.data.role || role);
+            window.dispatchEvent(new Event('auth-change'));
+            const nextRole = res.data.role || role;
+            if (nextRole === 'ADMIN') {
+                navigate('/admin');
+            } else if (nextRole === 'STAFF') {
+                navigate('/staff');
+            } else if (nextRole === 'PROVIDER') {
+                navigate('/provider');
+            } else {
+                navigate('/book');
+            }
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        } catch (err: any) {
+            const message = err.response?.data?.message || t('login.invalidCredentials');
+            setError(message);
+        }
+    };
+
+    return (
+        <Layout>
+            <div className="max-w-md mx-auto bg-white p-10 rounded-2xl shadow-xl border border-gray-100 mt-16 transition-all">
+                <div className="text-center mb-8">
+                    <h2 className="text-3xl font-extrabold text-gray-900">{t('login.title')}</h2>
+                    <p className="text-gray-500 mt-2">{t('login.subtitle')}</p>
+                </div>
+                {error && (
+                    <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl relative mb-6 text-sm font-medium" role="alert">
+                        {error}
+                    </div>
+                )}
+                <form onSubmit={handleSubmit} className="space-y-5">
+                    <div className="space-y-1">
+                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t('login.phoneLabel')}</label>
+                        <input type="text" placeholder={t('login.phonePlaceholder')} className="w-full border-2 border-gray-50 bg-gray-50/50 p-3.5 rounded-xl focus:border-blue-500 focus:bg-white outline-none transition-all" value={phone} onChange={handlePhoneChange} maxLength={10} required/>
+                    </div>
+                    <div className="space-y-1">
+                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t('login.passwordLabel')}</label>
+                        <input type="password" placeholder={t('login.passwordPlaceholder')} className="w-full border-2 border-gray-50 bg-gray-50/50 p-3.5 rounded-xl focus:border-blue-500 focus:bg-white outline-none transition-all" value={password} onChange={e=>setPassword(e.target.value)} maxLength={12} required/>
+                    </div>
+                    <div className="space-y-1">
+                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t('login.roleLabel')}</label>
+                        <div className="relative">
+                            <select className="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-3 pr-10 text-sm font-semibold text-gray-800 shadow-sm transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100" value={role} onChange={e=>setRole(e.target.value)} required>
+                                <option value="CUSTOMER">{t('login.roleCustomer')}</option>
+                                <option value="STAFF">{t('login.roleStaff')}</option>
+                                <option value="ADMIN">{t('login.roleAdmin')}</option>
+                                <option value="PROVIDER">{t('login.roleProvider')}</option>
+                            </select>
+                            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-gray-400">
+                                <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11l3.71-3.77a.75.75 0 1 1 1.08 1.04l-4.24 4.3a.75.75 0 0 1-1.08 0l-4.24-4.3a.75.75 0 0 1 .02-1.06z" clipRule="evenodd" />
+                                </svg>
+                            </span>
+                        </div>
+                    </div>
+                    <button type="submit" className="w-full bg-blue-600 text-white p-4 rounded-xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 transition-all active:scale-[0.98] mt-4">
+                        {t('login.signInButton')}
+                    </button>
+                </form>
+                <div className="mt-8 text-center pt-6 border-t border-gray-50">
+                    <p className="text-sm text-gray-500 font-medium">
+                        {t('login.noAccount')} <Link to="/register" className="text-blue-600 hover:text-blue-700 font-bold ml-1">{t('login.createAccount')}</Link>
+                    </p>
+                    <p className="text-sm text-gray-500 font-medium mt-2">
+                        {t('login.providerPrompt')} <Link to="/provider/register" className="text-blue-600 hover:text-blue-700 font-bold ml-1">{t('login.providerRegister')}</Link>
+                    </p>
+                </div>
+            </div>
+        </Layout>
+    );
+}

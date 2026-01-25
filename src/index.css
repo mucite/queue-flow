@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand-ink: #0b1220;
+  --brand-surface: #ffffff;
+  --brand-soft: #f6f4ef;
+  --brand-primary: #0f766e;
+  --brand-accent: #f59e0b;
+  --brand-ring: rgba(15, 118, 110, 0.25);
+  --font-sans: 'Manrope', 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces', 'Georgia', serif;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--brand-ink);
+  font-size: 16px;
+  line-height: 1.6;
+  background: radial-gradient(1200px 600px at 90% -10%, rgba(245, 158, 11, 0.12), transparent 60%),
+    radial-gradient(800px 400px at 0% 0%, rgba(15, 118, 110, 0.12), transparent 55%),
+    var(--brand-soft);
+}
+
+@media (min-width: 768px) {
+  body {
+    font-size: 17px;
+  }
+}
+
+.brand-title {
+  font-family: var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+.brand-tagline {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.app-shell {
+  background: transparent;
+}
+
+.brand-panel {
+  background: linear-gradient(120deg, rgba(15, 118, 110, 0.08), rgba(245, 158, 11, 0.08));
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
