@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import axios from 'axios';
 import axiosInstance from '../api/axios';
 import Layout from '../components/Layout';
 import { useTranslation } from 'react-i18next';

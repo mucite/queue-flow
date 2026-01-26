@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo, memo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface CalendarProps {
@@ -23,16 +23,23 @@ const parseTimeToMinutes = (value?: string) => {
     return hours * 60 + minutes;
 };
 
-export default function Calendar({ selectedDate, onDateSelect, serviceId, slotInterval, bookedSlotsByDate, availableDays, startTime, endTime }: CalendarProps) {
+const Calendar = memo(({ selectedDate, onDateSelect, serviceId, slotInterval, bookedSlotsByDate, availableDays, startTime, endTime }: CalendarProps) => {
     const { t, i18n } = useTranslation();
     const locale = i18n.language === 'am' ? 'am-ET' : i18n.language || 'en-US';
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    
+
+    const today = useMemo(() => {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        return d;
+    }, []);
+
     const [viewDate, setViewDate] = useState(new Date(selectedDate || today));
-    
-    const maxDate = new Date();
-    maxDate.setMonth(maxDate.getMonth() + 3);
+
+    const maxDate = useMemo(() => {
+        const d = new Date();
+        d.setMonth(d.getMonth() + 3);
+        return d;
+    }, []);
 
     const daysInMonth = (year: number, month: number) => new Date(year, month + 1, 0).getDate();
     const firstDayOfMonth = (year: number, month: number) => new Date(year, month, 1).getDay();
@@ -190,4 +197,8 @@ export default function Calendar({ selectedDate, onDateSelect, serviceId, slotIn
             </div>
         </div>
     );
-}
+});
+
+Calendar.displayName = 'Calendar';
+
+export default Calendar;

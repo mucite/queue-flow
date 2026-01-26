@@ -1,6 +1,5 @@
-// src/components/Layout.tsx
 import type {ReactNode} from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import Navbar from './Navbar';
 
@@ -8,7 +7,7 @@ interface Props {
     children: ReactNode;
 }
 
-export default function Layout({ children }: Props) {
+const Layout = memo(({ children }: Props) => {
     const { t } = useTranslation();
     const [loading, setLoading] = useState(false);
 
@@ -41,4 +40,8 @@ export default function Layout({ children }: Props) {
             </footer>
         </div>
     );
-}
+});
+
+Layout.displayName = 'Layout';
+
+export default Layout;
