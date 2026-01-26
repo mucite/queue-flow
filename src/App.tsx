@@ -14,6 +14,10 @@ const Wallet = lazy(() => import('./pages/Wallet'));
 const ProviderDashboard = lazy(() => import('./pages/ProviderDashboard'));
 const ProviderRegister = lazy(() => import('./pages/ProviderRegister'));
 const QueueDisplay = lazy(() => import('./pages/QueueDisplay'));
+const ProviderStaffAudit = lazy(() => import('./pages/ProviderStaffAudit'));
+const AdminCustomerAudit = lazy(() => import('./pages/AdminCustomerAudit'));
+const AdminProviderAudit = lazy(() => import('./pages/AdminProviderAudit'));
+const AdminAuditStats = lazy(() => import('./pages/AdminAuditStats'));
 
 // Loading fallback component
 const LoadingFallback = () => (
@@ -81,8 +85,20 @@ function App() {
                                 </>
                             )}
                             {role === 'STAFF' && <Route path="/staff" element={<StaffQueue />} />}
-                            {role === 'ADMIN' && <Route path="/admin" element={<AdminDashboard />} />}
-                            {role === 'PROVIDER' && <Route path="/provider" element={<ProviderDashboard />} />}
+                            {role === 'ADMIN' && (
+                                <>
+                                    <Route path="/admin" element={<AdminDashboard />} />
+                                    <Route path="/admin/audit/customers" element={<AdminCustomerAudit />} />
+                                    <Route path="/admin/audit/providers" element={<AdminProviderAudit />} />
+                                    <Route path="/admin/audit/stats" element={<AdminAuditStats />} />
+                                </>
+                            )}
+                            {role === 'PROVIDER' && (
+                                <>
+                                    <Route path="/provider" element={<ProviderDashboard />} />
+                                    <Route path="/provider/audit/staff" element={<ProviderStaffAudit />} />
+                                </>
+                            )}
                             <Route path="/" element={<Navigate to={getDefaultRoute(role)} />} />
                             <Route path="*" element={<Navigate to={getDefaultRoute(role)} />} />
                         </>

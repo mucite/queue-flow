@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import axiosInstance from '../api/axios';
 import axios from 'axios';
 import Layout from '../components/Layout';
@@ -709,6 +710,25 @@ export default function ProviderDashboard() {
         <Layout>
             <div className="max-w-4xl mx-auto mt-6 space-y-6">
                 <h2 className="text-2xl font-bold text-center">{t('providerDashboard.title')}</h2>
+
+                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-5">
+                    <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div className="flex-1 text-center sm:text-left">
+                            <h3 className="text-lg font-bold text-blue-900 mb-1">Staff Activity Audit</h3>
+                            <p className="text-sm text-blue-700">Monitor all staff and service management activities</p>
+                        </div>
+                        <Link
+                            to="/provider/audit/staff"
+                            className="inline-flex items-center px-5 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-semibold text-sm shadow-md hover:shadow-lg"
+                        >
+                            <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            View Audit Logs
+                        </a>
+                    </div>
+                </div>
+
                 {error && (
                     <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm font-medium">
                         {error}
