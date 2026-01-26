@@ -43,7 +43,6 @@ export default function Login() {
 
         try {
             const res = await axios.post('/auth/login', { phone, password, role });
-            localStorage.setItem('token', res.data.token);
             localStorage.setItem('role', res.data.role || role);
             window.dispatchEvent(new Event('auth-change'));
             const nextRole = res.data.role || role;

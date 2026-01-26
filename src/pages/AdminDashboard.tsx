@@ -277,10 +277,8 @@ export default function AdminDashboard() {
     }, [bookingFees, displayBookingMonth]);
 
     useEffect(() => {
-        const token = localStorage.getItem('token');
-        if (!token) return;
         const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-        const events = new EventSource(`${baseUrl}/events?token=${encodeURIComponent(token)}`);
+        const events = new EventSource(`${baseUrl}/events`, { withCredentials: true });
 
         const refreshTopUps = () => loadTopUps();
         const refreshBookingFees = () => loadBookingFees();

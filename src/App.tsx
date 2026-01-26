@@ -10,21 +10,28 @@ import Wallet from './pages/Wallet';
 import ProviderDashboard from './pages/ProviderDashboard';
 import ProviderRegister from './pages/ProviderRegister';
 import QueueDisplay from './pages/QueueDisplay';
-import { getDefaultRoute, getRoleFromToken } from './utils/auth';
+import { getDefaultRoute } from './utils/auth';
+import axios from './api/axios';
 
 function App() {
-    const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
-    const [role, setRole] = useState<string | null>(getRoleFromToken(localStorage.getItem('token')) || localStorage.getItem('role'));
+    const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const [role, setRole] = useState<string | null>(localStorage.getItem('role'));
 
     useEffect(() => {
-        const handleStorageChange = () => {
-            const nextToken = localStorage.getItem('token');
-            const nextRole = getRoleFromToken(nextToken) || localStorage.getItem('role');
-            setToken(nextToken);
-            setRole(nextRole);
-            if (nextRole) {
-                localStorage.setItem('role', nextRole);
-            } else if (!nextToken) {
+        const handleStorageChange = async () => {
+            try {
+                const res = await axios.get('/users/me');
+                const nextRole = res.data?.role ? String(res.data.role).toUpperCase() : null;
+                setIsAuthenticated(Boolean(nextRole));
+                setRole(nextRole);
+                if (nextRole) {
+                    localStorage.setItem('role', nextRole);
+                } else {
+                    localStorage.removeItem('role');
+                }
+            } catch {
+                setIsAuthenticated(false);
+                setRole(null);
                 localStorage.removeItem('role');
             }
         };
@@ -32,6 +39,7 @@ function App() {
         window.addEventListener('storage', handleStorageChange);
         // Custom event for same-window updates
         window.addEventListener('auth-change', handleStorageChange);
+        handleStorageChange();
 
         return () => {
             window.removeEventListener('storage', handleStorageChange);
@@ -43,7 +51,7 @@ function App() {
         <Router>
             <Routes>
                 <Route path="/display/:serviceId" element={<QueueDisplay />} />
-                {!token ? (
+                {!isAuthenticated ? (
                     <>
                         <Route path="/login" element={<Login />} />
                         <Route path="/register" element={<Register />} />

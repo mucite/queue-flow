@@ -89,10 +89,8 @@ export default function Wallet() {
     }, [loadWallet, loadRequests, loadTransactions]);
 
     useEffect(() => {
-        const token = localStorage.getItem('token');
-        if (!token) return;
         const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-        const events = new EventSource(`${baseUrl}/events?token=${encodeURIComponent(token)}`);
+        const events = new EventSource(`${baseUrl}/events`, { withCredentials: true });
 
         const refreshWallet = () => {
             loadWallet();

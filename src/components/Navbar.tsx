@@ -2,25 +2,19 @@ import { Link, useLocation } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from './LanguageSwitcher';
-import { getRoleFromToken } from '../utils/auth';
+import axios from '../api/axios';
 
 export default function Navbar() {
     const { t } = useTranslation();
-    const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
-    const [role, setRole] = useState<string | null>(getRoleFromToken(localStorage.getItem('token')) || localStorage.getItem('role'));
+    const [isAuthenticated, setIsAuthenticated] = useState(Boolean(localStorage.getItem('role')));
+    const [role, setRole] = useState<string | null>(localStorage.getItem('role'));
     const location = useLocation();
 
     useEffect(() => {
         const handleAuthChange = () => {
-            const nextToken = localStorage.getItem('token');
-            const nextRole = getRoleFromToken(nextToken) || localStorage.getItem('role');
-            setToken(nextToken);
+            const nextRole = localStorage.getItem('role');
             setRole(nextRole);
-            if (nextRole) {
-                localStorage.setItem('role', nextRole);
-            } else if (!nextToken) {
-                localStorage.removeItem('role');
-            }
+            setIsAuthenticated(Boolean(nextRole));
         };
 
         window.addEventListener('auth-change', handleAuthChange);
@@ -32,8 +26,12 @@ export default function Navbar() {
         };
     }, []);
 
-    const logout = () => {
-        localStorage.removeItem('token');
+    const logout = async () => {
+        try {
+            await axios.post('/auth/logout');
+        } catch {
+            // Ignore logout errors.
+        }
         localStorage.removeItem('role');
         window.dispatchEvent(new Event('auth-change'));
     };
@@ -50,7 +48,7 @@ export default function Navbar() {
                         </Link>
                         <div className="flex items-center gap-2">
                             <LanguageSwitcher />
-                            {token && (
+                            {isAuthenticated && (
                                 <button
                                     onClick={logout}
                                     className="bg-amber-300 text-slate-900 hover:bg-amber-200 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm transition-all active:scale-95"
@@ -66,7 +64,7 @@ export default function Navbar() {
                 {/* Desktop Layout */}
                 <div className="hidden md:flex justify-between items-center">
                     <div className="flex items-center space-x-6">
-                        {token && (
+                        {isAuthenticated && (
                             <>
                                 {role === 'CUSTOMER' && (
                                     <>
@@ -96,7 +94,7 @@ export default function Navbar() {
                     <div className="flex items-center space-x-4">
                         <div className="mr-4" />
                         <LanguageSwitcher />
-                        {token && (
+                        {isAuthenticated && (
                             <button
                                 onClick={logout}
                                 className="bg-amber-300 text-slate-900 hover:bg-amber-200 px-4 py-1.5 rounded-full text-sm font-bold shadow-sm transition-all active:scale-95"
@@ -107,7 +105,7 @@ export default function Navbar() {
                     </div>
                 </div>
             </div>
-            {token && (
+            {isAuthenticated && (
                 <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-100 shadow-[0_-6px_20px_rgba(15,23,42,0.08)]">
                     <div className={`grid ${role === 'CUSTOMER' ? 'grid-cols-3' : 'grid-cols-2'}`}>
                         {role === 'CUSTOMER' && (
