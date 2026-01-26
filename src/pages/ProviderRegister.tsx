@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from '../api/axios';
+import axiosInstance from '../api/axios';
 import Layout from '../components/Layout';
 import { useTranslation } from 'react-i18next';
 
@@ -90,7 +90,7 @@ export default function ProviderRegister() {
         setSuccess('');
         try {
             const contactName = form.businessName.trim() || 'Provider';
-            await axios.post('/providers/register', {
+            await axiosInstance.post('/providers/register', {
                 firstName: contactName,
                 fatherName: contactName,
                 grandfatherName: contactName,

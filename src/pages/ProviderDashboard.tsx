@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import axios from '../api/axios';
+import axiosInstance from '../api/axios';
+import axios from 'axios';
 import Layout from '../components/Layout';
 import { useTranslation } from 'react-i18next';
 import { openInvoicePrintWindow } from '../utils/printInvoice';
@@ -72,6 +73,7 @@ interface ProviderProfile {
 
 export default function ProviderDashboard() {
     const { t } = useTranslation();
+    const [now, setNow] = useState(0);
     const telebirrName = import.meta.env.VITE_TELEBIRR_NAME || 'Musie Kebede';
     const telebirrPhone = import.meta.env.VITE_TELEBIRR_PHONE || '09...';
     const currencyLabel = import.meta.env.VITE_CURRENCY_LABEL || 'Br';
@@ -183,19 +185,19 @@ export default function ProviderDashboard() {
     ];
 
     useEffect(() => {
-        axios.get('/providers/me/services')
+        axiosInstance.get('/providers/me/services')
             .then(res => setServices(res.data))
             .catch(err => {
                 console.error(err);
                 setError(t('providerDashboard.loadError'));
             });
-        axios.get('/providers/me/subscriptions')
+        axiosInstance.get('/providers/me/subscriptions')
             .then(res => setSubscriptions(res.data))
             .catch(err => console.error(err));
-        axios.get('/providers/me/staff')
+        axiosInstance.get('/providers/me/staff')
             .then(res => setStaff(res.data))
             .catch(err => console.error(err));
-        axios.get('/providers/me/profile')
+        axiosInstance.get('/providers/me/profile')
             .then(res => {
                 setProfile(res.data);
                 setProfileForm({
@@ -212,21 +214,28 @@ export default function ProviderDashboard() {
     }, [t]);
 
     useEffect(() => {
+        const timerId = window.setTimeout(() => {
+            setNow(Date.now());
+        }, 0);
         const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
         const events = new EventSource(`${baseUrl}/events`, { withCredentials: true });
 
         const refreshSubscriptions = () => {
-            axios.get('/providers/me/subscriptions')
+            axiosInstance.get('/providers/me/subscriptions')
                 .then(res => setSubscriptions(res.data))
                 .catch(err => console.error(err));
         };
 
         events.addEventListener('subscription-invoice-created', refreshSubscriptions);
-        return () => events.close();
+        return () => {
+            window.clearTimeout(timerId);
+            events.close();
+        };
     }, []);
 
     const subscriptionNotice = useMemo(() => {
-        const overdueThreshold = Date.now() - 14 * 24 * 60 * 60 * 1000;
+        if (!now) return '';
+        const overdueThreshold = now - 14 * 24 * 60 * 60 * 1000;
         const pending = subscriptions.filter(sub => (sub.status === 'PENDING' || sub.status === 'DECLINED') && !sub.freeTrial);
         const overdue = pending.filter(sub => {
             const created = sub.createdAt ? new Date(sub.createdAt).getTime() : 0;
@@ -239,7 +248,7 @@ export default function ProviderDashboard() {
             return 'You have unpaid or declined subscription invoices. Please submit payment.';
         }
         return '';
-    }, [subscriptions]);
+    }, [subscriptions, now]);
 
     const handleStaffChange = (key: string, value: string | string[]) => {
         const normalized = ['firstName', 'fatherName', 'grandfatherName'].includes(key) && typeof value === 'string'
@@ -304,14 +313,22 @@ export default function ProviderDashboard() {
         }
         try {
             const payload: Record<string, string | number | string[]> = {
-                ...staffForm,
-                deskNumber: staffForm.deskNumber ? Number(staffForm.deskNumber) : undefined
+                firstName: staffForm.firstName,
+                fatherName: staffForm.fatherName,
+                grandfatherName: staffForm.grandfatherName,
+                phone: staffForm.phone,
+                password: staffForm.password,
+                roleTitle: staffForm.roleTitle,
+                serviceIds: staffForm.serviceIds
             };
+            if (staffForm.deskNumber) {
+                payload.deskNumber = Number(staffForm.deskNumber);
+            }
             if (staffForm.serviceIds.length === 1) {
                 payload.serviceId = staffForm.serviceIds[0];
                 delete payload.serviceIds;
             }
-            await axios.post('/providers/me/staff', payload);
+            await axiosInstance.post('/providers/me/staff', payload);
             setStaffSuccess(t('providerDashboard.staffSuccess'));
             setStaffForm({
                 firstName: '',
@@ -323,7 +340,7 @@ export default function ProviderDashboard() {
                 serviceIds: [],
                 deskNumber: ''
             });
-            const res = await axios.get('/providers/me/staff');
+            const res = await axiosInstance.get('/providers/me/staff');
             setStaff(res.data);
         } catch (err: unknown) {
             let message = t('providerDashboard.staffError');
@@ -350,7 +367,7 @@ export default function ProviderDashboard() {
         setProfileError('');
         setProfileSuccess('');
         try {
-            const res = await axios.patch('/providers/me/profile', {
+            const res = await axiosInstance.patch('/providers/me/profile', {
                 subCity: profileForm.subCity,
                 woreda: profileForm.woreda,
                 payoutMethod: profileForm.payoutMethod || undefined,
@@ -361,9 +378,12 @@ export default function ProviderDashboard() {
             });
             setProfile(res.data);
             setProfileSuccess(t('providerDashboard.profileSuccess'));
-        } catch (err: any) {
-            const message = err.response?.data?.message || t('providerDashboard.profileError');
-            setProfileError(message);
+        } catch (err: unknown) {
+            const message = axios.isAxiosError(err)
+                ? err.response?.data?.message
+                : t('providerDashboard.profileError');
+
+            setProfileError(message || t('providerDashboard.profileError'));
         }
     };
 
@@ -371,12 +391,15 @@ export default function ProviderDashboard() {
         setProfileError('');
         setProfileSuccess('');
         try {
-            await axios.delete('/providers/me');
+            await axiosInstance.delete('/providers/me');
             localStorage.removeItem('token');
             window.location.href = '/login';
-        } catch (err: any) {
-            const message = err.response?.data?.message || 'Failed to delete account.';
-            setProfileError(message);
+        } catch (err: unknown) {
+            const message = axios.isAxiosError(err)
+                ? err.response?.data?.message
+                : 'Failed to delete account.';
+
+            setProfileError(message || 'Failed to delete account.');
         }
     };
 
@@ -393,7 +416,7 @@ export default function ProviderDashboard() {
             return;
         }
         try {
-            const res = await axios.post('/providers/me/services', {
+            const res = await axiosInstance.post('/providers/me/services', {
                 name: addServiceForm.name,
                 subCity: profile?.providerSubCity || '',
                 woreda: profile?.providerWoreda || '',
@@ -404,19 +427,25 @@ export default function ProviderDashboard() {
                 startTime: addServiceForm.startTime,
                 endTime: addServiceForm.endTime
             });
-            setServices(current => [res.data, ...current]);
+            const createdService = res.data as Service;
+            setServices(current => [createdService, ...current]);
             setServiceSuccess(t('providerDashboard.addServiceSuccess'));
-        setAddServiceForm({
-            name: '',
-            deskCount: '',
-            slotInterval: '',
-            address: '',
-            availableDays: [1, 2, 3, 4, 5, 6],
-            startTime: '08:00',
-            endTime: '17:00'
-        });
-        } catch (err: any) {
-            const message = err.response?.data?.message || t('providerDashboard.addServiceError');
+            setAddServiceForm({
+                name: '',
+                subCity: profile?.providerSubCity || '',
+                woreda: profile?.providerWoreda || '',
+                deskCount: '',
+                slotInterval: '',
+                address: '',
+                availableDays: [1, 2, 3, 4, 5, 6],
+                startTime: '08:00',
+                endTime: '17:00'
+            });
+        } catch (err: unknown) {
+            let message = t('providerDashboard.addServiceError');
+            if (axios.isAxiosError(err) && err.response?.data?.message) {
+                message = err.response.data.message;
+            }
             setServiceError(message);
         }
     };
@@ -429,7 +458,7 @@ export default function ProviderDashboard() {
         const tx = subscriptionTx[id]?.trim();
         if (!tx) return;
         try {
-            const res = await axios.post(`/subscriptions/invoices/${id}/submit-payment`, { txId: tx, method: 'TELEBIRR' });
+            const res = await axiosInstance.post(`/subscriptions/invoices/${id}/submit-payment`, { txId: tx, method: 'TELEBIRR' });
             setSubscriptions(current => current.map(sub => (sub._id === id ? res.data : sub)));
             setSubscriptionTx(current => ({ ...current, [id]: '' }));
         } catch (err) {
@@ -475,12 +504,15 @@ export default function ProviderDashboard() {
             payload.availableDays = editForm.availableDays;
             payload.startTime = editForm.startTime;
             payload.endTime = editForm.endTime;
-            const res = await axios.patch(`/providers/me/services/${editingServiceId}`, payload);
+            const res = await axiosInstance.patch(`/providers/me/services/${editingServiceId}`, payload);
             setServices(current => current.map(s => (s._id === editingServiceId ? res.data : s)));
             setServiceSuccess(t('providerDashboard.updateServiceSuccess'));
             setEditingServiceId(null);
-        } catch (err: any) {
-            const message = err.response?.data?.message || t('providerDashboard.updateServiceError');
+        } catch (err: unknown) {
+            let message = t('providerDashboard.updateServiceError');
+            if (axios.isAxiosError(err) && err.response?.data?.message) {
+                message = err.response.data.message;
+            }
             setServiceError(message);
         }
     };
@@ -489,11 +521,14 @@ export default function ProviderDashboard() {
         setServiceError('');
         setServiceSuccess('');
         try {
-            await axios.delete(`/providers/me/services/${service._id}`);
+            await axiosInstance.delete(`/providers/me/services/${service._id}`);
             setServices(current => current.filter(s => s._id !== service._id));
             setServiceSuccess(t('providerDashboard.deleteServiceSuccess'));
-        } catch (err: any) {
-            const message = err.response?.data?.message || t('providerDashboard.deleteServiceError');
+        } catch (err: unknown) {
+            let message = t('providerDashboard.deleteServiceError');
+            if (axios.isAxiosError(err) && err.response?.data?.message) {
+                message = err.response.data.message;
+            }
             setServiceError(message);
         }
     };
@@ -546,12 +581,18 @@ export default function ProviderDashboard() {
         setStaffError('');
         setStaffSuccess('');
         try {
-            await axios.delete(`/providers/me/staff/${member._id}`);
+            await axiosInstance.delete(`/providers/me/staff/${member._id}`);
             setStaff(current => current.filter(item => item._id !== member._id));
             setStaffSuccess(t('providerDashboard.deleteStaffSuccess'));
-        } catch (err: any) {
-            const message = err.response?.data?.message || t('providerDashboard.deleteStaffError');
-            setStaffError(message);
+        } catch (err: unknown) {
+            const message = axios.isAxiosError(err)
+                ? err.response?.data?.message
+                : err instanceof Error
+                    ? err.message
+                    : t('providerDashboard.deleteStaffError');
+
+            // 2. Fallback to the translation if the server didn't provide a specific message
+            setStaffError(message || t('providerDashboard.deleteStaffError'));
         }
     };
 
@@ -645,12 +686,21 @@ export default function ProviderDashboard() {
                 payload.serviceId = staffEditForm.serviceIds[0];
                 delete payload.serviceIds;
             }
-            const res = await axios.patch(`/providers/me/staff/${editingStaffId}`, payload);
+            const res = await axiosInstance.patch(`/providers/me/staff/${editingStaffId}`, payload);
             setStaff(current => current.map(item => (item._id === editingStaffId ? res.data : item)));
             setStaffSuccess(t('providerDashboard.updateStaffSuccess'));
             setEditingStaffId(null);
-        } catch (err: any) {
-            const message = err.response?.data?.message || t('providerDashboard.updateStaffError');
+        } catch (err: unknown) {
+            let message = t('providerDashboard.updateStaffError');
+
+            if (axios.isAxiosError(err)) {
+                // Safe access to the response data
+                message = err.response?.data?.message || err.message;
+            } else if (err instanceof Error) {
+                // Fallback for standard JavaScript errors
+                message = err.message;
+            }
+
             setStaffError(message);
         }
     };

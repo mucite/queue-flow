@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import axios from '../api/axios';
+import axiosInstance from '../api/axios';
 import Layout from '../components/Layout';
 
 export default function Login() {
@@ -42,7 +42,7 @@ export default function Login() {
         }
 
         try {
-            const res = await axios.post('/auth/login', { phone, password, role });
+            const res = await axiosInstance.post('/auth/login', { phone, password, role });
             localStorage.setItem('role', res.data.role || role);
             window.dispatchEvent(new Event('auth-change'));
             const nextRole = res.data.role || role;

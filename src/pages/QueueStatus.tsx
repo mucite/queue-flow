@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import axios from '../api/axios';
+import axios from 'axios';
+import axiosInstance from '../api/axios';
 import Layout from '../components/Layout';
 import { useTranslation } from 'react-i18next';
 
@@ -33,7 +34,7 @@ export default function QueueStatus() {
             : view === 'COMPLETED'
                 ? 'COMPLETED'
                 : 'CANCELLED,MISSED';
-        axios.get(`/appointments?status=${encodeURIComponent(status)}&page=${page}&limit=${pageSize}`)
+        axiosInstance.get(`/appointments?status=${encodeURIComponent(status)}&page=${page}&limit=${pageSize}`)
             .then(res => {
                 setAppointments(res.data.items || []);
                 setTotalCount(res.data.total || 0);
@@ -52,7 +53,7 @@ export default function QueueStatus() {
             app._id === id ? { ...app, status: 'CANCELLED' } : app
         )));
         try {
-            await axios.patch(`/appointments/${id}/cancel`);
+            await axiosInstance.patch(`/appointments/${id}/cancel`);
             if (view === 'ACTIVE') {
                 setAppointments(current => current.filter(app => app._id !== id));
                 setTotalCount(count => Math.max(0, count - 1));

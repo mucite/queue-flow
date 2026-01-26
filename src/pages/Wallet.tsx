@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import axios from '../api/axios';
+import axios from 'axios';
+import axiosInstance from '../api/axios';
 import Layout from '../components/Layout';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
@@ -53,7 +54,7 @@ export default function Wallet() {
 
     const loadWallet = useCallback(async () => {
         try {
-            const res = await axios.get('/wallet');
+            const res = await axiosInstance.get('/wallet');
             setWallet(res.data);
         } catch (err) {
             console.error(err);
@@ -63,7 +64,7 @@ export default function Wallet() {
 
     const loadRequests = useCallback(async () => {
         try {
-            const res = await axios.get('/wallet/topup-requests');
+            const res = await axiosInstance.get('/wallet/topup-requests');
             setRequests(res.data);
         } catch (err) {
             console.error(err);
@@ -72,7 +73,7 @@ export default function Wallet() {
 
     const loadTransactions = useCallback(async () => {
         try {
-            const res = await axios.get('/wallet/transactions', {
+            const res = await axiosInstance.get('/wallet/transactions', {
                 params: { page: transactionsPage, limit: transactionsLimit }
             });
             setTransactions(res.data.items || []);
@@ -122,7 +123,7 @@ export default function Wallet() {
         }
 
         try {
-            await axios.post('/wallet/topup-request', { amount: normalized, txId: txId.trim() });
+            await axiosInstance.post('/wallet/topup-request', { amount: normalized, txId: txId.trim() });
             setAmount('');
             setTxId('');
             setSuccess(t('wallet.topUpRequestSuccess'));

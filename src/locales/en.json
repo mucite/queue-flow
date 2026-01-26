@@ -46,7 +46,7 @@
     "providerRegister": "Register your service",
     "phoneError": "Phone number must start with 09 or 07 and be 10 digits long",
     "passwordError": "Password must be between 6 and 12 characters",
-    "invalidCredentials": "Invalid email or password. Please try again."
+    "invalidCredentials": "Invalid phone or password. Please try again."
   },
   "register": {
     "title": "Create Account",
@@ -285,7 +285,9 @@
       "providers": "Providers",
       "payouts": "Payouts",
       "subscriptions": "Subscriptions",
-      "platform": "Platform"
+      "platform": "Platform",
+      "users": "Users",
+      "security": "Security"
     },
     "statistics": "Statistics",
     "totalAppointments": "Total Appointments",
@@ -311,6 +313,9 @@
     "decline": "Decline",
     "providerApprovals": "Provider Approvals",
     "noProviderRequests": "No pending provider requests.",
+    "loadProviderRequestsError": "Failed to load pending provider requests.",
+    "refresh": "Refresh",
+    "approveServiceError": "Unable to approve the provider request right now.",
     "desks": "Desks",
     "business": "Business",
     "license": "License",

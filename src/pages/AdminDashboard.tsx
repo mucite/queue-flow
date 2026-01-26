@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import axiosInstance from '../api/axios';
 import axios from 'axios';
 import Layout from '../components/Layout';
 import { useTranslation } from 'react-i18next';
@@ -146,6 +147,7 @@ export default function AdminDashboard() {
     const [penaltySearch, setPenaltySearch] = useState('');
     const [services, setServices] = useState<Service[]>([]);
     const [pendingServices, setPendingServices] = useState<Service[]>([]);
+    const [pendingServicesError, setPendingServicesError] = useState('');
     const [payouts, setPayouts] = useState<PayoutPreviewItem[]>([]);
     const [payoutItems, setPayoutItems] = useState<PayoutLineItem[]>([]);
     const [payoutItemsServiceId, setPayoutItemsServiceId] = useState('');
@@ -179,38 +181,73 @@ export default function AdminDashboard() {
         reason: string;
     }>({ open: false, title: '', action: null, reason: '' });
 
-    const loadTopUps = useCallback(() => axios.get('/wallet/topup-requests?status=PENDING')
-        .then(res => setTopUps(res.data))
+    const loadTopUps = useCallback(() => axiosInstance.get('/wallet/topup-requests?status=PENDING')
+        .then(res => {
+            const data = Array.isArray(res.data)
+                ? res.data
+                : (Array.isArray(res.data?.requests) ? res.data.requests : []);
+            setTopUps(data);
+        })
         .catch(err => console.error(err)), []);
 
-    const loadBookingFees = useCallback(() => axios.get('/wallet/booking-fee-requests?status=PENDING')
-        .then(res => setBookingFees(res.data))
+    const loadBookingFees = useCallback(() => axiosInstance.get('/wallet/booking-fee-requests?status=PENDING')
+        .then(res => {
+            const data = Array.isArray(res.data)
+                ? res.data
+                : (Array.isArray(res.data?.requests) ? res.data.requests : []);
+            setBookingFees(data);
+        })
         .catch(err => console.error(err)), []);
 
-    const loadPenalties = useCallback(() => axios.get('/wallet/penalty-requests?status=PENDING')
-        .then(res => setPenalties(res.data))
+    const loadPenalties = useCallback(() => axiosInstance.get('/wallet/penalty-requests?status=PENDING')
+        .then(res => {
+            const data = Array.isArray(res.data)
+                ? res.data
+                : (Array.isArray(res.data?.requests) ? res.data.requests : []);
+            setPenalties(data);
+        })
         .catch(err => console.error(err)), []);
     const loadUsers = useCallback(() => {
-        return axios.get('/users', {
+        return axiosInstance.get('/users', {
             params: {
                 q: userQuery || undefined,
                 role: userRoleFilter || undefined,
                 status: userStatusFilter || undefined
             }
         })
-            .then(res => setUsers(res.data))
+            .then(res => {
+                const data = Array.isArray(res.data)
+                    ? res.data
+                    : (Array.isArray(res.data?.users) ? res.data.users : []);
+                setUsers(data);
+            })
             .catch(err => console.error(err));
     }, [userQuery, userRoleFilter, userStatusFilter]);
 
-    const loadSecurityEvents = useCallback(() => axios.get('/users/security-events?limit=50')
-        .then(res => setSecurityEvents(res.data))
+    const loadSecurityEvents = useCallback(() => axiosInstance.get('/users/security-events?limit=50')
+        .then(res => {
+            const data = Array.isArray(res.data)
+                ? res.data
+                : (Array.isArray(res.data?.events) ? res.data.events : []);
+            setSecurityEvents(data);
+        })
         .catch(err => console.error(err)), []);
 
     const loadStats = useCallback((subCity?: string, woreda?: string, serviceId?: string) => {
-        axios.get('/stats/summary', { params: { subCity: subCity || undefined, woreda: woreda || undefined, serviceId: serviceId || undefined } })
+        axiosInstance.get('/stats/summary', { params: { subCity: subCity || undefined, woreda: woreda || undefined, serviceId: serviceId || undefined } })
             .then(res => {
-                setStats(res.data.totals);
-                setPerProvider(res.data.perProvider || []);
+                const totals = res.data?.totals;
+                setStats({
+                    total: totals?.total ?? 0,
+                    completed: totals?.completed ?? 0,
+                    pending: totals?.pending ?? 0,
+                    cancelled: totals?.cancelled ?? 0,
+                    missed: totals?.missed ?? 0
+                });
+                const perProvider = Array.isArray(res.data?.perProvider)
+                    ? res.data.perProvider.filter(Boolean)
+                    : [];
+                setPerProvider(perProvider);
             })
             .catch(err => {
                 console.error(err);
@@ -218,21 +255,50 @@ export default function AdminDashboard() {
             });
     }, [t]);
 
+    const loadPendingServices = useCallback(async () => {
+        try {
+            setPendingServicesError('');
+            const res = await axiosInstance.get('/users/providers/requests');
+            const data = Array.isArray(res.data)
+                ? res.data
+                : (Array.isArray(res.data?.services) ? res.data.services : []);
+            setPendingServices(data);
+        } catch (err: any) {
+            console.error(err);
+            const message = err.response?.data?.message || t('adminDashboard.loadProviderRequestsError');
+            setPendingServicesError(message);
+        }
+    }, [t]);
+
     useEffect(() => {
         loadStats();
         loadTopUps();
         loadBookingFees();
         loadPenalties();
-        axios.get('/services')
-            .then(res => setServices(res.data))
+        axiosInstance.get('/services')
+            .then(res => {
+                const data = Array.isArray(res.data)
+                    ? res.data
+                    : (Array.isArray(res.data?.services) ? res.data.services : []);
+                setServices(data);
+            })
             .catch(err => console.error(err));
-        axios.get('/users/providers/requests')
-            .then(res => setPendingServices(res.data.services || []))
+        loadPendingServices();
+        axiosInstance.get('/subscriptions/invoices')
+            .then(res => {
+                const data = Array.isArray(res.data)
+                    ? res.data
+                    : (Array.isArray(res.data?.invoices) ? res.data.invoices : []);
+                setSubscriptions(data);
+            })
             .catch(err => console.error(err));
-        axios.get('/subscriptions/invoices')
-            .then(res => setSubscriptions(res.data))
-            .catch(err => console.error(err));
-    }, [loadTopUps, loadBookingFees, loadPenalties, loadStats]);
+    }, [loadTopUps, loadBookingFees, loadPenalties, loadStats, loadPendingServices]);
+
+    useEffect(() => {
+        if (activeSection === 'PROVIDERS') {
+            loadPendingServices();
+        }
+    }, [activeSection, loadPendingServices]);
 
     useEffect(() => {
         if (activeSection === 'USERS') {
@@ -284,6 +350,7 @@ export default function AdminDashboard() {
         const refreshBookingFees = () => loadBookingFees();
         const refreshPenalties = () => loadPenalties();
         const refreshSecurity = () => loadSecurityEvents();
+        const refreshProviders = () => loadPendingServices();
 
         events.addEventListener('topup-request-created', refreshTopUps);
         events.addEventListener('topup-request-updated', refreshTopUps);
@@ -292,6 +359,7 @@ export default function AdminDashboard() {
         events.addEventListener('penalty-request-created', refreshPenalties);
         events.addEventListener('penalty-request-updated', refreshPenalties);
         events.addEventListener('security-event-created', refreshSecurity);
+        events.addEventListener('provider-service-created', refreshProviders);
 
         return () => {
             events.close();
@@ -303,23 +371,30 @@ export default function AdminDashboard() {
     }, [filterSubcity, filterWoreda, filterServiceId, loadStats]);
 
     const approveService = async (serviceId: string) => {
-        const res = await axios.patch(`/users/providers/services/${serviceId}/approve`);
-        setPendingServices(current => current.filter(s => s._id !== serviceId));
-        setServices(current => [res.data, ...current]);
+        try {
+            const res = await axiosInstance.patch(`/users/providers/services/${serviceId}/approve`);
+            setPendingServices(current => current.filter(s => s._id !== serviceId));
+            setServices(current => [res.data, ...current]);
+            await loadPendingServices();
+        } catch (err: any) {
+            console.error(err);
+            const message = err.response?.data?.message || t('adminDashboard.approveServiceError');
+            setPendingServicesError(message);
+        }
     };
 
     const approveTopUp = async (id: string) => {
-        await axios.patch(`/wallet/topup-requests/${id}/approve`);
+        await axiosInstance.patch(`/wallet/topup-requests/${id}/approve`);
         setTopUps(current => current.filter(r => r._id !== id));
     };
 
     const declineTopUp = async (id: string, reason?: string) => {
-        await axios.patch(`/wallet/topup-requests/${id}/decline`, { reason });
+        await axiosInstance.patch(`/wallet/topup-requests/${id}/decline`, { reason });
         setTopUps(current => current.filter(r => r._id !== id));
     };
 
     const approveBookingMonth = async (monthKey: string) => {
-        await axios.post('/wallet/booking-fee-requests/approve-month', { month: monthKey });
+        await axiosInstance.post('/wallet/booking-fee-requests/approve-month', { month: monthKey });
         setBookingFees(current => current.filter(req => {
             const date = new Date(req.createdAt);
             if (Number.isNaN(date.getTime())) return true;
@@ -329,12 +404,12 @@ export default function AdminDashboard() {
     };
 
     const approvePenalty = async (id: string) => {
-        await axios.patch(`/wallet/penalty-requests/${id}/approve`);
+        await axiosInstance.patch(`/wallet/penalty-requests/${id}/approve`);
         setPenalties(current => current.filter(r => r._id !== id));
     };
 
     const declinePenalty = async (id: string) => {
-        await axios.patch(`/wallet/penalty-requests/${id}/decline`);
+        await axiosInstance.patch(`/wallet/penalty-requests/${id}/decline`);
         setPenalties(current => current.filter(r => r._id !== id));
     };
 
@@ -343,13 +418,13 @@ export default function AdminDashboard() {
         setUserActionSuccess('');
         try {
             if (action === 'DEACTIVATE') {
-                await axios.patch(`/users/${id}/deactivate`);
+                await axiosInstance.patch(`/users/${id}/deactivate`);
                 setUserActionSuccess('User deactivated.');
             } else if (action === 'ACTIVATE') {
-                await axios.patch(`/users/${id}/activate`);
+                await axiosInstance.patch(`/users/${id}/activate`);
                 setUserActionSuccess('User activated.');
             } else {
-                await axios.delete(`/users/${id}`);
+                await axiosInstance.delete(`/users/${id}`);
                 setUserActionSuccess('User deleted.');
             }
             await loadUsers();
@@ -366,7 +441,7 @@ export default function AdminDashboard() {
         setUserActionError('');
         setUserActionSuccess('');
         try {
-            const res = await axios.post(`/users/providers/${id}/remind-invoices`);
+            const res = await axiosInstance.post(`/users/providers/${id}/remind-invoices`);
             const count = res.data?.count ?? 0;
             setUserActionSuccess(`Reminder sent. Overdue invoices: ${count}.`);
         } catch (err: unknown) {
@@ -383,10 +458,10 @@ export default function AdminDashboard() {
         setUserActionSuccess('');
         try {
             if (action === 'FREEZE') {
-                await axios.patch(`/users/providers/${id}/freeze`);
+                await axiosInstance.patch(`/users/providers/${id}/freeze`);
                 setUserActionSuccess('Provider frozen.');
             } else {
-                await axios.patch(`/users/providers/${id}/unfreeze`);
+                await axiosInstance.patch(`/users/providers/${id}/unfreeze`);
                 setUserActionSuccess('Provider unfrozen.');
             }
             await loadUsers();
@@ -401,27 +476,27 @@ export default function AdminDashboard() {
 
     const loadPayouts = async () => {
         if (!period) return;
-        const res = await axios.get(`/payouts/preview?period=${period}`);
+        const res = await axiosInstance.get(`/payouts/preview?period=${period}`);
         setPayouts(res.data.items || []);
         setPayoutItems([]);
         setPayoutItemsServiceId('');
     };
 
     const markPayoutPaid = async (serviceId: string) => {
-        await axios.post('/payouts/mark-paid', { period, serviceId });
+        await axiosInstance.post('/payouts/mark-paid', { period, serviceId });
         await loadPayouts();
     };
 
     const loadPayoutItems = async (serviceId: string) => {
         if (!period || !serviceId) return;
-        const res = await axios.get(`/payouts/line-items?period=${period}&serviceId=${serviceId}`);
+        const res = await axiosInstance.get(`/payouts/line-items?period=${period}&serviceId=${serviceId}`);
         setPayoutItems(res.data.items || []);
         setPayoutItemsServiceId(serviceId);
     };
 
     const createInvoice = async () => {
         if (!subscriptionServiceId || !subscriptionPeriod || !subscriptionAmount) return;
-        const res = await axios.post('/subscriptions/invoices', {
+        const res = await axiosInstance.post('/subscriptions/invoices', {
             serviceId: subscriptionServiceId,
             period: subscriptionPeriod,
             amount: Number(subscriptionAmount)
@@ -432,13 +507,13 @@ export default function AdminDashboard() {
 
     const markInvoicePaid = async (id: string) => {
         const tx = subscriptionTx[id]?.trim();
-        const res = await axios.patch(`/subscriptions/invoices/${id}/paid`, { txId: tx || undefined });
+        const res = await axiosInstance.patch(`/subscriptions/invoices/${id}/paid`, { txId: tx || undefined });
         setSubscriptions(current => current.map(inv => inv._id === id ? res.data : inv));
         setSubscriptionTx(current => ({ ...current, [id]: '' }));
     };
 
     const declineInvoice = async (id: string, reason?: string) => {
-        const res = await axios.patch(`/subscriptions/invoices/${id}/decline`, { reason });
+        const res = await axiosInstance.patch(`/subscriptions/invoices/${id}/decline`, { reason });
         setSubscriptions(current => current.map(inv => inv._id === id ? res.data : inv));
     };
 
@@ -469,22 +544,25 @@ export default function AdminDashboard() {
 
     const generateMonthlyInvoices = async () => {
         if (!subscriptionPeriod) return;
-        const res = await axios.post('/subscriptions/invoices/generate', { period: subscriptionPeriod });
+        const res = await axiosInstance.post('/subscriptions/invoices/generate', { period: subscriptionPeriod });
         if (res.data?.createdCount > 0) {
-            const list = await axios.get('/subscriptions/invoices');
-            setSubscriptions(list.data);
+            const list = await axiosInstance.get('/subscriptions/invoices');
+            const data = Array.isArray(list.data)
+                ? list.data
+                : (Array.isArray(list.data?.invoices) ? list.data.invoices : []);
+            setSubscriptions(data);
         }
     };
 
     const loadPlatformEarnings = async () => {
         if (!platformPeriod) return;
-        const res = await axios.get(`/platform/earnings?period=${platformPeriod}`);
+        const res = await axiosInstance.get(`/platform/earnings?period=${platformPeriod}`);
         setPlatformEarnings(res.data);
     };
 
     const markPlatformWithdrawn = async () => {
         if (!platformPeriod) return;
-        await axios.post('/platform/withdraw', { period: platformPeriod });
+        await axiosInstance.post('/platform/withdraw', { period: platformPeriod });
         await loadPlatformEarnings();
     };
 
@@ -505,8 +583,8 @@ export default function AdminDashboard() {
                         { key: 'PAYOUTS', label: t('adminDashboard.menu.payouts') },
                         { key: 'SUBSCRIPTIONS', label: t('adminDashboard.menu.subscriptions') },
                         { key: 'PLATFORM', label: t('adminDashboard.menu.platform') },
-                        { key: 'USERS', label: 'Users' },
-                        { key: 'SECURITY', label: 'Security' }
+                        { key: 'USERS', label: t('adminDashboard.menu.users') },
+                        { key: 'SECURITY', label: t('adminDashboard.menu.security') }
                     ] as const).map(item => (
                         <button
                             key={item.key}
@@ -830,7 +908,21 @@ export default function AdminDashboard() {
 
                 {activeSection === 'PROVIDERS' && (
                 <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
-                    <h3 className="text-lg font-semibold mb-4">{t('adminDashboard.providerApprovals')}</h3>
+                    <div className="flex items-center justify-between mb-4">
+                        <h3 className="text-lg font-semibold">{t('adminDashboard.providerApprovals')}</h3>
+                        <button
+                            type="button"
+                            onClick={loadPendingServices}
+                            className="text-sm font-semibold text-blue-600 hover:text-blue-700"
+                        >
+                            {t('adminDashboard.refresh')}
+                        </button>
+                    </div>
+                    {pendingServicesError && (
+                        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-lg text-sm mb-4">
+                            {pendingServicesError}
+                        </div>
+                    )}
                     {pendingServices.length === 0 ? (
                         <p className="text-sm text-gray-500">{t('adminDashboard.noProviderRequests')}</p>
                     ) : (

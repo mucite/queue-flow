@@ -46,7 +46,7 @@
     "providerRegister": "አገልግሎት ያመዝግቡ",
     "phoneError": "ስልክ ቁጥር በ09 ወይም 07 መጀመር እና 10 አሃዞች መሆን አለበት",
     "passwordError": "የይለፍ ቃል በ6 እና 12 ቁምፊዎች መካከል መሆን አለበት",
-    "invalidCredentials": "ልክ ያልሆነ ኢሜይል ወይም የይለፍ ቃል። እባክዎ እንደገና ይሞክሩ።"
+    "invalidCredentials": "ልክ ያልሆነ ስልክ ቁጥር ወይም የይለፍ ቃል። እባክዎ እንደገና ይሞክሩ።"
   },
   "register": {
     "title": "መለያ ፍጠር",
@@ -285,7 +285,9 @@
       "providers": "አቅራቢዎች",
       "payouts": "ክፍያዎች",
       "subscriptions": "ስብስክሪፕሽኖች",
-      "platform": "መድረክ"
+      "platform": "መድረክ",
+      "users": "ተጠቃሚዎች",
+      "security": "ደህንነት"
     },
     "statistics": "ስታትስቲክስ",
     "totalAppointments": "ጠቅላላ ቀጠሮዎች",
@@ -311,6 +313,9 @@
     "decline": "እርቅ",
     "providerApprovals": "የአቅራቢ ማረጋገጫ",
     "noProviderRequests": "የሚጠበቁ ጥያቄዎች የሉም።",
+    "loadProviderRequestsError": "የአቅራቢ ጥያቄዎችን መረጃ ማግኘት አልተቻለም።",
+    "refresh": "እንደገና ያድርጉ",
+    "approveServiceError": "የአቅራቢውን ጥያቄ ማረጋገጥ አልተቻለም።",
     "desks": "ዴስኮች",
     "business": "ንግድ",
     "license": "ፈቃድ",

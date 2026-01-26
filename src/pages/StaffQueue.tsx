@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
-import axios from '../api/axios';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import axiosInstance from '../api/axios';
+import axios from 'axios';
 import Layout from '../components/Layout';
 
 interface Appointment {
@@ -52,28 +53,41 @@ export default function StaffQueue() {
     const queueKioskUrl = combinedSlug ? `${queueDisplayUrl}?kiosk=1` : '';
     const assignedServiceNames = assignedServices.map(service => service.name).filter(Boolean);
 
-    const fetchAppointments = async () => {
+    const fetchAppointments = useCallback(async () => {
         try {
-            const res = await axios.get(`/appointments/today?date=${today}`);
-            setAppointments(res.data);
-            return res.data as Appointment[];
-        } catch (err) {
+            const res = await axiosInstance.get(`/appointments/today?date=${today}`);
+            const data = Array.isArray(res.data)
+                ? res.data
+                : (Array.isArray(res.data?.items) ? res.data.items : []);
+            setAppointments(data);
+            return data;
+        } catch (err: unknown) {
             console.error(err);
-            setError('Failed to fetch appointments.');
+            let backendMessage = '';
+            if (axios.isAxiosError(err)) {
+                backendMessage = err.response?.data?.message || '';
+            }
+            const friendlyMessage = backendMessage === 'Provider assignment required'
+                ? 'Please ask your provider to assign you to a service.'
+                : backendMessage || 'Failed to fetch appointments.';
+            setError(friendlyMessage);
             return [];
         }
-    };
+    }, [today]);
 
     const fetchStaffProfile = () => {
-        axios.get('/users/me')
+        axiosInstance.get('/users/me')
             .then(res => setStaffProfile(res.data))
             .catch(err => console.error(err));
     };
 
     useEffect(() => {
-        fetchAppointments();
-        fetchStaffProfile();
-    }, [today]);
+        const loadData = async () => {
+            await fetchAppointments();
+            fetchStaffProfile();
+        };
+        void loadData();
+    }, [fetchAppointments, today]);
 
     const waitingList = useMemo(
         () => appointments.filter(a => a.status === 'WAITING').sort((a, b) => a.queueNumber - b.queueNumber),
@@ -104,9 +118,10 @@ export default function StaffQueue() {
             app._id === id ? { ...app, status: nextStatus } : app
         )));
         try {
-            await axios.patch(`/appointments/${id}/${endpoint}`);
-        } catch (err: any) {
-            setError(err.response?.data?.message || 'Failed to update status.');
+            await axiosInstance.patch(`/appointments/${id}/${endpoint}`);
+        } catch (err: unknown) {
+            const message = axios.isAxiosError(err) ? err.response?.data?.message : '';
+            setError(message || 'Failed to update status.');
             setAppointments(previous);
         }
     };
@@ -116,7 +131,7 @@ export default function StaffQueue() {
         await updateStatusOptimistic(id, 'COMPLETED', 'complete');
         if (!autoNext) return;
         const latest = await fetchAppointments();
-        const next = latest.filter(a => a.status === 'WAITING').sort((a, b) => a.queueNumber - b.queueNumber)[0];
+        const next = latest.filter((a: Appointment) => a.status === 'WAITING').sort((a: Appointment, b: Appointment) => a.queueNumber - b.queueNumber)[0];
         if (next) {
             await serve(next._id);
             await fetchAppointments();
@@ -127,10 +142,11 @@ export default function StaffQueue() {
     const requeue = async (id: string) => {
         setError('');
         try {
-            await axios.patch(`/appointments/${id}/requeue`);
+            await axiosInstance.patch(`/appointments/${id}/requeue`);
             await fetchAppointments();
-        } catch (err: any) {
-            setError(err.response?.data?.message || 'Failed to requeue appointment.');
+        } catch (err: unknown) {
+            const message = axios.isAxiosError(err) ? err.response?.data?.message : '';
+            setError(message || 'Failed to requeue appointment.');
         }
     };
     const serveNext = async () => {

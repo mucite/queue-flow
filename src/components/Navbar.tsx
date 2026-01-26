@@ -2,7 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from './LanguageSwitcher';
-import axios from '../api/axios';
+import axiosInstance from '../api/axios';
 
 export default function Navbar() {
     const { t } = useTranslation();
@@ -28,7 +28,7 @@ export default function Navbar() {
 
     const logout = async () => {
         try {
-            await axios.post('/auth/logout');
+            await axiosInstance.post('/auth/logout');
         } catch {
             // Ignore logout errors.
         }

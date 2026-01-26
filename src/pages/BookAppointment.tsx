@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import axios from '../api/axios';
+import axiosInstance from '../api/axios';
+import axios from 'axios';
 import Layout from '../components/Layout';
 import Calendar from '../components/Calendar';
 import { useTranslation } from 'react-i18next';
@@ -47,8 +48,48 @@ export default function BookAppointment() {
     const alertRef = useRef<HTMLDivElement | null>(null);
     const getSubcity = (service: Service) => service.subCity || service.subcity || '';
 
+    const nextStep = () => {
+        setError('');
+        setStep(prev => Math.min(prev + 1, 3));
+    };
+
+    const prevStep = () => {
+        setError('');
+        setStep(prev => Math.max(prev - 1, 1));
+    };
+
+    const handleSubcityChange = (value: string) => {
+        setSelectedSubcity(value);
+        setSelectedWoreda('');
+        setSelectedProvider('');
+        setServiceId('');
+        setSelectedService(null);
+        setSelectedTime('');
+    };
+
+    const handleWoredaChange = (value: string) => {
+        setSelectedWoreda(value);
+        setSelectedProvider('');
+        setServiceId('');
+        setSelectedService(null);
+        setSelectedTime('');
+    };
+
+    const handleProviderChange = (value: string) => {
+        setSelectedProvider(value);
+        setServiceId('');
+        setSelectedService(null);
+        setSelectedTime('');
+    };
+
+    const handleServiceChange = (id: string) => {
+        setServiceId(id);
+        setSelectedService(services.find(s => s._id === id) || null);
+        setSelectedTime('');
+    };
+
     useEffect(() => {
-        axios.get('/services')
+        axiosInstance.get('/services')
             .then(res => {
                 const data: Service[] = res.data;
                 setServices(data);
@@ -123,7 +164,7 @@ export default function BookAppointment() {
 
     useEffect(() => {
         if (serviceId) { 
-            axios.get(`/appointments/availability?serviceId=${serviceId}`)
+            axiosInstance.get(`/appointments/availability?serviceId=${serviceId}`)
                 .then(res => {
                     const appointments = res.data;
                     const booked: Record<string, Record<string, number>> = {};
@@ -235,7 +276,7 @@ export default function BookAppointment() {
 
         try {
             const appointmentDate = `${date}T${selectedTime}:00`;
-            await axios.post('/appointments', { 
+            await axiosInstance.post('/appointments', { 
                 serviceId, 
                 appointmentDate,
                 providerName: selectedProvider,
@@ -251,7 +292,7 @@ export default function BookAppointment() {
             
             // Refresh booked slots after successful booking
             if (serviceId) {
-                axios.get(`/appointments/availability?serviceId=${serviceId}`)
+                axiosInstance.get(`/appointments/availability?serviceId=${serviceId}`)
                     .then(res => {
                         const appointments = res.data;
                         const booked: Record<string, Record<string, number>> = {};
@@ -290,7 +331,7 @@ export default function BookAppointment() {
                 localStorage.setItem('bookingDraft', JSON.stringify(draft));
             }
             if (message.toLowerCase().includes('slot is already booked') && serviceId) {
-                axios.get(`/appointments/availability?serviceId=${serviceId}`)
+                axiosInstance.get(`/appointments/availability?serviceId=${serviceId}`)
                     .then(res => {
                         const appointments = res.data;
                         const booked: Record<string, Record<string, number>> = {};

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import axios from '../api/axios';
+import axiosInstance from '../api/axios';
 import Layout from '../components/Layout';
 
 export default function Register() {
@@ -90,13 +90,13 @@ export default function Register() {
             return;
         }
         try {
-            const res = await axios.post('/auth/register', { 
-                firstName, 
-                fatherName, 
-                grandfatherName, 
-                phone, 
-                fin: rawFin, 
-                password 
+            const res = await axiosInstance.post('/auth/register', {
+                firstName,
+                fatherName,
+                grandfatherName,
+                phone,
+                fin: rawFin,
+                password
             });
             if (res.status === 201 || res.status === 200) {
                 setSuccess(t('register.registrationSuccess'));
