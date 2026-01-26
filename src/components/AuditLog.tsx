@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import axiosInstance from '../api/axios';
 import { useTranslation } from 'react-i18next';
 
@@ -15,7 +15,7 @@ interface AuditLogEntry {
     action: string;
     resource?: string;
     resourceId?: string;
-    details?: Record<string, any>;
+    details?: Record<string, never>;
     ip?: string;
     status: 'SUCCESS' | 'FAILED';
     errorMessage?: string;
@@ -70,7 +70,7 @@ const AuditLog = ({ endpoint, title, showUser = true, filters: initialFilters }:
             setLogs(response.data.items || []);
             setTotal(response.data.total || 0);
         } catch (err: any) {
-            setError(err.response?.data?.message || 'Failed to load audit logs');
+            setError(err.response?.data?.message || t('auditLog.loadError', { defaultValue: 'Failed to load audit logs' }));
         } finally {
             setLoading(false);
         }
@@ -120,55 +120,55 @@ const AuditLog = ({ endpoint, title, showUser = true, filters: initialFilters }:
             {/* Filters */}
             <div className="mb-6 grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                    <label className="block text-sm font-medium mb-2">Filter by Action</label>
+                    <label className="block text-sm font-medium mb-2">{t('auditLog.filterByAction')}</label>
                     <select
                         value={filters.action}
                         onChange={(e) => setFilters({ ...filters, action: e.target.value })}
                         className="w-full p-2 border rounded"
                     >
-                        <option value="">All Actions</option>
-                        <option value="LOGIN">Login</option>
-                        <option value="LOGOUT">Logout</option>
-                        <option value="REGISTER">Register</option>
-                        <option value="SERVICE_CREATE">Service Create</option>
-                        <option value="SERVICE_UPDATE">Service Update</option>
-                        <option value="SERVICE_DELETE">Service Delete</option>
-                        <option value="APPOINTMENT_CREATE">Appointment Create</option>
-                        <option value="APPOINTMENT_CANCEL">Appointment Cancel</option>
-                        <option value="APPOINTMENT_COMPLETE">Appointment Complete</option>
-                        <option value="STAFF_CREATE">Staff Create</option>
-                        <option value="STAFF_UPDATE">Staff Update</option>
-                        <option value="STAFF_DELETE">Staff Delete</option>
+                        <option value="">{t('auditLog.allActions')}</option>
+                        <option value="LOGIN">{t('auditLog.actions.login')}</option>
+                        <option value="LOGOUT">{t('auditLog.actions.logout')}</option>
+                        <option value="REGISTER">{t('auditLog.actions.register')}</option>
+                        <option value="SERVICE_CREATE">{t('auditLog.actions.serviceCreate')}</option>
+                        <option value="SERVICE_UPDATE">{t('auditLog.actions.serviceUpdate')}</option>
+                        <option value="SERVICE_DELETE">{t('auditLog.actions.serviceDelete')}</option>
+                        <option value="APPOINTMENT_CREATE">{t('auditLog.actions.appointmentCreate')}</option>
+                        <option value="APPOINTMENT_CANCEL">{t('auditLog.actions.appointmentCancel')}</option>
+                        <option value="APPOINTMENT_COMPLETE">{t('auditLog.actions.appointmentComplete')}</option>
+                        <option value="STAFF_CREATE">{t('auditLog.actions.staffCreate')}</option>
+                        <option value="STAFF_UPDATE">{t('auditLog.actions.staffUpdate')}</option>
+                        <option value="STAFF_DELETE">{t('auditLog.actions.staffDelete')}</option>
                     </select>
                 </div>
 
                 {showUser && (
                     <div>
-                        <label className="block text-sm font-medium mb-2">Filter by Role</label>
+                        <label className="block text-sm font-medium mb-2">{t('auditLog.filterByRole')}</label>
                         <select
                             value={filters.userRole}
                             onChange={(e) => setFilters({ ...filters, userRole: e.target.value })}
                             className="w-full p-2 border rounded"
                         >
-                            <option value="">All Roles</option>
-                            <option value="CUSTOMER">Customer</option>
-                            <option value="STAFF">Staff</option>
-                            <option value="PROVIDER">Provider</option>
-                            <option value="ADMIN">Admin</option>
+                            <option value="">{t('auditLog.allRoles')}</option>
+                            <option value="CUSTOMER">{t('auditLog.roles.customer')}</option>
+                            <option value="STAFF">{t('auditLog.roles.staff')}</option>
+                            <option value="PROVIDER">{t('auditLog.roles.provider')}</option>
+                            <option value="ADMIN">{t('auditLog.roles.admin')}</option>
                         </select>
                     </div>
                 )}
 
                 <div>
-                    <label className="block text-sm font-medium mb-2">Filter by Status</label>
+                    <label className="block text-sm font-medium mb-2">{t('auditLog.filterByStatus')}</label>
                     <select
                         value={filters.status}
                         onChange={(e) => setFilters({ ...filters, status: e.target.value })}
                         className="w-full p-2 border rounded"
                     >
-                        <option value="">All Status</option>
-                        <option value="SUCCESS">Success</option>
-                        <option value="FAILED">Failed</option>
+                        <option value="">{t('auditLog.allStatus')}</option>
+                        <option value="SUCCESS">{t('auditLog.statuses.success')}</option>
+                        <option value="FAILED">{t('auditLog.statuses.failed')}</option>
                     </select>
                 </div>
             </div>
@@ -180,9 +180,9 @@ const AuditLog = ({ endpoint, title, showUser = true, filters: initialFilters }:
             )}
 
             {loading ? (
-                <div className="text-center py-8">Loading...</div>
+                <div className="text-center py-8">{t('auditLog.loading')}</div>
             ) : logs.length === 0 ? (
-                <div className="text-center py-8 text-gray-500">No audit logs found</div>
+                <div className="text-center py-8 text-gray-500">{t('auditLog.noLogs')}</div>
             ) : (
                 <>
                     <div className="overflow-x-auto">
@@ -190,34 +190,34 @@ const AuditLog = ({ endpoint, title, showUser = true, filters: initialFilters }:
                             <thead className="bg-gray-50">
                                 <tr>
                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                                        Date & Time
+                                        {t('auditLog.headers.dateTime')}
                                     </th>
                                     {showUser && (
                                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                                            User
+                                            {t('auditLog.headers.user')}
                                         </th>
                                     )}
                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                                        Action
+                                        {t('auditLog.headers.action')}
                                     </th>
                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                                        Resource
+                                        {t('auditLog.headers.resource')}
                                     </th>
                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                                        Status
+                                        {t('auditLog.headers.status')}
                                     </th>
                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                                        IP Address
+                                        {t('auditLog.headers.ip')}
                                     </th>
                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                                        Details
+                                        {t('auditLog.headers.details')}
                                     </th>
                                 </tr>
                             </thead>
                             <tbody className="bg-white divide-y divide-gray-200">
                                 {logs.map((log) => (
-                                    <>
-                                        <tr key={log._id} className="hover:bg-gray-50">
+                                    <React.Fragment key={log._id}>
+                                        <tr className="hover:bg-gray-50">
                                             <td className="px-6 py-4 whitespace-nowrap text-sm">
                                                 {formatDate(log.createdAt)}
                                             </td>
@@ -236,7 +236,7 @@ const AuditLog = ({ endpoint, title, showUser = true, filters: initialFilters }:
                                                             </div>
                                                         </div>
                                                     ) : (
-                                                        <span className="text-gray-400">System</span>
+                                                        <span className="text-gray-400">{t('auditLog.system')}</span>
                                                     )}
                                                 </td>
                                             )}
@@ -258,7 +258,7 @@ const AuditLog = ({ endpoint, title, showUser = true, filters: initialFilters }:
                                                         onClick={() => toggleDetails(log._id)}
                                                         className="text-blue-600 hover:text-blue-800"
                                                     >
-                                                        {expandedRow === log._id ? 'Hide' : 'View'}
+                                                        {expandedRow === log._id ? t('auditLog.hide') : t('auditLog.view')}
                                                     </button>
                                                 )}
                                             </td>
@@ -267,10 +267,10 @@ const AuditLog = ({ endpoint, title, showUser = true, filters: initialFilters }:
                                             <tr>
                                                 <td colSpan={showUser ? 7 : 6} className="px-6 py-4 bg-gray-50">
                                                     <div className="text-sm">
-                                                        <h4 className="font-medium mb-2">Details:</h4>
+                                                        <h4 className="font-medium mb-2">{t('auditLog.detailsLabel')}</h4>
                                                         {log.errorMessage && (
                                                             <div className="mb-2 text-red-600">
-                                                                <strong>Error:</strong> {log.errorMessage}
+                                                                <strong>{t('auditLog.error')}</strong> {log.errorMessage}
                                                             </div>
                                                         )}
                                                         {log.details && (
@@ -282,7 +282,7 @@ const AuditLog = ({ endpoint, title, showUser = true, filters: initialFilters }:
                                                 </td>
                                             </tr>
                                         )}
-                                    </>
+                                    </React.Fragment>
                                 ))}
                             </tbody>
                         </table>
@@ -292,7 +292,7 @@ const AuditLog = ({ endpoint, title, showUser = true, filters: initialFilters }:
                     {totalPages > 1 && (
                         <div className="mt-6 flex items-center justify-between">
                             <div className="text-sm text-gray-700">
-                                Showing {(page - 1) * limit + 1} to {Math.min(page * limit, total)} of {total} logs
+                                {t('auditLog.pagination.showing', { from: (page - 1) * limit + 1, to: Math.min(page * limit, total), total })}
                             </div>
                             <div className="flex gap-2">
                                 <button
@@ -300,17 +300,17 @@ const AuditLog = ({ endpoint, title, showUser = true, filters: initialFilters }:
                                     disabled={page === 1}
                                     className="px-4 py-2 border rounded bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
-                                    Previous
+                                    {t('auditLog.pagination.previous')}
                                 </button>
                                 <span className="px-4 py-2">
-                                    Page {page} of {totalPages}
+                                    {t('auditLog.pagination.page', { page, total: totalPages })}
                                 </span>
                                 <button
                                     onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                                     disabled={page === totalPages}
                                     className="px-4 py-2 border rounded bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
-                                    Next
+                                    {t('auditLog.pagination.next')}
                                 </button>
                             </div>
                         </div>

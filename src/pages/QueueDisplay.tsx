@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 interface QueuePerson {
     _id: string;
@@ -16,6 +17,7 @@ interface QueuePayload {
 }
 
 export default function QueueDisplay() {
+    const { t } = useTranslation();
     const { serviceId: slugParam } = useParams<{ serviceId: string }>();
     const [queue, setQueue] = useState<QueuePayload>({ serving: [], waiting: [] });
     const [error, setError] = useState('');
@@ -92,7 +94,7 @@ export default function QueueDisplay() {
             setError('');
             setQueue({ serving, waiting: data.waiting || [] });
         } catch (err) {
-            setError('Failed to load queue.');
+            setError(t('queueDisplay.loadError'));
         }
     };
 
@@ -269,7 +271,7 @@ export default function QueueDisplay() {
                             onClick={toggleFullScreen}
                             className="rounded-full border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-semibold text-slate-100 hover:border-slate-500"
                         >
-                            {isFullScreen ? 'Exit TV Mode' : 'TV Mode'}
+                            {isFullScreen ? t('queueDisplay.exitTvMode') : t('queueDisplay.tvMode')}
                         </button>
                     </div>
                 )}
@@ -281,7 +283,7 @@ export default function QueueDisplay() {
                             onClick={toggleFullScreen}
                             className="rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-xs font-semibold text-slate-200"
                         >
-                            {isFullScreen ? 'Exit Fullscreen' : 'Fullscreen'}
+                            {isFullScreen ? t('queueDisplay.exitFullscreen') : t('queueDisplay.fullscreen')}
                         </button>
                     </div>
                 )}
@@ -294,7 +296,7 @@ export default function QueueDisplay() {
 
                 {recentCalls.length > 0 && (
                     <div className="mt-8 rounded-3xl border border-slate-700 bg-slate-900/60 px-6 py-6 shadow-sm">
-                        <div className="text-4xl font-extrabold tracking-wide text-slate-100">Now Calling</div>
+                        <div className="text-4xl font-extrabold tracking-wide text-slate-100">{t('queueDisplay.nowCalling')}</div>
                         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                             {recentCalls.map(call => {
                                 const ageMs = Date.now() - call.calledAt;
@@ -309,13 +311,13 @@ export default function QueueDisplay() {
                                     >
                                         <div className="grid grid-cols-2">
                                             <div className="px-5 py-4 text-center">
-                                                <div className="text-sm uppercase tracking-wider text-slate-400">Queue</div>
+                                                <div className="text-sm uppercase tracking-wider text-slate-400">{t('queueDisplay.queue')}</div>
                                                 <div className="mt-3 text-7xl font-black text-slate-100">
                                                     {formatNumber(call.queueNumber)}
                                                 </div>
                                             </div>
                                             <div className="px-5 py-4 text-center border-l border-slate-700">
-                                                <div className="text-sm uppercase tracking-wider text-slate-400">Counter</div>
+                                                <div className="text-sm uppercase tracking-wider text-slate-400">{t('queueDisplay.counter')}</div>
                                                 <div className="mt-3 text-7xl font-black text-emerald-300">
                                                     {formatNumber(call.assignedDeskNumber)}
                                                 </div>
@@ -324,10 +326,10 @@ export default function QueueDisplay() {
                                         <div className={`px-4 py-3 text-center text-base font-semibold ${
                                             isLate ? 'text-red-300' : 'text-slate-300'
                                         }`}>
-                                            Now Calling
+                                            {t('queueDisplay.nowCalling')}
                                         </div>
                                         {isNew && (
-                                            <div className="pb-3 text-center text-xs font-semibold text-amber-300">NEW</div>
+                                            <div className="pb-3 text-center text-xs font-semibold text-amber-300">{t('queueDisplay.new')}</div>
                                         )}
                                     </div>
                                 );
@@ -351,11 +353,11 @@ export default function QueueDisplay() {
                     if (displayItems.length === 0) {
                         return (
                             <div className="mt-6 rounded-3xl border border-slate-800 bg-slate-950/70 shadow-sm px-6 py-10 text-center">
-                                <div className="text-5xl font-black text-slate-100">እንኳን ደህና መጡ</div>
-                                <div className="mt-4 text-3xl text-slate-200">እባክዎ እስከሚጠሩ ድረስ ይጠብቁ</div>
+                                <div className="text-5xl font-black text-slate-100">{t('queueDisplay.welcome')}</div>
+                                <div className="mt-4 text-3xl text-slate-200">{t('queueDisplay.pleaseWait')}</div>
                                 {hasNews && (
                                     <div className="mt-8 rounded-2xl border border-slate-800 bg-slate-900/60 px-8 py-6">
-                                        <div className="text-sm uppercase tracking-widest text-slate-400">News</div>
+                                        <div className="text-sm uppercase tracking-widest text-slate-400">{t('queueDisplay.news')}</div>
                                         <div className="mt-4 text-3xl font-semibold text-slate-100">{newsItems[newsIndex]}</div>
                                     </div>
                                 )}
@@ -365,12 +367,12 @@ export default function QueueDisplay() {
                     return (
                         <div className="mt-6 rounded-3xl border border-slate-800 bg-slate-950/70 shadow-sm overflow-hidden">
                             <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
-                                <div className="text-4xl font-bold tracking-wide">Next 1 Hour</div>
+                                <div className="text-4xl font-bold tracking-wide">{t('queueDisplay.nextHour')}</div>
                                 <div className="text-2xl font-semibold text-slate-300">{displayItems.length}</div>
                             </div>
                             <div className="grid grid-cols-2 gap-0 text-lg font-semibold text-slate-300 uppercase tracking-wider">
-                                <div className="px-6 py-5 border-b border-slate-800">Queue</div>
-                                <div className="px-6 py-5 border-b border-l border-slate-800">Counter</div>
+                                <div className="px-6 py-5 border-b border-slate-800">{t('queueDisplay.queue')}</div>
+                                <div className="px-6 py-5 border-b border-l border-slate-800">{t('queueDisplay.counter')}</div>
                             </div>
                             <div className="divide-y divide-slate-800">
                                 {displayItems.map(person => {

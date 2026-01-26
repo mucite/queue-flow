@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
 import axiosInstance from '../api/axios';
+import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 
 interface AuditStats {
@@ -14,6 +16,7 @@ interface AuditStats {
 
 const AdminAuditStats = () => {
     const { t } = useTranslation();
+    const navigate = useNavigate();
     const [stats, setStats] = useState<AuditStats | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -29,8 +32,9 @@ const AdminAuditStats = () => {
             setError('');
             const response = await axiosInstance.get(`/audit/stats?timeframe=${timeframe}`);
             setStats(response.data);
-        } catch (err: any) {
-            setError(err.response?.data?.message || 'Failed to load statistics');
+        } catch (err: unknown) {
+            const errorMessage = axios.isAxiosError(err) ? err.response?.data?.message : null;
+            setError(errorMessage || t('auditStats.loadError'));
         } finally {
             setLoading(false);
         }
@@ -54,13 +58,22 @@ const AdminAuditStats = () => {
     };
 
     return (
-        <Layout role="admin">
+        <Layout>
             <div className="max-w-7xl mx-auto">
+                <button
+                    onClick={() => navigate('/admin')}
+                    className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-semibold mb-4 transition"
+                >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    {t('auditStats.backToDashboard')}
+                </button>
                 <div className="mb-6 flex items-center justify-between">
                     <div>
-                        <h1 className="text-3xl font-bold mb-2">Audit Statistics & Overview</h1>
+                        <h1 className="text-3xl font-bold mb-2">{t('auditStats.title')}</h1>
                         <p className="text-gray-600">
-                            Real-time insights into platform activities
+                            {t('auditStats.subtitle')}
                         </p>
                     </div>
                     <div>
@@ -69,10 +82,10 @@ const AdminAuditStats = () => {
                             onChange={(e) => setTimeframe(e.target.value)}
                             className="px-4 py-2 border rounded-lg"
                         >
-                            <option value="1h">Last Hour</option>
-                            <option value="24h">Last 24 Hours</option>
-                            <option value="7d">Last 7 Days</option>
-                            <option value="30d">Last 30 Days</option>
+                            <option value="1h">{t('auditStats.periods.1hour')}</option>
+                            <option value="24h">{t('auditStats.periods.24hours')}</option>
+                            <option value="7d">{t('auditStats.periods.7days')}</option>
+                            <option value="30d">{t('auditStats.periods.30days')}</option>
                         </select>
                     </div>
                 </div>
@@ -84,36 +97,38 @@ const AdminAuditStats = () => {
                 )}
 
                 {loading ? (
-                    <div className="text-center py-12">Loading statistics...</div>
+                    <div className="text-center py-12">{t('auditStats.loading')}</div>
                 ) : stats ? (
                     <>
                         {/* Summary Cards */}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                             <div className="bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-lg shadow-lg p-6">
-                                <div className="text-sm opacity-90 mb-2">Total Events</div>
+                                <div className="text-sm opacity-90 mb-2">{t('auditStats.totalEvents')}</div>
                                 <div className="text-4xl font-bold">{stats.totalEvents.toLocaleString()}</div>
-                                <div className="text-xs opacity-75 mt-2">in {timeframe}</div>
+                                <div className="text-xs opacity-75 mt-2">{t('auditStats.in', { timeframe })}</div>
                             </div>
 
                             <div className="bg-gradient-to-br from-green-500 to-green-600 text-white rounded-lg shadow-lg p-6">
-                                <div className="text-sm opacity-90 mb-2">Success Rate</div>
+                                <div className="text-sm opacity-90 mb-2">{t('auditStats.successRate')}</div>
                                 <div className="text-4xl font-bold">
                                     {stats.totalEvents > 0
                                         ? ((((stats.totalEvents - stats.failedEvents) / stats.totalEvents) * 100).toFixed(1))
                                         : 0}%
                                 </div>
                                 <div className="text-xs opacity-75 mt-2">
-                                    {stats.totalEvents - stats.failedEvents} successful
+                                    {t('auditStats.successful', { count: stats.totalEvents - stats.failedEvents })}
                                 </div>
                             </div>
 
                             <div className="bg-gradient-to-br from-red-500 to-red-600 text-white rounded-lg shadow-lg p-6">
-                                <div className="text-sm opacity-90 mb-2">Failed Events</div>
+                                <div className="text-sm opacity-90 mb-2">{t('auditStats.failedEvents')}</div>
                                 <div className="text-4xl font-bold">{stats.failedEvents.toLocaleString()}</div>
                                 <div className="text-xs opacity-75 mt-2">
-                                    {stats.totalEvents > 0
-                                        ? ((stats.failedEvents / stats.totalEvents) * 100).toFixed(1)
-                                        : 0}% failure rate
+                                    {t('auditStats.failureRate', {
+                                        rate: stats.totalEvents > 0
+                                            ? ((stats.failedEvents / stats.totalEvents) * 100).toFixed(1)
+                                            : 0
+                                    })}
                                 </div>
                             </div>
                         </div>
@@ -122,7 +137,7 @@ const AdminAuditStats = () => {
                         <div className="grid md:grid-cols-2 gap-6 mb-8">
                             {/* Top Actions */}
                             <div className="bg-white rounded-lg shadow-md p-6">
-                                <h3 className="text-xl font-bold mb-4">Top Actions</h3>
+                                <h3 className="text-xl font-bold mb-4">{t('auditStats.topActions')}</h3>
                                 {stats.eventsByAction.length > 0 ? (
                                     <div className="space-y-3">
                                         {stats.eventsByAction.map((item) => {
@@ -148,13 +163,13 @@ const AdminAuditStats = () => {
                                         })}
                                     </div>
                                 ) : (
-                                    <p className="text-gray-500">No data available</p>
+                                    <p className="text-gray-500">{t('auditStats.noData')}</p>
                                 )}
                             </div>
 
                             {/* Events by Role */}
                             <div className="bg-white rounded-lg shadow-md p-6">
-                                <h3 className="text-xl font-bold mb-4">Activity by Role</h3>
+                                <h3 className="text-xl font-bold mb-4">{t('auditStats.activityByRole')}</h3>
                                 {stats.eventsByRole.length > 0 ? (
                                     <div className="space-y-3">
                                         {stats.eventsByRole.map((item) => {
@@ -187,30 +202,30 @@ const AdminAuditStats = () => {
                                         })}
                                     </div>
                                 ) : (
-                                    <p className="text-gray-500">No data available</p>
+                                    <p className="text-gray-500">{t('auditStats.noData')}</p>
                                 )}
                             </div>
                         </div>
 
                         {/* Recent Events */}
                         <div className="bg-white rounded-lg shadow-md p-6">
-                            <h3 className="text-xl font-bold mb-4">Recent Activity</h3>
+                            <h3 className="text-xl font-bold mb-4">{t('auditStats.recentActivity')}</h3>
                             {stats.recentEvents.length > 0 ? (
                                 <div className="overflow-x-auto">
                                     <table className="min-w-full divide-y divide-gray-200">
                                         <thead className="bg-gray-50">
                                             <tr>
                                                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                                                    Time
+                                                    {t('auditStats.headers.time')}
                                                 </th>
                                                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                                                    User
+                                                    {t('auditStats.headers.user')}
                                                 </th>
                                                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                                                    Action
+                                                    {t('auditStats.headers.action')}
                                                 </th>
                                                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                                                    Status
+                                                    {t('auditStats.headers.status')}
                                                 </th>
                                             </tr>
                                         </thead>
@@ -231,7 +246,7 @@ const AdminAuditStats = () => {
                                                                 </div>
                                                             </div>
                                                         ) : (
-                                                            <span className="text-gray-400">System</span>
+                                                            <span className="text-gray-400">{t('auditLog.system')}</span>
                                                         )}
                                                     </td>
                                                     <td className={`px-4 py-3 text-sm font-medium ${getActionColor(event.action)}`}>
@@ -252,7 +267,7 @@ const AdminAuditStats = () => {
                                     </table>
                                 </div>
                             ) : (
-                                <p className="text-gray-500">No recent events</p>
+                                <p className="text-gray-500">{t('auditStats.noRecentEvents')}</p>
                             )}
                         </div>
                     </>

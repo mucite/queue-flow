@@ -91,7 +91,9 @@ export default function BookAppointment() {
     useEffect(() => {
         axiosInstance.get('/services')
             .then(res => {
-                const data: Service[] = res.data;
+                const data: Service[] = Array.isArray(res.data)
+                    ? res.data
+                    : (Array.isArray(res.data?.items) ? res.data.items : []);
                 setServices(data);
             })
             .catch(err => {
@@ -359,13 +361,13 @@ export default function BookAppointment() {
                 </div>
                 
                 {/* Stepper Header */}
-                <div className="flex items-center justify-between mb-10 max-w-md mx-auto">
+                <div className="flex items-center justify-between mb-8 md:mb-10 max-w-md mx-auto px-2">
                     {[1, 2, 3].map((s) => (
                         <div key={s} className="flex items-center flex-1 last:flex-none">
-                            <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg shadow-sm transition-all ${step >= s ? 'bg-blue-600 text-white shadow-blue-200' : 'bg-gray-100 text-gray-400'}`}>
+                            <div className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center font-bold text-base md:text-lg shadow-sm transition-all ${step >= s ? 'bg-blue-600 text-white shadow-blue-200' : 'bg-gray-100 text-gray-400'}`}>
                                 {s}
                             </div>
-                            {s < 3 && <div className={`flex-1 h-1 mx-4 rounded-full transition-all ${step > s ? 'bg-blue-600' : 'bg-gray-100'}`}></div>}
+                            {s < 3 && <div className={`flex-1 h-1 mx-2 md:mx-4 rounded-full transition-all ${step > s ? 'bg-blue-600' : 'bg-gray-100'}`}></div>}
                         </div>
                     ))}
                 </div>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import axiosInstance from '../api/axios';
 import axios from 'axios';
 import Layout from '../components/Layout';
+import { useTranslation } from 'react-i18next';
 
 interface Appointment {
     _id: string;
@@ -35,6 +36,7 @@ interface StaffProfile {
 }
 
 export default function StaffQueue() {
+    const { t } = useTranslation();
     const [appointments, setAppointments] = useState<Appointment[]>([]);
     const [error, setError] = useState('');
     const [staffProfile, setStaffProfile] = useState<StaffProfile | null>(null);
@@ -68,8 +70,8 @@ export default function StaffQueue() {
                 backendMessage = err.response?.data?.message || '';
             }
             const friendlyMessage = backendMessage === 'Provider assignment required'
-                ? 'Please ask your provider to assign you to a service.'
-                : backendMessage || 'Failed to fetch appointments.';
+                ? t('staffQueue.errors.providerAssignmentRequired')
+                : backendMessage || t('staffQueue.errors.fetchFailed');
             setError(friendlyMessage);
             return [];
         }
@@ -121,7 +123,7 @@ export default function StaffQueue() {
             await axiosInstance.patch(`/appointments/${id}/${endpoint}`);
         } catch (err: unknown) {
             const message = axios.isAxiosError(err) ? err.response?.data?.message : '';
-            setError(message || 'Failed to update status.');
+            setError(message || t('staffQueue.errors.updateFailed'));
             setAppointments(previous);
         }
     };
@@ -146,7 +148,7 @@ export default function StaffQueue() {
             await fetchAppointments();
         } catch (err: unknown) {
             const message = axios.isAxiosError(err) ? err.response?.data?.message : '';
-            setError(message || 'Failed to requeue appointment.');
+            setError(message || t('staffQueue.errors.requeueFailed'));
         }
     };
     const serveNext = async () => {
@@ -182,20 +184,20 @@ export default function StaffQueue() {
             <div className="max-w-6xl mx-auto bg-white p-6 rounded-2xl shadow-sm mt-6 border border-gray-100">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
                     <div>
-                        <h2 className="text-2xl font-semibold text-blue-800">Staff Queue Management</h2>
+                        <h2 className="text-2xl font-semibold text-blue-800">{t('staffQueue.title')}</h2>
                         <div className="text-sm text-gray-500 mt-1">
-                            {assignedServiceNames.length > 0 ? `Services: ${assignedServiceNames.join(', ')}` : 'Services: —'}
-                            {staffProfile?.assignedDeskNumber ? ` • Counter ${staffProfile.assignedDeskNumber}` : ' • Counter —'}
+                            {assignedServiceNames.length > 0 ? `${t('staffQueue.services')}: ${assignedServiceNames.join(', ')}` : `${t('staffQueue.services')}: —`}
+                            {staffProfile?.assignedDeskNumber ? ` • ${t('staffQueue.counter')} ${staffProfile.assignedDeskNumber}` : ` • ${t('staffQueue.counter')} —`}
                             {staffProfile?.staffRoleTitle ? ` • ${staffProfile.staffRoleTitle}` : ''}
                         </div>
                     </div>
                 </div>
                 <div className="flex flex-wrap gap-2 justify-center md:justify-start mb-6">
                     {([
-                        { key: 'OVERVIEW', label: 'Overview' },
-                        { key: 'QUEUE', label: 'Queue' },
-                        { key: 'DISPLAY', label: 'Display' },
-                        { key: 'SETTINGS', label: 'Settings' }
+                        { key: 'OVERVIEW', label: t('staffQueue.tabs.overview') },
+                        { key: 'QUEUE', label: t('staffQueue.tabs.queue') },
+                        { key: 'DISPLAY', label: t('staffQueue.tabs.display') },
+                        { key: 'SETTINGS', label: t('staffQueue.tabs.settings') }
                     ] as const).map(item => (
                         <button
                             key={item.key}
@@ -220,27 +222,27 @@ export default function StaffQueue() {
                     <div className="space-y-6">
                         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
                             <div className="p-4 rounded-xl border border-gray-100 bg-gray-50 text-center">
-                                <div className="text-xs uppercase tracking-wider text-gray-400 font-bold">Total</div>
+                                <div className="text-xs uppercase tracking-wider text-gray-400 font-bold">{t('staffQueue.stats.total')}</div>
                                 <div className="mt-2 text-2xl font-extrabold text-gray-900">{stats.total}</div>
                             </div>
                             <div className="p-4 rounded-xl border border-gray-100 bg-blue-50 text-center">
-                                <div className="text-xs uppercase tracking-wider text-blue-600 font-bold">Waiting</div>
+                                <div className="text-xs uppercase tracking-wider text-blue-600 font-bold">{t('staffQueue.stats.waiting')}</div>
                                 <div className="mt-2 text-2xl font-extrabold text-blue-800">{stats.waiting}</div>
                             </div>
                             <div className="p-4 rounded-xl border border-gray-100 bg-yellow-50 text-center">
-                                <div className="text-xs uppercase tracking-wider text-yellow-700 font-bold">Serving</div>
+                                <div className="text-xs uppercase tracking-wider text-yellow-700 font-bold">{t('staffQueue.stats.serving')}</div>
                                 <div className="mt-2 text-2xl font-extrabold text-yellow-800">{stats.serving}</div>
                             </div>
                             <div className="p-4 rounded-xl border border-gray-100 bg-emerald-50 text-center">
-                                <div className="text-xs uppercase tracking-wider text-emerald-600 font-bold">Completed</div>
+                                <div className="text-xs uppercase tracking-wider text-emerald-600 font-bold">{t('staffQueue.stats.completed')}</div>
                                 <div className="mt-2 text-2xl font-extrabold text-emerald-800">{stats.completed}</div>
                             </div>
                             <div className="p-4 rounded-xl border border-gray-100 bg-red-50 text-center">
-                                <div className="text-xs uppercase tracking-wider text-red-600 font-bold">Missed</div>
+                                <div className="text-xs uppercase tracking-wider text-red-600 font-bold">{t('staffQueue.stats.missed')}</div>
                                 <div className="mt-2 text-2xl font-extrabold text-red-700">{stats.missed}</div>
                             </div>
                             <div className="p-4 rounded-xl border border-gray-100 bg-gray-100 text-center">
-                                <div className="text-xs uppercase tracking-wider text-gray-500 font-bold">Cancelled</div>
+                                <div className="text-xs uppercase tracking-wider text-gray-500 font-bold">{t('staffQueue.stats.cancelled')}</div>
                                 <div className="mt-2 text-2xl font-extrabold text-gray-700">{stats.cancelled}</div>
                             </div>
                         </div>
@@ -255,10 +257,10 @@ export default function StaffQueue() {
                                         : 'bg-blue-600 text-white hover:bg-blue-700'
                                 }`}
                             >
-                                Serve Next
+                                {t('staffQueue.serveNext')}
                             </button>
                             <div className="text-sm text-gray-600">
-                                {serving ? `Now serving #${serving.queueNumber}` : 'No one is being served.'}
+                                {serving ? t('staffQueue.nowServing', { number: serving.queueNumber }) : t('staffQueue.noOneServed')}
                             </div>
                         </div>
                     </div>
@@ -267,39 +269,39 @@ export default function StaffQueue() {
                 {activeSection === 'DISPLAY' && (
                     <div className="grid gap-4 md:grid-cols-3">
                         <div className="md:col-span-2 border border-gray-100 rounded-2xl p-4 bg-gray-50">
-                            <div className="text-xs uppercase tracking-wider text-gray-500 font-bold">Queue Display</div>
+                            <div className="text-xs uppercase tracking-wider text-gray-500 font-bold">{t('staffQueue.queueDisplay')}</div>
                             {combinedSlug ? (
                                 <div className="mt-3 space-y-2 text-sm text-gray-700">
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <span className="font-semibold">Public URL:</span>
+                                        <span className="font-semibold">{t('staffQueue.publicUrl')}</span>
                                         <span className="text-gray-600">{queueDisplayUrl}</span>
                                         <button
                                             type="button"
                                             onClick={() => copyToClipboard(queueDisplayUrl)}
                                             className="text-xs font-semibold rounded-full border border-blue-100 px-2.5 py-1 text-blue-700 hover:border-blue-200"
                                         >
-                                            Copy
+                                            {t('staffQueue.copy')}
                                         </button>
                                     </div>
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <span className="font-semibold">Kiosk URL:</span>
+                                        <span className="font-semibold">{t('staffQueue.kioskUrl')}</span>
                                         <span className="text-gray-600">{queueKioskUrl}</span>
                                         <button
                                             type="button"
                                             onClick={() => copyToClipboard(queueKioskUrl)}
                                             className="text-xs font-semibold rounded-full border border-blue-100 px-2.5 py-1 text-blue-700 hover:border-blue-200"
                                         >
-                                            Copy
+                                            {t('staffQueue.copy')}
                                         </button>
                                     </div>
                                     {assignedServiceNames.length > 0 && (
-                                        <div className="text-xs text-gray-500">Includes: {assignedServiceNames.join(', ')}</div>
+                                        <div className="text-xs text-gray-500">{t('staffQueue.includes', { services: assignedServiceNames.join(', ') })}</div>
                                     )}
-                                    <div className="text-xs text-gray-500">Use kiosk on TV/tablet for auto refresh.</div>
+                                    <div className="text-xs text-gray-500">{t('staffQueue.kioskNote')}</div>
                                 </div>
                             ) : (
                                 <div className="mt-3 text-sm text-gray-500">
-                                    Public display code not set yet. Ask the provider to open the service and copy the public URL.
+                                    {t('staffQueue.noPublicUrl')}
                                 </div>
                             )}
                         </div>
@@ -308,9 +310,9 @@ export default function StaffQueue() {
 
                 {activeSection === 'SETTINGS' && (
                     <div className="border border-gray-100 rounded-2xl p-4 bg-white max-w-md">
-                        <div className="text-xs uppercase tracking-wider text-gray-500 font-bold">Auto-next</div>
+                        <div className="text-xs uppercase tracking-wider text-gray-500 font-bold">{t('staffQueue.autoNext')}</div>
                         <div className="mt-3 text-sm text-gray-600">
-                            Automatically serve the next customer after completion.
+                            {t('staffQueue.autoNextDesc')}
                         </div>
                         <label className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-gray-700">
                             <input
@@ -318,7 +320,7 @@ export default function StaffQueue() {
                                 checked={autoNext}
                                 onChange={e => setAutoNext(e.target.checked)}
                             />
-                            Enabled
+                            {t('staffQueue.enabled')}
                         </label>
                     </div>
                 )}
@@ -327,7 +329,7 @@ export default function StaffQueue() {
                     <>
                         <div className="grid lg:grid-cols-3 gap-4 mb-6">
                             <div className="lg:col-span-1 border border-gray-100 rounded-2xl p-4 bg-gray-50">
-                                <div className="text-xs uppercase tracking-wider text-gray-500 font-bold">Now Serving</div>
+                                <div className="text-xs uppercase tracking-wider text-gray-500 font-bold">{t('staffQueue.nowServingSection')}</div>
                                 {serving ? (
                                     <div className="mt-3">
                                         <div className="text-2xl font-bold text-gray-900">#{serving.queueNumber}</div>
@@ -340,12 +342,12 @@ export default function StaffQueue() {
                                         <div className="text-sm text-gray-500 mt-2">{serving.serviceId?.name}</div>
                                     </div>
                                 ) : (
-                                    <div className="mt-3 text-sm text-gray-500">No one is being served.</div>
+                                    <div className="mt-3 text-sm text-gray-500">{t('staffQueue.noOneServed')}</div>
                                 )}
                             </div>
                             <div className="lg:col-span-2 border border-gray-100 rounded-2xl p-4">
                                 <div className="flex flex-wrap items-center justify-between gap-3">
-                                    <div className="text-xs uppercase tracking-wider text-gray-500 font-bold">Waiting Queue</div>
+                                    <div className="text-xs uppercase tracking-wider text-gray-500 font-bold">{t('staffQueue.waitingQueue')}</div>
                                     <button
                                         type="button"
                                         onClick={serveNext}
@@ -356,11 +358,11 @@ export default function StaffQueue() {
                                                 : 'bg-blue-600 text-white hover:bg-blue-700'
                                         }`}
                                     >
-                                        Serve Next
+                                        {t('staffQueue.serveNext')}
                                     </button>
                                 </div>
                                 {waitingList.length === 0 ? (
-                                    <div className="mt-3 text-sm text-gray-500">No one is waiting.</div>
+                                    <div className="mt-3 text-sm text-gray-500">{t('staffQueue.noOneWaiting')}</div>
                                 ) : (
                                     <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                                         {waitingList.map(a => (
@@ -375,7 +377,7 @@ export default function StaffQueue() {
                         </div>
                         <div className="space-y-4 md:hidden">
                             {appointments.length === 0 ? (
-                                <div className="text-center py-6 text-gray-500">No appointments for today.</div>
+                                <div className="text-center py-6 text-gray-500">{t('staffQueue.noAppointments')}</div>
                             ) : appointments.map(a => (
                                 <div key={a._id} className="border border-gray-100 rounded-2xl p-4 shadow-sm bg-white">
                                     <div className="flex items-start justify-between gap-3">
@@ -409,34 +411,34 @@ export default function StaffQueue() {
                                         {a.status === 'WAITING' && (
                                             <>
                                                 <button onClick={()=>serve(a._id)} className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">
-                                                    Serve
+                                                    {t('staffQueue.buttons.serve')}
                                                 </button>
                                                 <button onClick={()=>miss(a._id)} className="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">
-                                                    Miss
+                                                    {t('staffQueue.buttons.miss')}
                                                 </button>
                                                 <button onClick={()=>release(a._id)} className="col-span-2 bg-gray-700 hover:bg-gray-800 text-white px-4 py-2 rounded-lg text-sm font-bold transition">
-                                                    Release
+                                                    {t('staffQueue.buttons.release')}
                                                 </button>
                                             </>
                                         )}
                                         {a.status === 'SERVING' && (
                                             <>
                                                 <button onClick={()=>complete(a._id)} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">
-                                                    Complete
+                                                    {t('staffQueue.buttons.complete')}
                                                 </button>
                                                 <button onClick={()=>requeue(a._id)} className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">
-                                                    Requeue
+                                                    {t('staffQueue.buttons.requeue')}
                                                 </button>
                                                 <button onClick={()=>miss(a._id)} className="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">
-                                                    Miss
+                                                    {t('staffQueue.buttons.miss')}
                                                 </button>
                                                 <button onClick={()=>release(a._id)} className="bg-gray-700 hover:bg-gray-800 text-white px-4 py-2 rounded-lg text-sm font-bold transition">
-                                                    Release
+                                                    {t('staffQueue.buttons.release')}
                                                 </button>
                                             </>
                                         )}
                                         {a.status === 'COMPLETED' && (
-                                            <span className="text-gray-400 text-xs italic">Finished</span>
+                                            <span className="text-gray-400 text-xs italic">{t('staffQueue.buttons.finished')}</span>
                                         )}
                                     </div>
                                 </div>
@@ -446,18 +448,18 @@ export default function StaffQueue() {
                             <table className="table-auto w-full border-collapse border border-gray-300 text-base">
                                 <thead className="bg-gray-100">
                                 <tr>
-                                    <th className="border px-3 py-2 text-left">Customer</th>
-                                    <th className="border px-3 py-2 text-left">Service</th>
-                                    <th className="border px-3 py-2 text-center">Time</th>
-                                    <th className="border px-3 py-2 text-center">Queue #</th>
-                                    <th className="border px-3 py-2 text-center">Status</th>
-                                    <th className="border px-3 py-2 text-center">Actions</th>
+                                    <th className="border px-3 py-2 text-left">{t('staffQueue.customer')}</th>
+                                    <th className="border px-3 py-2 text-left">{t('staffQueue.service')}</th>
+                                    <th className="border px-3 py-2 text-center">{t('staffQueue.time')}</th>
+                                    <th className="border px-3 py-2 text-center">{t('staffQueue.queueNumber')}</th>
+                                    <th className="border px-3 py-2 text-center">{t('staffQueue.status')}</th>
+                                    <th className="border px-3 py-2 text-center">{t('staffQueue.actions')}</th>
                                 </tr>
                                 </thead>
                                 <tbody>
                                 {appointments.length === 0 ? (
                                     <tr>
-                                        <td colSpan={6} className="text-center py-4 text-gray-500">No appointments for today.</td>
+                                        <td colSpan={6} className="text-center py-4 text-gray-500">{t('staffQueue.noAppointments')}</td>
                                     </tr>
                                 ) : appointments.map(a => (
                                     <tr key={a._id} className="hover:bg-gray-50">
@@ -492,34 +494,34 @@ export default function StaffQueue() {
                                                 {a.status === 'WAITING' && (
                                                     <>
                                                         <button onClick={()=>serve(a._id)} className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm transition">
-                                                            Serve
+                                                            {t('staffQueue.buttons.serve')}
                                                         </button>
                                                         <button onClick={()=>miss(a._id)} className="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1 rounded text-sm transition">
-                                                            Miss
+                                                            {t('staffQueue.buttons.miss')}
                                                         </button>
                                                         <button onClick={()=>release(a._id)} className="bg-gray-700 hover:bg-gray-800 text-white px-3 py-1 rounded text-sm transition">
-                                                            Release
+                                                            {t('staffQueue.buttons.release')}
                                                         </button>
                                                     </>
                                                 )}
                                                 {a.status === 'SERVING' && (
                                                     <>
                                                         <button onClick={()=>complete(a._id)} className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm transition">
-                                                            Complete
+                                                            {t('staffQueue.buttons.complete')}
                                                         </button>
                                                         <button onClick={()=>requeue(a._id)} className="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1 rounded text-sm transition">
-                                                            Requeue
+                                                            {t('staffQueue.buttons.requeue')}
                                                         </button>
                                                         <button onClick={()=>miss(a._id)} className="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1 rounded text-sm transition">
-                                                            Miss
+                                                            {t('staffQueue.buttons.miss')}
                                                         </button>
                                                         <button onClick={()=>release(a._id)} className="bg-gray-700 hover:bg-gray-800 text-white px-3 py-1 rounded text-sm transition">
-                                                            Release
+                                                            {t('staffQueue.buttons.release')}
                                                         </button>
                                                     </>
                                                 )}
                                                 {a.status === 'COMPLETED' && (
-                                                    <span className="text-gray-400 text-sm italic">Finished</span>
+                                                    <span className="text-gray-400 text-sm italic">{t('staffQueue.buttons.finished')}</span>
                                                 )}
                                             </div>
                                         </td>

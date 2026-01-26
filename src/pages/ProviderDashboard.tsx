@@ -72,6 +72,27 @@ interface ProviderProfile {
     payoutMobilePhone?: string;
 }
 
+interface Appointment {
+    _id: string;
+    serviceId: {
+        _id: string;
+        name: string;
+    };
+    appointmentDate: string;
+    userId: {
+        firstName: string;
+        fatherName: string;
+        grandfatherName: string;
+        phone: string;
+    };
+    queueNumber: number;
+    status: 'WAITING' | 'SERVING' | 'COMPLETED' | 'MISSED' | 'CANCELLED';
+    providerName: string;
+    subCity: string;
+    woreda: string;
+    assignedDeskNumber?: number;
+}
+
 export default function ProviderDashboard() {
     const { t } = useTranslation();
     const [now, setNow] = useState(0);
@@ -154,6 +175,13 @@ export default function ProviderDashboard() {
         startTime: '08:00',
         endTime: '17:00'
     });
+    const [activeTab, setActiveTab] = useState<'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'SUBSCRIPTIONS' | 'PROFILE'>('OVERVIEW');
+    const [appointments, setAppointments] = useState<Appointment[]>([]);
+    const [appointmentFilter, setAppointmentFilter] = useState({
+        date: new Date().toISOString().split('T')[0],
+        serviceId: '',
+        status: ''
+    });
     const subcityOptions = [
         'Addis Ketema',
         'Akaky Kaliti',
@@ -213,6 +241,22 @@ export default function ProviderDashboard() {
             })
             .catch(err => console.error(err));
     }, [t]);
+
+    useEffect(() => {
+        const params = new URLSearchParams();
+        if (appointmentFilter.date) params.append('date', appointmentFilter.date);
+        if (appointmentFilter.serviceId) params.append('serviceId', appointmentFilter.serviceId);
+        if (appointmentFilter.status) params.append('status', appointmentFilter.status);
+
+        axiosInstance.get(`/appointments?${params.toString()}`)
+            .then(res => {
+                const data = Array.isArray(res.data)
+                    ? res.data
+                    : (Array.isArray(res.data?.items) ? res.data.items : []);
+                setAppointments(data);
+            })
+            .catch(err => console.error(err));
+    }, [appointmentFilter]);
 
     useEffect(() => {
         const timerId = window.setTimeout(() => {
@@ -708,25 +752,39 @@ export default function ProviderDashboard() {
 
     return (
         <Layout>
-            <div className="max-w-4xl mx-auto mt-6 space-y-6">
-                <h2 className="text-2xl font-bold text-center">{t('providerDashboard.title')}</h2>
+            <div className="max-w-6xl mx-auto mt-6 space-y-6">
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <h2 className="text-2xl font-bold">{t('providerDashboard.title')}</h2>
+                    <Link to="/provider/audit/staff" className="inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-semibold text-sm">
+                        <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        Audit Logs
+                    </Link>
+                </div>
 
-                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-5">
-                    <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <div className="flex-1 text-center sm:text-left">
-                            <h3 className="text-lg font-bold text-blue-900 mb-1">Staff Activity Audit</h3>
-                            <p className="text-sm text-blue-700">Monitor all staff and service management activities</p>
-                        </div>
-                        <Link
-                            to="/provider/audit/staff"
-                            className="inline-flex items-center px-5 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-semibold text-sm shadow-md hover:shadow-lg"
+                <div className="flex flex-wrap gap-2 border-b border-gray-200 pb-2">
+                    {[
+                        { key: 'OVERVIEW', label: 'Overview', icon: '📊' },
+                        { key: 'SERVICES', label: 'Services', icon: '🏢' },
+                        { key: 'APPOINTMENTS', label: 'Appointments', icon: '📅' },
+                        { key: 'STAFF', label: 'Staff', icon: '👥' },
+                        { key: 'SUBSCRIPTIONS', label: 'Subscriptions', icon: '💳' },
+                        { key: 'PROFILE', label: 'Profile', icon: '⚙️' }
+                    ].map(tab => (
+                        <button
+                            key={tab.key}
+                            onClick={() => setActiveTab(tab.key as any)}
+                            className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${
+                                activeTab === tab.key
+                                    ? 'bg-blue-600 text-white shadow-md'
+                                    : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200'
+                            }`}
                         >
-                            <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                            </svg>
-                            View Audit Logs
-                        </a>
-                    </div>
+                            <span className="mr-1.5">{tab.icon}</span>
+                            {tab.label}
+                        </button>
+                    ))}
                 </div>
 
                 {error && (
@@ -734,6 +792,111 @@ export default function ProviderDashboard() {
                         {error}
                     </div>
                 )}
+
+                {/* OVERVIEW TAB */}
+                {activeTab === 'OVERVIEW' && (
+                    <div className="space-y-6">
+                        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-500 uppercase">Services</p>
+                                        <p className="text-3xl font-bold text-gray-900 mt-1">{services.length}</p>
+                                    </div>
+                                    <div className="bg-blue-100 rounded-full p-3">
+                                        <span className="text-2xl">🏢</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-500 uppercase">Appointments</p>
+                                        <p className="text-3xl font-bold text-gray-900 mt-1">{appointments.length}</p>
+                                    </div>
+                                    <div className="bg-green-100 rounded-full p-3">
+                                        <span className="text-2xl">📅</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-500 uppercase">Staff</p>
+                                        <p className="text-3xl font-bold text-gray-900 mt-1">{staff.length}</p>
+                                    </div>
+                                    <div className="bg-purple-100 rounded-full p-3">
+                                        <span className="text-2xl">👥</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-500 uppercase">Pending Invoices</p>
+                                        <p className="text-3xl font-bold text-gray-900 mt-1">
+                                            {subscriptions.filter(s => s.status === 'PENDING' || s.status === 'DECLINED').length}
+                                        </p>
+                                    </div>
+                                    <div className="bg-amber-100 rounded-full p-3">
+                                        <span className="text-2xl">💳</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {subscriptionNotice && (
+                            <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
+                                <div className="flex items-start gap-3">
+                                    <span className="text-2xl">⚠️</span>
+                                    <div className="flex-1">
+                                        <h4 className="font-semibold text-amber-900 mb-1">Subscription Notice</h4>
+                                        <p className="text-sm text-amber-700">{subscriptionNotice}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="bg-white border border-gray-100 rounded-xl p-6 shadow-sm">
+                            <h3 className="text-lg font-semibold mb-4">Quick Actions</h3>
+                            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                <button
+                                    onClick={() => setActiveTab('SERVICES')}
+                                    className="flex items-center gap-3 p-4 border-2 border-blue-200 rounded-lg hover:bg-blue-50 transition text-left"
+                                >
+                                    <span className="text-2xl">➕</span>
+                                    <div>
+                                        <div className="font-semibold text-gray-900">Add Service</div>
+                                        <div className="text-xs text-gray-500">Create new service</div>
+                                    </div>
+                                </button>
+                                <button
+                                    onClick={() => setActiveTab('STAFF')}
+                                    className="flex items-center gap-3 p-4 border-2 border-purple-200 rounded-lg hover:bg-purple-50 transition text-left"
+                                >
+                                    <span className="text-2xl">👤</span>
+                                    <div>
+                                        <div className="font-semibold text-gray-900">Add Staff</div>
+                                        <div className="text-xs text-gray-500">Register staff member</div>
+                                    </div>
+                                </button>
+                                <button
+                                    onClick={() => setActiveTab('APPOINTMENTS')}
+                                    className="flex items-center gap-3 p-4 border-2 border-green-200 rounded-lg hover:bg-green-50 transition text-left"
+                                >
+                                    <span className="text-2xl">📋</span>
+                                    <div>
+                                        <div className="font-semibold text-gray-900">View Appointments</div>
+                                        <div className="text-xs text-gray-500">Check bookings</div>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* PROFILE TAB */}
+                {activeTab === 'PROFILE' && (
                 <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm space-y-4">
                     <h3 className="text-lg font-semibold">{t('providerDashboard.profileTitle')}</h3>
                     {profileError && (
@@ -840,6 +1003,11 @@ export default function ProviderDashboard() {
                         <div className="text-xs text-amber-600 font-semibold">{t('providerDashboard.profileRequired')}</div>
                     ) : null}
                 </div>
+                )}
+
+                {/* SERVICES TAB */}
+                {activeTab === 'SERVICES' && (
+                    <div className="space-y-6">
                 <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm space-y-4">
                     <h3 className="text-lg font-semibold">{t('providerDashboard.addServiceTitle')}</h3>
                     {serviceError && (
@@ -1062,7 +1230,141 @@ export default function ProviderDashboard() {
                         </div>
                     )}
                 </div>
+                    </div>
+                )}
 
+                {/* APPOINTMENTS TAB */}
+                {activeTab === 'APPOINTMENTS' && (
+                <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+                    <h3 className="text-lg font-semibold mb-4">Appointments</h3>
+
+                    <div className="grid sm:grid-cols-4 gap-4 mb-6">
+                        <div className="p-4 rounded-xl border border-gray-100 bg-gray-50 text-center">
+                            <div className="text-xs uppercase tracking-wider text-gray-400 font-bold">Total</div>
+                            <div className="mt-2 text-2xl font-extrabold text-gray-900">{appointments.length}</div>
+                        </div>
+                        <div className="p-4 rounded-xl border border-gray-100 bg-blue-50 text-center">
+                            <div className="text-xs uppercase tracking-wider text-blue-600 font-bold">Waiting</div>
+                            <div className="mt-2 text-2xl font-extrabold text-blue-800">
+                                {appointments.filter(a => a.status === 'WAITING').length}
+                            </div>
+                        </div>
+                        <div className="p-4 rounded-xl border border-gray-100 bg-yellow-50 text-center">
+                            <div className="text-xs uppercase tracking-wider text-yellow-700 font-bold">Serving</div>
+                            <div className="mt-2 text-2xl font-extrabold text-yellow-800">
+                                {appointments.filter(a => a.status === 'SERVING').length}
+                            </div>
+                        </div>
+                        <div className="p-4 rounded-xl border border-gray-100 bg-emerald-50 text-center">
+                            <div className="text-xs uppercase tracking-wider text-emerald-600 font-bold">Completed</div>
+                            <div className="mt-2 text-2xl font-extrabold text-emerald-800">
+                                {appointments.filter(a => a.status === 'COMPLETED').length}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="grid sm:grid-cols-3 gap-3 mb-4">
+                        <div>
+                            <label className="block text-xs font-semibold text-gray-600 mb-1">Date</label>
+                            <input
+                                type="date"
+                                value={appointmentFilter.date}
+                                onChange={e => setAppointmentFilter({ ...appointmentFilter, date: e.target.value })}
+                                className="w-full border border-gray-200 bg-white p-2 rounded-lg text-sm"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-semibold text-gray-600 mb-1">Service</label>
+                            <select
+                                value={appointmentFilter.serviceId}
+                                onChange={e => setAppointmentFilter({ ...appointmentFilter, serviceId: e.target.value })}
+                                className="w-full border border-gray-200 bg-white p-2 rounded-lg text-sm"
+                            >
+                                <option value="">All Services</option>
+                                {services.map(s => (
+                                    <option key={s._id} value={s._id}>{s.name}</option>
+                                ))}
+                            </select>
+                        </div>
+                        <div>
+                            <label className="block text-xs font-semibold text-gray-600 mb-1">Status</label>
+                            <select
+                                value={appointmentFilter.status}
+                                onChange={e => setAppointmentFilter({ ...appointmentFilter, status: e.target.value })}
+                                className="w-full border border-gray-200 bg-white p-2 rounded-lg text-sm"
+                            >
+                                <option value="">All Statuses</option>
+                                <option value="WAITING">Waiting</option>
+                                <option value="SERVING">Serving</option>
+                                <option value="COMPLETED">Completed</option>
+                                <option value="MISSED">Missed</option>
+                                <option value="CANCELLED">Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    {appointments.length === 0 ? (
+                        <p className="text-sm text-gray-500 text-center py-8">No appointments found for the selected filters.</p>
+                    ) : (
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-sm">
+                                <thead className="bg-gray-50 border-y border-gray-200">
+                                    <tr>
+                                        <th className="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase">Queue #</th>
+                                        <th className="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase">Customer</th>
+                                        <th className="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase">Service</th>
+                                        <th className="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase">Date & Time</th>
+                                        <th className="px-4 py-3 text-center text-xs font-bold text-gray-600 uppercase">Desk</th>
+                                        <th className="px-4 py-3 text-center text-xs font-bold text-gray-600 uppercase">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100">
+                                    {appointments.map(appointment => (
+                                        <tr key={appointment._id} className="hover:bg-gray-50">
+                                            <td className="px-4 py-3 font-bold text-blue-600">#{appointment.queueNumber}</td>
+                                            <td className="px-4 py-3">
+                                                <div className="font-semibold text-gray-900">
+                                                    {appointment.userId?.firstName} {appointment.userId?.fatherName}
+                                                </div>
+                                                <div className="text-xs text-gray-500">{appointment.userId?.phone}</div>
+                                            </td>
+                                            <td className="px-4 py-3">
+                                                <div className="font-medium text-gray-900">{appointment.serviceId?.name}</div>
+                                                <div className="text-xs text-gray-500">{appointment.subCity}, {appointment.woreda}</div>
+                                            </td>
+                                            <td className="px-4 py-3 text-gray-700">
+                                                {new Date(appointment.appointmentDate).toLocaleString([], {
+                                                    month: 'short',
+                                                    day: 'numeric',
+                                                    hour: '2-digit',
+                                                    minute: '2-digit'
+                                                })}
+                                            </td>
+                                            <td className="px-4 py-3 text-center text-gray-600">
+                                                {appointment.assignedDeskNumber || '—'}
+                                            </td>
+                                            <td className="px-4 py-3 text-center">
+                                                <span className={`inline-block px-2.5 py-1 rounded-full text-xs font-semibold ${
+                                                    appointment.status === 'SERVING' ? 'bg-yellow-100 text-yellow-800' :
+                                                    appointment.status === 'COMPLETED' ? 'bg-green-100 text-green-800' :
+                                                    appointment.status === 'MISSED' ? 'bg-red-100 text-red-800' :
+                                                    appointment.status === 'CANCELLED' ? 'bg-gray-200 text-gray-700' :
+                                                    'bg-blue-100 text-blue-800'
+                                                }`}>
+                                                    {appointment.status}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                </div>
+                )}
+
+                {/* SUBSCRIPTIONS TAB */}
+                {activeTab === 'SUBSCRIPTIONS' && (
                 <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
                     <h3 className="text-lg font-semibold mb-4">{t('providerDashboard.subscriptionsTitle')}</h3>
                     {subscriptionNotice && (
@@ -1191,7 +1493,11 @@ export default function ProviderDashboard() {
                         </div>
                     )}
                 </div>
+                )}
 
+                {/* STAFF TAB */}
+                {activeTab === 'STAFF' && (
+                    <div className="space-y-6">
                 <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm space-y-4">
                     <h3 className="text-lg font-semibold">{t('providerDashboard.staffTitle')}</h3>
                     {staff.length === 0 ? (
@@ -1374,6 +1680,8 @@ export default function ProviderDashboard() {
                         </form>
                     </div>
                 </div>
+                    </div>
+                )}
             </div>
             <Modal
                 open={confirmState.open}

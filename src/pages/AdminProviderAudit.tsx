@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
 import AuditLog from '../components/AuditLog';
 import { useTranslation } from 'react-i18next';
@@ -6,14 +7,24 @@ import { useTranslation } from 'react-i18next';
 const AdminProviderAudit = () => {
     const { t } = useTranslation();
     const [showFilters, setShowFilters] = useState(true);
+    const navigate = useNavigate();
 
     return (
-        <Layout role="admin">
+        <Layout>
             <div className="max-w-7xl mx-auto">
+                <button
+                    onClick={() => navigate('/admin')}
+                    className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-semibold mb-4 transition"
+                >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    {t('providerAudit.backToDashboard')}
+                </button>
                 <div className="mb-6">
-                    <h1 className="text-3xl font-bold mb-2">Provider Activity Audit</h1>
+                    <h1 className="text-3xl font-bold mb-2">{t('providerAudit.title')}</h1>
                     <p className="text-gray-600">
-                        Monitor all provider activities and service management actions
+                        {t('providerAudit.subtitle')}
                     </p>
                 </div>
 
@@ -22,7 +33,7 @@ const AdminProviderAudit = () => {
                         onClick={() => setShowFilters(!showFilters)}
                         className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                     >
-                        {showFilters ? 'Hide' : 'Show'} Filters
+                        {showFilters ? t('providerAudit.hideFilters') : t('providerAudit.showFilters')}
                     </button>
                 </div>
 
@@ -36,52 +47,52 @@ const AdminProviderAudit = () => {
 
                 <div className="mt-8 grid md:grid-cols-2 gap-6">
                     <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
-                        <h3 className="font-semibold text-purple-900 mb-2">Key Provider Activities</h3>
+                        <h3 className="font-semibold text-purple-900 mb-2">{t('providerAudit.keyActivities')}</h3>
                         <ul className="text-sm text-purple-800 space-y-1">
-                            <li>• <strong>PROVIDER_REGISTER</strong> - New provider registrations</li>
-                            <li>• <strong>SERVICE_CREATE</strong> - New service additions</li>
-                            <li>• <strong>SERVICE_UPDATE</strong> - Service modifications</li>
-                            <li>• <strong>SERVICE_DELETE</strong> - Service removals</li>
-                            <li>• <strong>STAFF_CREATE</strong> - Staff member additions</li>
-                            <li>• <strong>STAFF_UPDATE</strong> - Staff information updates</li>
-                            <li>• <strong>STAFF_DELETE</strong> - Staff member removals</li>
-                            <li>• <strong>PAYOUT_REQUEST</strong> - Provider payout requests</li>
+                            <li>• {t('providerAudit.activities.register')}</li>
+                            <li>• {t('providerAudit.activities.serviceCreate')}</li>
+                            <li>• {t('providerAudit.activities.serviceUpdate')}</li>
+                            <li>• {t('providerAudit.activities.serviceDelete')}</li>
+                            <li>• {t('providerAudit.activities.staffCreate')}</li>
+                            <li>• {t('providerAudit.activities.staffUpdate')}</li>
+                            <li>• {t('providerAudit.activities.staffDelete')}</li>
+                            <li>• {t('providerAudit.activities.payoutRequest')}</li>
                         </ul>
                     </div>
 
                     <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                        <h3 className="font-semibold text-red-900 mb-2">Compliance Monitoring</h3>
+                        <h3 className="font-semibold text-red-900 mb-2">{t('providerAudit.compliance')}</h3>
                         <ul className="text-sm text-red-800 space-y-1">
-                            <li>• Track service deletions and modifications</li>
-                            <li>• Monitor staff management activities</li>
-                            <li>• Identify patterns of frequent changes</li>
-                            <li>• Review failed actions for potential issues</li>
-                            <li>• Ensure providers follow platform policies</li>
-                            <li>• Audit payout request patterns</li>
+                            <li>• {t('providerAudit.compliancePoints.deletions')}</li>
+                            <li>• {t('providerAudit.compliancePoints.staff')}</li>
+                            <li>• {t('providerAudit.compliancePoints.patterns')}</li>
+                            <li>• {t('providerAudit.compliancePoints.failed')}</li>
+                            <li>• {t('providerAudit.compliancePoints.policies')}</li>
+                            <li>• {t('providerAudit.compliancePoints.payouts')}</li>
                         </ul>
                     </div>
                 </div>
 
                 <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
-                    <h3 className="font-semibold text-blue-900 mb-2">About Provider Audit</h3>
+                    <h3 className="font-semibold text-blue-900 mb-2">{t('providerAudit.about')}</h3>
                     <ul className="text-sm text-blue-800 space-y-1">
-                        <li>• All provider actions are logged with complete details</li>
-                        <li>• Service management activities include before/after states</li>
-                        <li>• Staff management logs include phone numbers and service assignments</li>
-                        <li>• Use this data to ensure compliance with platform policies</li>
-                        <li>• Monitor for suspicious patterns or policy violations</li>
-                        <li>• Export data for compliance reporting and auditing purposes</li>
+                        <li>• {t('providerAudit.aboutPoints.logging')}</li>
+                        <li>• {t('providerAudit.aboutPoints.states')}</li>
+                        <li>• {t('providerAudit.aboutPoints.staffInfo')}</li>
+                        <li>• {t('providerAudit.aboutPoints.compliance')}</li>
+                        <li>• {t('providerAudit.aboutPoints.monitoring')}</li>
+                        <li>• {t('providerAudit.aboutPoints.export')}</li>
                     </ul>
                 </div>
 
                 <div className="mt-6 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-                    <h3 className="font-semibold text-yellow-900 mb-2">⚠️ Important Security Notes</h3>
+                    <h3 className="font-semibold text-yellow-900 mb-2">{t('providerAudit.security')}</h3>
                     <ul className="text-sm text-yellow-800 space-y-1">
-                        <li>• Watch for multiple failed login attempts from different IPs</li>
-                        <li>• Monitor rapid service creation/deletion patterns</li>
-                        <li>• Review service deletions to ensure proper customer notification</li>
-                        <li>• Track staff changes for potential unauthorized access</li>
-                        <li>• Investigate unusual activity patterns or timing</li>
+                        <li>• {t('providerAudit.securityPoints.loginAttempts')}</li>
+                        <li>• {t('providerAudit.securityPoints.rapidChanges')}</li>
+                        <li>• {t('providerAudit.securityPoints.deletions')}</li>
+                        <li>• {t('providerAudit.securityPoints.staffChanges')}</li>
+                        <li>• {t('providerAudit.securityPoints.patterns')}</li>
                     </ul>
                 </div>
             </div>

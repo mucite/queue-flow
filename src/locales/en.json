@@ -271,11 +271,287 @@
   },
   "staffQueue": {
     "title": "Staff Queue Management",
-    "nextPatient": "Next Patient",
-    "currentPatient": "Current Patient",
-    "callNext": "Call Next",
-    "complete": "Complete",
-    "noPatients": "No patients in queue"
+    "services": "Services",
+    "counter": "Counter",
+    "tabs": {
+      "overview": "Overview",
+      "queue": "Queue",
+      "display": "Display",
+      "settings": "Settings"
+    },
+    "stats": {
+      "total": "Total",
+      "waiting": "Waiting",
+      "serving": "Serving",
+      "completed": "Completed",
+      "missed": "Missed",
+      "cancelled": "Cancelled"
+    },
+    "serveNext": "Serve Next",
+    "nowServing": "Now serving #{{number}}",
+    "noOneServed": "No one is being served.",
+    "nowServingSection": "Now Serving",
+    "waitingQueue": "Waiting Queue",
+    "noOneWaiting": "No one is waiting.",
+    "queueDisplay": "Queue Display",
+    "publicUrl": "Public URL:",
+    "kioskUrl": "Kiosk URL:",
+    "copy": "Copy",
+    "includes": "Includes: {{services}}",
+    "kioskNote": "Use kiosk on TV/tablet for auto refresh.",
+    "noPublicUrl": "Public display code not set yet. Ask the provider to open the service and copy the public URL.",
+    "autoNext": "Auto-next",
+    "autoNextDesc": "Automatically serve the next customer after completion.",
+    "enabled": "Enabled",
+    "customer": "Customer",
+    "service": "Service",
+    "time": "Time",
+    "queueNumber": "Queue #",
+    "status": "Status",
+    "actions": "Actions",
+    "noAppointments": "No appointments for today.",
+    "buttons": {
+      "serve": "Serve",
+      "miss": "Miss",
+      "release": "Release",
+      "complete": "Complete",
+      "requeue": "Requeue",
+      "finished": "Finished"
+    },
+    "errors": {
+      "providerAssignmentRequired": "Please ask your provider to assign you to a service.",
+      "fetchFailed": "Failed to fetch appointments.",
+      "updateFailed": "Failed to update status.",
+      "requeueFailed": "Failed to requeue appointment."
+    }
+  },
+  "queueDisplay": {
+    "exitTvMode": "Exit TV Mode",
+    "tvMode": "TV Mode",
+    "exitFullscreen": "Exit Fullscreen",
+    "fullscreen": "Fullscreen",
+    "nowCalling": "Now Calling",
+    "queue": "Queue",
+    "counter": "Counter",
+    "nextHour": "Next 1 Hour",
+    "new": "NEW",
+    "welcome": "Welcome",
+    "pleaseWait": "Please wait until you are called",
+    "news": "News",
+    "loadError": "Failed to load queue."
+  },
+  "moneyMonitoring": {
+    "title": "Money Monitoring",
+    "periods": {
+      "7days": "Last 7 days",
+      "30days": "Last 30 days",
+      "90days": "Last 90 days"
+    },
+    "totalInSystem": "Total Money in System",
+    "total": "Total",
+    "availableBalance": "Available Balance",
+    "heldAmount": "Held Amount",
+    "customers": "Customers",
+    "providers": "Providers",
+    "bookingFees": "Booking Fees",
+    "transactions": "transactions",
+    "platformShare": "Platform Share",
+    "pending": "Pending",
+    "withdrawn": "Withdrawn",
+    "items": "items",
+    "providerPayouts": "Provider Payouts",
+    "pendingPayouts": "Pending Payouts",
+    "appointments": "appointments",
+    "paid": "Paid ({{period}})",
+    "payouts": "payouts",
+    "transactionBreakdown": "Transaction Breakdown ({{period}})",
+    "topUps": "Top-ups",
+    "holds": "Holds",
+    "releases": "Releases",
+    "charges": "Charges",
+    "fees": "Fees",
+    "refunds": "Refunds",
+    "refundBreakdown": "Refund Breakdown",
+    "refundsCount": "{{count}} refunds",
+    "highValueTransactions": "Recent High-Value Transactions",
+    "user": "User",
+    "type": "Type",
+    "amount": "Amount",
+    "date": "Date",
+    "lastUpdated": "Last updated: {{timestamp}}",
+    "loadError": "Failed to load money data"
+  },
+  "auditLog": {
+    "filterByAction": "Filter by Action",
+    "filterByRole": "Filter by Role",
+    "filterByStatus": "Filter by Status",
+    "allActions": "All Actions",
+    "allRoles": "All Roles",
+    "allStatus": "All Status",
+    "actions": {
+      "login": "Login",
+      "logout": "Logout",
+      "register": "Register",
+      "serviceCreate": "Service Create",
+      "serviceUpdate": "Service Update",
+      "serviceDelete": "Service Delete",
+      "appointmentCreate": "Appointment Create",
+      "appointmentCancel": "Appointment Cancel",
+      "appointmentComplete": "Appointment Complete",
+      "staffCreate": "Staff Create",
+      "staffUpdate": "Staff Update",
+      "staffDelete": "Staff Delete"
+    },
+    "roles": {
+      "customer": "Customer",
+      "staff": "Staff",
+      "provider": "Provider",
+      "admin": "Admin"
+    },
+    "statuses": {
+      "success": "Success",
+      "failed": "Failed"
+    },
+    "noLogs": "No audit logs found",
+    "loading": "Loading...",
+    "headers": {
+      "dateTime": "Date & Time",
+      "user": "User",
+      "action": "Action",
+      "resource": "Resource",
+      "status": "Status",
+      "ip": "IP Address",
+      "details": "Details"
+    },
+    "system": "System",
+    "view": "View",
+    "hide": "Hide",
+    "detailsLabel": "Details:",
+    "error": "Error:",
+    "pagination": {
+      "showing": "Showing {{from}} to {{to}} of {{total}} logs",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {{page}} of {{total}}"
+    }
+  },
+  "auditStats": {
+    "title": "Audit Statistics & Overview",
+    "subtitle": "Real-time insights into platform activities",
+    "backToDashboard": "Back to Dashboard",
+    "periods": {
+      "1hour": "Last Hour",
+      "24hours": "Last 24 Hours",
+      "7days": "Last 7 Days",
+      "30days": "Last 30 Days"
+    },
+    "totalEvents": "Total Events",
+    "in": "in {{timeframe}}",
+    "successRate": "Success Rate",
+    "successful": "{{count}} successful",
+    "failedEvents": "Failed Events",
+    "failureRate": "{{rate}}% failure rate",
+    "topActions": "Top Actions",
+    "activityByRole": "Activity by Role",
+    "recentActivity": "Recent Activity",
+    "noData": "No data available",
+    "noRecentEvents": "No recent events",
+    "loadError": "Failed to load statistics",
+    "loading": "Loading statistics...",
+    "headers": {
+      "time": "Time",
+      "user": "User",
+      "action": "Action",
+      "status": "Status"
+    }
+  },
+  "customerAudit": {
+    "title": "Customer Activity Audit",
+    "subtitle": "Monitor all customer activities across the platform",
+    "backToDashboard": "Back to Dashboard",
+    "hideFilters": "Hide Filters",
+    "showFilters": "Show Filters",
+    "keyActivities": "Key Customer Activities",
+    "activities": {
+      "register": "REGISTER - New customer registrations",
+      "login": "LOGIN/LOGOUT - Authentication activities",
+      "appointmentCreate": "APPOINTMENT_CREATE - Appointment bookings",
+      "appointmentCancel": "APPOINTMENT_CANCEL - Appointment cancellations",
+      "walletTopup": "WALLET_TOPUP - Wallet recharge requests"
+    },
+    "monitoringTips": "Monitoring Tips",
+    "tips": {
+      "patterns": "Look for unusual patterns in login times or locations",
+      "cancellations": "Monitor frequent appointment cancellations",
+      "failedActions": "Track failed actions for potential issues",
+      "ipAddresses": "Use IP addresses to identify suspicious activities",
+      "details": "Check details for specific transaction information"
+    },
+    "about": "About Customer Audit",
+    "aboutPoints": {
+      "logging": "All customer activities are logged with complete context",
+      "timestamp": "Each entry includes timestamp, IP address, and user agent",
+      "errors": "Failed actions are logged with error messages for troubleshooting",
+      "filters": "Use filters to narrow down to specific activities or time periods",
+      "view": "Click \"View\" in the Details column to see complete information"
+    }
+  },
+  "providerAudit": {
+    "title": "Provider Activity Audit",
+    "subtitle": "Monitor all provider activities and service management actions",
+    "backToDashboard": "Back to Dashboard",
+    "hideFilters": "Hide Filters",
+    "showFilters": "Show Filters",
+    "keyActivities": "Key Provider Activities",
+    "activities": {
+      "register": "PROVIDER_REGISTER - New provider registrations",
+      "serviceCreate": "SERVICE_CREATE - New service additions",
+      "serviceUpdate": "SERVICE_UPDATE - Service modifications",
+      "serviceDelete": "SERVICE_DELETE - Service removals",
+      "staffCreate": "STAFF_CREATE - Staff member additions",
+      "staffUpdate": "STAFF_UPDATE - Staff information updates",
+      "staffDelete": "STAFF_DELETE - Staff member removals",
+      "payoutRequest": "PAYOUT_REQUEST - Provider payout requests"
+    },
+    "compliance": "Compliance Monitoring",
+    "compliancePoints": {
+      "deletions": "Track service deletions and modifications",
+      "staff": "Monitor staff management activities",
+      "patterns": "Identify patterns of frequent changes",
+      "failed": "Review failed actions for potential issues",
+      "policies": "Ensure providers follow platform policies",
+      "payouts": "Audit payout request patterns"
+    },
+    "about": "About Provider Audit",
+    "aboutPoints": {
+      "logging": "All provider actions are logged with complete details",
+      "states": "Service management activities include before/after states",
+      "staffInfo": "Staff management logs include phone numbers and service assignments",
+      "compliance": "Use this data to ensure compliance with platform policies",
+      "monitoring": "Monitor for suspicious patterns or policy violations",
+      "export": "Export data for compliance reporting and auditing purposes"
+    },
+    "security": "⚠️ Important Security Notes",
+    "securityPoints": {
+      "loginAttempts": "Watch for multiple failed login attempts from different IPs",
+      "rapidChanges": "Monitor rapid service creation/deletion patterns",
+      "deletions": "Review service deletions to ensure proper customer notification",
+      "staffChanges": "Track staff changes for potential unauthorized access",
+      "patterns": "Investigate unusual activity patterns or timing"
+    }
+  },
+  "staffAudit": {
+    "title": "Staff Activity Audit",
+    "subtitle": "Monitor all activities performed by your staff members",
+    "backToDashboard": "Back to Dashboard",
+    "about": "About Staff Audit",
+    "aboutPoints": {
+      "tracking": "Track when staff members are created, updated, or removed",
+      "modifications": "Monitor service modifications by your account",
+      "details": "View detailed information about each action including IP address and timestamp",
+      "filters": "Use filters to find specific activities quickly",
+      "accountability": "All actions are logged for accountability and security"
+    }
   },
   "adminDashboard": {
     "title": "Admin Dashboard",
@@ -419,7 +695,7 @@
   "navbar": {
     "home": "Home",
     "bookAppointment": "Book Appointment",
-    "queueStatus": "Queue Status",
+    "queueStatus": "My Bookings",
     "wallet": "Wallet",
     "providerDashboard": "Provider",
     "staffQueue": "Staff Queue",

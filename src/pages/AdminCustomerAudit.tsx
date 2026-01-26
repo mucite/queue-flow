@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
 import AuditLog from '../components/AuditLog';
 import { useTranslation } from 'react-i18next';
@@ -6,14 +7,24 @@ import { useTranslation } from 'react-i18next';
 const AdminCustomerAudit = () => {
     const { t } = useTranslation();
     const [showFilters, setShowFilters] = useState(true);
+    const navigate = useNavigate();
 
     return (
-        <Layout role="admin">
+        <Layout>
             <div className="max-w-7xl mx-auto">
+                <button
+                    onClick={() => navigate('/admin')}
+                    className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-semibold mb-4 transition"
+                >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    {t('customerAudit.backToDashboard')}
+                </button>
                 <div className="mb-6">
-                    <h1 className="text-3xl font-bold mb-2">Customer Activity Audit</h1>
+                    <h1 className="text-3xl font-bold mb-2">{t('customerAudit.title')}</h1>
                     <p className="text-gray-600">
-                        Monitor all customer activities across the platform
+                        {t('customerAudit.subtitle')}
                     </p>
                 </div>
 
@@ -22,7 +33,7 @@ const AdminCustomerAudit = () => {
                         onClick={() => setShowFilters(!showFilters)}
                         className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                     >
-                        {showFilters ? 'Hide' : 'Show'} Filters
+                        {showFilters ? t('customerAudit.hideFilters') : t('customerAudit.showFilters')}
                     </button>
                 </div>
 
@@ -36,36 +47,36 @@ const AdminCustomerAudit = () => {
 
                 <div className="mt-8 grid md:grid-cols-2 gap-6">
                     <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                        <h3 className="font-semibold text-green-900 mb-2">Key Customer Activities</h3>
+                        <h3 className="font-semibold text-green-900 mb-2">{t('customerAudit.keyActivities')}</h3>
                         <ul className="text-sm text-green-800 space-y-1">
-                            <li>• <strong>REGISTER</strong> - New customer registrations</li>
-                            <li>• <strong>LOGIN/LOGOUT</strong> - Authentication activities</li>
-                            <li>• <strong>APPOINTMENT_CREATE</strong> - Appointment bookings</li>
-                            <li>• <strong>APPOINTMENT_CANCEL</strong> - Appointment cancellations</li>
-                            <li>• <strong>WALLET_TOPUP</strong> - Wallet recharge requests</li>
+                            <li>• {t('customerAudit.activities.register')}</li>
+                            <li>• {t('customerAudit.activities.login')}</li>
+                            <li>• {t('customerAudit.activities.appointmentCreate')}</li>
+                            <li>• {t('customerAudit.activities.appointmentCancel')}</li>
+                            <li>• {t('customerAudit.activities.walletTopup')}</li>
                         </ul>
                     </div>
 
                     <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-                        <h3 className="font-semibold text-amber-900 mb-2">Monitoring Tips</h3>
+                        <h3 className="font-semibold text-amber-900 mb-2">{t('customerAudit.monitoringTips')}</h3>
                         <ul className="text-sm text-amber-800 space-y-1">
-                            <li>• Look for unusual patterns in login times or locations</li>
-                            <li>• Monitor frequent appointment cancellations</li>
-                            <li>• Track failed actions for potential issues</li>
-                            <li>• Use IP addresses to identify suspicious activities</li>
-                            <li>• Check details for specific transaction information</li>
+                            <li>• {t('customerAudit.tips.patterns')}</li>
+                            <li>• {t('customerAudit.tips.cancellations')}</li>
+                            <li>• {t('customerAudit.tips.failedActions')}</li>
+                            <li>• {t('customerAudit.tips.ipAddresses')}</li>
+                            <li>• {t('customerAudit.tips.details')}</li>
                         </ul>
                     </div>
                 </div>
 
                 <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
-                    <h3 className="font-semibold text-blue-900 mb-2">About Customer Audit</h3>
+                    <h3 className="font-semibold text-blue-900 mb-2">{t('customerAudit.about')}</h3>
                     <ul className="text-sm text-blue-800 space-y-1">
-                        <li>• All customer activities are logged with complete context</li>
-                        <li>• Each entry includes timestamp, IP address, and user agent</li>
-                        <li>• Failed actions are logged with error messages for troubleshooting</li>
-                        <li>• Use filters to narrow down to specific activities or time periods</li>
-                        <li>• Click "View" in the Details column to see complete information</li>
+                        <li>• {t('customerAudit.aboutPoints.logging')}</li>
+                        <li>• {t('customerAudit.aboutPoints.timestamp')}</li>
+                        <li>• {t('customerAudit.aboutPoints.errors')}</li>
+                        <li>• {t('customerAudit.aboutPoints.filters')}</li>
+                        <li>• {t('customerAudit.aboutPoints.view')}</li>
                     </ul>
                 </div>
             </div>

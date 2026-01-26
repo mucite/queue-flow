@@ -66,8 +66,11 @@ export default function Login() {
             const status = err.response?.status;
             let message = err.response?.data?.message || t('login.invalidCredentials');
 
-            if (status === 429 || message.toLowerCase().includes('too many')) {
-                message = 'Too many login attempts. Please wait 1 minute and try again.';
+            // For rate limiting, use the accurate message from backend
+            // Backend now provides exact wait time (e.g., "Please wait 2 minutes")
+            if (status === 429) {
+                // Use the backend message which includes accurate wait time
+                message = err.response?.data?.message || 'Too many login attempts. Please try again later.';
             }
 
             setError(message);

@@ -6,6 +6,7 @@ import Layout from '../components/Layout';
 import { useTranslation } from 'react-i18next';
 import { openInvoicePrintWindow } from '../utils/printInvoice';
 import Modal from '../components/Modal';
+import AdminMoneyMonitoring from './AdminMoneyMonitoring';
 
 interface StatsTotals { total: number; completed: number; pending: number; cancelled: number; missed: number; }
 interface TopUpRequest {
@@ -166,7 +167,7 @@ export default function AdminDashboard() {
     const [filterServiceId, setFilterServiceId] = useState('');
     const [perProvider, setPerProvider] = useState<ProviderStats[]>([]);
     const [statsView, setStatsView] = useState<'ALL' | 'TOTAL' | 'COMPLETED' | 'PENDING' | 'CANCELLED' | 'MISSED'>('ALL');
-    const [activeSection, setActiveSection] = useState<'OVERVIEW' | 'REQUESTS' | 'PROVIDERS' | 'PAYOUTS' | 'SUBSCRIPTIONS' | 'PLATFORM' | 'USERS' | 'SECURITY'>('OVERVIEW');
+    const [activeSection, setActiveSection] = useState<'OVERVIEW' | 'REQUESTS' | 'PROVIDERS' | 'PAYOUTS' | 'SUBSCRIPTIONS' | 'PLATFORM' | 'MONEY' | 'USERS' | 'SECURITY' | 'AUDIT'>('OVERVIEW');
     const [users, setUsers] = useState<AdminUser[]>([]);
     const [userQuery, setUserQuery] = useState('');
     const [userRoleFilter, setUserRoleFilter] = useState('');
@@ -188,7 +189,7 @@ export default function AdminDashboard() {
         .then(res => {
             const data = Array.isArray(res.data)
                 ? res.data
-                : (Array.isArray(res.data?.requests) ? res.data.requests : []);
+                : (Array.isArray(res.data?.items) ? res.data.items : []);
             setTopUps(data);
         })
         .catch(err => console.error(err)), []);
@@ -197,7 +198,7 @@ export default function AdminDashboard() {
         .then(res => {
             const data = Array.isArray(res.data)
                 ? res.data
-                : (Array.isArray(res.data?.requests) ? res.data.requests : []);
+                : (Array.isArray(res.data?.items) ? res.data.items : []);
             setBookingFees(data);
         })
         .catch(err => console.error(err)), []);
@@ -206,7 +207,7 @@ export default function AdminDashboard() {
         .then(res => {
             const data = Array.isArray(res.data)
                 ? res.data
-                : (Array.isArray(res.data?.requests) ? res.data.requests : []);
+                : (Array.isArray(res.data?.items) ? res.data.items : []);
             setPenalties(data);
         })
         .catch(err => console.error(err)), []);
@@ -272,11 +273,11 @@ export default function AdminDashboard() {
             const res = await axiosInstance.get('/users/providers/requests');
             const data = Array.isArray(res.data)
                 ? res.data
-                : (Array.isArray(res.data?.services) ? res.data.services : []);
+                : (Array.isArray(res.data?.items) ? res.data.items : []);
             setPendingServices(data);
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error(err);
-            const message = err.response?.data?.message || t('adminDashboard.loadProviderRequestsError');
+            const message = axios.isAxiosError(err) ? err.response?.data?.message : t('adminDashboard.loadProviderRequestsError');
             setPendingServicesError(message);
         }
     }, [t]);
@@ -290,7 +291,7 @@ export default function AdminDashboard() {
             .then(res => {
                 const data = Array.isArray(res.data)
                     ? res.data
-                    : (Array.isArray(res.data?.services) ? res.data.services : []);
+                    : (Array.isArray(res.data?.items) ? res.data.items : []);
                 setServices(data);
             })
             .catch(err => console.error(err));
@@ -376,7 +377,7 @@ export default function AdminDashboard() {
         return () => {
             events.close();
         };
-    }, [loadTopUps, loadBookingFees, loadPenalties, loadSecurityEvents]);
+    }, [loadTopUps, loadBookingFees, loadPenalties, loadSecurityEvents, loadPendingServices]);
 
     useEffect(() => {
         loadStats(filterSubcity, filterWoreda, filterServiceId);
@@ -388,9 +389,9 @@ export default function AdminDashboard() {
             setPendingServices(current => current.filter(s => s._id !== serviceId));
             setServices(current => [res.data, ...current]);
             await loadPendingServices();
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error(err);
-            const message = err.response?.data?.message || t('adminDashboard.approveServiceError');
+            const message = axios.isAxiosError(err) ? err.response?.data?.message : t('adminDashboard.approveServiceError');
             setPendingServicesError(message);
         }
     };
@@ -580,63 +581,104 @@ export default function AdminDashboard() {
 
     return (
         <Layout>
-            <div className="max-w-5xl mx-auto mt-6 space-y-10">
-                <h2 className="text-2xl mb-4 font-semibold text-center">{t('adminDashboard.title')}</h2>
+            <div className="max-w-7xl mx-auto mt-6 space-y-6">
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <h2 className="text-2xl font-bold">{t('adminDashboard.title')}</h2>
+                </div>
+
                 {error && (
-                    <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
-                        <span className="block sm:inline text-sm">{error}</span>
+                    <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm font-medium">
+                        {error}
                     </div>
                 )}
-                <div className="flex flex-wrap gap-2 justify-center">
+
+                <div className="flex flex-wrap gap-2 border-b border-gray-200 pb-2">
                     {([
-                        { key: 'OVERVIEW', label: t('adminDashboard.menu.overview') },
-                        { key: 'REQUESTS', label: t('adminDashboard.menu.requests') },
-                        { key: 'PROVIDERS', label: t('adminDashboard.menu.providers') },
-                        { key: 'PAYOUTS', label: t('adminDashboard.menu.payouts') },
-                        { key: 'SUBSCRIPTIONS', label: t('adminDashboard.menu.subscriptions') },
-                        { key: 'PLATFORM', label: t('adminDashboard.menu.platform') },
-                        { key: 'USERS', label: t('adminDashboard.menu.users') },
-                        { key: 'SECURITY', label: t('adminDashboard.menu.security') },
-                        { key: 'AUDIT', label: 'Audit' }
+                        { key: 'OVERVIEW', label: t('adminDashboard.menu.overview'), icon: '📊' },
+                        { key: 'REQUESTS', label: t('adminDashboard.menu.requests'), icon: '📝' },
+                        { key: 'PROVIDERS', label: t('adminDashboard.menu.providers'), icon: '🏢' },
+                        { key: 'PAYOUTS', label: t('adminDashboard.menu.payouts'), icon: '💰' },
+                        { key: 'SUBSCRIPTIONS', label: t('adminDashboard.menu.subscriptions'), icon: '💳' },
+                        { key: 'PLATFORM', label: t('adminDashboard.menu.platform'), icon: '📈' },
+                        { key: 'MONEY', label: 'Money Monitor', icon: '💵' },
+                        { key: 'USERS', label: t('adminDashboard.menu.users'), icon: '👥' },
+                        { key: 'SECURITY', label: t('adminDashboard.menu.security'), icon: '🔒' },
+                        { key: 'AUDIT', label: 'Audit', icon: '📋' }
                     ] as const).map(item => (
                         <button
                             key={item.key}
                             type="button"
                             onClick={() => setActiveSection(item.key)}
-                            className={`px-4 py-2 rounded-full text-sm font-semibold border transition ${
+                            className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${
                                 activeSection === item.key
-                                    ? 'bg-blue-600 text-white border-blue-600'
-                                    : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
+                                    ? 'bg-blue-600 text-white shadow-md'
+                                    : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200'
                             }`}
                         >
+                            <span className="mr-1.5">{item.icon}</span>
                             {item.label}
                         </button>
                     ))}
                 </div>
                 {activeSection === 'OVERVIEW' && (
-                    <>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                    <div className="p-4 bg-gray-200 rounded-2xl text-center">
-                        <h3 className="text-lg">{t('adminDashboard.totalAppointments')}</h3>
-                        <p className="text-2xl">{stats.total}</p>
-                    </div>
-                    <div className="p-4 bg-green-200 rounded-2xl text-center">
-                        <h3 className="text-lg">{t('adminDashboard.completed')}</h3>
-                        <p className="text-2xl">{stats.completed}</p>
-                    </div>
-                    <div className="p-4 bg-yellow-200 rounded-2xl text-center">
-                        <h3 className="text-lg">{t('adminDashboard.pending')}</h3>
-                        <p className="text-2xl">{stats.pending}</p>
-                    </div>
-                    <div className="p-4 bg-red-100 rounded-2xl text-center">
-                        <h3 className="text-lg">{t('adminDashboard.cancelled')}</h3>
-                        <p className="text-2xl">{stats.cancelled}</p>
-                    </div>
-                    <div className="p-4 bg-orange-100 rounded-2xl text-center">
-                        <h3 className="text-lg">{t('adminDashboard.noShow')}</h3>
-                        <p className="text-2xl">{stats.missed}</p>
-                    </div>
-                </div>
+                    <div className="space-y-6">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                            <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-500 uppercase">{t('adminDashboard.totalAppointments')}</p>
+                                        <p className="text-3xl font-bold text-gray-900 mt-1">{stats.total}</p>
+                                    </div>
+                                    <div className="bg-gray-100 rounded-full p-3">
+                                        <span className="text-2xl">📅</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-500 uppercase">{t('adminDashboard.completed')}</p>
+                                        <p className="text-3xl font-bold text-green-600 mt-1">{stats.completed}</p>
+                                    </div>
+                                    <div className="bg-green-100 rounded-full p-3">
+                                        <span className="text-2xl">✅</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-500 uppercase">{t('adminDashboard.pending')}</p>
+                                        <p className="text-3xl font-bold text-yellow-600 mt-1">{stats.pending}</p>
+                                    </div>
+                                    <div className="bg-yellow-100 rounded-full p-3">
+                                        <span className="text-2xl">⏳</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-500 uppercase">{t('adminDashboard.cancelled')}</p>
+                                        <p className="text-3xl font-bold text-red-600 mt-1">{stats.cancelled}</p>
+                                    </div>
+                                    <div className="bg-red-100 rounded-full p-3">
+                                        <span className="text-2xl">❌</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-500 uppercase">{t('adminDashboard.noShow')}</p>
+                                        <p className="text-3xl font-bold text-orange-600 mt-1">{stats.missed}</p>
+                                    </div>
+                                    <div className="bg-orange-100 rounded-full p-3">
+                                        <span className="text-2xl">👻</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
                 <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm space-y-4">
                     <h3 className="text-lg font-semibold">{t('adminDashboard.providerStats')}</h3>
@@ -767,11 +809,11 @@ export default function AdminDashboard() {
                         </div>
                     )}
                 </div>
-                    </>
+                    </div>
                 )}
 
                 {activeSection === 'REQUESTS' && (
-                    <>
+                    <div className="space-y-6">
                 <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
                     <h3 className="text-lg font-semibold mb-4">{t('adminDashboard.topUpRequests')}</h3>
                     <div className="mb-4">
@@ -916,10 +958,11 @@ export default function AdminDashboard() {
                         </div>
                     )}
                 </div>
-                    </>
+                    </div>
                 )}
 
                 {activeSection === 'PROVIDERS' && (
+                    <div className="space-y-6">
                 <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
                     <div className="flex items-center justify-between mb-4">
                         <h3 className="text-lg font-semibold">{t('adminDashboard.providerApprovals')}</h3>
@@ -955,9 +998,11 @@ export default function AdminDashboard() {
                         </div>
                     )}
                 </div>
+                    </div>
                 )}
 
                 {activeSection === 'PAYOUTS' && (
+                    <div className="space-y-6">
                 <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm space-y-4">
                     <h3 className="text-lg font-semibold">{t('adminDashboard.providerPayouts')}</h3>
                     <div className="flex flex-col sm:flex-row gap-3">
@@ -1029,48 +1074,50 @@ export default function AdminDashboard() {
                         </div>
                     )}
                 </div>
+                    </div>
                 )}
 
                 {activeSection === 'SUBSCRIPTIONS' && (
-                <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm space-y-4">
-                    <h3 className="text-lg font-semibold">{t('adminDashboard.providerSubscriptions')}</h3>
-                    <div className="grid sm:grid-cols-3 gap-3">
-                        <div className="relative">
-                            <select value={subscriptionServiceId} onChange={e => setSubscriptionServiceId(e.target.value)} className="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-2.5 pr-10 text-sm font-semibold text-gray-800 shadow-sm transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
-                                <option value="">{t('adminDashboard.selectService')}</option>
-                                {services.map(s => (
-                                    <option key={s._id} value={s._id}>{s.name} ({s.subCity || s.subcity} {s.woreda})</option>
-                                ))}
-                            </select>
-                            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-gray-400">
-                                <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11l3.71-3.77a.75.75 0 1 1 1.08 1.04l-4.24 4.3a.75.75 0 0 1-1.08 0l-4.24-4.3a.75.75 0 0 1 .02-1.06z" clipRule="evenodd" />
-                                </svg>
-                            </span>
-                        </div>
-                        <input type="month" value={subscriptionPeriod} onChange={e => setSubscriptionPeriod(e.target.value)} className="border border-gray-200 rounded-lg p-2" />
-                        <input type="number" value={subscriptionAmount} onChange={e => setSubscriptionAmount(e.target.value)} className="border border-gray-200 rounded-lg p-2" placeholder={t('adminDashboard.amount')} />
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                        <button onClick={createInvoice} className="px-4 py-2 bg-blue-600 text-white rounded-lg font-bold">{t('adminDashboard.createInvoice')}</button>
-                        <button
-                            onClick={generateMonthlyInvoices}
-                            disabled={!subscriptionPeriod || subscriptionPeriod !== new Date().toISOString().slice(0, 7)}
-                            className={`px-4 py-2 rounded-lg font-bold border ${
-                                subscriptionPeriod && subscriptionPeriod === new Date().toISOString().slice(0, 7)
-                                    ? 'bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-50'
-                                    : 'bg-gray-50 text-gray-400 border-gray-100 cursor-not-allowed'
-                            }`}
-                        >
-                            Generate Monthly Invoices
-                        </button>
-                    </div>
-                    {subscriptions.length === 0 ? (
-                        <p className="text-sm text-gray-500">{t('adminDashboard.noInvoices')}</p>
-                    ) : (
-                        <div className="space-y-3">
-                            {subscriptions.filter(inv => (inv.status === 'PENDING' || inv.status === 'DECLINED') && !inv.freeTrial).map(inv => (
-                                <div key={inv._id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border border-gray-100 rounded-xl p-3">
+                    <div className="space-y-6">
+                        <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm space-y-4">
+                            <h3 className="text-lg font-semibold">{t('adminDashboard.providerSubscriptions')}</h3>
+                            <div className="grid sm:grid-cols-3 gap-3">
+                                <div className="relative">
+                                    <select value={subscriptionServiceId} onChange={e => setSubscriptionServiceId(e.target.value)} className="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-2.5 pr-10 text-sm font-semibold text-gray-800 shadow-sm transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                                        <option value="">{t('adminDashboard.selectService')}</option>
+                                        {services.map(s => (
+                                            <option key={s._id} value={s._id}>{s.name} ({s.subCity || s.subcity} {s.woreda})</option>
+                                        ))}
+                                    </select>
+                                    <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-gray-400">
+                                        <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                            <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11l3.71-3.77a.75.75 0 1 1 1.08 1.04l-4.24 4.3a.75.75 0 0 1-1.08 0l-4.24-4.3a.75.75 0 0 1 .02-1.06z" clipRule="evenodd" />
+                                        </svg>
+                                    </span>
+                                </div>
+                                <input type="month" value={subscriptionPeriod} onChange={e => setSubscriptionPeriod(e.target.value)} className="border border-gray-200 rounded-lg p-2" />
+                                <input type="number" value={subscriptionAmount} onChange={e => setSubscriptionAmount(e.target.value)} className="border border-gray-200 rounded-lg p-2" placeholder={t('adminDashboard.amount')} />
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                                <button onClick={createInvoice} className="px-4 py-2 bg-blue-600 text-white rounded-lg font-bold">{t('adminDashboard.createInvoice')}</button>
+                                <button
+                                    onClick={generateMonthlyInvoices}
+                                    disabled={!subscriptionPeriod || subscriptionPeriod !== new Date().toISOString().slice(0, 7)}
+                                    className={`px-4 py-2 rounded-lg font-bold border ${
+                                        subscriptionPeriod && subscriptionPeriod === new Date().toISOString().slice(0, 7)
+                                            ? 'bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-50'
+                                            : 'bg-gray-50 text-gray-400 border-gray-100 cursor-not-allowed'
+                                    }`}
+                                >
+                                    Generate Monthly Invoices
+                                </button>
+                            </div>
+                            {subscriptions.length === 0 ? (
+                                <p className="text-sm text-gray-500">{t('adminDashboard.noInvoices')}</p>
+                            ) : (
+                                <div className="space-y-3">
+                                    {subscriptions.filter(inv => (inv.status === 'PENDING' || inv.status === 'DECLINED') && !inv.freeTrial).map(inv => (
+                                        <div key={inv._id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border border-gray-100 rounded-xl p-3">
                                     <div className="text-sm">
                                         <div className="font-semibold">{inv.serviceId?.name} • {inv.period}</div>
                                         <div className="text-gray-500">
@@ -1168,9 +1215,11 @@ export default function AdminDashboard() {
                         </div>
                     )}
                 </div>
-                )}
+            </div>
+        )}
 
-                {activeSection === 'PLATFORM' && (
+        {activeSection === 'PLATFORM' && (
+            <div className="space-y-6">
                 <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm space-y-4">
                     <h3 className="text-lg font-semibold">{t('adminDashboard.platformEarnings')}</h3>
                     <p className="text-sm text-gray-500">
@@ -1202,10 +1251,12 @@ export default function AdminDashboard() {
                         <p className="text-sm text-gray-500">{t('adminDashboard.noEarnings')}</p>
                     )}
                 </div>
-                )}
+            </div>
+        )}
 
-                {activeSection === 'USERS' && (
-                    <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm space-y-4">
+        {activeSection === 'USERS' && (
+            <div className="space-y-6">
+                <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm space-y-4">
                         <h3 className="text-lg font-semibold">User Management</h3>
                         <div className="grid gap-3 sm:grid-cols-3">
                             <input
@@ -1335,9 +1386,11 @@ export default function AdminDashboard() {
                             </div>
                         )}
                     </div>
-                )}
+                </div>
+            )}
 
-                {activeSection === 'SECURITY' && (
+            {activeSection === 'SECURITY' && (
+                <div className="space-y-6">
                     <div className="space-y-4">
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             {[
@@ -1540,12 +1593,19 @@ export default function AdminDashboard() {
                                     })}
                             </div>
                         )}
-                        </div>
                     </div>
-                )}
+                </div>
+            </div>
+        )}
 
-                {activeSection === 'AUDIT' && (
-                    <div className="space-y-6">
+        {activeSection === 'MONEY' && (
+            <div className="space-y-6">
+                <AdminMoneyMonitoring />
+            </div>
+        )}
+
+        {activeSection === 'AUDIT' && (
+            <div className="space-y-6">
                         <div className="bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-xl p-6">
                             <h3 className="text-2xl font-bold mb-2 text-blue-900">Audit & Activity Monitoring</h3>
                             <p className="text-gray-700">
@@ -1647,10 +1707,10 @@ export default function AdminDashboard() {
                                 </div>
                             </div>
                         </div>
-                    </div>
-                )}
-            </div>
-            <Modal
+                </div>
+            )}
+        </div>
+        <Modal
                 open={promptState.open}
                 title={promptState.title}
                 description="Add a decline reason to help the customer fix the issue."

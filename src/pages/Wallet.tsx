@@ -64,7 +64,10 @@ export default function Wallet() {
     const loadRequests = useCallback(async () => {
         try {
             const res = await axiosInstance.get('/wallet/topup-requests');
-            setRequests(res.data);
+            const data = Array.isArray(res.data)
+                ? res.data
+                : (Array.isArray(res.data?.items) ? res.data.items : []);
+            setRequests(data);
         } catch (err) {
             console.error(err);
         }
