@@ -10,6 +10,7 @@ export default function Login() {
     const [password, setPassword] = useState('');
     const [role, setRole] = useState('CUSTOMER');
     const [error, setError] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const navigate = useNavigate();
 
     const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -30,6 +31,8 @@ export default function Login() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
+        if (isSubmitting) return;
+
         const phoneRegex = /^(09|07)\d{8}$/;
         if (!phoneRegex.test(phone)) {
             setError(t('login.phoneError'));
@@ -40,6 +43,9 @@ export default function Login() {
             setError(t('login.passwordError'));
             return;
         }
+
+        setIsSubmitting(true);
+        setError('');
 
         try {
             const res = await axiosInstance.post('/auth/login', { phone, password, role });
@@ -57,8 +63,15 @@ export default function Login() {
             }
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
         } catch (err: any) {
-            const message = err.response?.data?.message || t('login.invalidCredentials');
+            const status = err.response?.status;
+            let message = err.response?.data?.message || t('login.invalidCredentials');
+
+            if (status === 429 || message.toLowerCase().includes('too many')) {
+                message = 'Too many login attempts. Please wait 1 minute and try again.';
+            }
+
             setError(message);
+            setIsSubmitting(false);
         }
     };
 
@@ -99,8 +112,16 @@ export default function Login() {
                             </span>
                         </div>
                     </div>
-                    <button type="submit" className="w-full bg-blue-600 text-white p-4 rounded-xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 transition-all active:scale-[0.98] mt-4">
-                        {t('login.signInButton')}
+                    <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className={`w-full p-4 rounded-xl font-bold shadow-lg transition-all mt-4 ${
+                            isSubmitting
+                                ? 'bg-gray-400 cursor-not-allowed'
+                                : 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-200 active:scale-[0.98]'
+                        }`}
+                    >
+                        {isSubmitting ? t('common.loading') || 'Loading...' : t('login.signInButton')}
                     </button>
                 </form>
                 <div className="mt-8 text-center pt-6 border-t border-gray-50">

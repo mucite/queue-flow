@@ -208,6 +208,8 @@ export default function AdminDashboard() {
         })
         .catch(err => console.error(err)), []);
     const loadUsers = useCallback(() => {
+        setUserActionError('');
+        setUserActionSuccess('');
         return axiosInstance.get('/users', {
             params: {
                 q: userQuery || undefined,
@@ -218,10 +220,16 @@ export default function AdminDashboard() {
             .then(res => {
                 const data = Array.isArray(res.data)
                     ? res.data
-                    : (Array.isArray(res.data?.users) ? res.data.users : []);
+                    : (Array.isArray(res.data?.items) ? res.data.items : []);
                 setUsers(data);
             })
-            .catch(err => console.error(err));
+            .catch(err => {
+                console.error('Users API error:', err);
+                const message = axios.isAxiosError(err) && err.response?.data?.message
+                    ? err.response.data.message
+                    : 'Failed to load users. Please check your connection and try again.';
+                setUserActionError(message);
+            });
     }, [userQuery, userRoleFilter, userStatusFilter]);
 
     const loadSecurityEvents = useCallback(() => axiosInstance.get('/users/security-events?limit=50')
@@ -304,7 +312,8 @@ export default function AdminDashboard() {
         if (activeSection === 'USERS') {
             loadUsers();
         }
-    }, [activeSection, loadUsers]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [activeSection]);
 
     useEffect(() => {
         if (activeSection === 'SECURITY') {
