@@ -32,6 +32,18 @@ instance.interceptors.response.use(response => {
 }, error => {
     pendingRequests = Math.max(0, pendingRequests - 1);
     notifyLoading();
+
+    // Handle 401 unauthorized - session expired
+    if (error.response?.status === 401 && typeof window !== 'undefined') {
+        const currentPath = window.location.pathname;
+        // Only clear auth if not already on login/register pages
+        if (currentPath !== '/login' && currentPath !== '/register' && !currentPath.startsWith('/provider/register')) {
+            localStorage.removeItem('role');
+            window.dispatchEvent(new Event('auth-change'));
+            window.location.href = '/login';
+        }
+    }
+
     return Promise.reject(error);
 });
 

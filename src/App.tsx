@@ -1,7 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { getDefaultRoute } from './utils/auth';
-import axios from './api/axios';
 
 // Lazy load route components for code splitting
 const Login = lazy(() => import('./pages/Login'));
@@ -30,30 +29,25 @@ const LoadingFallback = () => (
 );
 
 function App() {
-    const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const [isAuthenticated, setIsAuthenticated] = useState(() => {
+        return Boolean(localStorage.getItem('role'));
+    });
     const [role, setRole] = useState<string | null>(localStorage.getItem('role'));
 
     useEffect(() => {
-        const handleStorageChange = async () => {
-            try {
-                const res = await axios.get('/users/me');
-                const nextRole = res.data?.role ? String(res.data.role).toUpperCase() : null;
-                setIsAuthenticated(Boolean(nextRole));
-                setRole(nextRole);
-                if (nextRole) {
-                    localStorage.setItem('role', nextRole);
-                } else {
-                    localStorage.removeItem('role');
-                }
-            } catch {
+        const handleStorageChange = () => {
+            const storedRole = localStorage.getItem('role');
+
+            if (storedRole) {
+                setIsAuthenticated(true);
+                setRole(storedRole);
+            } else {
                 setIsAuthenticated(false);
                 setRole(null);
-                localStorage.removeItem('role');
             }
         };
 
         window.addEventListener('storage', handleStorageChange);
-        // Custom event for same-window updates
         window.addEventListener('auth-change', handleStorageChange);
         handleStorageChange();
 
