@@ -84,6 +84,7 @@ interface Appointment {
         fatherName: string;
         grandfatherName: string;
         phone: string;
+        fin?: string;
     };
     queueNumber: number;
     status: 'WAITING' | 'SERVING' | 'COMPLETED' | 'MISSED' | 'CANCELLED';
@@ -118,7 +119,6 @@ export default function ProviderDashboard() {
     });
     const [profileError, setProfileError] = useState('');
     const [profileSuccess, setProfileSuccess] = useState('');
-    const [subscriptionTx, setSubscriptionTx] = useState<Record<string, string>>({});
     const [staffForm, setStaffForm] = useState({
         firstName: '',
         fatherName: '',
@@ -182,6 +182,8 @@ export default function ProviderDashboard() {
         serviceId: '',
         status: ''
     });
+    const [offlineSearch, setOfflineSearch] = useState('');
+    const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
     const subcityOptions = [
         'Addis Ketema',
         'Akaky Kaliti',
@@ -248,14 +250,63 @@ export default function ProviderDashboard() {
         if (appointmentFilter.serviceId) params.append('serviceId', appointmentFilter.serviceId);
         if (appointmentFilter.status) params.append('status', appointmentFilter.status);
 
+        // Generate storage key based on filter
+        const storageKey = `provider_appointments_${appointmentFilter.date}_${appointmentFilter.serviceId}_${appointmentFilter.status}`;
+
+        // Clean up old localStorage entries (keep only last 3 days to prevent memory issues)
+        try {
+            const keysToRemove: string[] = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key?.startsWith('provider_appointments_')) {
+                    const dateMatch = key.match(/provider_appointments_(\d{4}-\d{2}-\d{2})/);
+                    if (dateMatch) {
+                        const keyDate = new Date(dateMatch[1]);
+                        const today = new Date(appointmentFilter.date);
+                        const daysDiff = Math.floor((today.getTime() - keyDate.getTime()) / (1000 * 60 * 60 * 24));
+                        if (daysDiff > 3) {
+                            keysToRemove.push(key);
+                        }
+                    }
+                }
+            }
+            keysToRemove.forEach(key => localStorage.removeItem(key));
+        } catch (err) {
+            console.error('Failed to clean localStorage', err);
+        }
+
+        // Load from localStorage immediately
+        const stored = localStorage.getItem(storageKey);
+        if (stored) {
+            try {
+                const { data, timestamp } = JSON.parse(stored);
+                setAppointments(data);
+                setLastUpdated(new Date(timestamp));
+            } catch (err) {
+                console.error('Failed to parse stored data', err);
+            }
+        }
+
+        // Fetch fresh data
         axiosInstance.get(`/appointments?${params.toString()}`)
             .then(res => {
                 const data = Array.isArray(res.data)
                     ? res.data
                     : (Array.isArray(res.data?.items) ? res.data.items : []);
                 setAppointments(data);
+
+                // Store in localStorage
+                const now = new Date();
+                localStorage.setItem(storageKey, JSON.stringify({ data, timestamp: now.toISOString() }));
+                setLastUpdated(now);
             })
-            .catch(err => console.error(err));
+            .catch(err => {
+                console.error(err);
+                // If fetch fails and we have stored data, show error but keep the stored data
+                if (stored) {
+                    console.log('Using offline data (network unavailable)');
+                }
+            });
     }, [appointmentFilter]);
 
     useEffect(() => {
@@ -294,6 +345,28 @@ export default function ProviderDashboard() {
         }
         return '';
     }, [subscriptions, now]);
+
+    const filteredAppointments = useMemo(() => {
+        if (!offlineSearch.trim()) return appointments;
+
+        const searchTerm = offlineSearch.toLowerCase().trim();
+        return appointments.filter(appointment => {
+            // Search by queue number
+            if (appointment.queueNumber.toString().includes(searchTerm)) return true;
+
+            // Search by customer name
+            const fullName = `${appointment.userId?.firstName || ''} ${appointment.userId?.fatherName || ''} ${appointment.userId?.grandfatherName || ''}`.toLowerCase();
+            if (fullName.includes(searchTerm)) return true;
+
+            // Search by phone
+            if (appointment.userId?.phone?.includes(searchTerm)) return true;
+
+            // Search by FIN
+            if (appointment.userId?.fin?.toLowerCase().includes(searchTerm)) return true;
+
+            return false;
+        });
+    }, [appointments, offlineSearch]);
 
     const handleStaffChange = (key: string, value: string | string[]) => {
         const normalized = ['firstName', 'fatherName', 'grandfatherName'].includes(key) && typeof value === 'string'
@@ -495,19 +568,19 @@ export default function ProviderDashboard() {
         }
     };
 
-    const handleSubscriptionTxChange = (id: string, value: string) => {
-        setSubscriptionTx(current => ({ ...current, [id]: value }));
-    };
-
-    const submitSubscriptionPayment = async (id: string) => {
-        const tx = subscriptionTx[id]?.trim();
-        if (!tx) return;
+    const handlePaySubscription = async (subscriptionId: string) => {
         try {
-            const res = await axiosInstance.post(`/subscriptions/invoices/${id}/submit-payment`, { txId: tx, method: 'TELEBIRR' });
-            setSubscriptions(current => current.map(sub => (sub._id === id ? res.data : sub)));
-            setSubscriptionTx(current => ({ ...current, [id]: '' }));
-        } catch (err) {
-            console.error(err);
+            const response = await axiosInstance.post('/subscriptions/pay', { subscriptionId });
+            const data = response.data;
+
+            // Save payment ID to localStorage
+            localStorage.setItem('pendingSubscriptionPaymentId', data.paymentId);
+
+            // Redirect to Chapa checkout
+            window.location.href = data.chapaCheckoutUrl;
+        } catch (err: any) {
+            console.error('Subscription payment error:', err);
+            alert(err.response?.data?.message || 'Failed to initialize payment');
         }
     };
 
@@ -1263,6 +1336,38 @@ export default function ProviderDashboard() {
                         </div>
                     </div>
 
+                    <div className="mb-4 bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm">
+                        <div className="flex items-start gap-2">
+                            <span className="text-base">ℹ️</span>
+                            <div className="text-blue-700">
+                                <strong>Offline Verification:</strong> Appointments loaded at {lastUpdated ? lastUpdated.toLocaleTimeString() : 'startup'} are saved locally.
+                                <ul className="mt-2 text-xs space-y-1 list-disc ml-4">
+                                    <li><strong>For customers in this list:</strong> Use search box below (works offline)</li>
+                                    <li><strong>For customers NOT in list:</strong> Ask them to show full booking confirmation on their phone. Manually verify all details (queue#, name, date, service, "PAID" status). When internet returns, confirm in system.</li>
+                                    <li><strong>Data age:</strong> {lastUpdated && `${Math.floor((Date.now() - lastUpdated.getTime()) / 60000)} minutes old`}</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="mb-4">
+                        <label className="block text-xs font-semibold text-gray-600 mb-1">
+                            🔍 Quick Search (works offline)
+                        </label>
+                        <input
+                            type="text"
+                            value={offlineSearch}
+                            onChange={e => setOfflineSearch(e.target.value)}
+                            placeholder="Search by queue number, name, phone, or FIN..."
+                            className="w-full border-2 border-blue-300 bg-white p-3 rounded-lg text-sm font-medium focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                        />
+                        {offlineSearch && (
+                            <div className="mt-1 text-xs text-gray-600">
+                                Found {filteredAppointments.length} of {appointments.length} appointments
+                            </div>
+                        )}
+                    </div>
+
                     <div className="grid sm:grid-cols-3 gap-3 mb-4">
                         <div>
                             <label className="block text-xs font-semibold text-gray-600 mb-1">Date</label>
@@ -1303,8 +1408,10 @@ export default function ProviderDashboard() {
                         </div>
                     </div>
 
-                    {appointments.length === 0 ? (
-                        <p className="text-sm text-gray-500 text-center py-8">No appointments found for the selected filters.</p>
+                    {filteredAppointments.length === 0 ? (
+                        <p className="text-sm text-gray-500 text-center py-8">
+                            {offlineSearch ? `No appointments match "${offlineSearch}"` : 'No appointments found for the selected filters.'}
+                        </p>
                     ) : (
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
@@ -1319,14 +1426,19 @@ export default function ProviderDashboard() {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-100">
-                                    {appointments.map(appointment => (
-                                        <tr key={appointment._id} className="hover:bg-gray-50">
-                                            <td className="px-4 py-3 font-bold text-blue-600">#{appointment.queueNumber}</td>
+                                    {filteredAppointments.map(appointment => (
+                                        <tr key={appointment._id} className={`hover:bg-gray-50 ${offlineSearch ? 'bg-yellow-50' : ''}`}>
+                                            <td className="px-4 py-3 font-bold text-blue-600 text-lg">#{appointment.queueNumber}</td>
                                             <td className="px-4 py-3">
                                                 <div className="font-semibold text-gray-900">
-                                                    {appointment.userId?.firstName} {appointment.userId?.fatherName}
+                                                    {appointment.userId?.firstName} {appointment.userId?.fatherName} {appointment.userId?.grandfatherName}
                                                 </div>
-                                                <div className="text-xs text-gray-500">{appointment.userId?.phone}</div>
+                                                <div className="text-xs text-gray-500">
+                                                    {appointment.userId?.phone}
+                                                    {appointment.userId?.fin && (
+                                                        <span className="ml-2 text-blue-600">• FIN: {appointment.userId.fin}</span>
+                                                    )}
+                                                </div>
                                             </td>
                                             <td className="px-4 py-3">
                                                 <div className="font-medium text-gray-900">{appointment.serviceId?.name}</div>
@@ -1390,7 +1502,7 @@ export default function ProviderDashboard() {
                                             <div className="text-xs text-red-600 mt-1">Declined: {sub.declineReason}</div>
                                         )}
                                         {sub.txId && (
-                                            <div className="text-xs text-gray-500 mt-1">Telebirr Tx: {sub.txId}</div>
+                                            <div className="text-xs text-gray-500 mt-1">Chapa Tx: {sub.txId}</div>
                                         )}
                                     </div>
                                     <div className="flex flex-wrap items-center gap-2">
@@ -1404,21 +1516,13 @@ export default function ProviderDashboard() {
                                             {sub.status}
                                         </div>
                                         {(sub.status === 'PENDING' || sub.status === 'DECLINED') && !sub.freeTrial && (
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <input
-                                                    value={subscriptionTx[sub._id] || ''}
-                                                    onChange={e => handleSubscriptionTxChange(sub._id, e.target.value)}
-                                                    placeholder="Telebirr Tx ID"
-                                                    className="border border-gray-200 rounded-lg p-2 text-xs"
-                                                />
-                                                <button
-                                                    type="button"
-                                                    onClick={() => submitSubscriptionPayment(sub._id)}
-                                                    className="px-3 py-1.5 text-xs font-bold rounded-lg bg-blue-600 text-white hover:bg-blue-700"
-                                                >
-                                                    Submit Payment
-                                                </button>
-                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => handlePaySubscription(sub._id)}
+                                                className="px-4 py-2 text-sm font-bold rounded-lg bg-blue-600 text-white hover:bg-blue-700 shadow-md transition"
+                                            >
+                                                Pay Now via Chapa
+                                            </button>
                                         )}
                                         <button
                                             type="button"
@@ -1460,7 +1564,7 @@ export default function ProviderDashboard() {
                                                         {sub.freeTrial ? t('providerDashboard.freeTrial') : `${t('providerDashboard.amount')}: ${sub.amount}`}
                                                     </div>
                                                     {sub.txId && (
-                                                        <div className="text-xs text-gray-500 mt-1">Telebirr Tx: {sub.txId}</div>
+                                                        <div className="text-xs text-gray-500 mt-1">Chapa Tx: {sub.txId}</div>
                                                     )}
                                                 </div>
                                                 <button

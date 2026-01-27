@@ -196,7 +196,6 @@
       "selectService": "Select Service",
       "dateTime": "Date & Time"
     },
-    "topUpWallet": "Top up wallet",
     "cancelBooking": "Cancel booking",
     "subcityLabel": "Subcity *",
     "subcityPlaceholder": "Select Subcity",
@@ -211,8 +210,13 @@
     "noServices": "No services available for this selection.",
     "appointmentDate": "Appointment Date",
     "availableTimesFor": "Available Times for {{date}}",
-    "policyNote": "Booking fee ({{bookingFee}} {{currency}}) is non-refundable. No-show or late cancel fee is {{noShowFee}} {{currency}} (held in wallet). Wallet credit only.",
+    "policyNote": "Booking fee ({{bookingFee}} {{currency}}) is charged upfront. No-show or late cancel fee is {{noShowFee}} {{currency}} added as debt. Payment via Chapa.",
+    "proceedToPayment": "Proceed to Payment",
     "confirmBooking": "Confirm Booking",
+    "debtWarning": {
+      "title": "Outstanding Debt",
+      "message": "You have {{debt}} {{currency}} outstanding debt. Your total payment will be {{total}} {{currency}} ({{debt}} debt + {{bookingFee}} booking fee)."
+    },
     "successTitle": "Success!",
     "summary": {
       "service": "Service:",
@@ -228,7 +232,6 @@
     "yourPosition": "Your Position",
     "estimatedWait": "Estimated Wait Time",
     "minutes": "minutes",
-    "status": "Status",
     "waiting": "Waiting",
     "inProgress": "In Progress",
     "completed": "Completed",
@@ -243,12 +246,80 @@
     "archiveTab": "Archive",
     "noActive": "No active appointments.",
     "noArchive": "No archived appointments.",
+    "noCompleted": "No completed appointments yet.",
     "bookNew": "Book a new appointment →",
     "queueLabel": "Queue",
     "counterLabel": "Counter",
     "loadError": "Failed to load your appointments.",
     "cancelSuccess": "Appointment cancelled.",
     "cancelError": "Failed to cancel appointment.",
+    "disputesTab": "My Disputes",
+    "reportIssue": "Report Issue",
+    "showToStaff": "Show to Staff",
+    "hide": "Hide",
+    "infoBox": {
+      "important": "Important:",
+      "instruction": "Click \"Show to Staff\" below to display your full booking confirmation.",
+      "offlineNote": "If provider/staff has no internet, they will manually verify ALL the details shown (queue number, name, date, service, and payment status). Keep this page loaded."
+    },
+    "verificationCard": {
+      "title": "✓ Verified Booking - Show to Staff",
+      "queueNumber": "Queue Number",
+      "bookingId": "Booking ID:",
+      "service": "Service:",
+      "provider": "Provider:",
+      "dateTime": "Date & Time:",
+      "location": "Location:",
+      "status": "Status:",
+      "bookingFee": "Booking Fee:",
+      "paid": "✓ PAID",
+      "forStaff": "For Staff:",
+      "staffNote": "If offline, manually verify all details match and admit customer. Confirm in system when online."
+    },
+    "disputes": {
+      "noDisputes": "No disputes submitted yet.",
+      "noDisputesHint": "If you had a problem with your appointment, use the \"Report Issue\" button.",
+      "pending": "⏳ Pending Review",
+      "approved": "✅ Refunded",
+      "rejected": "❌ Rejected",
+      "yourReport": "Your Report",
+      "adminResponse": "Admin Response",
+      "submitted": "Submitted",
+      "resolved": "Resolved"
+    },
+    "disputeModal": {
+      "title": "Report Service Issue",
+      "explanation": "You paid 15br for this booking. If you showed up but weren't served, tell us what happened. Admin will review your case and issue a full 15br refund if approved. You can then rebook when ready.",
+      "whatHappened": "What happened? (required)",
+      "placeholder": "Example: I arrived on time and showed my booking, but staff said they had no internet and couldn't verify me...",
+      "charactersRemaining": "{{count}}/500 characters",
+      "submitReport": "Submit Report"
+    },
+    "cancelModal": {
+      "title": "Cancel Appointment?",
+      "service": "Service:",
+      "queueNumber": "Queue Number:",
+      "dateTime": "Date & Time:",
+      "provider": "Provider:",
+      "policyTitle": "ℹ️ Cancellation Policy",
+      "lateCancelTitle": "⚠️ Late Cancellation Fee",
+      "appointmentIn": "Your appointment is in {{hours}} hour.",
+      "appointmentInPlural": "Your appointment is in {{hours}} hours.",
+      "earlyCancel": {
+        "willHappen": "Cancelling now will:",
+        "refund": "Refund your 15br booking fee",
+        "noPenalty": "No cancellation penalty",
+        "canRebook": "You can rebook anytime"
+      },
+      "lateCancel": {
+        "warning": "Cancelling now will result in:",
+        "fee": "25br late cancellation fee (added as debt)",
+        "noRefund": "Your 15br booking fee is not refunded",
+        "totalCost": "Total cost: 40br (15br + 25br debt)"
+      },
+      "keepAppointment": "Keep Appointment",
+      "confirmCancel": "Yes, Cancel"
+    },
     "headers": {
       "serviceLocation": "Service & Location",
       "time": "Time",
@@ -347,10 +418,9 @@
       "30days": "Last 30 days",
       "90days": "Last 90 days"
     },
-    "totalInSystem": "Total Money in System",
-    "total": "Total",
-    "availableBalance": "Available Balance",
-    "heldAmount": "Held Amount",
+    "outstandingDebt": "Outstanding Debt",
+    "totalDebt": "Total Debt",
+    "avgDebtPerCustomer": "Avg Debt per Customer",
     "customers": "Customers",
     "providers": "Providers",
     "bookingFees": "Booking Fees",
@@ -365,11 +435,10 @@
     "paid": "Paid ({{period}})",
     "payouts": "payouts",
     "transactionBreakdown": "Transaction Breakdown ({{period}})",
-    "topUps": "Top-ups",
-    "holds": "Holds",
-    "releases": "Releases",
-    "charges": "Charges",
-    "fees": "Fees",
+    "payments": "Customer Payments",
+    "debtAdded": "Debt Added",
+    "debtCleared": "Debt Cleared",
+    "debtForgiven": "Debt Forgiven",
     "refunds": "Refunds",
     "refundBreakdown": "Refund Breakdown",
     "refundsCount": "{{count}} refunds",
@@ -477,7 +546,7 @@
       "login": "LOGIN/LOGOUT - Authentication activities",
       "appointmentCreate": "APPOINTMENT_CREATE - Appointment bookings",
       "appointmentCancel": "APPOINTMENT_CANCEL - Appointment cancellations",
-      "walletTopup": "WALLET_TOPUP - Wallet recharge requests"
+      "paymentInitialize": "PAYMENT_INITIALIZE - Payment via Chapa gateway"
     },
     "monitoringTips": "Monitoring Tips",
     "tips": {
@@ -563,7 +632,8 @@
       "subscriptions": "Subscriptions",
       "platform": "Platform",
       "users": "Users",
-      "security": "Security"
+      "security": "Security",
+      "disputes": "Disputes"
     },
     "statistics": "Statistics",
     "totalAppointments": "Total Appointments",
@@ -575,9 +645,6 @@
     "completed": "Completed",
     "pending": "Pending",
     "loadError": "Failed to load dashboard statistics.",
-    "topUpRequests": "Top-up Requests",
-    "searchTxId": "Search by tx id",
-    "noTopUps": "No pending top-up requests.",
     "bookingFeeRequests": "Booking Fee Requests",
     "searchBookingFee": "Search by name or service",
     "noBookingFees": "No pending booking fee requests.",
@@ -636,61 +703,84 @@
     "penaltyType": {
       "NO_SHOW": "No-show",
       "LATE_CANCEL": "Late cancel"
+    },
+    "subscriptionAwaitingPayment": "Awaiting payment via Chapa",
+    "migrationNotice": {
+      "title": "Payment System Update",
+      "message": "Booking fees and penalties are now processed automatically via Chapa payment gateway. Manual approval is no longer required. Top-up requests below are for manual debt payments only."
+    },
+    "disputes": {
+      "title": "Customer Disputes",
+      "filterByStatus": "Filter by status",
+      "allStatuses": "All Statuses",
+      "pending": "Pending",
+      "approvedRefund": "Approved - Refund",
+      "rejected": "Rejected",
+      "noDisputes": "No disputes found.",
+      "customer": "Customer",
+      "appointment": "Appointment",
+      "queue": "Queue",
+      "service": "Service",
+      "provider": "Provider",
+      "complaint": "Complaint",
+      "status": "Status",
+      "submittedOn": "Submitted On",
+      "resolvedOn": "Resolved On",
+      "resolve": "Resolve",
+      "resolveModal": {
+        "title": "Resolve Dispute",
+        "customer": "Customer:",
+        "phone": "Phone:",
+        "appointment": "Appointment:",
+        "complaint": "Complaint:",
+        "resolutionNote": "Resolution Note (required)",
+        "notePlaceholder": "Explain your decision to the customer...",
+        "chooseResolution": "Choose Resolution:",
+        "option1": "Option 1: Full Refund (15br)",
+        "option1Details": "• Customer gets full 15br refund via Chapa\n• Any no-show debt (25br) is forgiven\n• Customer can rebook when ready",
+        "option2": "Option 2: Reject",
+        "option2Details": "• No refund\n• Debt remains (if applicable)\n• Use only if complaint is invalid",
+        "approveRefund": "Approve Refund",
+        "rejectDispute": "Reject Dispute",
+        "cancel": "Cancel"
+      }
     }
   },
   "wallet": {
     "title": "Wallet",
-    "subtitle": "Manage your balance for booking fees",
-    "balance": "Available Balance",
-    "hold": "On Hold",
-    "amountLabel": "Top Up Amount",
-    "amountPlaceholder": "Enter amount",
-    "txIdLabel": "Telebirr Transaction ID",
-    "txIdPlaceholder": "Enter transaction ID",
-    "topUpButton": "Top Up Wallet",
-    "topUpHistory": "Top-up history",
-    "transactionsTitle": "Wallet transactions",
-    "noActivity": "No wallet activity yet.",
+    "subtitle": "Track your payment history and debt",
+    "yourDebt": "Your Outstanding Debt",
+    "debtWarning": "You must clear this debt before making another booking. Payment will be collected at your next booking.",
+    "noDebt": "You have no outstanding debt",
+    "debtHistory": "Debt History",
+    "debt": "debt",
+    "transactionsTitle": "Payment History",
+    "noActivity": "No payment history yet.",
+    "completed": "Completed",
     "perPage": "Per page",
     "pageOf": "Page {{page}} of {{total}}",
     "prev": "Previous",
     "next": "Next",
     "transactionAt": "Transaction time",
-    "noTopUps": "No top-up requests yet.",
     "loadError": "Failed to load wallet details.",
-    "amountError": "Please enter a valid amount.",
-    "txIdError": "Transaction ID is required.",
-    "topUpRequestSuccess": "Top-up request submitted. Awaiting approval.",
-    "topUpError": "Failed to top up wallet.",
-    "policyNote": "Wallet credit is non-refundable and can only be used for bookings. Booking fees are non-refundable. No-show or late cancel fees apply.",
-    "telebirrLabel": "Send money to Telebirr",
-    "telebirrPlaceholder": "Your Telebirr number",
-    "txLabel": "Tx",
-    "status": {
-      "pending": "Pending",
-      "approved": "Approved",
-      "declined": "Declined"
-    },
+    "debtPolicyNote": "Debt is accumulated from no-shows and late cancellations. It will be automatically charged with your next booking payment.",
+    "backToBooking": "Return to Booking",
     "transactionTypes": {
-      "topUp": "Top up",
-      "hold": "Hold",
-      "release": "Release",
-      "charge": "Charge",
-      "bookingFee": "Booking fee",
-      "refund": "Refund"
+      "payment": "Payment",
+      "refund": "Refund",
+      "debt": "Debt Added",
+      "debtPayment": "Debt Cleared",
+      "debtForgiveness": "Debt Forgiven"
     },
     "transactionReasons": {
-      "bookingFeeHold": "Booking fee on hold",
-      "noShowHold": "No-show fee on hold",
-      "bookingFeeCharge": "Booking fee charged",
-      "penaltyCharge": "Penalty charged",
-      "bookingFeeRelease": "Booking fee released",
-      "penaltyRelease": "Penalty released",
-      "noShowRelease": "No-show hold released",
-      "lateCancelRelease": "Late cancel refund",
-      "topUp": "Wallet top up"
+      "bookingFee": "Booking fee",
+      "debtClearance": "Debt cleared",
+      "noShowPenalty": "No-show penalty",
+      "lateCancelFee": "Late cancellation fee",
+      "earlyCancelRefund": "Early cancellation refund",
+      "forgiven": "Debt forgiven"
     },
-    "backToBooking": "Back to booking"
+    "cancelBooking": "Cancel Booking"
   },
   "navbar": {
     "home": "Home",
@@ -702,5 +792,41 @@
     "adminDashboard": "Admin Dashboard",
     "profile": "Profile",
     "settings": "Settings"
+  },
+  "paymentSuccess": {
+    "verifying": "Verifying Payment...",
+    "pleaseWait": "Please wait while we confirm your payment",
+    "success": {
+      "title": "Payment Successful!",
+      "message": "Your appointment has been confirmed"
+    },
+    "failed": {
+      "title": "Payment Failed",
+      "message": "Your payment could not be completed"
+    },
+    "tryAgain": "Try Again",
+    "viewAppointment": "View My Appointments",
+    "bookAnother": "Book Another Appointment",
+    "totalPaid": "Total Paid",
+    "debtCleared": "Debt Cleared",
+    "bookingFee": "Booking Fee",
+    "goHome": "Go Home"
+  },
+  "subscriptionPayment": {
+    "verifying": "Verifying Payment...",
+    "pleaseWait": "Please wait while we confirm your subscription payment",
+    "success": {
+      "title": "Subscription Paid!",
+      "message": "Your subscription has been successfully renewed"
+    },
+    "failed": {
+      "title": "Payment Failed",
+      "message": "Your subscription payment could not be completed"
+    },
+    "period": "Period",
+    "amount": "Amount",
+    "status": "Status",
+    "paid": "Paid",
+    "backToDashboard": "Back to Dashboard"
   }
 }

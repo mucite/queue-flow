@@ -1,49 +1,21 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axiosInstance from '../api/axios';
 import axios from 'axios';
 import Layout from '../components/Layout';
 import { useTranslation } from 'react-i18next';
 import { openInvoicePrintWindow } from '../utils/printInvoice';
-import Modal from '../components/Modal';
 import AdminMoneyMonitoring from './AdminMoneyMonitoring';
 
 interface StatsTotals { total: number; completed: number; pending: number; cancelled: number; missed: number; }
-interface TopUpRequest {
-    _id: string;
-    userId: { firstName: string; fatherName: string; phone: string };
-    amount: number;
-    txId: string;
-    status: 'PENDING' | 'APPROVED' | 'DECLINED';
-    createdAt: string;
-}
-interface BookingFeeRequest {
-    _id: string;
-    userId: { firstName: string; fatherName: string; phone: string };
-    appointmentId?: {
-        appointmentDate?: string;
-        status?: string;
-        serviceId?: { name?: string; providerName?: string; subCity?: string; subcity?: string; woreda?: string };
-    };
-    amount: number;
-    status: 'PENDING' | 'APPROVED' | 'DECLINED';
-    createdAt: string;
-}
-interface PenaltyRequest {
-    _id: string;
-    userId: { firstName: string; fatherName: string; phone: string };
-    appointmentId?: {
-        appointmentDate?: string;
-        status?: string;
-        serviceId?: { name?: string; providerName?: string; subCity?: string; subcity?: string; woreda?: string };
-    };
-    type: 'NO_SHOW' | 'LATE_CANCEL';
-    amount: number;
-    platformShare: number;
-    providerShare: number;
-    status: 'PENDING' | 'APPROVED' | 'DECLINED';
-    createdAt: string;
-}
+
+// @deprecated - Top-up requests removed - all payments now go through Chapa
+// @deprecated - Booking fees now charged automatically via Chapa
+// interface BookingFeeRequest { ... }
+
+// @deprecated - Penalties now added as debt automatically
+// interface PenaltyRequest { ... }
+
 interface Service {
     _id: string;
     name: string;
@@ -125,6 +97,32 @@ interface AdminUser {
     createdAt?: string;
     deletedAt?: string;
 }
+interface Dispute {
+    _id: string;
+    appointmentId: {
+        _id: string;
+        queueNumber: number;
+        appointmentDate: string;
+        serviceId?: {
+            name: string;
+            providerName?: string;
+        };
+    };
+    userId: {
+        firstName: string;
+        fatherName: string;
+        grandfatherName: string;
+        phone: string;
+        email?: string;
+    };
+    type: 'NOT_SERVED' | 'TECHNICAL_ISSUE' | 'OTHER';
+    reason: string;
+    status: 'PENDING' | 'APPROVED_REFUND' | 'REJECTED';
+    resolution?: string;
+    resolvedBy?: string;
+    resolvedAt?: string;
+    createdAt: string;
+}
 interface SecurityEvent {
     _id: string;
     type: string;
@@ -141,12 +139,6 @@ export default function AdminDashboard() {
     const currencyLabel = import.meta.env.VITE_CURRENCY_LABEL || 'Br';
     const [stats, setStats] = useState<StatsTotals>({ total: 0, completed: 0, pending: 0, cancelled: 0, missed: 0 });
     const [error, setError] = useState('');
-    const [topUps, setTopUps] = useState<TopUpRequest[]>([]);
-    const [txSearch, setTxSearch] = useState('');
-    const [bookingFees, setBookingFees] = useState<BookingFeeRequest[]>([]);
-    const [selectedBookingMonth, setSelectedBookingMonth] = useState('');
-    const [penalties, setPenalties] = useState<PenaltyRequest[]>([]);
-    const [penaltySearch, setPenaltySearch] = useState('');
     const [services, setServices] = useState<Service[]>([]);
     const [pendingServices, setPendingServices] = useState<Service[]>([]);
     const [pendingServicesError, setPendingServicesError] = useState('');
@@ -159,7 +151,6 @@ export default function AdminDashboard() {
     const [subscriptionAmount, setSubscriptionAmount] = useState(String(subscriptionBaseFee));
     const [subscriptionServiceId, setSubscriptionServiceId] = useState('');
     const [subscriptions, setSubscriptions] = useState<SubscriptionInvoice[]>([]);
-    const [subscriptionTx, setSubscriptionTx] = useState<Record<string, string>>({});
     const [platformPeriod, setPlatformPeriod] = useState('');
     const [platformEarnings, setPlatformEarnings] = useState<PlatformEarnings | null>(null);
     const [filterSubcity, setFilterSubcity] = useState('');
@@ -167,7 +158,7 @@ export default function AdminDashboard() {
     const [filterServiceId, setFilterServiceId] = useState('');
     const [perProvider, setPerProvider] = useState<ProviderStats[]>([]);
     const [statsView, setStatsView] = useState<'ALL' | 'TOTAL' | 'COMPLETED' | 'PENDING' | 'CANCELLED' | 'MISSED'>('ALL');
-    const [activeSection, setActiveSection] = useState<'OVERVIEW' | 'REQUESTS' | 'PROVIDERS' | 'PAYOUTS' | 'SUBSCRIPTIONS' | 'PLATFORM' | 'MONEY' | 'USERS' | 'SECURITY' | 'AUDIT'>('OVERVIEW');
+    const [activeSection, setActiveSection] = useState<'OVERVIEW' | 'PROVIDERS' | 'PAYOUTS' | 'SUBSCRIPTIONS' | 'PLATFORM' | 'MONEY' | 'USERS' | 'SECURITY' | 'AUDIT' | 'DISPUTES'>('OVERVIEW');
     const [users, setUsers] = useState<AdminUser[]>([]);
     const [userQuery, setUserQuery] = useState('');
     const [userRoleFilter, setUserRoleFilter] = useState('');
@@ -177,63 +168,94 @@ export default function AdminDashboard() {
     const [securityEvents, setSecurityEvents] = useState<SecurityEvent[]>([]);
     const [securityEventTypeFilter, setSecurityEventTypeFilter] = useState('');
     const [securityEventRoleFilter, setSecurityEventRoleFilter] = useState('');
-    const [promptState, setPromptState] = useState<{
-        open: boolean;
-        title: string;
-        action: 'TOPUP_DECLINE' | 'INVOICE_DECLINE' | null;
-        targetId?: string;
-        reason: string;
-    }>({ open: false, title: '', action: null, reason: '' });
+    const [disputes, setDisputes] = useState<Dispute[]>([]);
+    const [disputeStatusFilter, setDisputeStatusFilter] = useState('');
+    const [selectedDispute, setSelectedDispute] = useState<Dispute | null>(null);
+    const [resolutionNote, setResolutionNote] = useState('');
+    const [disputeError, setDisputeError] = useState('');
+    const [disputeSuccess, setDisputeSuccess] = useState('');
 
-    const loadTopUps = useCallback(() => axiosInstance.get('/wallet/topup-requests?status=PENDING')
-        .then(res => {
-            const data = Array.isArray(res.data)
-                ? res.data
-                : (Array.isArray(res.data?.items) ? res.data.items : []);
-            setTopUps(data);
-        })
-        .catch(err => console.error(err)), []);
+    const loadDisputes = useCallback(async () => {
+        try {
+            const res = await axiosInstance.get('/disputes', {
+                params: { status: disputeStatusFilter || undefined }
+            });
+            setDisputes(res.data || []);
+        } catch (err) {
+            console.error('Failed to load disputes:', err);
+        }
+    }, [disputeStatusFilter]);
 
-    const loadBookingFees = useCallback(() => axiosInstance.get('/wallet/booking-fee-requests?status=PENDING')
-        .then(res => {
-            const data = Array.isArray(res.data)
-                ? res.data
-                : (Array.isArray(res.data?.items) ? res.data.items : []);
-            setBookingFees(data);
-        })
-        .catch(err => console.error(err)), []);
+    const resolveWithRefund = async () => {
+        if (!selectedDispute || !resolutionNote.trim()) {
+            setDisputeError('Please provide a resolution note');
+            return;
+        }
 
-    const loadPenalties = useCallback(() => axiosInstance.get('/wallet/penalty-requests?status=PENDING')
-        .then(res => {
-            const data = Array.isArray(res.data)
-                ? res.data
-                : (Array.isArray(res.data?.items) ? res.data.items : []);
-            setPenalties(data);
-        })
-        .catch(err => console.error(err)), []);
-    const loadUsers = useCallback(() => {
+        setDisputeError('');
+        setDisputeSuccess('');
+
+        try {
+            await axiosInstance.post(`/disputes/${selectedDispute._id}/refund`, {
+                disputeId: selectedDispute._id,
+                resolution: resolutionNote
+            });
+
+            setDisputeSuccess('Dispute resolved with full refund (15br)');
+            setSelectedDispute(null);
+            setResolutionNote('');
+            await loadDisputes();
+        } catch (err: any) {
+            setDisputeError(err.response?.data?.message || 'Failed to process refund');
+        }
+    };
+
+    const rejectDispute = async () => {
+        if (!selectedDispute || !resolutionNote.trim()) {
+            setDisputeError('Please provide a rejection reason');
+            return;
+        }
+
+        setDisputeError('');
+        setDisputeSuccess('');
+
+        try {
+            await axiosInstance.post(`/disputes/${selectedDispute._id}/reject`, {
+                disputeId: selectedDispute._id,
+                resolution: resolutionNote
+            });
+
+            setDisputeSuccess('Dispute rejected');
+            setSelectedDispute(null);
+            setResolutionNote('');
+            await loadDisputes();
+        } catch (err: any) {
+            setDisputeError(err.response?.data?.message || 'Failed to reject dispute');
+        }
+    };
+
+    const loadUsers = useCallback(async () => {
         setUserActionError('');
         setUserActionSuccess('');
-        return axiosInstance.get('/users', {
-            params: {
-                q: userQuery || undefined,
-                role: userRoleFilter || undefined,
-                status: userStatusFilter || undefined
-            }
-        })
-            .then(res => {
-                const data = Array.isArray(res.data)
-                    ? res.data
-                    : (Array.isArray(res.data?.items) ? res.data.items : []);
-                setUsers(data);
-            })
-            .catch(err => {
-                console.error('Users API error:', err);
-                const message = axios.isAxiosError(err) && err.response?.data?.message
-                    ? err.response.data.message
-                    : 'Failed to load users. Please check your connection and try again.';
-                setUserActionError(message);
+        try {
+            const res = await axiosInstance.get('/users', {
+                params: {
+                    q: userQuery || undefined,
+                    role: userRoleFilter || undefined,
+                    status: userStatusFilter || undefined
+                }
             });
+            const data = Array.isArray(res.data)
+                ? res.data
+                : (Array.isArray(res.data?.items) ? res.data.items : []);
+            setUsers(data);
+        } catch (err) {
+            console.error('Users API error:', err);
+            const message = axios.isAxiosError(err) && err.response?.data?.message
+                ? err.response.data.message
+                : 'Failed to load users. Please check your connection and try again.';
+            setUserActionError(message);
+        }
     }, [userQuery, userRoleFilter, userStatusFilter]);
 
     const loadSecurityEvents = useCallback(() => axiosInstance.get('/users/security-events?limit=50')
@@ -284,9 +306,6 @@ export default function AdminDashboard() {
 
     useEffect(() => {
         loadStats();
-        loadTopUps();
-        loadBookingFees();
-        loadPenalties();
         axiosInstance.get('/services')
             .then(res => {
                 const data = Array.isArray(res.data)
@@ -304,7 +323,7 @@ export default function AdminDashboard() {
                 setSubscriptions(data);
             })
             .catch(err => console.error(err));
-    }, [loadTopUps, loadBookingFees, loadPenalties, loadStats, loadPendingServices]);
+    }, [loadStats, loadPendingServices]);
 
     useEffect(() => {
         if (activeSection === 'PROVIDERS') {
@@ -325,59 +344,26 @@ export default function AdminDashboard() {
         }
     }, [activeSection, loadSecurityEvents]);
 
-    const bookingFeeGroups = useMemo(() => {
-        return bookingFees.reduce<Record<string, { total: number; count: number }>>((acc, req) => {
-            const date = new Date(req.createdAt);
-            if (Number.isNaN(date.getTime())) return acc;
-            const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-            if (!acc[key]) acc[key] = { total: 0, count: 0 };
-            acc[key].total += req.amount || 0;
-            acc[key].count += 1;
-            return acc;
-        }, {});
-    }, [bookingFees]);
-
-    const bookingFeeMonths = useMemo(() => {
-        return Object.keys(bookingFeeGroups).sort((a, b) => b.localeCompare(a));
-    }, [bookingFeeGroups]);
-
-    const displayBookingMonth = selectedBookingMonth && bookingFeeMonths.includes(selectedBookingMonth)
-        ? selectedBookingMonth
-        : (bookingFeeMonths[0] || '');
-
-    const selectedBookingFees = useMemo(() => {
-        if (!displayBookingMonth) return [];
-        return bookingFees.filter(req => {
-            const date = new Date(req.createdAt);
-            if (Number.isNaN(date.getTime())) return false;
-            const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-            return key === displayBookingMonth;
-        });
-    }, [bookingFees, displayBookingMonth]);
+    useEffect(() => {
+        if (activeSection === 'DISPUTES') {
+            loadDisputes();
+        }
+    }, [activeSection, loadDisputes]);
 
     useEffect(() => {
         const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
         const events = new EventSource(`${baseUrl}/events`, { withCredentials: true });
 
-        const refreshTopUps = () => loadTopUps();
-        const refreshBookingFees = () => loadBookingFees();
-        const refreshPenalties = () => loadPenalties();
         const refreshSecurity = () => loadSecurityEvents();
         const refreshProviders = () => loadPendingServices();
 
-        events.addEventListener('topup-request-created', refreshTopUps);
-        events.addEventListener('topup-request-updated', refreshTopUps);
-        events.addEventListener('booking-fee-request-created', refreshBookingFees);
-        events.addEventListener('booking-fee-request-updated', refreshBookingFees);
-        events.addEventListener('penalty-request-created', refreshPenalties);
-        events.addEventListener('penalty-request-updated', refreshPenalties);
         events.addEventListener('security-event-created', refreshSecurity);
         events.addEventListener('provider-service-created', refreshProviders);
 
         return () => {
             events.close();
         };
-    }, [loadTopUps, loadBookingFees, loadPenalties, loadSecurityEvents, loadPendingServices]);
+    }, [loadSecurityEvents, loadPendingServices]);
 
     useEffect(() => {
         loadStats(filterSubcity, filterWoreda, filterServiceId);
@@ -394,36 +380,6 @@ export default function AdminDashboard() {
             const message = axios.isAxiosError(err) ? err.response?.data?.message : t('adminDashboard.approveServiceError');
             setPendingServicesError(message);
         }
-    };
-
-    const approveTopUp = async (id: string) => {
-        await axiosInstance.patch(`/wallet/topup-requests/${id}/approve`);
-        setTopUps(current => current.filter(r => r._id !== id));
-    };
-
-    const declineTopUp = async (id: string, reason?: string) => {
-        await axiosInstance.patch(`/wallet/topup-requests/${id}/decline`, { reason });
-        setTopUps(current => current.filter(r => r._id !== id));
-    };
-
-    const approveBookingMonth = async (monthKey: string) => {
-        await axiosInstance.post('/wallet/booking-fee-requests/approve-month', { month: monthKey });
-        setBookingFees(current => current.filter(req => {
-            const date = new Date(req.createdAt);
-            if (Number.isNaN(date.getTime())) return true;
-            const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-            return key !== monthKey;
-        }));
-    };
-
-    const approvePenalty = async (id: string) => {
-        await axiosInstance.patch(`/wallet/penalty-requests/${id}/approve`);
-        setPenalties(current => current.filter(r => r._id !== id));
-    };
-
-    const declinePenalty = async (id: string) => {
-        await axiosInstance.patch(`/wallet/penalty-requests/${id}/decline`);
-        setPenalties(current => current.filter(r => r._id !== id));
     };
 
     const updateUserStatus = async (id: string, action: 'DEACTIVATE' | 'ACTIVATE' | 'DELETE') => {
@@ -518,43 +474,6 @@ export default function AdminDashboard() {
         setSubscriptionAmount(String(subscriptionBaseFee));
     };
 
-    const markInvoicePaid = async (id: string) => {
-        const tx = subscriptionTx[id]?.trim();
-        const res = await axiosInstance.patch(`/subscriptions/invoices/${id}/paid`, { txId: tx || undefined });
-        setSubscriptions(current => current.map(inv => inv._id === id ? res.data : inv));
-        setSubscriptionTx(current => ({ ...current, [id]: '' }));
-    };
-
-    const declineInvoice = async (id: string, reason?: string) => {
-        const res = await axiosInstance.patch(`/subscriptions/invoices/${id}/decline`, { reason });
-        setSubscriptions(current => current.map(inv => inv._id === id ? res.data : inv));
-    };
-
-    const openPrompt = (action: 'TOPUP_DECLINE' | 'INVOICE_DECLINE', targetId: string) => {
-        setPromptState({
-            open: true,
-            title: action === 'TOPUP_DECLINE' ? 'Decline top-up request' : 'Decline subscription invoice',
-            action,
-            targetId,
-            reason: ''
-        });
-    };
-
-    const handlePromptSubmit = async () => {
-        if (!promptState.action || !promptState.targetId) return;
-        const reason = promptState.reason.trim() || undefined;
-        if (promptState.action === 'TOPUP_DECLINE') {
-            await declineTopUp(promptState.targetId, reason);
-        } else {
-            await declineInvoice(promptState.targetId, reason);
-        }
-        setPromptState(prev => ({ ...prev, open: false }));
-    };
-
-    const handleSubscriptionTxChange = (id: string, value: string) => {
-        setSubscriptionTx(current => ({ ...current, [id]: value }));
-    };
-
     const generateMonthlyInvoices = async () => {
         if (!subscriptionPeriod) return;
         const res = await axiosInstance.post('/subscriptions/invoices/generate', { period: subscriptionPeriod });
@@ -595,12 +514,12 @@ export default function AdminDashboard() {
                 <div className="flex flex-wrap gap-2 border-b border-gray-200 pb-2">
                     {([
                         { key: 'OVERVIEW', label: t('adminDashboard.menu.overview'), icon: '📊' },
-                        { key: 'REQUESTS', label: t('adminDashboard.menu.requests'), icon: '📝' },
                         { key: 'PROVIDERS', label: t('adminDashboard.menu.providers'), icon: '🏢' },
                         { key: 'PAYOUTS', label: t('adminDashboard.menu.payouts'), icon: '💰' },
                         { key: 'SUBSCRIPTIONS', label: t('adminDashboard.menu.subscriptions'), icon: '💳' },
                         { key: 'PLATFORM', label: t('adminDashboard.menu.platform'), icon: '📈' },
                         { key: 'MONEY', label: 'Money Monitor', icon: '💵' },
+                        { key: 'DISPUTES', label: 'Disputes', icon: '⚖️' },
                         { key: 'USERS', label: t('adminDashboard.menu.users'), icon: '👥' },
                         { key: 'SECURITY', label: t('adminDashboard.menu.security'), icon: '🔒' },
                         { key: 'AUDIT', label: 'Audit', icon: '📋' }
@@ -812,155 +731,6 @@ export default function AdminDashboard() {
                     </div>
                 )}
 
-                {activeSection === 'REQUESTS' && (
-                    <div className="space-y-6">
-                <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
-                    <h3 className="text-lg font-semibold mb-4">{t('adminDashboard.topUpRequests')}</h3>
-                    <div className="mb-4">
-                        <input
-                            type="text"
-                            value={txSearch}
-                            onChange={e => setTxSearch(e.target.value)}
-                            placeholder={t('adminDashboard.searchTxId')}
-                            className="w-full sm:max-w-sm border border-gray-200 rounded-lg p-2 text-sm"
-                        />
-                    </div>
-                    {topUps.length === 0 ? (
-                        <p className="text-sm text-gray-500">{t('adminDashboard.noTopUps')}</p>
-                    ) : (
-                        <div className="space-y-3">
-                            {topUps
-                                .filter(req => req.txId.toLowerCase().includes(txSearch.trim().toLowerCase()))
-                                .map(req => (
-                                <div key={req._id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border border-gray-100 rounded-xl p-3">
-                                    <div className="text-sm">
-                                        <div className="font-semibold">{req.userId?.firstName} {req.userId?.fatherName} • {req.userId?.phone}</div>
-                                        <div className="text-gray-500">{t('adminDashboard.amount')}: {req.amount} • Tx: {req.txId}</div>
-                                    </div>
-                                    <div className="flex gap-2">
-                                        <button onClick={() => approveTopUp(req._id)} className="px-3 py-1.5 text-sm font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">{t('adminDashboard.approve')}</button>
-                                        <button onClick={() => openPrompt('TOPUP_DECLINE', req._id)} className="px-3 py-1.5 text-sm font-bold rounded-lg bg-gray-700 text-white hover:bg-gray-800">{t('adminDashboard.decline')}</button>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    )}
-                </div>
-
-                <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
-                    <h3 className="text-lg font-semibold mb-4">{t('adminDashboard.bookingFeeRequests')}</h3>
-                    {bookingFees.length === 0 ? (
-                        <p className="text-sm text-gray-500">{t('adminDashboard.noBookingFees')}</p>
-                    ) : (
-                        <div className="grid lg:grid-cols-3 gap-4">
-                            <div className="lg:col-span-1 space-y-3">
-                                {bookingFeeMonths.map(month => {
-                                    const info = bookingFeeGroups[month];
-                                    const isActive = month === displayBookingMonth;
-                                    return (
-                                        <button
-                                            key={month}
-                                            type="button"
-                                            onClick={() => setSelectedBookingMonth(month)}
-                                            className={`w-full text-left border rounded-xl p-3 transition ${
-                                                isActive ? 'border-blue-200 bg-blue-50' : 'border-gray-100 bg-white hover:border-gray-200'
-                                            }`}
-                                        >
-                                            <div className="text-xs uppercase tracking-wide text-gray-400">Month</div>
-                                            <div className="text-lg font-bold text-gray-900">{month}</div>
-                                            <div className="text-sm text-gray-600 mt-1">{info.count} items</div>
-                                            <div className="text-sm font-semibold text-gray-900 mt-2">{info.total} birr</div>
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                            <div className="lg:col-span-2 border border-gray-100 rounded-2xl p-4">
-                                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-                                    <div>
-                                        <div className="text-xs uppercase tracking-wider text-gray-400">Line items</div>
-                                        <div className="text-lg font-semibold text-gray-900">{displayBookingMonth || t('common.dash')}</div>
-                                    </div>
-                                    <button
-                                        onClick={() => displayBookingMonth && approveBookingMonth(displayBookingMonth)}
-                                        disabled={!displayBookingMonth}
-                                        className={`px-4 py-2 rounded-lg text-sm font-bold ${
-                                            displayBookingMonth ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                                        }`}
-                                    >
-                                        {t('adminDashboard.withdraw')}
-                                    </button>
-                                </div>
-                                <div className="space-y-3">
-                                    {selectedBookingFees.map(req => (
-                                        <div key={req._id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border border-gray-100 rounded-xl p-3">
-                                            <div className="text-sm">
-                                                <div className="font-semibold">
-                                                    {req.userId?.firstName} {req.userId?.fatherName} • {req.userId?.phone}
-                                                </div>
-                                                <div className="text-gray-500">
-                                                    {t('adminDashboard.amount')}: {req.amount} • {req.appointmentId?.serviceId?.name || t('common.dash')}
-                                                </div>
-                                                <div className="text-gray-400 text-xs">
-                                                    {req.appointmentId?.appointmentDate ? new Date(req.appointmentId.appointmentDate).toLocaleString() : t('common.dash')}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                </div>
-
-                <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
-                    <h3 className="text-lg font-semibold mb-4">{t('adminDashboard.penaltyRequests')}</h3>
-                    <div className="mb-4">
-                        <input
-                            type="text"
-                            value={penaltySearch}
-                            onChange={e => setPenaltySearch(e.target.value)}
-                            placeholder={t('adminDashboard.searchPenalty')}
-                            className="w-full sm:max-w-sm border border-gray-200 rounded-lg p-2 text-sm"
-                        />
-                    </div>
-                    {penalties.length === 0 ? (
-                        <p className="text-sm text-gray-500">{t('adminDashboard.noPenalties')}</p>
-                    ) : (
-                        <div className="space-y-3">
-                            {penalties
-                                .filter(req => {
-                                    const name = `${req.userId?.firstName || ''} ${req.userId?.fatherName || ''} ${req.userId?.phone || ''}`.toLowerCase();
-                                    const serviceName = req.appointmentId?.serviceId?.name?.toLowerCase() || '';
-                                    return `${name} ${serviceName}`.includes(penaltySearch.trim().toLowerCase());
-                                })
-                                .map(req => (
-                                <div key={req._id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border border-gray-100 rounded-xl p-3">
-                                    <div className="text-sm">
-                                        <div className="font-semibold">
-                                            {req.userId?.firstName} {req.userId?.fatherName} • {req.userId?.phone}
-                                        </div>
-                                        <div className="text-gray-500">
-                                            {t('adminDashboard.amount')}: {req.amount} • {req.appointmentId?.serviceId?.name || t('common.dash')} • {t(`adminDashboard.penaltyType.${req.type}`)}
-                                        </div>
-                                        <div className="text-gray-400 text-xs">
-                                            {t('adminDashboard.platformShare')}: {req.platformShare} • {t('adminDashboard.providerShare')}: {req.providerShare}
-                                        </div>
-                                        <div className="text-gray-400 text-xs">
-                                            {req.appointmentId?.appointmentDate ? new Date(req.appointmentId.appointmentDate).toLocaleString() : t('common.dash')}
-                                        </div>
-                                    </div>
-                                    <div className="flex gap-2">
-                                        <button onClick={() => approvePenalty(req._id)} className="px-3 py-1.5 text-sm font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">{t('adminDashboard.withdraw')}</button>
-                                        <button onClick={() => declinePenalty(req._id)} className="px-3 py-1.5 text-sm font-bold rounded-lg bg-gray-700 text-white hover:bg-gray-800">{t('adminDashboard.decline')}</button>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    )}
-                </div>
-                    </div>
-                )}
-
                 {activeSection === 'PROVIDERS' && (
                     <div className="space-y-6">
                 <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
@@ -1128,22 +898,15 @@ export default function AdminDashboard() {
                                             <div className="text-xs text-red-600 mt-1">Declined: {inv.declineReason}</div>
                                         )}
                                         {inv.txId && (
-                                            <div className="text-xs text-gray-500 mt-1">Telebirr Tx: {inv.txId}</div>
+                                            <div className="text-xs text-gray-500 mt-1">Chapa Tx: {inv.txId}</div>
                                         )}
                                         {inv.paymentSubmittedAt && (
                                             <div className="text-xs text-gray-500">Submitted: {new Date(inv.paymentSubmittedAt).toLocaleString()}</div>
                                         )}
                                     </div>
                                     {(inv.status === 'PENDING' || inv.status === 'DECLINED') && (
-                                        <div className="flex flex-wrap items-center gap-2">
-                                            <input
-                                                value={subscriptionTx[inv._id] || ''}
-                                                onChange={e => handleSubscriptionTxChange(inv._id, e.target.value)}
-                                                className="border border-gray-200 rounded-lg p-2 text-sm"
-                                                placeholder={t('adminDashboard.txId')}
-                                            />
-                                            <button onClick={() => markInvoicePaid(inv._id)} className="px-3 py-1.5 text-sm font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">{t('adminDashboard.markPaid')}</button>
-                                            <button onClick={() => openPrompt('INVOICE_DECLINE', inv._id)} className="px-3 py-1.5 text-sm font-bold rounded-lg border border-red-200 text-red-600 hover:bg-red-50">Decline</button>
+                                        <div className="text-xs text-amber-600 font-medium">
+                                            {t('adminDashboard.subscriptionAwaitingPayment')}
                                         </div>
                                     )}
                                     <button
@@ -1183,7 +946,7 @@ export default function AdminDashboard() {
                                                         {inv.freeTrial ? ' • Trial' : ''}
                                                     </div>
                                                     {inv.txId && (
-                                                        <div className="text-xs text-gray-500 mt-1">Telebirr Tx: {inv.txId}</div>
+                                                        <div className="text-xs text-gray-500 mt-1">Chapa Tx: {inv.txId}</div>
                                                     )}
                                                 </div>
                                                 <button
@@ -1709,24 +1472,230 @@ export default function AdminDashboard() {
                         </div>
                 </div>
             )}
+
+            {/* DISPUTES SECTION */}
+            {activeSection === 'DISPUTES' && (
+                <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+                    <h3 className="text-lg font-semibold mb-4">Customer Disputes</h3>
+                    <p className="text-sm text-gray-600 mb-4">
+                        Review and resolve customer complaints about missed services. Choose to reschedule for free or issue a full refund.
+                    </p>
+
+                    {disputeError && (
+                        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm">{disputeError}</div>
+                    )}
+                    {disputeSuccess && (
+                        <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl mb-4 text-sm">{disputeSuccess}</div>
+                    )}
+
+                    <div className="flex items-center gap-3 mb-4">
+                        <select
+                            value={disputeStatusFilter}
+                            onChange={(e) => setDisputeStatusFilter(e.target.value)}
+                            className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                        >
+                            <option value="">All Statuses</option>
+                            <option value="PENDING">Pending</option>
+                            <option value="APPROVED_REFUND">Approved - Refund</option>
+                            <option value="REJECTED">Rejected</option>
+                        </select>
+                        <button
+                            onClick={loadDisputes}
+                            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold"
+                        >
+                            Refresh
+                        </button>
+                    </div>
+
+                    {disputes.length === 0 ? (
+                        <p className="text-sm text-gray-500 text-center py-8">No disputes found</p>
+                    ) : (
+                        <div className="space-y-4">
+                            {disputes.map(dispute => (
+                                <div
+                                    key={dispute._id}
+                                    className={`border-2 rounded-xl p-4 ${
+                                        dispute.status === 'PENDING' ? 'border-orange-300 bg-orange-50' :
+                                        dispute.status === 'APPROVED_REFUND' ? 'border-blue-300 bg-blue-50' :
+                                        'border-gray-300 bg-gray-50'
+                                    }`}
+                                >
+                                    <div className="grid md:grid-cols-3 gap-4">
+                                        <div>
+                                            <div className="text-xs text-gray-500 uppercase font-bold mb-1">Customer</div>
+                                            <div className="font-semibold text-gray-900">
+                                                {dispute.userId.firstName} {dispute.userId.fatherName} {dispute.userId.grandfatherName}
+                                            </div>
+                                            <div className="text-xs text-gray-600">{dispute.userId.phone}</div>
+                                            {dispute.userId.email && (
+                                                <div className="text-xs text-gray-600">{dispute.userId.email}</div>
+                                            )}
+                                        </div>
+
+                                        <div>
+                                            <div className="text-xs text-gray-500 uppercase font-bold mb-1">Appointment</div>
+                                            <div className="font-semibold text-blue-600">
+                                                Queue #{dispute.appointmentId.queueNumber}
+                                            </div>
+                                            <div className="text-xs text-gray-600">
+                                                {dispute.appointmentId.serviceId?.name}
+                                            </div>
+                                            <div className="text-xs text-gray-600">
+                                                {new Date(dispute.appointmentId.appointmentDate).toLocaleString()}
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <div className="text-xs text-gray-500 uppercase font-bold mb-1">Status</div>
+                                            <div className={`inline-flex px-2 py-1 rounded-full text-xs font-bold ${
+                                                dispute.status === 'PENDING' ? 'bg-orange-100 text-orange-700' :
+                                                dispute.status === 'APPROVED_REFUND' ? 'bg-blue-100 text-blue-700' :
+                                                'bg-gray-200 text-gray-700'
+                                            }`}>
+                                                {dispute.status}
+                                            </div>
+                                            <div className="text-xs text-gray-500 mt-2">
+                                                Submitted: {new Date(dispute.createdAt).toLocaleString()}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="mt-3 border-t border-gray-200 pt-3">
+                                        <div className="text-xs text-gray-500 uppercase font-bold mb-1">Customer's Complaint</div>
+                                        <div className="text-sm text-gray-800 bg-white rounded p-2 border border-gray-200">
+                                            {dispute.reason}
+                                        </div>
+                                    </div>
+
+                                    {dispute.resolution && (
+                                        <div className="mt-3 border-t border-gray-200 pt-3">
+                                            <div className="text-xs text-gray-500 uppercase font-bold mb-1">Admin Resolution</div>
+                                            <div className="text-sm text-gray-800 bg-white rounded p-2 border border-gray-200">
+                                                {dispute.resolution}
+                                            </div>
+                                            {dispute.resolvedAt && (
+                                                <div className="text-xs text-gray-500 mt-1">
+                                                    Resolved: {new Date(dispute.resolvedAt).toLocaleString()}
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+
+                                    {dispute.status === 'PENDING' && (
+                                        <div className="mt-4 flex gap-2">
+                                            <button
+                                                onClick={() => {
+                                                    setSelectedDispute(dispute);
+                                                    setDisputeError('');
+                                                    setDisputeSuccess('');
+                                                }}
+                                                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold"
+                                            >
+                                                Resolve
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    )}
+
+                    {/* Resolution Modal */}
+                    {selectedDispute && (
+                        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+                            <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6">
+                                <h3 className="text-xl font-bold mb-4">Resolve Dispute</h3>
+
+                                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+                                    <div className="text-sm font-semibold text-blue-900 mb-2">
+                                        Customer: {selectedDispute.userId.firstName} {selectedDispute.userId.fatherName}
+                                    </div>
+                                    <div className="text-xs text-blue-800">
+                                        Queue #{selectedDispute.appointmentId.queueNumber} • {selectedDispute.appointmentId.serviceId?.name}
+                                    </div>
+                                    <div className="text-xs text-blue-700 mt-2">
+                                        <strong>Their complaint:</strong> {selectedDispute.reason}
+                                    </div>
+                                </div>
+
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                            Resolution Notes (required)
+                                        </label>
+                                        <textarea
+                                            value={resolutionNote}
+                                            onChange={(e) => setResolutionNote(e.target.value)}
+                                            placeholder="Explain your decision to the customer..."
+                                            className="w-full border border-gray-300 rounded-lg p-3 text-sm h-24"
+                                            maxLength={500}
+                                        />
+                                    </div>
+
+                                    <div className="border-t border-gray-200 pt-4">
+                                        <div className="text-sm font-semibold text-gray-700 mb-3">Choose Resolution:</div>
+
+                                        <div className="space-y-3">
+                                            <div className="bg-blue-50 border-2 border-blue-200 rounded-lg p-4">
+                                                <div className="font-semibold text-blue-900 mb-2">Option 1: Full Refund (15br)</div>
+                                                <div className="text-xs text-blue-800 mb-3">
+                                                    • Customer gets full 15br refund via Chapa<br />
+                                                    • Any no-show debt (25br) is forgiven<br />
+                                                    • Customer can rebook themselves when ready
+                                                </div>
+                                                <button
+                                                    onClick={resolveWithRefund}
+                                                    disabled={!resolutionNote.trim()}
+                                                    className={`w-full py-2 rounded-lg text-sm font-semibold ${
+                                                        resolutionNote.trim()
+                                                            ? 'bg-blue-600 hover:bg-blue-700 text-white'
+                                                            : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                                                    }`}
+                                                >
+                                                    Approve Refund
+                                                </button>
+                                            </div>
+
+                                            <div className="bg-red-50 border-2 border-red-200 rounded-lg p-4">
+                                                <div className="font-semibold text-red-900 mb-2">Option 2: Reject</div>
+                                                <div className="text-xs text-red-800 mb-3">
+                                                    • No refund<br />
+                                                    • Debt remains (if applicable)<br />
+                                                    • Use only if complaint is invalid
+                                                </div>
+                                                <button
+                                                    onClick={rejectDispute}
+                                                    disabled={!resolutionNote.trim()}
+                                                    className={`w-full py-2 rounded-lg text-sm font-semibold ${
+                                                        resolutionNote.trim()
+                                                            ? 'bg-red-600 hover:bg-red-700 text-white'
+                                                            : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                                                    }`}
+                                                >
+                                                    Reject Dispute
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="border-t border-gray-200 pt-4">
+                                        <button
+                                            onClick={() => {
+                                                setSelectedDispute(null);
+                                                setResolutionNote('');
+                                            }}
+                                            className="w-full bg-gray-200 hover:bg-gray-300 text-gray-700 py-2 rounded-lg text-sm font-semibold"
+                                        >
+                                            Cancel
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            )}
         </div>
-        <Modal
-                open={promptState.open}
-                title={promptState.title}
-                description="Add a decline reason to help the customer fix the issue."
-                primaryLabel="Decline"
-                secondaryLabel={t('common.cancel')}
-                onClose={() => setPromptState(prev => ({ ...prev, open: false }))}
-                onPrimary={handlePromptSubmit}
-            >
-                <input
-                    type="text"
-                    value={promptState.reason}
-                    onChange={e => setPromptState(prev => ({ ...prev, reason: e.target.value }))}
-                    placeholder="e.g. Transaction not received"
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
-                />
-            </Modal>
         </Layout>
     );
 }

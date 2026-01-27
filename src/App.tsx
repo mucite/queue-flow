@@ -6,11 +6,13 @@ import { getDefaultRoute } from './utils/auth';
 const Login = lazy(() => import('./pages/Login'));
 const Register = lazy(() => import('./pages/Register'));
 const BookAppointment = lazy(() => import('./pages/BookAppointment'));
+const PaymentSuccess = lazy(() => import('./pages/PaymentSuccess'));
 const QueueStatus = lazy(() => import('./pages/QueueStatus'));
 const StaffQueue = lazy(() => import('./pages/StaffQueue'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 const Wallet = lazy(() => import('./pages/Wallet'));
 const ProviderDashboard = lazy(() => import('./pages/ProviderDashboard'));
+const SubscriptionPaymentSuccess = lazy(() => import('./pages/SubscriptionPaymentSuccess'));
 const ProviderRegister = lazy(() => import('./pages/ProviderRegister'));
 const QueueDisplay = lazy(() => import('./pages/QueueDisplay'));
 const ProviderStaffAudit = lazy(() => import('./pages/ProviderStaffAudit'));
@@ -62,6 +64,8 @@ function App() {
             <Suspense fallback={<LoadingFallback />}>
                 <Routes>
                     <Route path="/display/:serviceId" element={<QueueDisplay />} />
+                    {/* Public payment success route - accessible after Chapa redirect */}
+                    <Route path="/payment-success" element={<PaymentSuccess />} />
                     {!isAuthenticated ? (
                         <>
                             <Route path="/login" element={<Login />} />
@@ -74,6 +78,7 @@ function App() {
                             {role === 'CUSTOMER' && (
                                 <>
                                     <Route path="/book" element={<BookAppointment />} />
+                                    <Route path="/queue" element={<QueueStatus />} />
                                     <Route path="/status" element={<QueueStatus />} />
                                     <Route path="/wallet" element={<Wallet />} />
                                 </>
@@ -91,6 +96,7 @@ function App() {
                                 <>
                                     <Route path="/provider" element={<ProviderDashboard />} />
                                     <Route path="/provider/audit/staff" element={<ProviderStaffAudit />} />
+                                    <Route path="/subscription-payment-success" element={<SubscriptionPaymentSuccess />} />
                                 </>
                             )}
                             <Route path="/" element={<Navigate to={getDefaultRoute(role)} />} />

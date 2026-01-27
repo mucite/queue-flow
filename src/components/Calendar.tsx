@@ -10,6 +10,7 @@ interface CalendarProps {
     availableDays?: number[];
     startTime?: string;
     endTime?: string;
+    deskCount?: number; // Capacity per time slot
 }
 
 const parseTimeToMinutes = (value?: string) => {
@@ -23,7 +24,7 @@ const parseTimeToMinutes = (value?: string) => {
     return hours * 60 + minutes;
 };
 
-const Calendar = memo(({ selectedDate, onDateSelect, serviceId, slotInterval, bookedSlotsByDate, availableDays, startTime, endTime }: CalendarProps) => {
+const Calendar = memo(({ selectedDate, onDateSelect, serviceId, slotInterval, bookedSlotsByDate, availableDays, startTime, endTime, deskCount }: CalendarProps) => {
     const { t, i18n } = useTranslation();
     const locale = i18n.language === 'am' ? 'am-ET' : i18n.language || 'en-US';
 
@@ -63,42 +64,45 @@ const Calendar = memo(({ selectedDate, onDateSelect, serviceId, slotInterval, bo
 
     const isFullyBooked = (dateStr: string) => {
         if (!serviceId || !slotInterval) return false;
-        
-        const booked = Object.keys(bookedSlotsByDate[dateStr] || {});
+
+        const capacity = deskCount || 1;
+        const bookedByTime = bookedSlotsByDate[dateStr] || {};
         const startMinutes = parseTimeToMinutes(startTime || '08:00');
         const endMinutes = parseTimeToMinutes(endTime || '17:00');
         if (startMinutes === null || endMinutes === null || endMinutes <= startMinutes) {
             return false;
         }
-        
-        // Generate all possible slots for the day
-        const totalPossibleSlots = Math.floor((endMinutes - startMinutes) / slotInterval) + 1;
 
         const now = new Date();
         const [y, m, d] = dateStr.split('-').map(Number);
         const dateObj = new Date(y, m - 1, d);
-        const isToday = dateObj.getFullYear() === now.getFullYear() && 
-                        dateObj.getMonth() === now.getMonth() && 
+        const isToday = dateObj.getFullYear() === now.getFullYear() &&
+                        dateObj.getMonth() === now.getMonth() &&
                         dateObj.getDate() === now.getDate();
 
-        if (isToday) {
-            let pastSlotsCount = 0;
-            let currentMinutes = startMinutes;
-            const nowMinutes = now.getHours() * 60 + now.getMinutes();
+        let availableSlotCount = 0;
+        let currentMinutes = startMinutes;
+        const nowMinutes = isToday ? (now.getHours() * 60 + now.getMinutes()) : -1;
 
-            while (currentMinutes <= endMinutes) {
-                const hours = String(Math.floor(currentMinutes / 60)).padStart(2, '0');
-                const minutes = String(currentMinutes % 60).padStart(2, '0');
-                const timeStr = `${hours}:${minutes}`;
-                if (currentMinutes < nowMinutes && !booked.includes(timeStr)) {
-                    pastSlotsCount++;
-                }
-                currentMinutes += slotInterval;
+        // Check each time slot
+        while (currentMinutes <= endMinutes) {
+            const hours = String(Math.floor(currentMinutes / 60)).padStart(2, '0');
+            const minutes = String(currentMinutes % 60).padStart(2, '0');
+            const timeStr = `${hours}:${minutes}`;
+
+            // Skip past slots on today
+            const isPast = isToday && currentMinutes < nowMinutes;
+
+            // Check if this slot has capacity
+            const bookedCount = bookedByTime[timeStr] || 0;
+            if (!isPast && bookedCount < capacity) {
+                availableSlotCount++;
             }
-            return (booked.length + pastSlotsCount) >= totalPossibleSlots;
+
+            currentMinutes += slotInterval;
         }
 
-        return totalPossibleSlots > 0 && booked.length >= totalPossibleSlots;
+        return availableSlotCount === 0; // Day is full if no slots available
     };
 
     const renderDays = () => {

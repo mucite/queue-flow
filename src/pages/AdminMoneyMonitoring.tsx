@@ -6,18 +6,15 @@ interface MoneyOverview {
     period: string;
     timestamp: string;
     walletTotals: {
-        availableBalance: number;
-        heldAmount: number;
-        totalInSystem: number;
+        totalDebt: number;
         customerCount: number;
         providerCount: number;
     };
     transactions: {
-        topUps: { count: number; totalAmount: number };
-        holds: { count: number; totalAmount: number };
-        releases: { count: number; totalAmount: number };
-        charges: { count: number; totalAmount: number };
-        bookingFees: { count: number; totalAmount: number };
+        payments: { count: number; totalAmount: number };
+        debt: { count: number; totalAmount: number };
+        debtPayments: { count: number; totalAmount: number };
+        debtForgiveness: { count: number; totalAmount: number };
         refunds: { count: number; totalAmount: number };
     };
     revenue: {
@@ -122,30 +119,27 @@ export default function AdminMoneyMonitoring() {
                 </select>
             </div>
 
-            {/* Total Money in System */}
-            <div className="bg-gradient-to-r from-green-500 to-green-600 text-white rounded-xl shadow-lg p-4 md:p-6">
-                <h3 className="text-base md:text-lg font-semibold mb-4">{t('moneyMonitoring.totalInSystem')}</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            {/* Total Outstanding Debt */}
+            <div className="bg-gradient-to-r from-orange-500 to-red-600 text-white rounded-xl shadow-lg p-4 md:p-6">
+                <h3 className="text-base md:text-lg font-semibold mb-4">{t('moneyMonitoring.outstandingDebt')}</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <div className="text-3xl font-bold">
-                            {formatCurrency(overview.walletTotals.totalInSystem)}
+                            {formatCurrency(overview.walletTotals.totalDebt)}
                         </div>
-                        <div className="text-green-100 text-sm mt-1">{t('moneyMonitoring.total')}</div>
+                        <div className="text-orange-100 text-sm mt-1">{t('moneyMonitoring.totalDebt')}</div>
+                        <div className="text-xs text-orange-100 mt-2 opacity-90">
+                            From no-shows and late cancellations
+                        </div>
                     </div>
                     <div>
                         <div className="text-2xl font-semibold">
-                            {formatCurrency(overview.walletTotals.availableBalance)}
+                            {formatCurrency(overview.walletTotals.totalDebt / (overview.walletTotals.customerCount || 1))}
                         </div>
-                        <div className="text-green-100 text-sm mt-1">{t('moneyMonitoring.availableBalance')}</div>
-                    </div>
-                    <div>
-                        <div className="text-2xl font-semibold">
-                            {formatCurrency(overview.walletTotals.heldAmount)}
-                        </div>
-                        <div className="text-green-100 text-sm mt-1">{t('moneyMonitoring.heldAmount')}</div>
+                        <div className="text-orange-100 text-sm mt-1">{t('moneyMonitoring.avgDebtPerCustomer')}</div>
                     </div>
                 </div>
-                <div className="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-green-400">
+                <div className="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-orange-400">
                     <div className="text-sm">
                         <span className="font-semibold">{overview.walletTotals.customerCount}</span> {t('moneyMonitoring.customers')}
                     </div>
@@ -228,54 +222,46 @@ export default function AdminMoneyMonitoring() {
                 <h3 className="text-base md:text-lg font-semibold text-gray-800 mb-4">
                     {t('moneyMonitoring.transactionBreakdown', { period: overview.period })}
                 </h3>
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 md:gap-4">
-                    <div className="text-center p-3 bg-blue-50 rounded-lg">
-                        <div className="text-2xl mb-1">💵</div>
-                        <div className="text-xs text-gray-600 mb-1">{t('moneyMonitoring.topUps')}</div>
-                        <div className="font-semibold text-blue-700">
-                            {formatCurrency(overview.transactions.topUps.totalAmount)}
-                        </div>
-                        <div className="text-xs text-gray-500">{overview.transactions.topUps.count}</div>
-                    </div>
-                    <div className="text-center p-3 bg-orange-50 rounded-lg">
-                        <div className="text-2xl mb-1">🔒</div>
-                        <div className="text-xs text-gray-600 mb-1">{t('moneyMonitoring.holds')}</div>
-                        <div className="font-semibold text-orange-700">
-                            {formatCurrency(Math.abs(overview.transactions.holds.totalAmount))}
-                        </div>
-                        <div className="text-xs text-gray-500">{overview.transactions.holds.count}</div>
-                    </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4">
                     <div className="text-center p-3 bg-green-50 rounded-lg">
-                        <div className="text-2xl mb-1">🔓</div>
-                        <div className="text-xs text-gray-600 mb-1">{t('moneyMonitoring.releases')}</div>
-                        <div className="font-semibold text-green-700">
-                            {formatCurrency(overview.transactions.releases.totalAmount)}
-                        </div>
-                        <div className="text-xs text-gray-500">{overview.transactions.releases.count}</div>
-                    </div>
-                    <div className="text-center p-3 bg-purple-50 rounded-lg">
                         <div className="text-2xl mb-1">💳</div>
-                        <div className="text-xs text-gray-600 mb-1">{t('moneyMonitoring.charges')}</div>
-                        <div className="font-semibold text-purple-700">
-                            {formatCurrency(Math.abs(overview.transactions.charges.totalAmount))}
+                        <div className="text-xs text-gray-600 mb-1">{t('moneyMonitoring.payments')}</div>
+                        <div className="font-semibold text-green-700">
+                            {formatCurrency(overview.transactions.payments.totalAmount)}
                         </div>
-                        <div className="text-xs text-gray-500">{overview.transactions.charges.count}</div>
-                    </div>
-                    <div className="text-center p-3 bg-indigo-50 rounded-lg">
-                        <div className="text-2xl mb-1">📋</div>
-                        <div className="text-xs text-gray-600 mb-1">{t('moneyMonitoring.fees')}</div>
-                        <div className="font-semibold text-indigo-700">
-                            {formatCurrency(Math.abs(overview.transactions.bookingFees.totalAmount))}
-                        </div>
-                        <div className="text-xs text-gray-500">{overview.transactions.bookingFees.count}</div>
+                        <div className="text-xs text-gray-500">{overview.transactions.payments.count} transactions</div>
                     </div>
                     <div className="text-center p-3 bg-red-50 rounded-lg">
+                        <div className="text-2xl mb-1">⚠️</div>
+                        <div className="text-xs text-gray-600 mb-1">{t('moneyMonitoring.debtAdded')}</div>
+                        <div className="font-semibold text-red-700">
+                            {formatCurrency(overview.transactions.debt.totalAmount)}
+                        </div>
+                        <div className="text-xs text-gray-500">{overview.transactions.debt.count} penalties</div>
+                    </div>
+                    <div className="text-center p-3 bg-blue-50 rounded-lg">
+                        <div className="text-2xl mb-1">💰</div>
+                        <div className="text-xs text-gray-600 mb-1">{t('moneyMonitoring.debtCleared')}</div>
+                        <div className="font-semibold text-blue-700">
+                            {formatCurrency(overview.transactions.debtPayments.totalAmount)}
+                        </div>
+                        <div className="text-xs text-gray-500">{overview.transactions.debtPayments.count} payments</div>
+                    </div>
+                    <div className="text-center p-3 bg-purple-50 rounded-lg">
+                        <div className="text-2xl mb-1">🎁</div>
+                        <div className="text-xs text-gray-600 mb-1">{t('moneyMonitoring.debtForgiven')}</div>
+                        <div className="font-semibold text-purple-700">
+                            {formatCurrency(overview.transactions.debtForgiveness.totalAmount)}
+                        </div>
+                        <div className="text-xs text-gray-500">{overview.transactions.debtForgiveness.count} forgiven</div>
+                    </div>
+                    <div className="text-center p-3 bg-orange-50 rounded-lg">
                         <div className="text-2xl mb-1">↩️</div>
                         <div className="text-xs text-gray-600 mb-1">{t('moneyMonitoring.refunds')}</div>
-                        <div className="font-semibold text-red-700">
+                        <div className="font-semibold text-orange-700">
                             {formatCurrency(overview.transactions.refunds.totalAmount)}
                         </div>
-                        <div className="text-xs text-gray-500">{overview.transactions.refunds.count}</div>
+                        <div className="text-xs text-gray-500">{overview.transactions.refunds.count} refunds</div>
                     </div>
                 </div>
             </div>
@@ -328,8 +314,11 @@ export default function AdminMoneyMonitoring() {
                                         </td>
                                         <td className="px-3 md:px-4 py-3">
                                             <span className={`px-2 py-1 text-xs font-medium rounded-full whitespace-nowrap ${
-                                                txn.type === 'TOP_UP' ? 'bg-blue-100 text-blue-700' :
-                                                txn.type === 'REFUND' ? 'bg-red-100 text-red-700' :
+                                                txn.type === 'PAYMENT' ? 'bg-green-100 text-green-700' :
+                                                txn.type === 'DEBT' ? 'bg-red-100 text-red-700' :
+                                                txn.type === 'DEBT_PAYMENT' ? 'bg-blue-100 text-blue-700' :
+                                                txn.type === 'DEBT_FORGIVENESS' ? 'bg-purple-100 text-purple-700' :
+                                                txn.type === 'REFUND' ? 'bg-orange-100 text-orange-700' :
                                                 'bg-gray-100 text-gray-700'
                                             }`}>
                                                 {txn.type}

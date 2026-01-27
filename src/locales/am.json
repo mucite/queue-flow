@@ -196,7 +196,6 @@
       "selectService": "አገልግሎት ይምረጡ",
       "dateTime": "ቀን እና ሰዓት"
     },
-    "topUpWallet": "ዋሌት ይጨምሩ",
     "cancelBooking": "ቀጠሮ ሰርዝ",
     "subcityLabel": "ክፍለ ከተማ *",
     "subcityPlaceholder": "ክፍለ ከተማ ይምረጡ",
@@ -228,7 +227,6 @@
     "yourPosition": "የእርስዎ ቅደም ተከተል",
     "estimatedWait": "የሚገመተው የመጠበቂያ ጊዜ",
     "minutes": "ደቂቃዎች",
-    "status": "ሁኔታ",
     "waiting": "በመጠበቅ ላይ",
     "inProgress": "በሂደት ላይ",
     "completed": "ተጠናቅቋል",
@@ -241,14 +239,82 @@
     "pageSubtitle": "የሚመጡ ቀጠሮዎችዎን ይከታተሉ እና ያስተዳድሩ",
     "activeTab": "ንቁ ቀጠሮዎች",
     "archiveTab": "የቆዩ ቀጠሮዎች",
+    "disputesTab": "የእኔ ቅሬታዎች",
     "noActive": "ንቁ ቀጠሮዎች የሉም።",
     "noArchive": "የቆዩ ቀጠሮዎች የሉም።",
+    "noCompleted": "እስካሁን የተጠናቀቁ ቀጠሮዎች የሉም።",
     "bookNew": "አዲስ ቀጠሮ ይይዙ →",
     "queueLabel": "ወረፋ",
     "counterLabel": "ማስተንግዶ መስጫ",
     "loadError": "ቀጠሮዎችን መጫን አልተሳካም።",
     "cancelSuccess": "ቀጠሮ በተሳካ ሁኔታ ተሰርዟል።",
     "cancelError": "ቀጠሮ መሰረዝ አልተሳካም።",
+    "reportIssue": "ችግር ያሳውቁ",
+    "showToStaff": "ለሰራተኛ አሳይ",
+    "hide": "ደብቅ",
+    "infoBox": {
+      "important": "አስፈላጊ፡",
+      "instruction": "የቦታ ማረጋገጫዎን ለሰራተኛ ለማሳየት ከዚህ በታች ያለውን \"ለሰራተኛ አሳይ\" የሚለውን ጠቅ ያድርጉ።",
+      "offlineNote": "አገልግሎት ሰጪው/ሰራተኛው ኢንተርኔት ከሌለው፣ የሚታዩትን ሁሉንም ዝርዝሮች በእጅ አረጋግጠው ደንበኛን ይቀበላሉ (የወረፋ ቁጥር፣ ስም፣ ቀን፣ አገልግሎት፣ እና የክፍያ ሁኔታ)። ይህን ገጽ ክፍት ያድርጉ።"
+    },
+    "verificationCard": {
+      "title": "✓ የተረጋገጠ ቦታ - ለሰራተኛ ያሳዩ",
+      "queueNumber": "የወረፋ ቁጥር",
+      "bookingId": "የቦታ መለያ ቁጥር፡",
+      "service": "አገልግሎት፡",
+      "provider": "አገልግሎት ሰጪ፡",
+      "dateTime": "ቀን እና ሰዓት፡",
+      "location": "አካባቢ፡",
+      "status": "ሁኔታ፡",
+      "bookingFee": "የቦታ ማስያዣ ክፍያ፡",
+      "paid": "✓ ተከፍሏል",
+      "forStaff": "ለሰራተኛ፡",
+      "staffNote": "ኢንተርኔት ከሌለ፣ ሁሉም ዝርዝሮች እንደሚገጣጠሙ በእጅ አረጋግጠው ደንበኛውን ያስገቡ። ኢንተርኔት ሲኖር በስርዓት ውስጥ ያረጋግጡ።"
+    },
+    "disputes": {
+      "noDisputes": "እስካሁን ቅሬታዎች አልቀረቡም።",
+      "noDisputesHint": "በቀጠሮዎ ላይ ችግር ካጋጠመዎ \"ችግር ያሳውቁ\" የሚለውን ቁልፍ ይጠቀሙ።",
+      "pending": "⏳ በግምገማ ላይ",
+      "approved": "✅ ተመላሽ ገንዘብ ተቀበለ",
+      "rejected": "❌ ተከልክሏል",
+      "yourReport": "የእርስዎ ሪፖርት",
+      "adminResponse": "የአስተዳዳሪ ምላሽ",
+      "submitted": "የተቀረበው",
+      "resolved": "የተፈታው"
+    },
+    "disputeModal": {
+      "title": "የአገልግሎት ችግር ያሳውቁ",
+      "explanation": "ለዚህ ቦታ 15ብር ከፍለዋል። በሰዓቱ መጥተው ካልተገለገሉ የተከሰተውን ይንገሩን። አስተዳዳሪው ጉዳይዎን ይመረምራል እና ከፀደቀ ሙሉ 15ብር ተመላሽ ያደርጋል። ከዚያ በፈለጉት ጊዜ እንደገና ማስያዝ ይችላሉ።",
+      "whatHappened": "ምን ተከሰተ? (ያስፈልጋል)",
+      "placeholder": "ምሳሌ፡ በሰዓቱ መጥቼ ቦታዬን አሳይቻለሁ፣ ግን ሰራተኛው ኢንተርኔት እንደሌለው እና ማረጋገጥ እንደማይችል ነገረኝ...",
+      "charactersRemaining": "{{count}}/500 ቁምፊዎች",
+      "submitReport": "ሪፖርት አስገባ"
+    },
+    "cancelModal": {
+      "title": "ቀጠሮ ይሰረዝ?",
+      "service": "አገልግሎት፡",
+      "queueNumber": "የወረፋ ቁጥር፡",
+      "dateTime": "ቀን እና ሰዓት፡",
+      "provider": "አገልግሎት ሰጪ፡",
+      "policyTitle": "ℹ️ የስረዛ መመሪያ",
+      "lateCancelTitle": "⚠️ የመጨረሻ ደቂቃ ስረዛ ክፍያ",
+      "appointmentIn": "ቀጠሮዎ በ {{hours}} ሰዓት ውስጥ ነው።",
+      "appointmentInPlural": "ቀጠሮዎ በ {{hours}} ሰዓቶች ውስጥ ነው።",
+      "earlyCancel": {
+        "willHappen": "አሁን መሰረዝ፡",
+        "refund": "15ብር የቦታ ማስያዣ ክፍያዎን ይመልሳል",
+        "noPenalty": "ምንም ቅጣት የለም",
+        "canRebook": "በማንኛውም ጊዜ እንደገና ማስያዝ ይችላሉ"
+      },
+      "lateCancel": {
+        "warning": "አሁን መሰረዝ የሚያስከትለው፡",
+        "fee": "25ብር የመጨረሻ ደቂቃ ስረዛ ክፍያ (እንደ ዕዳ ተጨምሯል)",
+        "noRefund": "የእርስዎ 15ብር የቦታ ማስያዣ ክፍያ አይመለስም",
+        "totalCost": "ጠቅላላ ወጪ፡ 40ብር (15ብር + 25ብር ዕዳ)"
+      },
+      "keepAppointment": "ቀጠሮ ይቆይ",
+      "confirmCancel": "አዎ፣ ይሰረዝ"
+    },
     "headers": {
       "serviceLocation": "አገልግሎት እና አካባቢ",
       "time": "ሰዓት",
@@ -347,10 +413,9 @@
       "30days": "ያለፉት 30 ቀናት",
       "90days": "ያለፉት 90 ቀናት"
     },
-    "totalInSystem": "በስርዓቱ ውስጥ ያለው ጠቅላላ ገንዘብ",
-    "total": "ጠቅላላ",
-    "availableBalance": "ያለው ቀሪ ሂሳብ",
-    "heldAmount": "የታገደ መጠን",
+    "outstandingDebt": "ያልተከፈለ እዳ",
+    "totalDebt": "ጠቅላላ እዳ",
+    "avgDebtPerCustomer": "በአንድ ደንበኛ አማካይ እዳ",
     "customers": "ደንበኞች",
     "providers": "አገልግሎት ሰጪዎች",
     "bookingFees": "የቦታ ማስያዝ ክፍያዎች",
@@ -365,11 +430,10 @@
     "paid": "የተከፈለ ({{period}})",
     "payouts": "ክፍያዎች",
     "transactionBreakdown": "የግብይት ዝርዝር ({{period}})",
-    "topUps": "ገንዘብ መሙላት",
-    "holds": "መያያዞች",
-    "releases": "መለቀቅ",
-    "charges": "ክፍያዎች",
-    "fees": "አከፋፈል",
+    "payments": "የደንበኛ ክፍያዎች",
+    "debtAdded": "እዳ ተጨምሯል",
+    "debtCleared": "እዳ ተከፍሏል",
+    "debtForgiven": "እዳ ተሰርዟል",
     "refunds": "ተመላሽ",
     "refundBreakdown": "የተመላሽ ዝርዝር",
     "refundsCount": "{{count}} ተመላሽ",
@@ -477,7 +541,7 @@
       "login": "መግባት/መውጣት - የማረጋገጫ እንቅስቃሴዎች",
       "appointmentCreate": "ቀጠሮ_መያዝ - የቀጠሮ ማስያዝ",
       "appointmentCancel": "ቀጠሮ_መሰረዝ - የቀጠሮ ስረዛዎች",
-      "walletTopup": "ዋሌት_መሙላት - የዋሌት ሪቻርጅ ጥያቄዎች"
+      "paymentInitialize": "ክፍያ_መጀመር - በቻፓ የክፍያ መግቢያ"
     },
     "monitoringTips": "የክትትል ጠቃሚ ምክሮች",
     "tips": {
@@ -563,7 +627,8 @@
       "subscriptions": "ወርሃዊ ክፍያዎች",
       "platform": "የስርዓት መረጃ",
       "users": "ተጠቃሚዎች",
-      "security": "ደህንነት"
+      "security": "ደህንነት",
+      "disputes": "ቅሬታዎች"
     },
     "statistics": "ስታትስቲክስ",
     "totalAppointments": "ጠቅላላ ቀጠሮዎች",
@@ -575,9 +640,6 @@
     "completed": "ተጠናቅቋል",
     "pending": "በመጠበቅ ላይ",
     "loadError": "የመረጃ ጭነት አልተሳካም።",
-    "topUpRequests": "የዋሌት መጨመሪያ ጥያቄዎች",
-    "searchTxId": "በግብይት መለያ ይፈልጉ",
-    "noTopUps": "የሚጠበቁ ጥያቄዎች የሉም።",
     "bookingFeeRequests": "የቀጠሮ ክፍያ ጥያቄዎች",
     "searchBookingFee": "በስም ወይም በአገልግሎት ይፈልጉ",
     "noBookingFees": "የሚጠበቁ የቀጠሮ ክፍያ ጥያቄዎች የሉም።",
@@ -636,61 +698,83 @@
     "penaltyType": {
       "NO_SHOW": "አልተገኘም",
       "LATE_CANCEL": "በመጨረሻ ሰዓት ተሰርዟል"
+    },
+    "subscriptionAwaitingPayment": "ክፍያ በቻፓ በመጠባበቅ ላይ",
+    "migrationNotice": {
+      "title": "የክፍያ ስርዓት ማሻሻያ",
+      "message": "የቦታ ማስያዣ ክፍያዎች እና ቅጣቶች አሁን በቻፓ የክፍያ መግቢያ በራስ-ሰር ይሠራሉ። ማንዋል ማጽደቂያ አሁን አያስፈልግም። ከዚህ በታች ያሉት የላይ-አፕ ጥያቄዎች ለማንዋል የዕዳ ክፍያዎች ብቻ ናቸው።"
+    },
+    "disputes": {
+      "title": "የደንበኛ ቅሬታዎች",
+      "filterByStatus": "በሁኔታ አጣራ",
+      "allStatuses": "ሁሉም ሁኔታዎች",
+      "pending": "በመጠባበቅ ላይ",
+      "approvedRefund": "ተፈቅዷል - ተመላሽ",
+      "rejected": "ተከልክሏል",
+      "noDisputes": "ቅሬታዎች አልተገኙም።",
+      "customer": "ደንበኛ",
+      "appointment": "ቀጠሮ",
+      "queue": "ወረፋ",
+      "service": "አገልግሎት",
+      "provider": "አገልግሎት ሰጪ",
+      "complaint": "ቅሬታ",
+      "status": "ሁኔታ",
+      "submittedOn": "የቀረበው",
+      "resolvedOn": "የተፈታው",
+      "resolve": "ፍታ",
+      "resolveModal": {
+        "title": "ቅሬታ ፍታ",
+        "customer": "ደንበኛ፡",
+        "phone": "ስልክ፡",
+        "appointment": "ቀጠሮ፡",
+        "complaint": "ቅሬታ፡",
+        "resolutionNote": "የመፍትሄ ማስታወሻ (ያስፈልጋል)",
+        "notePlaceholder": "ለደንበኛው ውሳኔዎን ያብራሩ...",
+        "chooseResolution": "መፍትሄ ይምረጡ፡",
+        "option1": "አማራጭ 1፡ ሙሉ ተመላሽ (15ብር)",
+        "option1Details": "• ደንበኛው በቻፓ ሙሉ 15ብር ተመላሽ ያገኛል\n• ማንኛውም የአለመገኘት ዕዳ (25ብር) ይሰረዛል\n• ደንበኛው ዝግጁ ሲሆን እንደገና ማስያዝ ይችላል",
+        "option2": "አማራጭ 2፡ አትቀበል",
+        "option2Details": "• ምንም ተመላሽ የለም\n• ዕዳ ይቀራል (ካለ)\n• ቅሬታው ልክ ያልሆነ ከሆነ ብቻ ይጠቀሙ",
+        "approveRefund": "ተመላሽ አጽድቅ",
+        "rejectDispute": "ቅሬታ ውድቅ አድርግ",
+        "cancel": "ሰርዝ"
+      }
     }
   },
   "wallet": {
     "title": "ዋሌት",
-    "subtitle": "ለቀጠሮ ክፍያዎች የገንዘብ ሒሳብዎን ያስተዳድሩ",
-    "balance": "የሚገኝ ሒሳብ",
-    "hold": "በመያዝ ላይ",
-    "amountLabel": "የሚጨመር መጠን",
-    "amountPlaceholder": "መጠን ያስገቡ",
-    "txIdLabel": "የቴሌብር የግብይት መለያ",
-    "txIdPlaceholder": "የግብይት መለያ ያስገቡ",
-    "topUpButton": "ዋሌት ጨምር",
-    "topUpHistory": "የመጨመሪያ ታሪክ",
-    "transactionsTitle": "የዋሌት ግብይቶች",
-    "noActivity": "የዋሌት እንቅስቃሴ የለም።",
+    "subtitle": "የክፍያ ታሪክ እና ዕዳዎን ይከታተሉ",
+    "yourDebt": "የእርስዎ ያልተከፈለ ዕዳ",
+    "debtWarning": "ሌላ ቀጠሮ ከማስያዝዎ በፊት ይህን ዕዳ መክፈል አለብዎት። በሚቀጥለው የቀጠሮ ክፍያ ጊዜ ይከፈላል።",
+    "noDebt": "ያልተከፈለ ዕዳ የለዎትም",
+    "debtHistory": "የዕዳ ታሪክ",
+    "debt": "ዕዳ",
+    "transactionsTitle": "የክፍያ ታሪክ",
+    "noActivity": "እስካሁን የክፍያ ታሪክ የለም።",
     "perPage": "በአንድ ገጽ",
     "pageOf": "ገጽ {{page}} ከ {{total}}",
     "prev": "ቀዳሚ",
     "next": "ቀጣይ",
     "transactionAt": "የግብይት ሰዓት",
-    "noTopUps": "የመጨመሪያ ጥያቄ የለም።",
     "loadError": "የዋሌት መረጃ መጫን አልተሳካም።",
-    "amountError": "እባክዎ ትክክለኛ መጠን ያስገቡ።",
-    "txIdError": "የግብይት መለያ ያስፈልጋል።",
-    "topUpRequestSuccess": "የመጨመሪያ ጥያቄ ተልኳል። የአስተዳዳሪ ማረጋገጫ በመጠባበቅ ላይ።",
-    "topUpError": "ዋሌት መጨመር አልተሳካም።",
-    "policyNote": "ዋሌት ገንዘብ አይመለስም እና ለቀጠሮ ክፍያ ብቻ ይውላል። የቀጠሮ ክፍያ አይመለስም። ያልተገኘ/በመጨረሻ ሰዓት የተሰረዘ ቅጣት ክፍያ ይኖራል።",
-    "telebirrLabel": "ወደ ቴሌብር ገንዘብ ይላኩ",
-    "telebirrPlaceholder": "የእርስዎ የቴሌብር ስልክ ቁጥር",
-    "txLabel": "መለያ",
-    "status": {
-      "pending": "በመጠበቅ ላይ",
-      "approved": "ተፈቅዷል",
-      "declined": "ተከልክሏል"
-    },
+    "debtPolicyNote": "ዕዳ ከአለመገኘት እና በመጨረሻ ሰዓት ከመሰረዝ ይከማቻል። በሚቀጥለው የቀጠሮ ክፍያ ጊዜ በራስ-ሰር ይከፈላል።",
+    "backToBooking": "ወደ ቀጠሮ ተመለስ",
     "transactionTypes": {
-      "topUp": "መጨመር",
-      "hold": "መያዝ",
-      "release": "መልቀቅ",
-      "charge": "ክፍያ",
-      "bookingFee": "የቀጠሮ ክፍያ",
-      "refund": "ተመላሽ"
+      "payment": "ክፍያ",
+      "refund": "ተመላሽ",
+      "debt": "ዕዳ ተጨምሯል",
+      "debtPayment": "ዕዳ ተከፍሏል",
+      "debtForgiveness": "ዕዳ ተሰርዟል"
     },
     "transactionReasons": {
-      "bookingFeeHold": "የቀጠሮ ክፍያ በመያዝ ላይ",
-      "noShowHold": "ያልተገኘ ቅጣት በመያዝ ላይ",
-      "bookingFeeCharge": "የቀጠሮ ክፍያ ተቀናሽ ሆኗል",
-      "penaltyCharge": "ቅጣት ተቀናሽ ሆኗል",
-      "bookingFeeRelease": "የቀጠሮ ክፍያ ተመልሷል",
-      "penaltyRelease": "ቅጣት ተመልሷል",
-      "noShowRelease": "ያልተገኘ ቅጣት ተመልሷል",
-      "lateCancelRelease": "በመጨረሻ ሰዓት የተሰረዘ ተመልሷል",
-      "topUp": "ዋሌት ገንዘብ ተጨምሯል"
+      "bookingFee": "የቦታ ማስያዣ ክፍያ",
+      "debtClearance": "ዕዳ ተከፍሏል",
+      "noShowPenalty": "ያልተገኘ ቅጣት",
+      "lateCancelFee": "በመጨረሻ ሰዓት መሰረዝ ክፍያ",
+      "earlyCancelRefund": "ቀደም ብሎ መሰረዝ ተመላሽ",
+      "forgiven": "ዕዳ ተሰርዟል"
     },
-    "backToBooking": "ወደ ቀጠሮ ተመለስ"
+    "cancelBooking": "ቀጠሮ ይሰረዝ"
   },
   "navbar": {
     "home": "ቤት",
@@ -702,5 +786,41 @@
     "adminDashboard": "የአስተዳዳሪ ዳሽቦርድ",
     "profile": "መገለጫ",
     "settings": "ቅንብሮች"
+  },
+  "paymentSuccess": {
+    "verifying": "ክፍያ በማረጋገጥ ላይ...",
+    "pleaseWait": "ክፍያዎን እያረጋገጥን እባክዎ ይጠብቁ",
+    "success": {
+      "title": "ክፍያ ተሳክቷል!",
+      "message": "የቦታ ማስያዣዎ ተረጋግጧል"
+    },
+    "failed": {
+      "title": "ክፍያ አልተሳካም",
+      "message": "ክፍያዎ ሊጠናቀቅ አልቻለም"
+    },
+    "tryAgain": "እንደገና ሞክር",
+    "viewAppointment": "ቀጠሮዬን አሳይ",
+    "bookAnother": "ሌላ ቀጠሮ ይያዙ",
+    "totalPaid": "ጠቅላላ የተከፈለ",
+    "debtCleared": "እዳ ተከፍሏል",
+    "bookingFee": "የቦታ ማስያዣ ክፍያ",
+    "goHome": "ወደ ቤት ይሂዱ"
+  },
+  "subscriptionPayment": {
+    "verifying": "ክፍያ በማረጋገጥ ላይ...",
+    "pleaseWait": "የደንበኝነት ክፍያዎን እያረጋገጥን እባክዎ ይጠብቁ",
+    "success": {
+      "title": "ደንበኝነት ተከፍሏል!",
+      "message": "ደንበኝነትዎ በተሳካ ሁኔታ ታድሷል"
+    },
+    "failed": {
+      "title": "ክፍያ አልተሳካም",
+      "message": "የደንበኝነት ክፍያዎ ሊጠናቀቅ አልቻለም"
+    },
+    "period": "ጊዜ",
+    "amount": "መጠን",
+    "status": "ሁኔታ",
+    "paid": "ተከፍሏል",
+    "backToDashboard": "ወደ ዳሽቦርድ ተመለስ"
   }
 }

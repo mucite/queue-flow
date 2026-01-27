@@ -103,9 +103,9 @@ export const openInvoicePrintWindow = (data: InvoicePrintData) => {
     </div>
   </div>
   <div class="section box">
-    <div class="muted">Telebirr Payment Details</div>
-    <div style="margin-top:6px; font-weight:700;">${safe(data.payToName)}</div>
-    <div style="margin-top:4px;">${safe(data.payToPhone)}</div>
+    <div class="muted">Payment Details</div>
+    <div style="margin-top:6px; font-weight:700;">Chapa Payment Gateway</div>
+    <div style="margin-top:4px;">Ref: ${safe(data.txId)}</div>
   </div>
   <div class="footer">
     This invoice is generated for subscription services. Please keep a copy for your records.

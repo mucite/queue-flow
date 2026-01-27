@@ -42,7 +42,10 @@ export default function StaffQueue() {
     const [staffProfile, setStaffProfile] = useState<StaffProfile | null>(null);
     const [autoNext, setAutoNext] = useState(true);
     const [activeSection, setActiveSection] = useState<'OVERVIEW' | 'QUEUE' | 'DISPLAY' | 'SETTINGS'>('QUEUE');
+    const [offlineSearch, setOfflineSearch] = useState('');
+    const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
     const today = new Date().toISOString().split('T')[0];
+    const STORAGE_KEY = `staff_appointments_${today}`;
     const displayBaseUrl = typeof window !== 'undefined' ? window.location.origin : '';
     const assignedServices = useMemo(() => {
         if (staffProfile?.assignedServiceIds?.length) return staffProfile.assignedServiceIds;
@@ -62,9 +65,30 @@ export default function StaffQueue() {
                 ? res.data
                 : (Array.isArray(res.data?.items) ? res.data.items : []);
             setAppointments(data);
+
+            // Store in localStorage for offline access
+            const now = new Date();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ data, timestamp: now.toISOString() }));
+            setLastUpdated(now);
+
             return data;
         } catch (err: unknown) {
             console.error(err);
+
+            // Try to load from localStorage if online fetch fails
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                try {
+                    const { data, timestamp } = JSON.parse(stored);
+                    setAppointments(data);
+                    setLastUpdated(new Date(timestamp));
+                    setError('Using offline data (network unavailable)');
+                    return data;
+                } catch (parseErr) {
+                    console.error('Failed to parse stored data', parseErr);
+                }
+            }
+
             let backendMessage = '';
             if (axios.isAxiosError(err)) {
                 backendMessage = err.response?.data?.message || '';
@@ -75,7 +99,7 @@ export default function StaffQueue() {
             setError(friendlyMessage);
             return [];
         }
-    }, [today]);
+    }, [today, STORAGE_KEY]);
 
     const fetchStaffProfile = () => {
         axiosInstance.get('/users/me')
@@ -84,29 +108,86 @@ export default function StaffQueue() {
     };
 
     useEffect(() => {
+        // Clean up old localStorage entries (keep only last 3 days to prevent memory issues)
+        try {
+            const keysToRemove: string[] = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key?.startsWith('staff_appointments_')) {
+                    const dateMatch = key.match(/staff_appointments_(\d{4}-\d{2}-\d{2})/);
+                    if (dateMatch) {
+                        const keyDate = new Date(dateMatch[1]);
+                        const todayDate = new Date(today);
+                        const daysDiff = Math.floor((todayDate.getTime() - keyDate.getTime()) / (1000 * 60 * 60 * 24));
+                        if (daysDiff > 3) {
+                            keysToRemove.push(key);
+                        }
+                    }
+                }
+            }
+            keysToRemove.forEach(key => localStorage.removeItem(key));
+        } catch (err) {
+            console.error('Failed to clean localStorage', err);
+        }
+
+        // Load from localStorage immediately
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+            try {
+                const { data, timestamp } = JSON.parse(stored);
+                setAppointments(data);
+                setLastUpdated(new Date(timestamp));
+            } catch (err) {
+                console.error('Failed to parse stored data', err);
+            }
+        }
+
+        // Then fetch fresh data
         const loadData = async () => {
             await fetchAppointments();
             fetchStaffProfile();
         };
         void loadData();
-    }, [fetchAppointments, today]);
+    }, [fetchAppointments, today, STORAGE_KEY]);
+
+    const filteredAppointments = useMemo(() => {
+        if (!offlineSearch.trim()) return appointments;
+
+        const searchTerm = offlineSearch.toLowerCase().trim();
+        return appointments.filter(appointment => {
+            // Search by queue number
+            if (appointment.queueNumber.toString().includes(searchTerm)) return true;
+
+            // Search by customer name
+            const fullName = `${appointment.userId?.firstName || ''} ${appointment.userId?.fatherName || ''} ${appointment.userId?.grandfatherName || ''}`.toLowerCase();
+            if (fullName.includes(searchTerm)) return true;
+
+            // Search by phone
+            if (appointment.userId?.phone?.includes(searchTerm)) return true;
+
+            // Search by FIN
+            if (appointment.userId?.fin?.toLowerCase().includes(searchTerm)) return true;
+
+            return false;
+        });
+    }, [appointments, offlineSearch]);
 
     const waitingList = useMemo(
-        () => appointments.filter(a => a.status === 'WAITING').sort((a, b) => a.queueNumber - b.queueNumber),
-        [appointments]
+        () => filteredAppointments.filter(a => a.status === 'WAITING').sort((a, b) => a.queueNumber - b.queueNumber),
+        [filteredAppointments]
     );
     const serving = useMemo(
-        () => appointments.find(a => a.status === 'SERVING'),
-        [appointments]
+        () => filteredAppointments.find(a => a.status === 'SERVING'),
+        [filteredAppointments]
     );
     const stats = useMemo(() => ({
-        total: appointments.length,
-        waiting: appointments.filter(a => a.status === 'WAITING').length,
-        serving: appointments.filter(a => a.status === 'SERVING').length,
-        completed: appointments.filter(a => a.status === 'COMPLETED').length,
-        missed: appointments.filter(a => a.status === 'MISSED').length,
-        cancelled: appointments.filter(a => a.status === 'CANCELLED').length
-    }), [appointments]);
+        total: filteredAppointments.length,
+        waiting: filteredAppointments.filter(a => a.status === 'WAITING').length,
+        serving: filteredAppointments.filter(a => a.status === 'SERVING').length,
+        completed: filteredAppointments.filter(a => a.status === 'COMPLETED').length,
+        missed: filteredAppointments.filter(a => a.status === 'MISSED').length,
+        cancelled: filteredAppointments.filter(a => a.status === 'CANCELLED').length
+    }), [filteredAppointments]);
 
     const formatDateTime = (isoString: string) => {
         const d = new Date(isoString);
@@ -327,6 +408,38 @@ export default function StaffQueue() {
 
                 {activeSection === 'QUEUE' && (
                     <>
+                        <div className="mb-4 bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm">
+                            <div className="flex items-start gap-2">
+                                <span className="text-base">ℹ️</span>
+                                <div className="text-blue-700">
+                                    <strong>Offline Verification:</strong> Appointments loaded at {lastUpdated ? lastUpdated.toLocaleTimeString() : 'startup'} are saved locally.
+                                    <ul className="mt-2 text-xs space-y-1 list-disc ml-4">
+                                        <li><strong>For customers in this list:</strong> Use search box below (works offline)</li>
+                                        <li><strong>For customers NOT in list:</strong> Ask them to show full booking confirmation on their phone. Manually verify all details (queue#, name, date, service, "PAID" status). When internet returns, confirm in system.</li>
+                                        <li><strong>Data age:</strong> {lastUpdated && `${Math.floor((Date.now() - lastUpdated.getTime()) / 60000)} minutes old`}</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="mb-4">
+                            <label className="block text-xs font-semibold text-gray-600 mb-1">
+                                🔍 Quick Search (works offline)
+                            </label>
+                            <input
+                                type="text"
+                                value={offlineSearch}
+                                onChange={e => setOfflineSearch(e.target.value)}
+                                placeholder="Search by queue number, name, phone, or FIN..."
+                                className="w-full border-2 border-blue-300 bg-white p-3 rounded-lg text-sm font-medium focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                            />
+                            {offlineSearch && (
+                                <div className="mt-1 text-xs text-gray-600">
+                                    Found {filteredAppointments.length} of {appointments.length} appointments
+                                </div>
+                            )}
+                        </div>
+
                         <div className="grid lg:grid-cols-3 gap-4 mb-6">
                             <div className="lg:col-span-1 border border-gray-100 rounded-2xl p-4 bg-gray-50">
                                 <div className="text-xs uppercase tracking-wider text-gray-500 font-bold">{t('staffQueue.nowServingSection')}</div>
@@ -376,10 +489,12 @@ export default function StaffQueue() {
                             </div>
                         </div>
                         <div className="space-y-4 md:hidden">
-                            {appointments.length === 0 ? (
-                                <div className="text-center py-6 text-gray-500">{t('staffQueue.noAppointments')}</div>
-                            ) : appointments.map(a => (
-                                <div key={a._id} className="border border-gray-100 rounded-2xl p-4 shadow-sm bg-white">
+                            {filteredAppointments.length === 0 ? (
+                                <div className="text-center py-6 text-gray-500">
+                                    {offlineSearch ? `No appointments match "${offlineSearch}"` : t('staffQueue.noAppointments')}
+                                </div>
+                            ) : filteredAppointments.map(a => (
+                                <div key={a._id} className={`border border-gray-100 rounded-2xl p-4 shadow-sm ${offlineSearch ? 'bg-yellow-50' : 'bg-white'}`}>
                                     <div className="flex items-start justify-between gap-3">
                                         <div>
                                             <div className="text-lg font-bold text-gray-900">
@@ -457,12 +572,14 @@ export default function StaffQueue() {
                                 </tr>
                                 </thead>
                                 <tbody>
-                                {appointments.length === 0 ? (
+                                {filteredAppointments.length === 0 ? (
                                     <tr>
-                                        <td colSpan={6} className="text-center py-4 text-gray-500">{t('staffQueue.noAppointments')}</td>
+                                        <td colSpan={6} className="text-center py-4 text-gray-500">
+                                            {offlineSearch ? `No appointments match "${offlineSearch}"` : t('staffQueue.noAppointments')}
+                                        </td>
                                     </tr>
-                                ) : appointments.map(a => (
-                                    <tr key={a._id} className="hover:bg-gray-50">
+                                ) : filteredAppointments.map(a => (
+                                    <tr key={a._id} className={`hover:bg-gray-50 ${offlineSearch ? 'bg-yellow-50' : ''}`}>
                                         <td className="border px-3 py-3">
                                             <div className="font-semibold">
                                                 {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
@@ -477,7 +594,7 @@ export default function StaffQueue() {
                                             <div className="text-xs text-gray-500">{a.subCity}, {a.woreda}</div>
                                         </td>
                                         <td className="border px-3 py-2 text-center text-sm font-semibold">{formatDateTime(a.appointmentDate)}</td>
-                                        <td className="border px-3 py-2 text-center font-bold text-blue-600">{a.queueNumber}</td>
+                                        <td className="border px-3 py-2 text-center font-bold text-blue-600 text-lg">#{a.queueNumber}</td>
                                         <td className="border px-3 py-2 text-center">
                                             <span className={`px-2 py-1 rounded text-xs font-semibold ${
                                                 a.status === 'SERVING' ? 'bg-yellow-100 text-yellow-800' :

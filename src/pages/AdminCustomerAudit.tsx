@@ -53,7 +53,7 @@ const AdminCustomerAudit = () => {
                             <li>• {t('customerAudit.activities.login')}</li>
                             <li>• {t('customerAudit.activities.appointmentCreate')}</li>
                             <li>• {t('customerAudit.activities.appointmentCancel')}</li>
-                            <li>• {t('customerAudit.activities.walletTopup')}</li>
+                            <li>• {t('customerAudit.activities.paymentInitialize')}</li>
                         </ul>
                     </div>
 
