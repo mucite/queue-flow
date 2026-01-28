@@ -96,6 +96,7 @@ interface AdminUser {
     frozenReason?: string;
     createdAt?: string;
     deletedAt?: string;
+    twoFactorEnabled?: boolean;
 }
 interface Dispute {
     _id: string;
@@ -436,6 +437,26 @@ export default function AdminDashboard() {
             await loadUsers();
         } catch (err: unknown) {
             let msg = 'Failed to update provider status.';
+            if (axios.isAxiosError(err) && err.response?.data?.message) {
+                msg = err.response.data.message;
+            }
+            setUserActionError(msg);
+        }
+    };
+
+    const reset2FA = async (userId: string, userName: string) => {
+        if (!confirm(`Reset 2FA for ${userName}? They will need to set up their authenticator app again on next login.`)) {
+            return;
+        }
+
+        setUserActionError('');
+        setUserActionSuccess('');
+        try {
+            await axiosInstance.post('/auth/admin/reset-2fa', { userId });
+            setUserActionSuccess(`2FA reset successfully for ${userName}. They will set up a new authenticator on next login.`);
+            await loadUsers();
+        } catch (err: unknown) {
+            let msg = 'Failed to reset 2FA.';
             if (axios.isAxiosError(err) && err.response?.data?.message) {
                 msg = err.response.data.message;
             }
@@ -1087,6 +1108,12 @@ export default function AdminDashboard() {
                                                 <div className="text-xs text-gray-400">
                                                     {user.isActive === false ? 'Deactivated' : 'Active'}
                                                     {user.isFrozen ? ` • Frozen` : ''}
+                                                    {['STAFF', 'ADMIN', 'PROVIDER'].includes(user.role) && (
+                                                        <span className={user.twoFactorEnabled ? 'text-emerald-600 font-semibold' : 'text-amber-600'}>
+                                                            {' • '}
+                                                            {user.twoFactorEnabled ? '🔐 2FA Enabled' : '⚠️ 2FA Not Set'}
+                                                        </span>
+                                                    )}
                                                 </div>
                                             </div>
                                             <div className="flex flex-wrap gap-2">
@@ -1114,6 +1141,16 @@ export default function AdminDashboard() {
                                                 >
                                                     Delete
                                                 </button>
+                                                {['STAFF', 'ADMIN', 'PROVIDER'].includes(user.role) && user.twoFactorEnabled && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => reset2FA(user._id, `${user.firstName} ${user.fatherName}`)}
+                                                        className="px-3 py-1.5 text-xs font-bold rounded-lg border border-purple-200 text-purple-600 hover:bg-purple-50"
+                                                        title="Reset Two-Factor Authentication"
+                                                    >
+                                                        🔐 Reset 2FA
+                                                    </button>
+                                                )}
                                                 {user.role === 'PROVIDER' && (
                                                     <>
                                                         <button

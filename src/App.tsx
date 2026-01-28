@@ -5,7 +5,13 @@ import NetworkStatus from './components/NetworkStatus';
 import PWAInstallPrompt from './components/PWAInstallPrompt';
 
 // Lazy load route components for code splitting
+const Landing = lazy(() => import('./pages/Landing'));
 const Login = lazy(() => import('./pages/Login'));
+const AdminLogin = lazy(() => import('./pages/AdminLogin'));
+const SetupAuthenticator = lazy(() => import('./pages/SetupAuthenticator'));
+const VerifyTOTP = lazy(() => import('./pages/VerifyTOTP'));
+const BackupCodes = lazy(() => import('./pages/BackupCodes'));
+const RecoverWith2FA = lazy(() => import('./pages/RecoverWith2FA'));
 const BookAppointment = lazy(() => import('./pages/BookAppointment'));
 const PaymentSuccess = lazy(() => import('./pages/PaymentSuccess'));
 const QueueStatus = lazy(() => import('./pages/QueueStatus'));
@@ -69,20 +75,38 @@ function App() {
             <PWAInstallPrompt />
             <Suspense fallback={<LoadingFallback />}>
                 <Routes>
+                    {/* Always public routes */}
                     <Route path="/display/:serviceId" element={<QueueDisplay />} />
-                    {/* Public payment success route - accessible after Chapa redirect */}
                     <Route path="/payment-success" element={<PaymentSuccess />} />
-                    {/* Public FIN authentication routes - MANDATORY for customers */}
-                    <Route path="/fin-auth" element={<FINAuth />} />
-                    <Route path="/fin-auth/set-password" element={<FINSetPassword />} />
+                    <Route path="/provider/register" element={<ProviderRegister />} />
+
                     {!isAuthenticated ? (
                         <>
+                            {/* Public routes - only accessible when NOT logged in */}
+                            <Route path="/" element={<Landing />} />
+                            <Route path="/fin-auth" element={<FINAuth />} />
+                            <Route path="/fin-auth/set-password" element={<FINSetPassword />} />
                             <Route path="/login" element={<Login />} />
-                            <Route path="/" element={<Navigate to="/fin-auth" />} />
-                            <Route path="*" element={<Navigate to="/fin-auth" />} />
+                            <Route path="/admin/login" element={<AdminLogin />} />
+                            <Route path="/setup-authenticator" element={<SetupAuthenticator />} />
+                            <Route path="/verify-totp" element={<VerifyTOTP />} />
+                            <Route path="/backup-codes" element={<BackupCodes />} />
+                            <Route path="/recover-2fa" element={<RecoverWith2FA />} />
+                            <Route path="*" element={<Navigate to="/" />} />
                         </>
                     ) : (
                         <>
+                            {/* Authenticated routes - redirect login pages to dashboard */}
+                            <Route path="/" element={<Navigate to={getDefaultRoute(role)} replace />} />
+                            <Route path="/login" element={<Navigate to={getDefaultRoute(role)} replace />} />
+                            <Route path="/admin/login" element={<Navigate to={getDefaultRoute(role)} replace />} />
+                            <Route path="/fin-auth" element={<Navigate to={getDefaultRoute(role)} replace />} />
+                            <Route path="/fin-auth/set-password" element={<Navigate to={getDefaultRoute(role)} replace />} />
+                            <Route path="/setup-authenticator" element={<Navigate to={getDefaultRoute(role)} replace />} />
+                            <Route path="/verify-totp" element={<Navigate to={getDefaultRoute(role)} replace />} />
+                            <Route path="/backup-codes" element={<Navigate to={getDefaultRoute(role)} replace />} />
+                            <Route path="/recover-2fa" element={<Navigate to={getDefaultRoute(role)} replace />} />
+
                             {role === 'CUSTOMER' && (
                                 <>
                                     <Route path="/book" element={<BookAppointment />} />
@@ -108,11 +132,9 @@ function App() {
                                     <Route path="/subscription-payment-success" element={<SubscriptionPaymentSuccess />} />
                                 </>
                             )}
-                            <Route path="/" element={<Navigate to={getDefaultRoute(role)} />} />
-                            <Route path="*" element={<Navigate to={getDefaultRoute(role)} />} />
+                            <Route path="*" element={<Navigate to={getDefaultRoute(role)} replace />} />
                         </>
                     )}
-                    <Route path="/provider/register" element={<ProviderRegister />} />
                 </Routes>
             </Suspense>
         </Router>

@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import axiosInstance from '../api/axios';
-import Layout from '../components/Layout';
+import Header from '../components/Header';
+import Footer from '../components/Footer';
 
 export default function Register() {
     const { t } = useTranslation();
@@ -113,8 +114,10 @@ export default function Register() {
     };
 
     return (
-        <Layout>
-            <div className="max-w-md mx-auto bg-white p-10 rounded-2xl shadow-xl border border-gray-100 mt-12 mb-12 transition-all">
+        <div className="min-h-screen bg-gray-50 flex flex-col">
+            <Header />
+            <div className="flex-1 flex items-center justify-center p-4 pt-24 pb-12">
+            <div className="max-w-md w-full bg-white p-10 rounded-2xl shadow-xl border border-gray-100 transition-all">
                 <div className="text-center mb-8">
                     <h2 className="text-3xl font-extrabold text-gray-900">{t('register.title')}</h2>
                     <p className="text-gray-500 mt-2">{t('register.subtitle')}</p>
@@ -131,24 +134,26 @@ export default function Register() {
                 )}
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div className="grid grid-cols-1 gap-4">
-                        <input type="text" placeholder={t('register.firstNamePlaceholder')} className="w-full border-2 border-gray-50 bg-gray-50/50 p-3 rounded-xl focus:border-blue-500 focus:bg-white outline-none transition-all" value={firstName} onChange={handleNameChange(setFirstName)} maxLength={50} required/>
-                        <input type="text" placeholder={t('register.fatherNamePlaceholder')} className="w-full border-2 border-gray-50 bg-gray-50/50 p-3 rounded-xl focus:border-blue-500 focus:bg-white outline-none transition-all" value={fatherName} onChange={handleNameChange(setFatherName)} maxLength={50} required/>
-                        <input type="text" placeholder={t('register.grandfatherNamePlaceholder')} className="w-full border-2 border-gray-50 bg-gray-50/50 p-3 rounded-xl focus:border-blue-500 focus:bg-white outline-none transition-all" value={grandfatherName} onChange={handleNameChange(setGrandfatherName)} maxLength={50} required/>
+                        <input type="text" placeholder={t('register.firstNamePlaceholder')} className="w-full border-2 border-gray-50 bg-gray-50/50 p-3 rounded-xl focus:border-emerald-500 focus:bg-white outline-none transition-all" value={firstName} onChange={handleNameChange(setFirstName)} maxLength={50} required/>
+                        <input type="text" placeholder={t('register.fatherNamePlaceholder')} className="w-full border-2 border-gray-50 bg-gray-50/50 p-3 rounded-xl focus:border-emerald-500 focus:bg-white outline-none transition-all" value={fatherName} onChange={handleNameChange(setFatherName)} maxLength={50} required/>
+                        <input type="text" placeholder={t('register.grandfatherNamePlaceholder')} className="w-full border-2 border-gray-50 bg-gray-50/50 p-3 rounded-xl focus:border-emerald-500 focus:bg-white outline-none transition-all" value={grandfatherName} onChange={handleNameChange(setGrandfatherName)} maxLength={50} required/>
                         <div className="pt-2 border-t border-gray-50"></div>
-                        <input type="text" placeholder={t('register.phonePlaceholder')} className="w-full border-2 border-gray-50 bg-gray-50/50 p-3 rounded-xl focus:border-blue-500 focus:bg-white outline-none transition-all" value={phone} onChange={handlePhoneChange} maxLength={10} required/>
-                        <input type="text" placeholder={t('register.finPlaceholder') + ' ' + t('common.optional', '(Optional)')} className="w-full border-2 border-gray-50 bg-gray-50/50 p-3 rounded-xl focus:border-blue-500 focus:bg-white outline-none transition-all" value={fin} onChange={handleFINChange} />
-                        <input type="password" placeholder={t('register.passwordPlaceholder')} className="w-full border-2 border-gray-50 bg-gray-50/50 p-3 rounded-xl focus:border-blue-500 focus:bg-white outline-none transition-all" value={password} onChange={e=>setPassword(e.target.value)} maxLength={12} required/>
+                        <input type="text" placeholder={t('register.phonePlaceholder')} className="w-full border-2 border-gray-50 bg-gray-50/50 p-3 rounded-xl focus:border-emerald-500 focus:bg-white outline-none transition-all" value={phone} onChange={handlePhoneChange} maxLength={10} required/>
+                        <input type="text" placeholder={t('register.finPlaceholder') + ' ' + t('common.optional', '(Optional)')} className="w-full border-2 border-gray-50 bg-gray-50/50 p-3 rounded-xl focus:border-emerald-500 focus:bg-white outline-none transition-all" value={fin} onChange={handleFINChange} />
+                        <input type="password" placeholder={t('register.passwordPlaceholder')} className="w-full border-2 border-gray-50 bg-gray-50/50 p-3 rounded-xl focus:border-emerald-500 focus:bg-white outline-none transition-all" value={password} onChange={e=>setPassword(e.target.value)} maxLength={12} required/>
                     </div>
-                    <button type="submit" className="w-full bg-blue-600 text-white p-4 rounded-xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 transition-all active:scale-[0.98] mt-4">
+                    <button type="submit" className="w-full bg-gradient-to-r from-emerald-600 to-emerald-500 text-white p-4 rounded-xl font-bold hover:from-emerald-700 hover:to-emerald-600 shadow-lg shadow-emerald-200 transition-all active:scale-[0.98] mt-4">
                         {t('register.registerButton')}
                     </button>
                 </form>
                 <div className="mt-8 text-center pt-6 border-t border-gray-50">
                     <p className="text-sm text-gray-500 font-medium">
-                        {t('register.haveAccount')} <Link to="/login" className="text-blue-600 hover:text-blue-700 font-bold ml-1">{t('register.signIn')}</Link>
+                        {t('register.haveAccount')} <Link to="/login" className="text-emerald-600 hover:text-emerald-700 font-bold ml-1">{t('register.signIn')}</Link>
                     </p>
                 </div>
             </div>
-        </Layout>
+            </div>
+            <Footer />
+        </div>
     );
 }
