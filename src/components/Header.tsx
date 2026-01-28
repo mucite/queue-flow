@@ -77,7 +77,7 @@ export default function Header() {
                         onClick={handleLogoClick}
                         className="flex items-center gap-2 sm:gap-3 hover:scale-105 transition-transform cursor-pointer group"
                     >
-                        <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-xl flex items-center justify-center shadow-lg group-hover:shadow-xl transition-shadow">
+                        <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-xl flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow">
                             <span className="text-white font-bold text-xl sm:text-2xl">ተ</span>
                         </div>
                         <div>
@@ -132,7 +132,7 @@ export default function Header() {
 
             {/* Mobile Menu Drawer */}
             <div
-                className={`fixed top-[73px] right-0 bottom-0 w-[280px] bg-white shadow-2xl z-40 transition-transform duration-300 ease-out sm:hidden ${
+                className={`fixed top-[73px] right-0 bottom-0 w-[280px] bg-white shadow-lg z-40 transition-transform duration-300 ease-out sm:hidden ${
                     mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
                 }`}
             >
@@ -144,7 +144,7 @@ export default function Header() {
                             {isAuthenticated && (
                                 <div className="pb-6 border-b border-gray-100">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-12 h-12 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-full flex items-center justify-center shadow-md">
+                                        <div className="w-12 h-12 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-full flex items-center justify-center shadow-sm">
                                             <User className="w-6 h-6 text-white" />
                                         </div>
                                         <div>
@@ -175,7 +175,7 @@ export default function Header() {
                                 {!isAuthenticated ? (
                                     <button
                                         onClick={handleLoginClick}
-                                        className="w-full text-left px-4 py-3 rounded-lg bg-gradient-to-r from-emerald-600 to-emerald-500 text-white font-medium hover:from-emerald-700 hover:to-emerald-600 active:scale-[0.98] transition-all shadow-md"
+                                        className="w-full text-left px-4 py-3 rounded-lg bg-gradient-to-r from-emerald-600 to-emerald-500 text-white font-medium hover:from-emerald-700 hover:to-emerald-600 active:scale-[0.98] transition-all shadow-sm"
                                     >
                                         {t('common.businessLogin', 'Business Login')}
                                     </button>

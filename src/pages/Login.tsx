@@ -83,7 +83,7 @@ export default function Login() {
         <div className="min-h-screen bg-gray-50 flex flex-col">
             <Header />
             <div className="flex-1 flex items-center justify-center p-4 pt-24 pb-12">
-            <div className="max-w-md w-full bg-white p-10 rounded-2xl shadow-xl border border-gray-100">
+            <div className="max-w-md w-full bg-white p-10 rounded-2xl shadow-sm border border-gray-200">
                 <div className="text-center mb-8">
                     <h2 className="text-3xl font-extrabold text-gray-900">{t('login.title', 'Customer Sign In')}</h2>
                     <p className="text-gray-500 mt-2">{t('login.subtitle', 'Enter your credentials to continue')}</p>
@@ -125,10 +125,10 @@ export default function Login() {
                     <button
                         type="submit"
                         disabled={isSubmitting}
-                        className={`w-full p-4 rounded-xl font-bold shadow-lg transition-all ${
+                        className={`w-full p-4 rounded-xl font-bold shadow-sm transition-all ${
                             isSubmitting
                                 ? 'bg-gray-400 cursor-not-allowed'
-                                : 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-700 hover:to-emerald-600 shadow-emerald-200 active:scale-[0.98]'
+                                : 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-700 hover:to-emerald-600 hover:shadow-md active:scale-[0.98]'
                         }`}
                     >
                         {isSubmitting ? t('common.loading') || 'Loading...' : t('login.signInButton', 'Sign In')}
@@ -147,7 +147,7 @@ export default function Login() {
                         <button
                             type="button"
                             onClick={() => navigate('/fin-auth')}
-                            className="text-sm bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 font-semibold transition inline-flex items-center gap-2"
+                            className="text-sm bg-emerald-600 text-white px-4 py-2.5 rounded-lg hover:bg-emerald-700 font-semibold transition-colors inline-flex items-center gap-2"
                         >
                             <Zap className="w-4 h-4" />
                             {t('login.useFIN', 'Register/Login with FIN')}

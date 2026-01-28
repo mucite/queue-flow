@@ -2,22 +2,14 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
     Clock,
-    Smartphone,
     CheckCircle,
     XCircle,
-    Sun,
-    Hourglass,
-    Frown,
-    Home,
-    MessageSquare,
-    Sparkles,
     Search,
     CreditCard,
     Bell,
     ArrowRight,
     Users,
     Star,
-    TrendingUp,
     Building2,
     Landmark,
     Hospital,
@@ -103,25 +95,25 @@ export default function Landing() {
 
                         {/* Social proof */}
                         <div className="mt-16 pt-12 border-t border-gray-200">
-                            <p className="text-sm text-gray-500 mb-6 uppercase tracking-wide font-semibold flex items-center justify-center gap-2">
+                            <p className="text-xs sm:text-sm text-gray-500 mb-6 uppercase tracking-wide font-semibold flex items-center justify-center gap-2">
                                 <Users className="w-4 h-4" />
                                 {t('landing.socialProof', 'Trusted by thousands in Addis Ababa')}
                             </p>
-                            <div className="flex justify-center items-center gap-12 flex-wrap">
-                                <div>
-                                    <div className="text-4xl font-black bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">10,000+</div>
-                                    <div className="text-sm text-gray-600 font-medium">{t('landing.bookings', 'bookings')}</div>
+                            <div className="flex justify-center items-center gap-4 sm:gap-8 lg:gap-12">
+                                <div className="text-center">
+                                    <div className="text-2xl sm:text-3xl lg:text-4xl font-black bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">10,000+</div>
+                                    <div className="text-xs sm:text-sm text-gray-600 font-medium">{t('landing.bookings', 'bookings')}</div>
                                 </div>
-                                <div>
-                                    <div className="text-4xl font-black bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">3-5h</div>
-                                    <div className="text-sm text-gray-600 font-medium">{t('landing.timeSaved', 'saved per visit')}</div>
+                                <div className="text-center">
+                                    <div className="text-2xl sm:text-3xl lg:text-4xl font-black bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">3-5h</div>
+                                    <div className="text-xs sm:text-sm text-gray-600 font-medium">{t('landing.timeSaved', 'saved per visit')}</div>
                                 </div>
-                                <div>
-                                    <div className="text-4xl font-black bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent flex items-center gap-1">
+                                <div className="text-center">
+                                    <div className="text-2xl sm:text-3xl lg:text-4xl font-black bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent flex items-center justify-center gap-1">
                                         4.9
-                                        <Star className="w-6 h-6 fill-current text-emerald-600" />
+                                        <Star className="w-5 h-5 sm:w-6 sm:h-6 fill-current text-emerald-600" />
                                     </div>
-                                    <div className="text-sm text-gray-600 font-medium">{t('landing.rating', 'user rating')}</div>
+                                    <div className="text-xs sm:text-sm text-gray-600 font-medium">{t('landing.rating', 'user rating')}</div>
                                 </div>
                             </div>
                         </div>
@@ -129,309 +121,273 @@ export default function Landing() {
                 </div>
             </section>
 
-            {/* Before/After Comparison */}
-            <section className="py-24 px-4 sm:px-6 bg-gradient-to-b from-gray-50 to-white">
+            {/* Provider Attention Banner */}
+            <section className="py-8 px-4 sm:px-6 bg-gradient-to-r from-purple-600 to-indigo-600">
                 <div className="max-w-6xl mx-auto">
-                    <div className="grid lg:grid-cols-2 gap-8">
+                    <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+                        <div className="text-white text-center md:text-left">
+                            <h3 className="text-xl sm:text-2xl font-bold mb-1">
+                                {t('landing.providerBannerTitle', 'Service Providers: Eliminate Queues, Boost Efficiency')}
+                            </h3>
+                            <p className="text-purple-100">
+                                {t('landing.providerBannerDesc', '1 month free • From 1,200 birr/month per service')}
+                            </p>
+                        </div>
+                        <button
+                            onClick={() => {
+                                const providerSection = document.getElementById('provider-section');
+                                if (providerSection) {
+                                    providerSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                }
+                            }}
+                            className="flex-shrink-0 bg-white text-purple-600 px-6 py-3 rounded-lg font-bold shadow-lg hover:shadow-xl hover:scale-105 transition-all inline-flex items-center gap-2"
+                        >
+                            {t('landing.learnMoreProvider', 'Learn More')}
+                            <ArrowRight className="w-4 h-4" />
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            {/* Before/After Comparison */}
+            <section className="py-16 px-4 sm:px-6 bg-gray-50">
+                <div className="max-w-5xl mx-auto">
+                    <div className="grid md:grid-cols-2 gap-6">
                         {/* Before */}
-                        <div className="relative group">
-                            <div className="absolute -inset-1 bg-gradient-to-r from-red-500 to-orange-500 rounded-3xl opacity-20 group-hover:opacity-30 blur transition-opacity"></div>
-                            <div className="relative bg-white border-2 border-red-200 rounded-3xl p-8 h-full">
-                                <div className="flex items-center gap-3 mb-8">
-                                    <div className="w-14 h-14 bg-gradient-to-br from-red-500 to-red-600 rounded-2xl flex items-center justify-center shadow-lg">
-                                        <XCircle className="w-7 h-7 text-white" />
-                                    </div>
-                                    <div>
-                                        <h3 className="text-2xl font-bold text-gray-900">{t('landing.beforeTitle', 'Before ተራ')}</h3>
-                                        <p className="text-sm text-red-600 font-semibold">The old way</p>
-                                    </div>
+                        <div className="bg-white border-2 border-red-200 rounded-2xl p-6">
+                            <div className="flex items-center gap-3 mb-6">
+                                <div className="w-10 h-10 bg-red-500 rounded-lg flex items-center justify-center">
+                                    <XCircle className="w-5 h-5 text-white" />
                                 </div>
-                                <ul className="space-y-5">
-                                    {[
-                                        { icon: Frown, text: t('landing.pain1', 'Wake up at 5 AM to queue') },
-                                        { icon: Sun, text: t('landing.pain2', 'Stand under the sun for hours') },
-                                        { icon: Hourglass, text: t('landing.pain3', 'Lose 3-5 hours of your day') },
-                                        { icon: XCircle, text: t('landing.pain4', 'Come back exhausted') }
-                                    ].map((item, i) => (
-                                        <li key={i} className="flex items-center gap-4">
-                                            <item.icon className="w-8 h-8 text-red-500 flex-shrink-0" />
-                                            <span className="text-lg text-gray-700">{item.text}</span>
-                                        </li>
-                                    ))}
-                                </ul>
+                                <h3 className="text-xl font-bold text-gray-900">{t('landing.beforeTitle', 'Before ተራ')}</h3>
                             </div>
+                            <ul className="space-y-3">
+                                {[
+                                    t('landing.pain1', 'Wake up at 5 AM'),
+                                    t('landing.pain2', 'Wait for hours'),
+                                    t('landing.pain3', 'Lose 3-5 hours')
+                                ].map((text, i) => (
+                                    <li key={i} className="flex items-center gap-2 text-gray-700">
+                                        <XCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
+                                        <span>{text}</span>
+                                    </li>
+                                ))}
+                            </ul>
                         </div>
 
                         {/* After */}
-                        <div className="relative group">
-                            <div className="absolute -inset-1 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-3xl opacity-30 group-hover:opacity-40 blur transition-opacity"></div>
-                            <div className="relative bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-300 rounded-3xl p-8 h-full">
-                                <div className="flex items-center gap-3 mb-8">
-                                    <div className="w-14 h-14 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-2xl flex items-center justify-center shadow-lg">
-                                        <CheckCircle className="w-7 h-7 text-white" />
-                                    </div>
-                                    <div>
-                                        <h3 className="text-2xl font-bold text-gray-900">{t('landing.afterTitle', 'With ተራ')}</h3>
-                                        <p className="text-sm text-emerald-600 font-semibold">The smart way</p>
-                                    </div>
+                        <div className="bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-300 rounded-2xl p-6">
+                            <div className="flex items-center gap-3 mb-6">
+                                <div className="w-10 h-10 bg-emerald-600 rounded-lg flex items-center justify-center">
+                                    <CheckCircle className="w-5 h-5 text-white" />
                                 </div>
-                                <ul className="space-y-5 mb-8">
-                                    {[
-                                        { icon: Smartphone, text: t('landing.benefit1', 'Book from your phone in 30 seconds') },
-                                        { icon: Home, text: t('landing.benefit2', 'Stay home until it\'s your turn') },
-                                        { icon: MessageSquare, text: t('landing.benefit3', 'Get SMS reminder 2 hours before') },
-                                        { icon: Sparkles, text: t('landing.benefit4', 'Walk in and get served immediately') }
-                                    ].map((item, i) => (
-                                        <li key={i} className="flex items-center gap-4">
-                                            <item.icon className="w-8 h-8 text-emerald-600 flex-shrink-0" />
-                                            <span className="text-lg text-gray-900 font-medium">{item.text}</span>
-                                        </li>
-                                    ))}
-                                </ul>
-                                <div className="pt-6 border-t border-emerald-200">
-                                    <p className="text-center text-2xl font-black bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent flex items-center justify-center gap-2">
-                                        <TrendingUp className="w-6 h-6 text-emerald-600" />
-                                        {t('landing.result', 'Save 3-5 hours every visit!')}
-                                    </p>
-                                </div>
+                                <h3 className="text-xl font-bold text-gray-900">{t('landing.afterTitle', 'With ተራ')}</h3>
                             </div>
+                            <ul className="space-y-3 mb-4">
+                                {[
+                                    t('landing.benefit1', 'Book in 30 seconds'),
+                                    t('landing.benefit2', 'Stay home'),
+                                    t('landing.benefit3', 'Get SMS reminder')
+                                ].map((text, i) => (
+                                    <li key={i} className="flex items-center gap-2 text-gray-900 font-medium">
+                                        <CheckCircle className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                                        <span>{text}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                            <p className="text-center text-lg font-bold text-emerald-700 pt-4 border-t border-emerald-200">
+                                {t('landing.result', 'Save 3-5 hours!')}
+                            </p>
                         </div>
                     </div>
                 </div>
             </section>
 
             {/* How It Works */}
-            <section className="py-24 px-4 sm:px-6 bg-white">
-                <div className="max-w-6xl mx-auto">
-                    <div className="text-center mb-16">
-                        <h2 className="text-4xl sm:text-5xl font-black text-gray-900 mb-4">
+            <section className="py-16 px-4 sm:px-6 bg-white">
+                <div className="max-w-5xl mx-auto">
+                    <div className="text-center mb-12">
+                        <h2 className="text-3xl sm:text-4xl font-black text-gray-900 mb-2">
                             {t('landing.howTitle', 'How It Works')}
                         </h2>
-                        <p className="text-xl text-gray-600">
-                            {t('landing.howSubtitle', 'Three simple steps. Takes 30 seconds.')}
-                        </p>
-                    </div>
-
-                    <div className="grid md:grid-cols-3 gap-8">
-                        {[
-                            {
-                                num: '1',
-                                icon: Search,
-                                title: t('landing.step1Title', 'Pick Service'),
-                                desc: t('landing.step1Desc', 'Choose the service you need'),
-                                gradient: 'from-blue-500 to-blue-600'
-                            },
-                            {
-                                num: '2',
-                                icon: CreditCard,
-                                title: t('landing.step2Title', 'Pay 15 Birr'),
-                                desc: t('landing.step2Desc', 'Get your queue number instantly'),
-                                gradient: 'from-emerald-500 to-emerald-600'
-                            },
-                            {
-                                num: '3',
-                                icon: Bell,
-                                title: t('landing.step3Title', 'Receive SMS'),
-                                desc: t('landing.step3Desc', 'Get notified 2 hours before your turn'),
-                                gradient: 'from-purple-500 to-purple-600'
-                            }
-                        ].map((step) => (
-                            <div key={step.num} className="relative group">
-                                <div className="text-center bg-gray-50 rounded-3xl p-8 hover:shadow-xl transition-all hover:-translate-y-1 border border-gray-100">
-                                    <div className={`w-16 h-16 bg-gradient-to-br ${step.gradient} text-white rounded-2xl flex items-center justify-center text-2xl font-black mx-auto mb-6 shadow-lg`}>
-                                        {step.num}
-                                    </div>
-                                    <step.icon className="w-16 h-16 mx-auto mb-6 text-gray-400" strokeWidth={1.5} />
-                                    <h3 className="text-xl font-bold text-gray-900 mb-3">{step.title}</h3>
-                                    <p className="text-gray-600 leading-relaxed">{step.desc}</p>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
-
-            {/* Services Showcase - Government & Private */}
-            <section className="py-24 px-4 sm:px-6 bg-gradient-to-b from-white to-gray-50">
-                <div className="max-w-7xl mx-auto">
-                    <div className="text-center mb-16">
-                        <h2 className="text-4xl sm:text-5xl font-black text-gray-900 mb-4">
-                            {t('landing.servicesTitle', 'Works for Government & Private Services')}
-                        </h2>
-                        <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-                            {t('landing.servicesSubtitle', 'Skip the line at any service. From government offices to banks, hospitals, and more.')}
-                        </p>
-                    </div>
-
-                    <div className="grid lg:grid-cols-2 gap-8 mb-12">
-                        {/* Government Services */}
-                        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-3xl p-8 border-2 border-blue-200">
-                            <div className="flex items-center gap-3 mb-6">
-                                <div className="w-14 h-14 bg-gradient-to-br from-blue-600 to-blue-700 rounded-2xl flex items-center justify-center shadow-lg">
-                                    <Landmark className="w-7 h-7 text-white" />
-                                </div>
-                                <div>
-                                    <h3 className="text-2xl font-bold text-gray-900">{t('landing.govServices', 'Government Services')}</h3>
-                                    <p className="text-sm text-blue-600 font-semibold">{t('landing.govTag', 'Federal & Regional Offices')}</p>
-                                </div>
-                            </div>
-                            <div className="grid grid-cols-2 gap-3">
-                                {[
-                                    { icon: FileText, name: t('landing.passport', 'Passport Office') },
-                                    { icon: ShieldCheck, name: t('landing.id', 'ID Card Renewal') },
-                                    { icon: FileText, name: t('landing.birth', 'Birth Certificate') },
-                                    { icon: FileText, name: t('landing.license', 'Driver\'s License') },
-                                    { icon: FileText, name: t('landing.land', 'Land Registration') },
-                                    { icon: Building2, name: t('landing.kebele', 'Kebele Services') }
-                                ].map((service, i) => (
-                                    <div key={i} className="bg-white rounded-xl p-4 border border-blue-100 hover:shadow-md transition-shadow">
-                                        <service.icon className="w-6 h-6 text-blue-600 mb-2" />
-                                        <p className="text-sm font-semibold text-gray-900">{service.name}</p>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        {/* Private Services */}
-                        <div className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-3xl p-8 border-2 border-emerald-200">
-                            <div className="flex items-center gap-3 mb-6">
-                                <div className="w-14 h-14 bg-gradient-to-br from-emerald-600 to-emerald-700 rounded-2xl flex items-center justify-center shadow-lg">
-                                    <Building2 className="w-7 h-7 text-white" />
-                                </div>
-                                <div>
-                                    <h3 className="text-2xl font-bold text-gray-900">{t('landing.privateServices', 'Private Services')}</h3>
-                                    <p className="text-sm text-emerald-600 font-semibold">{t('landing.privateTag', 'Banks, Hospitals & More')}</p>
-                                </div>
-                            </div>
-                            <div className="grid grid-cols-2 gap-3">
-                                {[
-                                    { icon: Banknote, name: t('landing.banks', 'Banks & Finance') },
-                                    { icon: Hospital, name: t('landing.hospitals', 'Hospitals & Clinics') },
-                                    { icon: Building2, name: t('landing.telecom', 'Telecom Offices') },
-                                    { icon: ShieldCheck, name: t('landing.insurance', 'Insurance Companies') },
-                                    { icon: FileText, name: t('landing.legal', 'Legal Services') },
-                                    { icon: Building2, name: t('landing.business', 'Business Centers') }
-                                ].map((service, i) => (
-                                    <div key={i} className="bg-white rounded-xl p-4 border border-emerald-100 hover:shadow-md transition-shadow">
-                                        <service.icon className="w-6 h-6 text-emerald-600 mb-2" />
-                                        <p className="text-sm font-semibold text-gray-900">{service.name}</p>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Provider CTA */}
-                    <div className="bg-gradient-to-r from-purple-600 to-purple-500 rounded-3xl p-8 text-white text-center shadow-xl">
-                        <h3 className="text-3xl font-bold mb-3">{t('landing.providerTitle', 'Are You a Service Provider?')}</h3>
-                        <p className="text-xl mb-6 opacity-95">
-                            {t('landing.providerDesc', 'Join ተራ and eliminate queues at your office. Happy customers, efficient service.')}
-                        </p>
-                        <button
-                            onClick={() => navigate('/provider/register')}
-                            className="bg-white text-purple-600 px-10 py-4 rounded-xl font-bold text-lg shadow-lg hover:shadow-xl hover:scale-105 transition-all inline-flex items-center gap-2"
-                        >
-                            {t('landing.providerCta', 'Register Your Service')}
-                            <ArrowRight className="w-5 h-5" />
-                        </button>
-                        <p className="mt-4 text-purple-100 text-sm">
-                            {t('landing.providerNote', '1 month free trial • 1,200 birr/month per desk after trial')}
-                        </p>
-                    </div>
-                </div>
-            </section>
-
-            {/* Testimonials */}
-            <section className="py-24 px-4 sm:px-6 bg-gradient-to-b from-gray-50 to-white">
-                <div className="max-w-6xl mx-auto">
-                    <div className="text-center mb-16">
-                        <h2 className="text-4xl sm:text-5xl font-black text-gray-900 mb-4">
-                            {t('landing.testimonialsTitle', 'Real Stories from Real People')}
-                        </h2>
-                        <p className="text-xl text-gray-600">
-                            {t('landing.testimonialsSubtitle', 'Join thousands who got their time back')}
+                        <p className="text-lg text-gray-600">
+                            {t('landing.howSubtitle', 'Three simple steps')}
                         </p>
                     </div>
 
                     <div className="grid md:grid-cols-3 gap-6">
                         {[
                             {
-                                name: 'አሌክስ ተስፋዬ',
-                                service: 'Birth Certificate',
-                                quote: t('landing.testimonial1', '"Saved me 5 hours. No more waking up at dawn!"')
+                                num: '1',
+                                icon: Search,
+                                title: t('landing.step1Title', 'Pick Service'),
+                                desc: t('landing.step1Desc', 'Choose what you need')
                             },
                             {
-                                name: 'ሳራ መኮንን',
-                                service: 'Business License',
-                                quote: t('landing.testimonial2', '"Booked from my office. Got SMS reminder. Perfect!"')
+                                num: '2',
+                                icon: CreditCard,
+                                title: t('landing.step2Title', 'Pay 15 Birr'),
+                                desc: t('landing.step2Desc', 'Get queue number')
                             },
                             {
-                                name: 'ዳዊት አበበ',
-                                service: 'ID Renewal',
-                                quote: t('landing.testimonial3', '"So simple! My mom can use it too."')
+                                num: '3',
+                                icon: Bell,
+                                title: t('landing.step3Title', 'Get Notified'),
+                                desc: t('landing.step3Desc', 'Arrive when ready')
                             }
-                        ].map((testimonial, i) => (
-                            <div key={i} className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-shadow border border-gray-100">
-                                <div className="flex items-center gap-3 mb-4">
-                                    <div className="w-14 h-14 bg-gradient-to-br from-emerald-100 to-emerald-200 rounded-full flex items-center justify-center">
-                                        <Users className="w-7 h-7 text-emerald-600" />
-                                    </div>
-                                    <div>
-                                        <div className="font-bold text-gray-900">{testimonial.name}</div>
-                                        <div className="text-sm text-gray-500">{testimonial.service}</div>
-                                    </div>
+                        ].map((step) => (
+                            <div key={step.num} className="text-center bg-gray-50 rounded-xl p-6 border border-gray-100">
+                                <div className="w-12 h-12 bg-emerald-600 text-white rounded-lg flex items-center justify-center text-xl font-bold mx-auto mb-4">
+                                    {step.num}
                                 </div>
-                                <p className="text-gray-700 italic mb-4 leading-relaxed">{testimonial.quote}</p>
-                                <div className="flex gap-1">
-                                    {[...Array(5)].map((_, i) => (
-                                        <Star key={i} className="w-5 h-5 text-yellow-400 fill-current" />
-                                    ))}
-                                </div>
+                                <step.icon className="w-12 h-12 mx-auto mb-4 text-gray-400" strokeWidth={1.5} />
+                                <h3 className="text-lg font-bold text-gray-900 mb-2">{step.title}</h3>
+                                <p className="text-gray-600 text-sm">{step.desc}</p>
                             </div>
                         ))}
                     </div>
                 </div>
             </section>
 
-            {/* Final CTA */}
-            <section className="py-24 px-4 sm:px-6 bg-gradient-to-br from-emerald-600 via-emerald-500 to-teal-500 relative overflow-hidden">
-                <div className="absolute inset-0 opacity-10">
-                    <div className="absolute top-0 right-0 w-96 h-96 bg-white rounded-full blur-3xl"></div>
-                    <div className="absolute bottom-0 left-0 w-96 h-96 bg-white rounded-full blur-3xl"></div>
-                </div>
-                <div className="max-w-4xl mx-auto text-center text-white relative z-10">
-                    <h2 className="text-4xl sm:text-5xl font-black mb-6 leading-tight">
-                        {t('landing.finalTitle', 'Stop Wasting Your Time')}
+            {/* Services Showcase */}
+            <section className="py-16 px-4 sm:px-6 bg-gray-50">
+                <div className="max-w-5xl mx-auto text-center">
+                    <h2 className="text-3xl sm:text-4xl font-black text-gray-900 mb-3">
+                        {t('landing.servicesTitle', 'Works Everywhere')}
                     </h2>
-                    <p className="text-2xl mb-4 font-semibold">
-                        {t('landing.finalSubtitle', 'Reserve your queue number right now.')}
+                    <p className="text-lg text-gray-600 mb-10">
+                        {t('landing.servicesSubtitle', 'Government offices, banks, hospitals, and more')}
                     </p>
-                    <p className="text-xl mb-12 opacity-95">
-                        {t('landing.finalDesc', 'Join 10,000+ people in Addis Ababa who got their time back.')}
-                    </p>
-                    <button
-                        onClick={() => navigate('/fin-auth')}
-                        className="bg-white text-emerald-600 px-16 py-6 rounded-2xl font-bold text-2xl shadow-2xl hover:shadow-3xl hover:scale-105 transition-all inline-flex items-center gap-3"
-                    >
-                        {t('landing.finalCta', 'Get My Queue Number - 15 Birr')}
-                        <ArrowRight className="w-6 h-6" />
-                    </button>
-                    <p className="mt-8 text-emerald-50 flex items-center justify-center gap-4 flex-wrap text-lg">
-                        <span className="flex items-center gap-2">
-                            <CheckCircle className="w-5 h-5" />
-                            Takes 30 seconds
-                        </span>
-                        <span>•</span>
-                        <span className="flex items-center gap-2">
-                            <MessageSquare className="w-5 h-5" />
-                            SMS reminder included
-                        </span>
-                        <span>•</span>
-                        <span className="flex items-center gap-2">
-                            <TrendingUp className="w-5 h-5" />
-                            Save 3-5 hours
-                        </span>
-                    </p>
+                    <div className="flex flex-wrap justify-center gap-3">
+                        {[
+                            { icon: Landmark, name: t('landing.passport', 'Passport') },
+                            { icon: Banknote, name: t('landing.banks', 'Banks') },
+                            { icon: Hospital, name: t('landing.hospitals', 'Hospitals') },
+                            { icon: ShieldCheck, name: t('landing.id', 'ID Card') },
+                            { icon: FileText, name: t('landing.license', 'License') },
+                            { icon: Building2, name: t('landing.kebele', 'Kebele') }
+                        ].map((service, i) => (
+                            <div key={i} className="bg-white rounded-lg px-5 py-3 shadow-sm border border-gray-200 flex items-center gap-2">
+                                <service.icon className="w-5 h-5 text-emerald-600" />
+                                <span className="font-semibold text-gray-900">{service.name}</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* PROVIDER SECTION */}
+            <section id="provider-section" className="py-20 px-4 sm:px-6 bg-gradient-to-b from-white to-gray-50">
+                <div className="max-w-6xl mx-auto">
+                    {/* Section Header */}
+                    <div className="text-center mb-12">
+                        <h2 className="text-3xl sm:text-4xl font-black text-gray-900 mb-3">
+                            {t('landing.providerMainTitle', 'For Service Providers')}
+                        </h2>
+                        <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+                            {t('landing.providerMainDesc', 'Eliminate queues, reduce costs, and serve more customers efficiently')}
+                        </p>
+                    </div>
+
+                    {/* Features + Pricing */}
+                    <div className="grid lg:grid-cols-2 gap-8 mb-12">
+                        {/* What You Get */}
+                        <div className="bg-white rounded-2xl p-8 shadow-lg border border-gray-200">
+                            <h3 className="text-2xl font-bold text-gray-900 mb-6">{t('landing.whatYouGet', 'What You Get')}</h3>
+                            <ul className="space-y-3">
+                                {[
+                                    t('landing.feature1', 'Staff dashboard for queue management'),
+                                    t('landing.feature2', 'Public display screens with real-time updates'),
+                                    t('landing.feature3', 'SMS notifications to customers'),
+                                    t('landing.feature4', 'Analytics and reports'),
+                                    t('landing.feature5', 'Offline support')
+                                ].map((item, i) => (
+                                    <li key={i} className="flex items-start gap-3">
+                                        <CheckCircle className="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5" />
+                                        <span className="text-gray-700">{item}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        {/* Pricing */}
+                        <div className="bg-gradient-to-br from-purple-600 to-indigo-600 rounded-2xl p-8 text-white shadow-xl">
+                            <div className="inline-block bg-emerald-500 px-3 py-1 rounded-full text-sm font-bold mb-4">
+                                {t('landing.freeTrialBadge', '1 MONTH FREE')}
+                            </div>
+                            <div className="flex items-baseline gap-2 mb-4">
+                                <span className="text-5xl font-black">1,200</span>
+                                <span className="text-xl opacity-90">{t('landing.birr', 'birr')}</span>
+                            </div>
+                            <p className="text-lg mb-6 opacity-90">
+                                {t('landing.perService', 'per service / month')}
+                            </p>
+                            <button
+                                onClick={() => navigate('/provider/register')}
+                                className="w-full bg-white text-purple-600 py-3 rounded-xl font-bold hover:shadow-lg hover:scale-105 transition-all"
+                            >
+                                {t('landing.startFreeTrial', 'Start Free Trial')}
+                            </button>
+                            <p className="text-sm text-purple-100 mt-4 text-center">
+                                {t('landing.noCreditCard', 'No credit card required')}
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Success Story */}
+                    <div className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-8 border-2 border-emerald-200">
+                        <div className="flex items-start gap-4 mb-4">
+                            <div className="w-12 h-12 bg-emerald-600 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <Landmark className="w-6 h-6 text-white" />
+                            </div>
+                            <div>
+                                <div className="text-sm text-emerald-600 font-semibold uppercase mb-1">
+                                    {t('landing.successStory', 'Success Story')}
+                                </div>
+                                <p className="text-gray-700 italic mb-2">
+                                    {t('landing.successQuote', '"We eliminated crowded waiting areas and now serve 200+ customers daily with zero chaos. Staff efficiency improved dramatically."')}
+                                </p>
+                                <p className="text-sm text-gray-600 font-medium">
+                                    {t('landing.successAttribution', '— Government Office, Addis Ababa')}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* Testimonials */}
+            <section className="py-16 px-4 sm:px-6 bg-white">
+                <div className="max-w-5xl mx-auto">
+                    <h2 className="text-3xl sm:text-4xl font-black text-gray-900 text-center mb-10">
+                        {t('landing.testimonialsTitle', 'What Customers Say')}
+                    </h2>
+                    <div className="grid md:grid-cols-3 gap-4">
+                        {[
+                            {
+                                name: 'አሌክስ ተ.',
+                                quote: t('landing.testimonial1', '"Saved me 5 hours!"')
+                            },
+                            {
+                                name: 'ሳራ መ.',
+                                quote: t('landing.testimonial2', '"Got SMS reminder. Perfect!"')
+                            },
+                            {
+                                name: 'ዳዊት አ.',
+                                quote: t('landing.testimonial3', '"So simple to use."')
+                            }
+                        ].map((testimonial, i) => (
+                            <div key={i} className="bg-gray-50 rounded-xl p-5 border border-gray-200">
+                                <div className="flex gap-1 mb-3">
+                                    {[...Array(5)].map((_, i) => (
+                                        <Star key={i} className="w-4 h-4 text-yellow-400 fill-current" />
+                                    ))}
+                                </div>
+                                <p className="text-gray-700 italic mb-3">{testimonial.quote}</p>
+                                <p className="text-sm font-semibold text-gray-900">{testimonial.name}</p>
+                            </div>
+                        ))}
+                    </div>
                 </div>
             </section>
 

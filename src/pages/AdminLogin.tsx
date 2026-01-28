@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Shield, Lock, AlertTriangle } from 'lucide-react';
+import { Shield, Lock, AlertTriangle, ChevronDown, Check } from 'lucide-react';
 import axiosInstance from '../api/axios';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
@@ -13,7 +13,21 @@ export default function AdminLogin() {
     const [role, setRole] = useState('STAFF');
     const [error, setError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+    const dropdownRef = useRef<HTMLDivElement>(null);
     const navigate = useNavigate();
+
+    // Close dropdown when clicking outside
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+                setIsDropdownOpen(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
 
     const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const digits = e.target.value.replace(/\D/g, '');
@@ -119,11 +133,11 @@ export default function AdminLogin() {
         <div className="min-h-screen bg-gray-50 flex flex-col">
             <Header />
             <div className="flex-1 flex items-center justify-center p-4 pt-24 pb-12">
-            <div className="max-w-md w-full bg-white p-10 rounded-2xl shadow-xl border border-gray-100">
+            <div className="max-w-md w-full bg-white p-10 rounded-2xl shadow-sm border border-gray-200">
                 {/* Header */}
                 <div className="text-center mb-8">
                     <div className="flex justify-center mb-4">
-                        <div className="w-16 h-16 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-2xl flex items-center justify-center shadow-lg">
+                        <div className="w-16 h-16 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-2xl flex items-center justify-center shadow-sm">
                             <Shield className="w-10 h-10 text-white" strokeWidth={2.5} />
                         </div>
                     </div>
@@ -163,22 +177,48 @@ export default function AdminLogin() {
                         <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
                             {t('adminLogin.roleLabel', 'Account Type')}
                         </label>
-                        <div className="relative">
-                            <select
-                                className="w-full appearance-none rounded-xl border-2 border-gray-50 bg-gray-50/50 px-4 py-3 pr-10 text-sm font-semibold text-gray-800 focus:border-emerald-500 focus:bg-white outline-none transition-all"
-                                value={role}
-                                onChange={e => setRole(e.target.value)}
-                                required
+                        <div className="relative" ref={dropdownRef}>
+                            <button
+                                type="button"
+                                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                                className="w-full rounded-xl border-2 border-gray-50 bg-gray-50/50 px-4 py-3 text-left text-sm font-semibold text-gray-800 focus:border-emerald-500 focus:bg-white outline-none transition-all flex items-center justify-between"
                             >
-                                <option value="STAFF">{t('login.roleStaff', 'Staff')}</option>
-                                <option value="PROVIDER">{t('login.roleProvider', 'Service Provider')}</option>
-                                <option value="ADMIN">{t('login.roleAdmin', 'Administrator')}</option>
-                            </select>
-                            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-gray-400">
-                                <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11l3.71-3.77a.75.75 0 1 1 1.08 1.04l-4.24 4.3a.75.75 0 0 1-1.08 0l-4.24-4.3a.75.75 0 0 1 .02-1.06z" clipRule="evenodd" />
-                                </svg>
-                            </span>
+                                <span>
+                                    {role === 'STAFF' && t('login.roleStaff', 'Staff')}
+                                    {role === 'PROVIDER' && t('login.roleProvider', 'Service Provider')}
+                                    {role === 'ADMIN' && t('login.roleAdmin', 'Administrator')}
+                                </span>
+                                <ChevronDown className={`w-5 h-5 text-gray-400 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
+                            </button>
+
+                            {isDropdownOpen && (
+                                <div className="absolute z-10 mt-2 w-full rounded-xl bg-white border-2 border-gray-100 shadow-lg overflow-hidden">
+                                    {[
+                                        { value: 'STAFF', label: t('login.roleStaff', 'Staff') },
+                                        { value: 'PROVIDER', label: t('login.roleProvider', 'Service Provider') },
+                                        { value: 'ADMIN', label: t('login.roleAdmin', 'Administrator') }
+                                    ].map((option) => (
+                                        <button
+                                            key={option.value}
+                                            type="button"
+                                            onClick={() => {
+                                                setRole(option.value);
+                                                setIsDropdownOpen(false);
+                                            }}
+                                            className={`w-full px-4 py-3 text-left text-sm font-semibold transition-colors flex items-center justify-between ${
+                                                role === option.value
+                                                    ? 'bg-emerald-50 text-emerald-700'
+                                                    : 'text-gray-700 hover:bg-gray-50'
+                                            }`}
+                                        >
+                                            <span>{option.label}</span>
+                                            {role === option.value && (
+                                                <Check className="w-5 h-5 text-emerald-600" strokeWidth={2.5} />
+                                            )}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
                         </div>
                     </div>
 
@@ -218,10 +258,10 @@ export default function AdminLogin() {
                     <button
                         type="submit"
                         disabled={isSubmitting}
-                        className={`w-full p-4 rounded-xl font-bold shadow-lg transition-all ${
+                        className={`w-full p-4 rounded-xl font-bold shadow-sm transition-all ${
                             isSubmitting
                                 ? 'bg-gray-400 cursor-not-allowed'
-                                : 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-700 hover:to-emerald-600 shadow-emerald-200 active:scale-[0.98]'
+                                : 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-700 hover:to-emerald-600 hover:shadow-md active:scale-[0.98]'
                         }`}
                     >
                         {isSubmitting ? t('common.loading', 'Loading...') : t('adminLogin.signInButton', 'Continue to Verification')}
