@@ -1,0 +1,19 @@
+{
+  "name": "QueueFlow by Easymaz",
+  "short_name": "QueueFlow",
+  "description": "Smart queue management system that works offline",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/vite.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "categories": ["productivity", "business"],
+  "offline_enabled": true
+}

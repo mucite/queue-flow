@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { getDefaultRoute } from './utils/auth';
+import NetworkStatus from './components/NetworkStatus';
 
 // Lazy load route components for code splitting
 const Login = lazy(() => import('./pages/Login'));
@@ -61,6 +62,7 @@ function App() {
 
     return (
         <Router>
+            <NetworkStatus />
             <Suspense fallback={<LoadingFallback />}>
                 <Routes>
                     <Route path="/display/:serviceId" element={<QueueDisplay />} />

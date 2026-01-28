@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { QueueCache } from '../utils/queueCache';
+import { useNetworkStatus } from '../hooks/useNetworkStatus';
 
 interface QueuePerson {
     _id: string;
@@ -14,6 +16,10 @@ interface QueuePerson {
 interface QueuePayload {
     serving: QueuePerson[];
     waiting: QueuePerson[];
+}
+
+interface WindowWithWebkit extends Window {
+    webkitAudioContext?: typeof AudioContext;
 }
 
 export default function QueueDisplay() {
@@ -37,6 +43,7 @@ export default function QueueDisplay() {
     const prevServingIdsRef = useRef<Set<string>>(new Set());
     const audioContextRef = useRef<AudioContext | null>(null);
     const canPlaySoundRef = useRef(false);
+    const { isOnline } = useNetworkStatus();
     const isKiosk = useMemo(() => {
         if (typeof window === 'undefined') return false;
         const params = new URLSearchParams(window.location.search);
@@ -53,7 +60,7 @@ export default function QueueDisplay() {
     const playChime = () => {
         if (!canPlaySoundRef.current) return;
         try {
-            const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+            const AudioContextClass = window.AudioContext || (window as WindowWithWebkit).webkitAudioContext;
             if (!AudioContextClass) return;
             const context = audioContextRef.current || new AudioContextClass();
             audioContextRef.current = context;
@@ -84,17 +91,49 @@ export default function QueueDisplay() {
 
     const loadQueue = async () => {
         if (!slugParam) return;
+
         try {
-            const res = await fetch(`${baseUrl}/public/queue?slug=${encodeURIComponent(slugParam)}`);
+            // Try to fetch from network
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
+
+            const res = await fetch(`${baseUrl}/public/queue?slug=${encodeURIComponent(slugParam)}`, {
+                signal: controller.signal
+            });
+
+            clearTimeout(timeoutId);
+
             if (!res.ok) throw new Error('Failed to load queue');
+
             const data = await res.json();
             const serving = Array.isArray(data.serving)
                 ? data.serving
                 : data.serving ? [data.serving] : [];
+            const queueData: QueuePayload = { serving, waiting: data.waiting || [] };
+
+            // Save to cache for offline use
+            QueueCache.save(slugParam, queueData);
+
             setError('');
-            setQueue({ serving, waiting: data.waiting || [] });
+            setQueue(queueData);
+
+            console.log('[QueueDisplay] Loaded queue from network');
         } catch (err) {
-            setError(t('queueDisplay.loadError'));
+            console.error('[QueueDisplay] Network failed, trying cache:', err);
+
+            // Try to load from cache
+            const cachedData = QueueCache.load(slugParam);
+
+            if (cachedData) {
+                setQueue(cachedData);
+                const cacheAge = QueueCache.getAge(slugParam);
+                const ageMinutes = cacheAge ? Math.round(cacheAge / 1000 / 60) : 0;
+                setError(t('queueDisplay.loadError') + ` (Using cached data from ${ageMinutes} min ago)`);
+                console.log('[QueueDisplay] Using cached data');
+            } else {
+                setError(t('queueDisplay.loadError'));
+                console.error('[QueueDisplay] No cached data available');
+            }
         }
     };
 
@@ -104,14 +143,61 @@ export default function QueueDisplay() {
 
     useEffect(() => {
         if (!slugParam) return;
-        const events = new EventSource(`${baseUrl}/public/queue/events?slug=${encodeURIComponent(slugParam)}`);
-        events.addEventListener('queue-updated', () => {
-            loadQueue();
-        });
-        return () => {
-            events.close();
+
+        let events: EventSource | null = null;
+        let reconnectAttempts = 0;
+        const MAX_RECONNECT_ATTEMPTS = 10;
+        const RECONNECT_INTERVAL = 5000; // 5 seconds
+
+        const connect = () => {
+            try {
+                console.log('[QueueDisplay] Connecting to SSE...');
+                events = new EventSource(`${baseUrl}/public/queue/events?slug=${encodeURIComponent(slugParam)}`);
+
+                events.addEventListener('queue-updated', () => {
+                    console.log('[QueueDisplay] Queue updated event received');
+                    reconnectAttempts = 0; // Reset on successful message
+                    loadQueue();
+                });
+
+                events.addEventListener('open', () => {
+                    console.log('[QueueDisplay] SSE connection established');
+                    reconnectAttempts = 0;
+                });
+
+                events.addEventListener('error', (e) => {
+                    console.error('[QueueDisplay] SSE error:', e);
+                    events?.close();
+
+                    // Try to reconnect if not at max attempts
+                    if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
+                        reconnectAttempts++;
+                        console.log(`[QueueDisplay] Reconnecting... (attempt ${reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})`);
+                        setTimeout(connect, RECONNECT_INTERVAL);
+                    } else {
+                        console.log('[QueueDisplay] Max reconnect attempts reached. Falling back to polling.');
+                        // Fall back to polling every 30 seconds
+                        const pollInterval = setInterval(() => {
+                            if (isOnline) {
+                                loadQueue();
+                            }
+                        }, 30000);
+
+                        return () => clearInterval(pollInterval);
+                    }
+                });
+            } catch (error) {
+                console.error('[QueueDisplay] Failed to create SSE connection:', error);
+            }
         };
-    }, [slugParam]);
+
+        connect();
+
+        return () => {
+            console.log('[QueueDisplay] Closing SSE connection');
+            events?.close();
+        };
+    }, [slugParam, isOnline]);
 
     useEffect(() => {
         const onFullScreenChange = () => {

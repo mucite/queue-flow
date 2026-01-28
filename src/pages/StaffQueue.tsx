@@ -2,20 +2,22 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import axiosInstance from '../api/axios';
 import axios from 'axios';
 import Layout from '../components/Layout';
+import Modal from '../components/Modal';
 import { useTranslation } from 'react-i18next';
 
 interface Appointment {
     _id: string;
-    serviceId: { 
-        name: string; 
+    serviceId: {
+        name: string;
     };
     appointmentDate: string;
-    userId: { 
+    userId: {
         firstName: string;
         fatherName: string;
         grandfatherName: string;
         phone: string;
         fin?: string;
+        profilePicture?: string;
     };
     queueNumber: number;
     status: 'WAITING' | 'SERVING' | 'COMPLETED' | 'MISSED' | 'CANCELLED';
@@ -44,6 +46,13 @@ export default function StaffQueue() {
     const [activeSection, setActiveSection] = useState<'OVERVIEW' | 'QUEUE' | 'DISPLAY' | 'SETTINGS'>('QUEUE');
     const [offlineSearch, setOfflineSearch] = useState('');
     const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+    const [showCompleted, setShowCompleted] = useState(false);
+    const [showMissed, setShowMissed] = useState(false);
+    const [imageModal, setImageModal] = useState<{ open: boolean; imageUrl: string | null; userName: string }>({
+        open: false,
+        imageUrl: null,
+        userName: ''
+    });
     const today = new Date().toISOString().split('T')[0];
     const STORAGE_KEY = `staff_appointments_${today}`;
     const displayBaseUrl = typeof window !== 'undefined' ? window.location.origin : '';
@@ -76,13 +85,15 @@ export default function StaffQueue() {
             console.error(err);
 
             // Try to load from localStorage if online fetch fails
+            // ⚠️ IMPORTANT: Cached data is READ-ONLY for display purposes
+            // Staff operations (serve, complete, miss) will NOT work without network
             const stored = localStorage.getItem(STORAGE_KEY);
             if (stored) {
                 try {
                     const { data, timestamp } = JSON.parse(stored);
                     setAppointments(data);
                     setLastUpdated(new Date(timestamp));
-                    setError('Using offline data (network unavailable)');
+                    setError('⚠️ Using offline data (READ-ONLY). Network required for operations.');
                     return data;
                 } catch (parseErr) {
                     console.error('Failed to parse stored data', parseErr);
@@ -150,11 +161,16 @@ export default function StaffQueue() {
         void loadData();
     }, [fetchAppointments, today, STORAGE_KEY]);
 
+    // Exclude CANCELLED appointments from staff view (they have no use for staff)
+    const activeAppointments = useMemo(() => {
+        return appointments.filter(a => a.status !== 'CANCELLED');
+    }, [appointments]);
+
     const filteredAppointments = useMemo(() => {
-        if (!offlineSearch.trim()) return appointments;
+        if (!offlineSearch.trim()) return activeAppointments;
 
         const searchTerm = offlineSearch.toLowerCase().trim();
-        return appointments.filter(appointment => {
+        return activeAppointments.filter(appointment => {
             // Search by queue number
             if (appointment.queueNumber.toString().includes(searchTerm)) return true;
 
@@ -170,7 +186,7 @@ export default function StaffQueue() {
 
             return false;
         });
-    }, [appointments, offlineSearch]);
+    }, [activeAppointments, offlineSearch]);
 
     const waitingList = useMemo(
         () => filteredAppointments.filter(a => a.status === 'WAITING').sort((a, b) => a.queueNumber - b.queueNumber),
@@ -180,13 +196,20 @@ export default function StaffQueue() {
         () => filteredAppointments.find(a => a.status === 'SERVING'),
         [filteredAppointments]
     );
+    const completedList = useMemo(
+        () => filteredAppointments.filter(a => a.status === 'COMPLETED').sort((a, b) => b.queueNumber - a.queueNumber),
+        [filteredAppointments]
+    );
+    const missedList = useMemo(
+        () => filteredAppointments.filter(a => a.status === 'MISSED').sort((a, b) => b.queueNumber - a.queueNumber),
+        [filteredAppointments]
+    );
     const stats = useMemo(() => ({
         total: filteredAppointments.length,
         waiting: filteredAppointments.filter(a => a.status === 'WAITING').length,
         serving: filteredAppointments.filter(a => a.status === 'SERVING').length,
         completed: filteredAppointments.filter(a => a.status === 'COMPLETED').length,
-        missed: filteredAppointments.filter(a => a.status === 'MISSED').length,
-        cancelled: filteredAppointments.filter(a => a.status === 'CANCELLED').length
+        missed: filteredAppointments.filter(a => a.status === 'MISSED').length
     }), [filteredAppointments]);
 
     const formatDateTime = (isoString: string) => {
@@ -262,10 +285,10 @@ export default function StaffQueue() {
 
     return (
         <Layout>
-            <div className="max-w-6xl mx-auto bg-white p-6 rounded-2xl shadow-sm mt-6 border border-gray-100">
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
+            <div className="max-w-7xl mx-auto mt-6 space-y-6">
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div>
-                        <h2 className="text-2xl font-semibold text-blue-800">{t('staffQueue.title')}</h2>
+                        <h2 className="text-2xl font-bold text-gray-800">{t('staffQueue.title')}</h2>
                         <div className="text-sm text-gray-500 mt-1">
                             {assignedServiceNames.length > 0 ? `${t('staffQueue.services')}: ${assignedServiceNames.join(', ')}` : `${t('staffQueue.services')}: —`}
                             {staffProfile?.assignedDeskNumber ? ` • ${t('staffQueue.counter')} ${staffProfile.assignedDeskNumber}` : ` • ${t('staffQueue.counter')} —`}
@@ -301,105 +324,106 @@ export default function StaffQueue() {
                 )}
                 {activeSection === 'OVERVIEW' && (
                     <div className="space-y-6">
-                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-                            <div className="p-4 rounded-xl border border-gray-100 bg-gray-50 text-center">
-                                <div className="text-xs uppercase tracking-wider text-gray-400 font-bold">{t('staffQueue.stats.total')}</div>
-                                <div className="mt-2 text-2xl font-extrabold text-gray-900">{stats.total}</div>
-                            </div>
-                            <div className="p-4 rounded-xl border border-gray-100 bg-blue-50 text-center">
-                                <div className="text-xs uppercase tracking-wider text-blue-600 font-bold">{t('staffQueue.stats.waiting')}</div>
-                                <div className="mt-2 text-2xl font-extrabold text-blue-800">{stats.waiting}</div>
-                            </div>
-                            <div className="p-4 rounded-xl border border-gray-100 bg-yellow-50 text-center">
-                                <div className="text-xs uppercase tracking-wider text-yellow-700 font-bold">{t('staffQueue.stats.serving')}</div>
-                                <div className="mt-2 text-2xl font-extrabold text-yellow-800">{stats.serving}</div>
-                            </div>
-                            <div className="p-4 rounded-xl border border-gray-100 bg-emerald-50 text-center">
-                                <div className="text-xs uppercase tracking-wider text-emerald-600 font-bold">{t('staffQueue.stats.completed')}</div>
-                                <div className="mt-2 text-2xl font-extrabold text-emerald-800">{stats.completed}</div>
-                            </div>
-                            <div className="p-4 rounded-xl border border-gray-100 bg-red-50 text-center">
-                                <div className="text-xs uppercase tracking-wider text-red-600 font-bold">{t('staffQueue.stats.missed')}</div>
-                                <div className="mt-2 text-2xl font-extrabold text-red-700">{stats.missed}</div>
-                            </div>
-                            <div className="p-4 rounded-xl border border-gray-100 bg-gray-100 text-center">
-                                <div className="text-xs uppercase tracking-wider text-gray-500 font-bold">{t('staffQueue.stats.cancelled')}</div>
-                                <div className="mt-2 text-2xl font-extrabold text-gray-700">{stats.cancelled}</div>
+                        <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+                            <h3 className="text-lg font-semibold mb-4">{t('staffQueue.stats.title', 'Today\'s Statistics')}</h3>
+                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+                                <div className="p-4 rounded-xl border border-gray-100 bg-gray-50 text-center">
+                                    <div className="text-xs uppercase tracking-wider text-gray-400 font-bold">{t('staffQueue.stats.total')}</div>
+                                    <div className="mt-2 text-2xl font-extrabold text-gray-900">{stats.total}</div>
+                                </div>
+                                <div className="p-4 rounded-xl border border-gray-100 bg-blue-50 text-center">
+                                    <div className="text-xs uppercase tracking-wider text-blue-600 font-bold">{t('staffQueue.stats.waiting')}</div>
+                                    <div className="mt-2 text-2xl font-extrabold text-blue-800">{stats.waiting}</div>
+                                </div>
+                                <div className="p-4 rounded-xl border border-gray-100 bg-yellow-50 text-center">
+                                    <div className="text-xs uppercase tracking-wider text-yellow-700 font-bold">{t('staffQueue.stats.serving')}</div>
+                                    <div className="mt-2 text-2xl font-extrabold text-yellow-800">{stats.serving}</div>
+                                </div>
+                                <div className="p-4 rounded-xl border border-gray-100 bg-emerald-50 text-center">
+                                    <div className="text-xs uppercase tracking-wider text-emerald-600 font-bold">{t('staffQueue.stats.completed')}</div>
+                                    <div className="mt-2 text-2xl font-extrabold text-emerald-800">{stats.completed}</div>
+                                </div>
+                                <div className="p-4 rounded-xl border border-gray-100 bg-red-50 text-center">
+                                    <div className="text-xs uppercase tracking-wider text-red-600 font-bold">{t('staffQueue.stats.missed')}</div>
+                                    <div className="mt-2 text-2xl font-extrabold text-red-700">{stats.missed}</div>
+                                </div>
                             </div>
                         </div>
-                        <div className="flex flex-wrap items-center gap-3">
-                            <button
-                                type="button"
-                                onClick={serveNext}
-                                disabled={waitingList.length === 0 || Boolean(serving)}
-                                className={`px-4 py-2 rounded-lg text-sm font-bold ${
-                                    waitingList.length === 0 || serving
-                                        ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                                        : 'bg-blue-600 text-white hover:bg-blue-700'
-                                }`}
-                            >
-                                {t('staffQueue.serveNext')}
-                            </button>
-                            <div className="text-sm text-gray-600">
-                                {serving ? t('staffQueue.nowServing', { number: serving.queueNumber }) : t('staffQueue.noOneServed')}
+                        <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+                            <h3 className="text-lg font-semibold mb-4">{t('staffQueue.quickActions', 'Quick Actions')}</h3>
+                            <div className="flex flex-wrap items-center gap-3">
+                                <button
+                                    type="button"
+                                    onClick={serveNext}
+                                    disabled={waitingList.length === 0 || Boolean(serving)}
+                                    className={`px-4 py-2 rounded-lg text-sm font-bold ${
+                                        waitingList.length === 0 || serving
+                                            ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                                            : 'bg-blue-600 text-white hover:bg-blue-700'
+                                    }`}
+                                >
+                                    {t('staffQueue.serveNext')}
+                                </button>
+                                <div className="text-sm text-gray-600">
+                                    {serving ? t('staffQueue.nowServing', { number: serving.queueNumber }) : t('staffQueue.noOneServed')}
+                                </div>
                             </div>
                         </div>
                     </div>
                 )}
 
                 {activeSection === 'DISPLAY' && (
-                    <div className="grid gap-4 md:grid-cols-3">
-                        <div className="md:col-span-2 border border-gray-100 rounded-2xl p-4 bg-gray-50">
-                            <div className="text-xs uppercase tracking-wider text-gray-500 font-bold">{t('staffQueue.queueDisplay')}</div>
-                            {combinedSlug ? (
-                                <div className="mt-3 space-y-2 text-sm text-gray-700">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <span className="font-semibold">{t('staffQueue.publicUrl')}</span>
-                                        <span className="text-gray-600">{queueDisplayUrl}</span>
-                                        <button
-                                            type="button"
-                                            onClick={() => copyToClipboard(queueDisplayUrl)}
-                                            className="text-xs font-semibold rounded-full border border-blue-100 px-2.5 py-1 text-blue-700 hover:border-blue-200"
-                                        >
-                                            {t('staffQueue.copy')}
-                                        </button>
-                                    </div>
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <span className="font-semibold">{t('staffQueue.kioskUrl')}</span>
-                                        <span className="text-gray-600">{queueKioskUrl}</span>
-                                        <button
-                                            type="button"
-                                            onClick={() => copyToClipboard(queueKioskUrl)}
-                                            className="text-xs font-semibold rounded-full border border-blue-100 px-2.5 py-1 text-blue-700 hover:border-blue-200"
-                                        >
-                                            {t('staffQueue.copy')}
-                                        </button>
-                                    </div>
-                                    {assignedServiceNames.length > 0 && (
-                                        <div className="text-xs text-gray-500">{t('staffQueue.includes', { services: assignedServiceNames.join(', ') })}</div>
-                                    )}
-                                    <div className="text-xs text-gray-500">{t('staffQueue.kioskNote')}</div>
+                    <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+                        <h3 className="text-lg font-semibold mb-4">{t('staffQueue.queueDisplay')}</h3>
+                        {combinedSlug ? (
+                            <div className="space-y-4 text-sm text-gray-700">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <span className="font-semibold">{t('staffQueue.publicUrl')}</span>
+                                    <span className="text-gray-600 break-all">{queueDisplayUrl}</span>
+                                    <button
+                                        type="button"
+                                        onClick={() => copyToClipboard(queueDisplayUrl)}
+                                        className="text-xs font-semibold rounded-full border border-blue-100 px-2.5 py-1 text-blue-700 hover:border-blue-200"
+                                    >
+                                        {t('staffQueue.copy')}
+                                    </button>
                                 </div>
-                            ) : (
-                                <div className="mt-3 text-sm text-gray-500">
-                                    {t('staffQueue.noPublicUrl')}
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <span className="font-semibold">{t('staffQueue.kioskUrl')}</span>
+                                    <span className="text-gray-600 break-all">{queueKioskUrl}</span>
+                                    <button
+                                        type="button"
+                                        onClick={() => copyToClipboard(queueKioskUrl)}
+                                        className="text-xs font-semibold rounded-full border border-blue-100 px-2.5 py-1 text-blue-700 hover:border-blue-200"
+                                    >
+                                        {t('staffQueue.copy')}
+                                    </button>
                                 </div>
-                            )}
-                        </div>
+                                {assignedServiceNames.length > 0 && (
+                                    <div className="text-xs text-gray-500">{t('staffQueue.includes', { services: assignedServiceNames.join(', ') })}</div>
+                                )}
+                                <div className="text-xs text-gray-500">{t('staffQueue.kioskNote')}</div>
+                            </div>
+                        ) : (
+                            <div className="text-sm text-gray-500">
+                                {t('staffQueue.noPublicUrl')}
+                            </div>
+                        )}
                     </div>
                 )}
 
                 {activeSection === 'SETTINGS' && (
-                    <div className="border border-gray-100 rounded-2xl p-4 bg-white max-w-md">
-                        <div className="text-xs uppercase tracking-wider text-gray-500 font-bold">{t('staffQueue.autoNext')}</div>
-                        <div className="mt-3 text-sm text-gray-600">
+                    <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+                        <h3 className="text-lg font-semibold mb-4">{t('staffQueue.autoNext')}</h3>
+                        <div className="text-sm text-gray-600 mb-4">
                             {t('staffQueue.autoNextDesc')}
                         </div>
-                        <label className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-gray-700">
+                        <label className="inline-flex items-center gap-2 text-sm font-semibold text-gray-700 cursor-pointer">
                             <input
                                 type="checkbox"
                                 checked={autoNext}
                                 onChange={e => setAutoNext(e.target.checked)}
+                                className="w-4 h-4"
                             />
                             {t('staffQueue.enabled')}
                         </label>
@@ -407,8 +431,8 @@ export default function StaffQueue() {
                 )}
 
                 {activeSection === 'QUEUE' && (
-                    <>
-                        <div className="mb-4 bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm">
+                    <div className="space-y-6">
+                        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm">
                             <div className="flex items-start gap-2">
                                 <span className="text-base">ℹ️</span>
                                 <div className="text-blue-700">
@@ -422,8 +446,8 @@ export default function StaffQueue() {
                             </div>
                         </div>
 
-                        <div className="mb-4">
-                            <label className="block text-xs font-semibold text-gray-600 mb-1">
+                        <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+                            <label className="block text-sm font-semibold text-gray-700 mb-2">
                                 🔍 Quick Search (works offline)
                             </label>
                             <input
@@ -434,14 +458,18 @@ export default function StaffQueue() {
                                 className="w-full border-2 border-blue-300 bg-white p-3 rounded-lg text-sm font-medium focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
                             />
                             {offlineSearch && (
-                                <div className="mt-1 text-xs text-gray-600">
-                                    Found {filteredAppointments.length} of {appointments.length} appointments
+                                <div className="mt-2 text-xs text-gray-600">
+                                    Found {filteredAppointments.filter(a => ['WAITING', 'SERVING'].includes(a.status)).length} active appointments
+                                    {filteredAppointments.filter(a => a.status === 'COMPLETED').length > 0 && `, ${filteredAppointments.filter(a => a.status === 'COMPLETED').length} completed`}
+                                    {filteredAppointments.filter(a => a.status === 'MISSED').length > 0 && `, ${filteredAppointments.filter(a => a.status === 'MISSED').length} missed`}
+                                    {' '}(of {activeAppointments.length} total)
                                 </div>
                             )}
                         </div>
 
+                        <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
                         <div className="grid lg:grid-cols-3 gap-4 mb-6">
-                            <div className="lg:col-span-1 border border-gray-100 rounded-2xl p-4 bg-gray-50">
+                            <div className="lg:col-span-1 border border-gray-200 rounded-xl p-4 bg-gray-50">
                                 <div className="text-xs uppercase tracking-wider text-gray-500 font-bold">{t('staffQueue.nowServingSection')}</div>
                                 {serving ? (
                                     <div className="mt-3">
@@ -489,19 +517,52 @@ export default function StaffQueue() {
                             </div>
                         </div>
                         <div className="space-y-4 md:hidden">
-                            {filteredAppointments.length === 0 ? (
+                            {/* Active Queue (WAITING and SERVING only) */}
+                            {filteredAppointments.filter(a => ['WAITING', 'SERVING'].includes(a.status)).length === 0 ? (
                                 <div className="text-center py-6 text-gray-500">
-                                    {offlineSearch ? `No appointments match "${offlineSearch}"` : t('staffQueue.noAppointments')}
+                                    {offlineSearch ? `No active appointments match "${offlineSearch}"` : t('staffQueue.noAppointments')}
                                 </div>
-                            ) : filteredAppointments.map(a => (
+                            ) : filteredAppointments.filter(a => ['WAITING', 'SERVING'].includes(a.status)).map(a => (
                                 <div key={a._id} className={`border border-gray-100 rounded-2xl p-4 shadow-sm ${offlineSearch ? 'bg-yellow-50' : 'bg-white'}`}>
                                     <div className="flex items-start justify-between gap-3">
-                                        <div>
-                                            <div className="text-lg font-bold text-gray-900">
-                                                {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
-                                            </div>
-                                            <div className="text-sm text-gray-600 mt-1">
-                                                {a.userId?.fin ? `FIN ${a.userId.fin}` : 'FIN —'} • {a.userId?.phone || 'Phone —'}
+                                        <div className="flex items-start gap-3 flex-1">
+                                            {a.userId?.profilePicture ? (
+                                                <button
+                                                    onClick={() => setImageModal({
+                                                        open: true,
+                                                        imageUrl: a.userId.profilePicture || null,
+                                                        userName: `${a.userId.firstName} ${a.userId.fatherName}`
+                                                    })}
+                                                    className="flex-shrink-0 w-12 h-12 rounded-full overflow-hidden border-2 border-blue-200 hover:border-blue-400 transition"
+                                                >
+                                                    <img
+                                                        src={a.userId.profilePicture}
+                                                        alt={`${a.userId.firstName}'s photo`}
+                                                        className="w-full h-full object-cover"
+                                                    />
+                                                </button>
+                                            ) : (
+                                                <button
+                                                    onClick={() => setImageModal({
+                                                        open: true,
+                                                        imageUrl: null,
+                                                        userName: `${a.userId.firstName} ${a.userId.fatherName}`
+                                                    })}
+                                                    className="flex-shrink-0 w-12 h-12 rounded-full bg-blue-100 border-2 border-blue-200 hover:border-blue-400 flex items-center justify-center transition cursor-pointer"
+                                                    title="Click to view"
+                                                >
+                                                    <span className="text-blue-600 font-bold text-lg">
+                                                        {a.userId?.firstName?.charAt(0)}{a.userId?.fatherName?.charAt(0)}
+                                                    </span>
+                                                </button>
+                                            )}
+                                            <div>
+                                                <div className="text-lg font-bold text-gray-900">
+                                                    {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
+                                                </div>
+                                                <div className="text-sm text-gray-600 mt-1">
+                                                    {a.userId?.fin ? `FIN ${a.userId.fin}` : 'FIN —'} • {a.userId?.phone || 'Phone —'}
+                                                </div>
                                             </div>
                                         </div>
                                         <div className="text-right text-sm text-gray-500">
@@ -552,40 +613,189 @@ export default function StaffQueue() {
                                                 </button>
                                             </>
                                         )}
-                                        {a.status === 'COMPLETED' && (
-                                            <span className="text-gray-400 text-xs italic">{t('staffQueue.buttons.finished')}</span>
-                                        )}
                                     </div>
                                 </div>
                             ))}
+
+                            {/* Completed Section (Collapsible) */}
+                            {completedList.length > 0 && (
+                                <div className="mt-6 border border-gray-200 rounded-xl overflow-hidden">
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowCompleted(!showCompleted)}
+                                        className="w-full px-4 py-3 bg-emerald-50 hover:bg-emerald-100 flex items-center justify-between text-emerald-800 font-semibold"
+                                    >
+                                        <span>✓ Completed ({completedList.length})</span>
+                                        <span>{showCompleted ? '−' : '+'}</span>
+                                    </button>
+                                    {showCompleted && (
+                                        <div className="p-4 space-y-3 bg-emerald-50/30">
+                                            {completedList.map(a => (
+                                                <div key={a._id} className="border border-emerald-200 rounded-lg p-3 bg-white">
+                                                    <div className="flex items-center gap-2">
+                                                        {a.userId?.profilePicture ? (
+                                                            <button
+                                                                onClick={() => setImageModal({
+                                                                    open: true,
+                                                                    imageUrl: a.userId.profilePicture || null,
+                                                                    userName: `${a.userId.firstName} ${a.userId.fatherName}`
+                                                                })}
+                                                                className="flex-shrink-0 w-8 h-8 rounded-full overflow-hidden border-2 border-emerald-300 hover:border-emerald-500 transition"
+                                                            >
+                                                                <img
+                                                                    src={a.userId.profilePicture}
+                                                                    alt="User photo"
+                                                                    className="w-full h-full object-cover"
+                                                                />
+                                                            </button>
+                                                        ) : (
+                                                            <button
+                                                                onClick={() => setImageModal({
+                                                                    open: true,
+                                                                    imageUrl: null,
+                                                                    userName: `${a.userId.firstName} ${a.userId.fatherName}`
+                                                                })}
+                                                                className="flex-shrink-0 w-8 h-8 rounded-full bg-emerald-100 border-2 border-emerald-300 hover:border-emerald-500 flex items-center justify-center transition cursor-pointer"
+                                                            >
+                                                                <span className="text-emerald-600 font-bold text-xs">
+                                                                    {a.userId?.firstName?.charAt(0)}{a.userId?.fatherName?.charAt(0)}
+                                                                </span>
+                                                            </button>
+                                                        )}
+                                                        <div className="flex-1">
+                                                            <div className="font-semibold text-sm">#{a.queueNumber} - {a.userId?.firstName} {a.userId?.fatherName}</div>
+                                                            <div className="text-xs text-gray-600 mt-1">{a.serviceId?.name}</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
+                            {/* Missed Section (Collapsible) */}
+                            {missedList.length > 0 && (
+                                <div className="mt-6 border border-gray-200 rounded-xl overflow-hidden">
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowMissed(!showMissed)}
+                                        className="w-full px-4 py-3 bg-red-50 hover:bg-red-100 flex items-center justify-between text-red-800 font-semibold"
+                                    >
+                                        <span>✗ Missed ({missedList.length})</span>
+                                        <span>{showMissed ? '−' : '+'}</span>
+                                    </button>
+                                    {showMissed && (
+                                        <div className="p-4 space-y-3 bg-red-50/30">
+                                            {missedList.map(a => (
+                                                <div key={a._id} className="border border-red-200 rounded-lg p-3 bg-white">
+                                                    <div className="flex items-center gap-2">
+                                                        {a.userId?.profilePicture ? (
+                                                            <button
+                                                                onClick={() => setImageModal({
+                                                                    open: true,
+                                                                    imageUrl: a.userId.profilePicture || null,
+                                                                    userName: `${a.userId.firstName} ${a.userId.fatherName}`
+                                                                })}
+                                                                className="flex-shrink-0 w-8 h-8 rounded-full overflow-hidden border-2 border-red-300 hover:border-red-500 transition"
+                                                            >
+                                                                <img
+                                                                    src={a.userId.profilePicture}
+                                                                    alt="User photo"
+                                                                    className="w-full h-full object-cover"
+                                                                />
+                                                            </button>
+                                                        ) : (
+                                                            <button
+                                                                onClick={() => setImageModal({
+                                                                    open: true,
+                                                                    imageUrl: null,
+                                                                    userName: `${a.userId.firstName} ${a.userId.fatherName}`
+                                                                })}
+                                                                className="flex-shrink-0 w-8 h-8 rounded-full bg-red-100 border-2 border-red-300 hover:border-red-500 flex items-center justify-center transition cursor-pointer"
+                                                            >
+                                                                <span className="text-red-600 font-bold text-xs">
+                                                                    {a.userId?.firstName?.charAt(0)}{a.userId?.fatherName?.charAt(0)}
+                                                                </span>
+                                                            </button>
+                                                        )}
+                                                        <div className="flex-1">
+                                                            <div className="font-semibold text-sm">#{a.queueNumber} - {a.userId?.firstName} {a.userId?.fatherName}</div>
+                                                            <div className="text-xs text-gray-600 mt-1">{a.serviceId?.name}</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
                         </div>
-                        <div className="hidden md:block overflow-x-auto">
-                            <table className="table-auto w-full border-collapse border border-gray-300 text-base">
-                                <thead className="bg-gray-100">
-                                <tr>
-                                    <th className="border px-3 py-2 text-left">{t('staffQueue.customer')}</th>
-                                    <th className="border px-3 py-2 text-left">{t('staffQueue.service')}</th>
-                                    <th className="border px-3 py-2 text-center">{t('staffQueue.time')}</th>
-                                    <th className="border px-3 py-2 text-center">{t('staffQueue.queueNumber')}</th>
-                                    <th className="border px-3 py-2 text-center">{t('staffQueue.status')}</th>
-                                    <th className="border px-3 py-2 text-center">{t('staffQueue.actions')}</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                {filteredAppointments.length === 0 ? (
+                        <div className="hidden md:block overflow-x-auto space-y-6">
+                            {/* Active Queue Table (WAITING and SERVING) */}
+                            <div>
+                                <h3 className="text-lg font-semibold text-gray-800 mb-3">Active Queue</h3>
+                                <table className="table-auto w-full border-collapse border border-gray-300 text-base">
+                                    <thead className="bg-gray-100">
                                     <tr>
-                                        <td colSpan={6} className="text-center py-4 text-gray-500">
-                                            {offlineSearch ? `No appointments match "${offlineSearch}"` : t('staffQueue.noAppointments')}
-                                        </td>
+                                        <th className="border px-3 py-2 text-left">{t('staffQueue.customer')}</th>
+                                        <th className="border px-3 py-2 text-left">{t('staffQueue.service')}</th>
+                                        <th className="border px-3 py-2 text-center">{t('staffQueue.time')}</th>
+                                        <th className="border px-3 py-2 text-center">{t('staffQueue.queueNumber')}</th>
+                                        <th className="border px-3 py-2 text-center">{t('staffQueue.status')}</th>
+                                        <th className="border px-3 py-2 text-center">{t('staffQueue.actions')}</th>
                                     </tr>
-                                ) : filteredAppointments.map(a => (
+                                    </thead>
+                                    <tbody>
+                                    {filteredAppointments.filter(a => ['WAITING', 'SERVING'].includes(a.status)).length === 0 ? (
+                                        <tr>
+                                            <td colSpan={6} className="text-center py-4 text-gray-500">
+                                                {offlineSearch ? `No active appointments match "${offlineSearch}"` : t('staffQueue.noAppointments')}
+                                            </td>
+                                        </tr>
+                                    ) : filteredAppointments.filter(a => ['WAITING', 'SERVING'].includes(a.status)).map(a => (
                                     <tr key={a._id} className={`hover:bg-gray-50 ${offlineSearch ? 'bg-yellow-50' : ''}`}>
                                         <td className="border px-3 py-3">
-                                            <div className="font-semibold">
-                                                {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
-                                            </div>
-                                            <div className="text-sm text-gray-600">
-                                                {a.userId?.fin ? `FIN ${a.userId.fin}` : 'FIN —'} • {a.userId?.phone || 'Phone —'}
+                                            <div className="flex items-center gap-3">
+                                                {a.userId?.profilePicture ? (
+                                                    <button
+                                                        onClick={() => setImageModal({
+                                                            open: true,
+                                                            imageUrl: a.userId.profilePicture || null,
+                                                            userName: `${a.userId.firstName} ${a.userId.fatherName}`
+                                                        })}
+                                                        className="flex-shrink-0 w-10 h-10 rounded-full overflow-hidden border-2 border-blue-200 hover:border-blue-400 transition"
+                                                        title="Click to view photo"
+                                                    >
+                                                        <img
+                                                            src={a.userId.profilePicture}
+                                                            alt={`${a.userId.firstName}'s photo`}
+                                                            className="w-full h-full object-cover"
+                                                        />
+                                                    </button>
+                                                ) : (
+                                                    <button
+                                                        onClick={() => setImageModal({
+                                                            open: true,
+                                                            imageUrl: null,
+                                                            userName: `${a.userId.firstName} ${a.userId.fatherName}`
+                                                        })}
+                                                        className="flex-shrink-0 w-10 h-10 rounded-full bg-blue-100 border-2 border-blue-200 hover:border-blue-400 flex items-center justify-center transition cursor-pointer"
+                                                        title="Click to view"
+                                                    >
+                                                        <span className="text-blue-600 font-bold text-sm">
+                                                            {a.userId?.firstName?.charAt(0)}{a.userId?.fatherName?.charAt(0)}
+                                                        </span>
+                                                    </button>
+                                                )}
+                                                <div>
+                                                    <div className="font-semibold">
+                                                        {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
+                                                    </div>
+                                                    <div className="text-sm text-gray-600">
+                                                        {a.userId?.fin ? `FIN ${a.userId.fin}` : 'FIN —'} • {a.userId?.phone || 'Phone —'}
+                                                    </div>
+                                                </div>
                                             </div>
                                         </td>
                                         <td className="border px-3 py-2">
@@ -637,19 +847,203 @@ export default function StaffQueue() {
                                                         </button>
                                                     </>
                                                 )}
-                                                {a.status === 'COMPLETED' && (
-                                                    <span className="text-gray-400 text-sm italic">{t('staffQueue.buttons.finished')}</span>
-                                                )}
                                             </div>
                                         </td>
                                     </tr>
                                 ))}
                                 </tbody>
                             </table>
+                            </div>
+
+                            {/* Completed Section (Collapsible) */}
+                            {completedList.length > 0 && (
+                                <div className="border border-gray-200 rounded-xl overflow-hidden">
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowCompleted(!showCompleted)}
+                                        className="w-full px-4 py-3 bg-emerald-50 hover:bg-emerald-100 flex items-center justify-between text-emerald-800 font-semibold"
+                                    >
+                                        <span>✓ Completed ({completedList.length})</span>
+                                        <span className="text-2xl">{showCompleted ? '−' : '+'}</span>
+                                    </button>
+                                    {showCompleted && (
+                                        <table className="table-auto w-full border-collapse border border-gray-300 text-base">
+                                            <thead className="bg-emerald-50">
+                                            <tr>
+                                                <th className="border px-3 py-2 text-left">{t('staffQueue.customer')}</th>
+                                                <th className="border px-3 py-2 text-left">{t('staffQueue.service')}</th>
+                                                <th className="border px-3 py-2 text-center">{t('staffQueue.queueNumber')}</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody>
+                                            {completedList.map(a => (
+                                                <tr key={a._id} className="bg-white hover:bg-emerald-50/30">
+                                                    <td className="border px-3 py-2">
+                                                        <div className="flex items-center gap-2">
+                                                            {a.userId?.profilePicture ? (
+                                                                <button
+                                                                    onClick={() => setImageModal({
+                                                                        open: true,
+                                                                        imageUrl: a.userId.profilePicture || null,
+                                                                        userName: `${a.userId.firstName} ${a.userId.fatherName}`
+                                                                    })}
+                                                                    className="flex-shrink-0 w-8 h-8 rounded-full overflow-hidden border-2 border-emerald-300 hover:border-emerald-500 transition"
+                                                                    title="Click to view photo"
+                                                                >
+                                                                    <img
+                                                                        src={a.userId.profilePicture}
+                                                                        alt="User photo"
+                                                                        className="w-full h-full object-cover"
+                                                                    />
+                                                                </button>
+                                                            ) : (
+                                                                <button
+                                                                    onClick={() => setImageModal({
+                                                                        open: true,
+                                                                        imageUrl: null,
+                                                                        userName: `${a.userId.firstName} ${a.userId.fatherName}`
+                                                                    })}
+                                                                    className="flex-shrink-0 w-8 h-8 rounded-full bg-emerald-100 border-2 border-emerald-300 hover:border-emerald-500 flex items-center justify-center transition cursor-pointer"
+                                                                    title="Click to view"
+                                                                >
+                                                                    <span className="text-emerald-600 font-bold text-xs">
+                                                                        {a.userId?.firstName?.charAt(0)}{a.userId?.fatherName?.charAt(0)}
+                                                                    </span>
+                                                                </button>
+                                                            )}
+                                                            <div>
+                                                                <div className="font-semibold text-sm">
+                                                                    {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
+                                                                </div>
+                                                                <div className="text-xs text-gray-600">
+                                                                    {a.userId?.phone || 'Phone —'}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td className="border px-3 py-2 text-sm">{a.serviceId?.name}</td>
+                                                    <td className="border px-3 py-2 text-center font-bold text-emerald-600">#{a.queueNumber}</td>
+                                                </tr>
+                                            ))}
+                                            </tbody>
+                                        </table>
+                                    )}
+                                </div>
+                            )}
+
+                            {/* Missed Section (Collapsible) */}
+                            {missedList.length > 0 && (
+                                <div className="border border-gray-200 rounded-xl overflow-hidden">
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowMissed(!showMissed)}
+                                        className="w-full px-4 py-3 bg-red-50 hover:bg-red-100 flex items-center justify-between text-red-800 font-semibold"
+                                    >
+                                        <span>✗ Missed ({missedList.length})</span>
+                                        <span className="text-2xl">{showMissed ? '−' : '+'}</span>
+                                    </button>
+                                    {showMissed && (
+                                        <table className="table-auto w-full border-collapse border border-gray-300 text-base">
+                                            <thead className="bg-red-50">
+                                            <tr>
+                                                <th className="border px-3 py-2 text-left">{t('staffQueue.customer')}</th>
+                                                <th className="border px-3 py-2 text-left">{t('staffQueue.service')}</th>
+                                                <th className="border px-3 py-2 text-center">{t('staffQueue.queueNumber')}</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody>
+                                            {missedList.map(a => (
+                                                <tr key={a._id} className="bg-white hover:bg-red-50/30">
+                                                    <td className="border px-3 py-2">
+                                                        <div className="flex items-center gap-2">
+                                                            {a.userId?.profilePicture ? (
+                                                                <button
+                                                                    onClick={() => setImageModal({
+                                                                        open: true,
+                                                                        imageUrl: a.userId.profilePicture || null,
+                                                                        userName: `${a.userId.firstName} ${a.userId.fatherName}`
+                                                                    })}
+                                                                    className="flex-shrink-0 w-8 h-8 rounded-full overflow-hidden border-2 border-red-300 hover:border-red-500 transition"
+                                                                    title="Click to view photo"
+                                                                >
+                                                                    <img
+                                                                        src={a.userId.profilePicture}
+                                                                        alt="User photo"
+                                                                        className="w-full h-full object-cover"
+                                                                    />
+                                                                </button>
+                                                            ) : (
+                                                                <button
+                                                                    onClick={() => setImageModal({
+                                                                        open: true,
+                                                                        imageUrl: null,
+                                                                        userName: `${a.userId.firstName} ${a.userId.fatherName}`
+                                                                    })}
+                                                                    className="flex-shrink-0 w-8 h-8 rounded-full bg-red-100 border-2 border-red-300 hover:border-red-500 flex items-center justify-center transition cursor-pointer"
+                                                                    title="Click to view"
+                                                                >
+                                                                    <span className="text-red-600 font-bold text-xs">
+                                                                        {a.userId?.firstName?.charAt(0)}{a.userId?.fatherName?.charAt(0)}
+                                                                    </span>
+                                                                </button>
+                                                            )}
+                                                            <div>
+                                                                <div className="font-semibold text-sm">
+                                                                    {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
+                                                                </div>
+                                                                <div className="text-xs text-gray-600">
+                                                                    {a.userId?.phone || 'Phone —'}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td className="border px-3 py-2 text-sm">{a.serviceId?.name}</td>
+                                                    <td className="border px-3 py-2 text-center font-bold text-red-600">#{a.queueNumber}</td>
+                                                </tr>
+                                            ))}
+                                            </tbody>
+                                        </table>
+                                    )}
+                                </div>
+                            )}
                         </div>
-                    </>
+                        </div>
+                    </div>
                 )}
             </div>
+
+            {/* Image Modal */}
+            <Modal
+                open={imageModal.open}
+                onClose={() => setImageModal({ open: false, imageUrl: null, userName: '' })}
+                title={`${imageModal.userName}'s Photo`}
+                hideActions={true}
+            >
+                <div className="flex flex-col items-center justify-center p-6">
+                    {imageModal.imageUrl ? (
+                        <div className="flex flex-col items-center">
+                            <div className="w-[300px] h-[400px] rounded-lg shadow-2xl overflow-hidden border-4 border-gray-200">
+                                <img
+                                    src={imageModal.imageUrl}
+                                    alt={`${imageModal.userName}'s photo`}
+                                    className="w-full h-full object-cover"
+                                />
+                            </div>
+                            <p className="text-gray-700 mt-4 text-lg font-semibold">{imageModal.userName}</p>
+                        </div>
+                    ) : (
+                        <div className="flex flex-col items-center justify-center">
+                            <div className="w-[300px] h-[400px] rounded-lg bg-gradient-to-br from-blue-50 to-blue-100 border-4 border-blue-200 flex items-center justify-center shadow-2xl">
+                                <span className="text-blue-600 font-bold text-8xl">
+                                    {imageModal.userName.split(' ')[0]?.charAt(0)}{imageModal.userName.split(' ')[1]?.charAt(0)}
+                                </span>
+                            </div>
+                            <p className="text-gray-700 mt-4 text-lg font-semibold">{imageModal.userName}</p>
+                            <p className="text-gray-400 text-sm mt-1">No photo available</p>
+                        </div>
+                    )}
+                </div>
+            </Modal>
         </Layout>
     );
 }

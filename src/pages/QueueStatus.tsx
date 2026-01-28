@@ -12,11 +12,12 @@ interface Appointment {
     };
     appointmentDate: string;
     queueNumber: number;
-    status: 'WAITING' | 'SERVING' | 'COMPLETED' | 'MISSED' | 'CANCELLED';
+    status: 'WAITING' | 'SERVING' | 'COMPLETED' | 'MISSED' | 'CANCELLED' | 'MISSED_TIMEOUT' | 'MISSED_EXPIRED';
     providerName: string;
     subCity: string;
     woreda: string;
     assignedDeskNumber?: number;
+    cancelledByRole?: 'CUSTOMER' | 'PROVIDER' | 'ADMIN' | 'SYSTEM' | 'STAFF';
 }
 
 interface Dispute {
@@ -45,6 +46,7 @@ export default function QueueStatus() {
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
     const [view, setView] = useState<'ACTIVE' | 'ARCHIVE' | 'COMPLETED' | 'DISPUTES'>('ACTIVE');
+    const [archiveFilter, setArchiveFilter] = useState<'ALL' | 'CANCELLED' | 'MISSED'>('ALL');
     const [page, setPage] = useState(1);
     const pageSize = Number(import.meta.env.VITE_PAGE_SIZE || 10);
     const [totalCount, setTotalCount] = useState(0);
@@ -73,11 +75,22 @@ export default function QueueStatus() {
         if (view === 'DISPUTES') {
             loadDisputes();
         } else {
-            const status = view === 'ACTIVE'
-                ? 'WAITING,SERVING'
-                : view === 'COMPLETED'
-                    ? 'COMPLETED'
-                    : 'CANCELLED,MISSED';
+            let status = '';
+            if (view === 'ACTIVE') {
+                status = 'WAITING,SERVING';
+            } else if (view === 'COMPLETED') {
+                status = 'COMPLETED';
+            } else {
+                // ARCHIVE view with filtering
+                if (archiveFilter === 'CANCELLED') {
+                    status = 'CANCELLED';
+                } else if (archiveFilter === 'MISSED') {
+                    status = 'MISSED,MISSED_TIMEOUT,MISSED_EXPIRED';
+                } else {
+                    status = 'CANCELLED,MISSED,MISSED_TIMEOUT,MISSED_EXPIRED';
+                }
+            }
+
             axiosInstance.get(`/appointments?status=${encodeURIComponent(status)}&page=${page}&limit=${pageSize}`)
                 .then(res => {
                     setAppointments(res.data.items || []);
@@ -88,7 +101,7 @@ export default function QueueStatus() {
                     setError(t('queueStatus.loadError'));
                 });
         }
-    }, [view, page]);
+    }, [view, page, archiveFilter]);
 
     const confirmCancel = async () => {
         if (!cancelModal.appointment) return;
@@ -212,6 +225,38 @@ export default function QueueStatus() {
                                 {t('queueStatus.disputesTab')}
                             </button>
                         </div>
+
+                        {view === 'ARCHIVE' && (
+                            <div className="mb-6 flex items-center gap-3 bg-gray-50 border border-gray-200 rounded-xl p-4">
+                                <span className="text-sm font-semibold text-gray-700">Filter:</span>
+                                <div className="flex gap-2">
+                                    <button
+                                        onClick={() => { setArchiveFilter('ALL'); setPage(1); }}
+                                        className={`px-3 py-1 rounded-lg text-xs font-bold ${
+                                            archiveFilter === 'ALL' ? 'bg-blue-600 text-white' : 'bg-white text-gray-600 border border-gray-300 hover:bg-gray-50'
+                                        }`}
+                                    >
+                                        All
+                                    </button>
+                                    <button
+                                        onClick={() => { setArchiveFilter('MISSED'); setPage(1); }}
+                                        className={`px-3 py-1 rounded-lg text-xs font-bold ${
+                                            archiveFilter === 'MISSED' ? 'bg-red-600 text-white' : 'bg-white text-gray-600 border border-gray-300 hover:bg-gray-50'
+                                        }`}
+                                    >
+                                        Missed
+                                    </button>
+                                    <button
+                                        onClick={() => { setArchiveFilter('CANCELLED'); setPage(1); }}
+                                        className={`px-3 py-1 rounded-lg text-xs font-bold ${
+                                            archiveFilter === 'CANCELLED' ? 'bg-gray-600 text-white' : 'bg-white text-gray-600 border border-gray-300 hover:bg-gray-50'
+                                        }`}
+                                    >
+                                        Cancelled
+                                    </button>
+                                </div>
+                            </div>
+                        )}
                         {error && (
                             <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6 flex items-center" role="alert">
                                 <span className="text-sm font-medium">{error}</span>
@@ -438,11 +483,11 @@ export default function QueueStatus() {
                                                 <span className={`inline-flex px-3 py-1 rounded-full text-xs font-bold ${
                                                     a.status === 'SERVING' ? 'bg-amber-100 text-amber-700' :
                                                     a.status === 'COMPLETED' ? 'bg-emerald-100 text-emerald-700' :
-                                                    a.status === 'MISSED' ? 'bg-red-100 text-red-700' :
+                                                    (a.status === 'MISSED' || a.status === 'MISSED_TIMEOUT' || a.status === 'MISSED_EXPIRED') ? 'bg-red-100 text-red-700' :
                                                     a.status === 'CANCELLED' ? 'bg-gray-200 text-gray-700' :
                                                     'bg-blue-100 text-blue-700'
                                                 }`}>
-                                                    {statusLabel(a.status)}
+                                                    {a.status === 'MISSED_TIMEOUT' || a.status === 'MISSED_EXPIRED' ? 'Missed' : statusLabel(a.status)}
                                                 </span>
                                                 <div className="flex gap-2">
                                                     {(a.status === 'WAITING' || a.status === 'SERVING') && (
@@ -458,7 +503,8 @@ export default function QueueStatus() {
                                                             {t('common.cancel')}
                                                         </button>
                                                     )}
-                                                    {a.status === 'MISSED' && (
+                                                    {/* Only allow disputes for system-missed appointments, not staff-marked */}
+                                                    {(a.status === 'MISSED_TIMEOUT' || a.status === 'MISSED_EXPIRED') && (
                                                         <button
                                                             onClick={() => setDisputeModal({ open: true, appointmentId: a._id })}
                                                             className="bg-orange-600 hover:bg-orange-700 text-white px-3 py-1 rounded-lg text-xs font-bold transition"
@@ -496,11 +542,11 @@ export default function QueueStatus() {
                                                     <span className={`inline-flex px-3 py-1 rounded-full text-xs font-bold ${
                                                         a.status === 'SERVING' ? 'bg-amber-100 text-amber-700' :
                                                         a.status === 'COMPLETED' ? 'bg-emerald-100 text-emerald-700' :
-                                                        a.status === 'MISSED' ? 'bg-red-100 text-red-700' :
+                                                        (a.status === 'MISSED' || a.status === 'MISSED_TIMEOUT' || a.status === 'MISSED_EXPIRED') ? 'bg-red-100 text-red-700' :
                                                         a.status === 'CANCELLED' ? 'bg-gray-200 text-gray-700' :
                                                         'bg-blue-100 text-blue-700'
                                                     }`}>
-                                                        {statusLabel(a.status)}
+                                                        {a.status === 'MISSED_TIMEOUT' || a.status === 'MISSED_EXPIRED' ? 'Missed' : statusLabel(a.status)}
                                                     </span>
                                                     <span className="text-gray-400 text-xs">{t('common.dash')}</span>
                                                 </div>
@@ -575,11 +621,11 @@ export default function QueueStatus() {
                                                         <span className={`inline-flex px-3 py-1 rounded-full text-xs font-bold ${
                                                             a.status === 'SERVING' ? 'bg-amber-100 text-amber-700' :
                                                             a.status === 'COMPLETED' ? 'bg-emerald-100 text-emerald-700' :
-                                                            a.status === 'MISSED' ? 'bg-red-100 text-red-700' :
+                                                            (a.status === 'MISSED' || a.status === 'MISSED_TIMEOUT' || a.status === 'MISSED_EXPIRED') ? 'bg-red-100 text-red-700' :
                                                             a.status === 'CANCELLED' ? 'bg-gray-200 text-gray-700' :
                                                             'bg-blue-100 text-blue-700'
                                                         }`}>
-                                                            {statusLabel(a.status)}
+                                                            {a.status === 'MISSED_TIMEOUT' || a.status === 'MISSED_EXPIRED' ? 'Missed' : statusLabel(a.status)}
                                                         </span>
                                                     </td>
                                                     <td className="py-4 px-2 text-center">
@@ -597,7 +643,8 @@ export default function QueueStatus() {
                                                                     {t('common.cancel')}
                                                                 </button>
                                                             )}
-                                                            {a.status === 'MISSED' && (
+                                                            {/* Only allow disputes for system-missed appointments, not staff-marked */}
+                                                            {(a.status === 'MISSED_TIMEOUT' || a.status === 'MISSED_EXPIRED') && (
                                                                 <button
                                                                     onClick={() => setDisputeModal({ open: true, appointmentId: a._id })}
                                                                     className="bg-orange-600 hover:bg-orange-700 text-white px-3 py-1 rounded text-xs font-bold transition"
@@ -605,7 +652,7 @@ export default function QueueStatus() {
                                                                     {t('queueStatus.reportIssue')}
                                                                 </button>
                                                             )}
-                                                            {a.status !== 'WAITING' && a.status !== 'SERVING' && a.status !== 'MISSED' && (
+                                                            {a.status !== 'WAITING' && a.status !== 'SERVING' && a.status !== 'MISSED_TIMEOUT' && a.status !== 'MISSED_EXPIRED' && (
                                                                 <span className="text-gray-400 text-xs">{t('common.dash')}</span>
                                                             )}
                                                         </div>
@@ -723,15 +770,25 @@ export default function QueueStatus() {
                                                                 <span className={`inline-flex px-3 py-1 rounded-full text-xs font-bold ${
                                                                     a.status === 'SERVING' ? 'bg-amber-100 text-amber-700' :
                                                                     a.status === 'COMPLETED' ? 'bg-emerald-100 text-emerald-700' :
-                                                                    a.status === 'MISSED' ? 'bg-red-100 text-red-700' :
+                                                                    (a.status === 'MISSED' || a.status === 'MISSED_TIMEOUT' || a.status === 'MISSED_EXPIRED') ? 'bg-red-100 text-red-700' :
                                                                     a.status === 'CANCELLED' ? 'bg-gray-200 text-gray-700' :
                                                                     'bg-blue-100 text-blue-700'
                                                                 }`}>
-                                                                    {statusLabel(a.status)}
+                                                                    {a.status === 'MISSED_TIMEOUT' || a.status === 'MISSED_EXPIRED' ? 'Missed' : statusLabel(a.status)}
                                                                 </span>
                                                             </td>
                                                             <td className="py-4 px-2 text-center">
-                                                                <span className="text-gray-400 text-xs">{t('common.dash')}</span>
+                                                                {/* Only allow disputes for system-missed appointments */}
+                                                                {(a.status === 'MISSED_TIMEOUT' || a.status === 'MISSED_EXPIRED') ? (
+                                                                    <button
+                                                                        onClick={() => setDisputeModal({ open: true, appointmentId: a._id })}
+                                                                        className="bg-orange-600 hover:bg-orange-700 text-white px-3 py-1 rounded text-xs font-bold transition"
+                                                                    >
+                                                                        {t('queueStatus.reportIssue')}
+                                                                    </button>
+                                                                ) : (
+                                                                    <span className="text-gray-400 text-xs">{t('common.dash')}</span>
+                                                                )}
                                                             </td>
                                                         </tr>
                                                     ))}
@@ -783,6 +840,10 @@ export default function QueueStatus() {
                 <div className="space-y-4">
                     <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-800">
                         {t('queueStatus.disputeModal.explanation')}
+                    </div>
+
+                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800">
+                        <strong>Note:</strong> This dispute is for appointments marked as missed by the system (timeout). If a staff member marked you as missed, please contact the provider directly.
                     </div>
 
                     <div>
