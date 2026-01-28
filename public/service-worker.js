@@ -24,7 +24,7 @@ const STATIC_ASSETS = [
     '/',
     '/index.html',
     '/manifest.json',
-    '/vite.svg'
+    '/favicon.svg',
 ];
 
 // Install event - cache static assets

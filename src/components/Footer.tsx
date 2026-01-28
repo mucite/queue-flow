@@ -34,27 +34,27 @@ export default function Footer() {
     };
 
     return (
-        <footer className="bg-gray-900 text-gray-400 py-10 px-4">
+        <footer className="bg-gray-900 text-gray-400 py-8 sm:py-10 px-4">
             <div className="max-w-7xl mx-auto">
-                <div className="flex flex-col md:flex-row justify-between items-center gap-6">
+                <div className="flex flex-col md:flex-row justify-between items-center gap-4 sm:gap-6">
                     {/* Logo */}
                     <button
                         onClick={handleLogoClick}
-                        className="flex items-center gap-3 hover:scale-105 transition-transform cursor-pointer group"
+                        className="flex items-center gap-2 sm:gap-3 hover:scale-105 transition-transform cursor-pointer group"
                     >
-                        <div className="w-10 h-10 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-xl flex items-center justify-center group-hover:shadow-lg transition-shadow">
-                            <span className="text-white font-bold text-xl">ተ</span>
+                        <div className="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-lg sm:rounded-xl flex items-center justify-center group-hover:shadow-lg transition-shadow">
+                            <span className="text-white font-bold text-lg sm:text-xl">ተ</span>
                         </div>
-                        <span className="text-white font-bold text-lg">ተራ - Tera</span>
+                        <span className="text-white font-bold text-base sm:text-lg">ተራ - Tera</span>
                     </button>
 
                     {/* Tagline */}
-                    <div className="text-sm text-center">
+                    <div className="text-xs sm:text-sm text-center">
                         {t('landing.footer', 'Smart queue management for Ethiopia')}
                     </div>
 
                     {/* Copyright */}
-                    <div className="text-sm">
+                    <div className="text-xs sm:text-sm">
                         © 2026 Easymaz
                     </div>
                 </div>
