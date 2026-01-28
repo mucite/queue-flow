@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import axiosInstance from '../api/axios';
 import { useTranslation } from 'react-i18next';
-import { Shield, AlertCircle, Loader2 } from 'lucide-react';
+import { BadgeCheck, AlertCircle, Loader2 } from 'lucide-react';
 import Header from '../components/Header';
 
 // PKCE helper functions
@@ -179,7 +179,7 @@ export default function FINAuth() {
                                     disabled={loading}
                                     className="w-full bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white px-6 py-4 rounded-xl font-bold text-lg transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3"
                                 >
-                                    <Shield className="w-6 h-6" />
+                                    <BadgeCheck className="w-7 h-7" strokeWidth={2.5} />
                                     <span>{t('finAuth.button', 'Continue with VeriFayda')}</span>
                                 </button>
 
@@ -206,7 +206,7 @@ export default function FINAuth() {
                                 {/* Footer info */}
                                 <div className="pt-4 text-center text-xs text-gray-500">
                                     <p className="flex items-center justify-center gap-2 mb-2">
-                                        <Shield className="w-4 h-4" />
+                                        <BadgeCheck className="w-4 h-4" strokeWidth={2.5} />
                                         {t('finAuth.secure', 'Secured by VeriFayda eSignet')}
                                     </p>
                                 </div>

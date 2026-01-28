@@ -141,7 +141,7 @@ export default function VerifyTOTP() {
                 <div className="text-center mb-8">
                     <div className="flex justify-center mb-4">
                         <div className="w-16 h-16 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-2xl flex items-center justify-center shadow-lg">
-                            <Shield className="w-10 h-10 text-white" />
+                            <Shield className="w-10 h-10 text-white" strokeWidth={2.5} />
                         </div>
                     </div>
                     <h2 className="text-3xl font-extrabold text-gray-900 mb-2">
@@ -173,7 +173,7 @@ export default function VerifyTOTP() {
                         {totp.map((digit, index) => (
                             <input
                                 key={index}
-                                ref={el => inputRefs.current[index] = el}
+                                ref={el => { inputRefs.current[index] = el; }}
                                 type="text"
                                 inputMode="numeric"
                                 maxLength={1}

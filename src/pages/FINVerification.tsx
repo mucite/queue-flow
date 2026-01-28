@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import axiosInstance from '../api/axios';
 import { useTranslation } from 'react-i18next';
-import { Shield, CheckCircle, Loader2 } from 'lucide-react';
+import { BadgeCheck, CheckCircle, Loader2 } from 'lucide-react';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 
@@ -165,7 +165,7 @@ export default function FINVerification() {
                                     disabled={loading}
                                     className="bg-gradient-to-r from-emerald-600 to-emerald-500 text-white px-6 py-3 rounded-lg font-semibold hover:from-emerald-700 hover:to-emerald-600 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                                 >
-                                    <Shield className="w-5 h-5" />
+                                    <BadgeCheck className="w-5 h-5" strokeWidth={2.5} />
                                     {t('finVerification.button', 'Verify with VeriFayda eSignet')}
                                 </button>
                             </div>

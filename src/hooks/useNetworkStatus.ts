@@ -32,7 +32,7 @@ export function useNetworkStatus() {
                 const timeoutId = setTimeout(() => controller.abort(), 3000);
 
                 // Try to reach a public endpoint (Google's DNS or Cloudflare)
-                const response = await fetch('https://1.1.1.1/', {
+                await fetch('https://1.1.1.1/', {
                     method: 'HEAD',
                     mode: 'no-cors', // Avoid CORS issues
                     signal: controller.signal

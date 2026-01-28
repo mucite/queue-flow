@@ -33,6 +33,22 @@ instance.interceptors.response.use(response => {
     pendingRequests = Math.max(0, pendingRequests - 1);
     notifyLoading();
 
+    // Handle maintenance mode
+    if (error.response?.status === 503 && error.response?.data?.status === 'maintenance') {
+        const maintenanceData = error.response.data;
+        console.warn('System in maintenance mode:', maintenanceData.message);
+
+        // Dispatch custom event for maintenance mode
+        if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('maintenance-mode', {
+                detail: {
+                    message: maintenanceData.message,
+                    estimatedTime: maintenanceData.estimatedTime
+                }
+            }));
+        }
+    }
+
     // Log 401 errors for debugging
     if (error.response?.status === 401) {
         console.warn('401 Unauthorized:', error.config?.url);

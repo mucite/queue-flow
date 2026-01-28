@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Shield, AlertCircle, CheckCircle, RefreshCw, Lock } from 'lucide-react';
+import { Shield, AlertCircle, RefreshCw, Lock } from 'lucide-react';
 import axiosInstance from '../api/axios';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
@@ -114,7 +114,7 @@ export default function RecoverWith2FA() {
                 {/* Info */}
                 <div className="mb-6 bg-amber-50 border border-amber-200 rounded-xl p-4">
                     <div className="flex items-start gap-3">
-                        <Shield className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                        <Shield className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" strokeWidth={2.5} />
                         <div className="text-sm text-amber-900">
                             <p className="font-semibold mb-1">
                                 {t('recovery.infoTitle', 'Lost Access to Authenticator?')}

@@ -14,7 +14,6 @@ export default function BackupCodes() {
 
     // Get backup codes from location state (passed from SetupAuthenticator)
     const backupCodes = location.state?.backupCodes as string[] | undefined;
-    const role = location.state?.role as string | undefined;
 
     useEffect(() => {
         // Redirect if no backup codes
@@ -137,7 +136,7 @@ export default function BackupCodes() {
                 <div className="text-center mb-8">
                     <div className="flex justify-center mb-4">
                         <div className="w-16 h-16 bg-gradient-to-br from-amber-600 to-amber-500 rounded-2xl flex items-center justify-center shadow-lg">
-                            <Shield className="w-10 h-10 text-white" />
+                            <Shield className="w-10 h-10 text-white" strokeWidth={2.5} />
                         </div>
                     </div>
                     <h2 className="text-3xl font-extrabold text-gray-900 mb-2">

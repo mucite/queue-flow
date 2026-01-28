@@ -3,6 +3,7 @@ import { useState, useEffect, lazy, Suspense } from 'react';
 import { getDefaultRoute } from './utils/auth';
 import NetworkStatus from './components/NetworkStatus';
 import PWAInstallPrompt from './components/PWAInstallPrompt';
+import MaintenanceMode from './components/MaintenanceMode';
 
 // Lazy load route components for code splitting
 const Landing = lazy(() => import('./pages/Landing'));
@@ -73,6 +74,7 @@ function App() {
         <Router>
             <NetworkStatus />
             <PWAInstallPrompt />
+            <MaintenanceMode />
             <Suspense fallback={<LoadingFallback />}>
                 <Routes>
                     {/* Always public routes */}
