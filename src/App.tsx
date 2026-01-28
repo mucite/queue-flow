@@ -6,7 +6,6 @@ import PWAInstallPrompt from './components/PWAInstallPrompt';
 
 // Lazy load route components for code splitting
 const Login = lazy(() => import('./pages/Login'));
-const Register = lazy(() => import('./pages/Register'));
 const BookAppointment = lazy(() => import('./pages/BookAppointment'));
 const PaymentSuccess = lazy(() => import('./pages/PaymentSuccess'));
 const QueueStatus = lazy(() => import('./pages/QueueStatus'));
@@ -21,6 +20,9 @@ const ProviderStaffAudit = lazy(() => import('./pages/ProviderStaffAudit'));
 const AdminCustomerAudit = lazy(() => import('./pages/AdminCustomerAudit'));
 const AdminProviderAudit = lazy(() => import('./pages/AdminProviderAudit'));
 const AdminAuditStats = lazy(() => import('./pages/AdminAuditStats'));
+const FINVerification = lazy(() => import('./pages/FINVerification'));
+const FINAuth = lazy(() => import('./pages/FINAuth'));
+const FINSetPassword = lazy(() => import('./pages/FINSetPassword'));
 
 // Loading fallback component
 const LoadingFallback = () => (
@@ -70,12 +72,14 @@ function App() {
                     <Route path="/display/:serviceId" element={<QueueDisplay />} />
                     {/* Public payment success route - accessible after Chapa redirect */}
                     <Route path="/payment-success" element={<PaymentSuccess />} />
+                    {/* Public FIN authentication routes */}
+                    <Route path="/fin-auth" element={<FINAuth />} />
+                    <Route path="/fin-auth/set-password" element={<FINSetPassword />} />
                     {!isAuthenticated ? (
                         <>
                             <Route path="/login" element={<Login />} />
-                            <Route path="/register" element={<Register />} />
-                            <Route path="/" element={<Navigate to="/login" />} />
-                            <Route path="*" element={<Navigate to="/login" />} />
+                            <Route path="/" element={<Navigate to="/fin-auth" />} />
+                            <Route path="*" element={<Navigate to="/fin-auth" />} />
                         </>
                     ) : (
                         <>
@@ -85,6 +89,7 @@ function App() {
                                     <Route path="/queue" element={<QueueStatus />} />
                                     <Route path="/status" element={<QueueStatus />} />
                                     <Route path="/wallet" element={<Wallet />} />
+                                    <Route path="/fin-verify" element={<FINVerification />} />
                                 </>
                             )}
                             {role === 'STAFF' && <Route path="/staff" element={<StaffQueue />} />}

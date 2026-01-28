@@ -1,6 +1,8 @@
-# QueueFlow by Easymaz (UI)
+# ተራ - Tera by Easymaz (UI)
 
-Frontend for QueueFlow by Easymaz, a queue and appointment management platform with customer booking, staff queues, provider dashboards, and admin tools.
+Frontend for ተራ - Tera by Easymaz, a queue and appointment management platform with customer booking, staff queues, provider dashboards, and admin tools.
+
+**ተራ (Tera)** means "turn/queue" in Amharic - skip the line, book your spot online!
 
 ## Stack
 - React + TypeScript

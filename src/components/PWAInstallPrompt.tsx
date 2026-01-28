@@ -39,10 +39,10 @@ export default function PWAInstallPrompt() {
         return (
             <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
                 <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
-                    <h3 className="text-xl font-bold text-gray-900 mb-4">Install QueueFlow on iOS</h3>
+                    <h3 className="text-xl font-bold text-gray-900 mb-4">Install ተራ - Tera on iOS</h3>
                     <div className="space-y-4 text-sm text-gray-700">
                         <div className="flex items-start gap-3">
-                            <div className="flex-shrink-0 w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold">
+                            <div className="flex-shrink-0 w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-600 font-bold">
                                 1
                             </div>
                             <div>
@@ -51,7 +51,7 @@ export default function PWAInstallPrompt() {
                             </div>
                         </div>
                         <div className="flex items-start gap-3">
-                            <div className="flex-shrink-0 w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold">
+                            <div className="flex-shrink-0 w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-600 font-bold">
                                 2
                             </div>
                             <div>
@@ -60,12 +60,12 @@ export default function PWAInstallPrompt() {
                             </div>
                         </div>
                         <div className="flex items-start gap-3">
-                            <div className="flex-shrink-0 w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold">
+                            <div className="flex-shrink-0 w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-600 font-bold">
                                 3
                             </div>
                             <div>
                                 <p className="font-semibold">Tap "Add" to confirm</p>
-                                <p className="text-gray-600">QueueFlow will appear on your home screen</p>
+                                <p className="text-gray-600">ተራ - Tera will appear on your home screen</p>
                             </div>
                         </div>
                     </div>
@@ -74,7 +74,7 @@ export default function PWAInstallPrompt() {
                             setShowIOSInstructions(false);
                             handleDismiss();
                         }}
-                        className="mt-6 w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition"
+                        className="mt-6 w-full bg-emerald-600 text-white py-3 rounded-lg font-semibold hover:bg-emerald-700 transition"
                     >
                         Got it!
                     </button>
@@ -86,24 +86,24 @@ export default function PWAInstallPrompt() {
     // iOS Install Prompt
     if (isIOS && !isInstallable) {
         return (
-            <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:max-w-md bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-2xl shadow-2xl p-4 z-40 animate-slide-up">
+            <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:max-w-md bg-gradient-to-r from-emerald-600 to-emerald-700 text-white rounded-2xl shadow-2xl p-4 z-40 animate-slide-up">
                 <div className="flex items-start gap-3">
                     <div className="flex-shrink-0 text-3xl">📱</div>
                     <div className="flex-1">
-                        <h3 className="font-bold text-lg mb-1">Install QueueFlow</h3>
-                        <p className="text-sm text-blue-100 mb-3">
+                        <h3 className="font-bold text-lg mb-1">Install ተራ - Tera</h3>
+                        <p className="text-sm text-emerald-100 mb-3">
                             Get quick access from your home screen. Works offline!
                         </p>
                         <div className="flex gap-2">
                             <button
                                 onClick={handleShowIOSInstructions}
-                                className="flex-1 bg-white text-blue-600 py-2 rounded-lg font-semibold text-sm hover:bg-blue-50 transition"
+                                className="flex-1 bg-white text-emerald-600 py-2 rounded-lg font-semibold text-sm hover:bg-emerald-50 transition"
                             >
                                 Show me how
                             </button>
                             <button
                                 onClick={handleDismiss}
-                                className="px-4 py-2 text-white hover:bg-blue-800 rounded-lg font-semibold text-sm transition"
+                                className="px-4 py-2 text-white hover:bg-emerald-800 rounded-lg font-semibold text-sm transition"
                             >
                                 Not now
                             </button>
@@ -117,24 +117,24 @@ export default function PWAInstallPrompt() {
     // Android/Desktop Install Prompt
     if (isInstallable) {
         return (
-            <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:max-w-md bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-2xl shadow-2xl p-4 z-40 animate-slide-up">
+            <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:max-w-md bg-gradient-to-r from-emerald-600 to-emerald-700 text-white rounded-2xl shadow-2xl p-4 z-40 animate-slide-up">
                 <div className="flex items-start gap-3">
                     <div className="flex-shrink-0 text-3xl">📱</div>
                     <div className="flex-1">
-                        <h3 className="font-bold text-lg mb-1">Install QueueFlow</h3>
-                        <p className="text-sm text-blue-100 mb-3">
+                        <h3 className="font-bold text-lg mb-1">Install ተራ - Tera</h3>
+                        <p className="text-sm text-emerald-100 mb-3">
                             Get quick access and work offline. Install now for the best experience!
                         </p>
                         <div className="flex gap-2">
                             <button
                                 onClick={handleInstall}
-                                className="flex-1 bg-white text-blue-600 py-2 rounded-lg font-semibold text-sm hover:bg-blue-50 transition"
+                                className="flex-1 bg-white text-emerald-600 py-2 rounded-lg font-semibold text-sm hover:bg-emerald-50 transition"
                             >
                                 Install App
                             </button>
                             <button
                                 onClick={handleDismiss}
-                                className="px-4 py-2 text-white hover:bg-blue-800 rounded-lg font-semibold text-sm transition"
+                                className="px-4 py-2 text-white hover:bg-emerald-800 rounded-lg font-semibold text-sm transition"
                             >
                                 Not now
                             </button>

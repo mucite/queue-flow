@@ -16,10 +16,11 @@
     "dash": "—",
     "notAvailable": "አይገኝም",
     "error": "ስህተት",
-    "success": "ተሳክቷል"
+    "success": "ተሳክቷል",
+    "and": "እና"
   },
   "layout": {
-    "footer": "© {{year}} QueueFlow by Easymaz. መብት የተጠበቀ ነው።"
+    "footer": "© {{year}} ተራ - Tera by Easymaz. መብት የተጠበቀ ነው።"
   },
   "calendar": {
     "selected": "ተመርጧል",
@@ -29,7 +30,10 @@
   },
   "login": {
     "title": "እንኳን ደህና መጡ",
-    "subtitle": "ወደ QueueFlow መለያዎ ይግቡ",
+    "subtitle": "ወደ ተራ መለያዎ ይግቡ",
+    "businessTitle": "የንግድ መግቢያ",
+    "businessSubtitle": "ለአገልግሎት ሰጪዎች፣ ሰራተኞች እና አስተዳዳሪዎች",
+    "customerLogin": "ደንበኛ በፊን ይግቡ",
     "phoneLabel": "ስልክ ቁጥር",
     "phonePlaceholder": "0911223344",
     "passwordLabel": "የይለፍ ቃል",
@@ -40,17 +44,17 @@
     "roleAdmin": "አስተዳዳሪ",
     "roleProvider": "አገልግሎት ሰጪ",
     "signInButton": "ግባ",
-    "noAccount": "አዲስ ለ QueueFlow?",
+    "noAccount": "አዲስ ለ ተራ?",
     "createAccount": "መለያ ይፍጠሩ",
-    "providerPrompt": "አገልግሎት ሰጪ ነዎት?",
-    "providerRegister": "አገልግሎትዎን ያመዝግቡ",
+    "providerPrompt": "አዲስ አገልግሎት ሰጪ?",
+    "providerRegister": "እዚህ ይመዝገቡ",
     "phoneError": "ስልክ ቁጥር በ09 ወይም 07 መጀመር እና 10 አሃዞች መሆን አለበት",
     "passwordError": "የይለፍ ቃል ከ6 እስከ 12 ቁምፊዎች መካከል መሆን አለበት",
     "invalidCredentials": "ልክ ያልሆነ ስልክ ቁጥር ወይም የይለፍ ቃል። እባክዎ እንደገና ይሞክሩ።"
   },
   "register": {
     "title": "መለያ ፍጠር",
-    "subtitle": "ለዘመናዊ ቀጠሮዎች ወደ QueueFlow ይቀላቀሉ",
+    "subtitle": "ለዘመናዊ ቀጠሮዎች ወደ ተራ ይቀላቀሉ",
     "firstNameLabel": "የመጀመሪያ ስም",
     "firstNamePlaceholder": "የመጀመሪያ ስም",
     "fatherNameLabel": "የአባት ስም",
@@ -822,5 +826,50 @@
     "status": "ሁኔታ",
     "paid": "ተከፍሏል",
     "backToDashboard": "ወደ ዳሽቦርድ ተመለስ"
+  },
+  "finAuth": {
+    "heroTitle": "በወረፋ ጊዜ ማባክን ቀረ።",
+    "heroSubtitle": "ወረፋ ሆንላየን ይያዙ!",
+    "heroDescription": "ከቤት ውስጥ ወረፋ ይያዙ። ተራዎ ሲደርስ ይምጡ። ጊዜ ይቆጥቡ!",
+    "benefit1": "ከየትኛውም ቦታ ይያዙ",
+    "benefit2": "የጥበቃ ጊዜ ይወቁ",
+    "benefit3": "በጊዜው ይምጡ",
+    "welcomeTitle": "ወደ ተራ እንኳን ደህና መጡ",
+    "welcomeSubtitle": "በሰከንዶች ይጀምሩ",
+    "button": "በቬሪፋይዳ ይቀጥሉ",
+    "feature1Title": "በፍጥነት ይግቡ",
+    "feature1Desc": "የብሔራዊ መታወቂያዎን ይጠቀሙ - በ10 ሰከንዶች ያልቃል",
+    "feature2Title": "ፎርም አያስፈልግም",
+    "feature2Desc": "መረጃዎ በራስ ሰር ከመታወቂያዎ ይመጣል",
+    "feature3Title": "ደህንነቱ የተጠበቀ",
+    "feature3Desc": "በመንግስት ደህንነት የተጠበቀ",
+    "businessPrompt": "የንግድ ተጠቃሚ?",
+    "businessLogin": "እንደ አቅራቢ ወይም ሰራተኛ ይግቡ",
+    "processing": "በማረጋገጥ ላይ...",
+    "connecting": "ወደ ቬሪፋይዳ በደህንነት በማገናኘት ላይ",
+    "errorTitle": "ማረጋገጫ አልተሳካም",
+    "tryAgain": "እንደገና ይሞክሩ",
+    "poweredBy": "የተሰራው በ",
+    "termsText": "ከቀጠሉ፣ ለእኛ ተስማምተዋል",
+    "terms": "ውሎች",
+    "privacy": "የግላዊነት ፖሊሲ"
+  },
+  "finSetPassword": {
+    "title": "ማንነት ተረጋግጧል!",
+    "subtitle": "የመጨረሻ ደረጃ - ምዝገባን ለመጨረስ የይለፍ ቃልዎን ያስቀምጡ",
+    "verifiedInfo": "የተረጋገጠው መረጃዎ",
+    "profileAlt": "መገለጫ",
+    "finLabel": "ፊን",
+    "nameLabel": "ስም",
+    "phoneLabel": "ስልክ",
+    "emailLabel": "ኢሜይል",
+    "passwordLabel": "የይለፍ ቃል",
+    "passwordPlaceholder": "የይለፍ ቃልዎን ያስገቡ",
+    "passwordHint": "ቢያንስ 6 ቁምፊዎች",
+    "confirmPasswordLabel": "የይለፍ ቃል ያረጋግጡ",
+    "confirmPasswordPlaceholder": "የይለፍ ቃልዎን ያረጋግጡ",
+    "creating": "መለያ በመፍጠር ላይ...",
+    "button": "ምዝገባን አጠናቅቅ",
+    "secureNote": "መረጃዎ በቬሪፋይዳ ኢሳይኔት በደህንነት ተረጋግጧል።"
   }
 }

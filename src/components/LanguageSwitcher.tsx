@@ -8,13 +8,13 @@ export default function LanguageSwitcher() {
     };
 
     return (
-        <div className="flex items-center gap-1 bg-white/10 backdrop-blur-sm rounded-lg p-0.5">
+        <div className="flex items-center gap-1 bg-white/80 backdrop-blur-sm rounded-lg p-1 shadow-md">
             <button
                 onClick={() => changeLanguage('en')}
                 className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all ${
                     i18n.language === 'en'
-                        ? 'bg-white text-blue-600 shadow-sm'
-                        : 'text-white hover:bg-white/20'
+                        ? 'bg-blue-600 text-white shadow-sm'
+                        : 'text-gray-700 hover:bg-gray-100'
                 }`}
             >
                 EN
@@ -23,8 +23,8 @@ export default function LanguageSwitcher() {
                 onClick={() => changeLanguage('am')}
                 className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all ${
                     i18n.language === 'am'
-                        ? 'bg-white text-blue-600 shadow-sm'
-                        : 'text-white hover:bg-white/20'
+                        ? 'bg-blue-600 text-white shadow-sm'
+                        : 'text-gray-700 hover:bg-gray-100'
                 }`}
             >
                 አማ

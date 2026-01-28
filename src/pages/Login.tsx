@@ -8,7 +8,7 @@ export default function Login() {
     const { t } = useTranslation();
     const [phone, setPhone] = useState('');
     const [password, setPassword] = useState('');
-    const [role, setRole] = useState('CUSTOMER');
+    const [role, setRole] = useState('STAFF');
     const [error, setError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const navigate = useNavigate();
@@ -61,15 +61,11 @@ export default function Login() {
             } else {
                 navigate('/book');
             }
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars
         } catch (err: any) {
             const status = err.response?.status;
             let message = err.response?.data?.message || t('login.invalidCredentials');
 
-            // For rate limiting, use the accurate message from backend
-            // Backend now provides exact wait time (e.g., "Please wait 2 minutes")
             if (status === 429) {
-                // Use the backend message which includes accurate wait time
                 message = err.response?.data?.message || 'Too many login attempts. Please try again later.';
             }
 
@@ -78,35 +74,34 @@ export default function Login() {
         }
     };
 
+    // Business login only - Traditional (Provider, Staff, Admin)
     return (
         <Layout>
-            <div className="max-w-md mx-auto bg-white p-10 rounded-2xl shadow-xl border border-gray-100 mt-16 transition-all">
+            <div className="max-w-md mx-auto bg-white p-10 rounded-2xl shadow-xl border border-gray-100 mt-16">
                 <div className="text-center mb-8">
-                    <h2 className="text-3xl font-extrabold text-gray-900">{t('login.title')}</h2>
-                    <p className="text-gray-500 mt-2">{t('login.subtitle')}</p>
+                    <h2 className="text-3xl font-extrabold text-gray-900">{t('login.businessTitle', 'Business Login')}</h2>
+                    <p className="text-gray-500 mt-2">{t('login.businessSubtitle', 'For Providers, Staff, and Administrators')}</p>
                 </div>
+
                 {error && (
-                    <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl relative mb-6 text-sm font-medium" role="alert">
+                    <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6 text-sm font-medium">
                         {error}
                     </div>
                 )}
+
                 <form onSubmit={handleSubmit} className="space-y-5">
-                    <div className="space-y-1">
-                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t('login.phoneLabel')}</label>
-                        <input type="text" placeholder={t('login.phonePlaceholder')} className="w-full border-2 border-gray-50 bg-gray-50/50 p-3.5 rounded-xl focus:border-blue-500 focus:bg-white outline-none transition-all" value={phone} onChange={handlePhoneChange} maxLength={10} required/>
-                    </div>
-                    <div className="space-y-1">
-                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t('login.passwordLabel')}</label>
-                        <input type="password" placeholder={t('login.passwordPlaceholder')} className="w-full border-2 border-gray-50 bg-gray-50/50 p-3.5 rounded-xl focus:border-blue-500 focus:bg-white outline-none transition-all" value={password} onChange={e=>setPassword(e.target.value)} maxLength={12} required/>
-                    </div>
                     <div className="space-y-1">
                         <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t('login.roleLabel')}</label>
                         <div className="relative">
-                            <select className="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-3 pr-10 text-sm font-semibold text-gray-800 shadow-sm transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100" value={role} onChange={e=>setRole(e.target.value)} required>
-                                <option value="CUSTOMER">{t('login.roleCustomer')}</option>
-                                <option value="STAFF">{t('login.roleStaff')}</option>
-                                <option value="ADMIN">{t('login.roleAdmin')}</option>
-                                <option value="PROVIDER">{t('login.roleProvider')}</option>
+                            <select
+                                className="w-full appearance-none rounded-xl border-2 border-gray-50 bg-gray-50/50 px-4 py-3 pr-10 text-sm font-semibold text-gray-800 focus:border-blue-500 focus:bg-white outline-none transition-all"
+                                value={role}
+                                onChange={e => setRole(e.target.value)}
+                                required
+                            >
+                                <option value="STAFF">{t('login.roleStaff', 'Staff')}</option>
+                                <option value="PROVIDER">{t('login.roleProvider', 'Service Provider')}</option>
+                                <option value="ADMIN">{t('login.roleAdmin', 'Administrator')}</option>
                             </select>
                             <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-gray-400">
                                 <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
@@ -115,25 +110,59 @@ export default function Login() {
                             </span>
                         </div>
                     </div>
+
+                    <div className="space-y-1">
+                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t('login.phoneLabel')}</label>
+                        <input
+                            type="text"
+                            placeholder={t('login.phonePlaceholder')}
+                            className="w-full border-2 border-gray-50 bg-gray-50/50 p-3.5 rounded-xl focus:border-blue-500 focus:bg-white outline-none transition-all"
+                            value={phone}
+                            onChange={handlePhoneChange}
+                            maxLength={10}
+                            required
+                        />
+                    </div>
+
+                    <div className="space-y-1">
+                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t('login.passwordLabel')}</label>
+                        <input
+                            type="password"
+                            placeholder={t('login.passwordPlaceholder')}
+                            className="w-full border-2 border-gray-50 bg-gray-50/50 p-3.5 rounded-xl focus:border-blue-500 focus:bg-white outline-none transition-all"
+                            value={password}
+                            onChange={e => setPassword(e.target.value)}
+                            maxLength={12}
+                            required
+                        />
+                    </div>
+
                     <button
                         type="submit"
                         disabled={isSubmitting}
-                        className={`w-full p-4 rounded-xl font-bold shadow-lg transition-all mt-4 ${
+                        className={`w-full p-4 rounded-xl font-bold shadow-lg transition-all ${
                             isSubmitting
                                 ? 'bg-gray-400 cursor-not-allowed'
                                 : 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-200 active:scale-[0.98]'
                         }`}
                     >
-                        {isSubmitting ? t('common.loading') || 'Loading...' : t('login.signInButton')}
+                        {isSubmitting ? t('common.loading') || 'Loading...' : t('login.signInButton', 'Sign In')}
                     </button>
                 </form>
-                <div className="mt-8 text-center pt-6 border-t border-gray-50">
-                    <p className="text-sm text-gray-500 font-medium">
-                        {t('login.noAccount')} <Link to="/register" className="text-blue-600 hover:text-blue-700 font-bold ml-1">{t('login.createAccount')}</Link>
-                    </p>
-                    <p className="text-sm text-gray-500 font-medium mt-2">
-                        {t('login.providerPrompt')} <Link to="/provider/register" className="text-blue-600 hover:text-blue-700 font-bold ml-1">{t('login.providerRegister')}</Link>
-                    </p>
+
+                <div className="mt-8 space-y-4 text-center pt-6 border-t border-gray-100">
+                    <button
+                        onClick={() => navigate('/fin-auth')}
+                        className="text-sm text-gray-600 hover:text-gray-800 font-medium"
+                    >
+                        ← {t('login.customerLogin', 'Customer sign in with FIN')}
+                    </button>
+
+                    {role === 'PROVIDER' && (
+                        <p className="text-sm text-gray-500 font-medium">
+                            {t('login.providerPrompt', 'New provider?')} <Link to="/provider/register" className="text-blue-600 hover:text-blue-700 font-bold ml-1">{t('login.providerRegister', 'Register here')}</Link>
+                        </p>
+                    )}
                 </div>
             </div>
         </Layout>

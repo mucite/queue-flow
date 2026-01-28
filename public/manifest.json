@@ -1,12 +1,12 @@
 {
-  "name": "QueueFlow by Easymaz",
-  "short_name": "QueueFlow",
-  "description": "Smart queue management system that works offline. Book appointments, manage queues, and track service delivery.",
+  "name": "ተራ - Tera by Easymaz",
+  "short_name": "ተራ Tera",
+  "description": "Skip the line! Book your spot, show up on time. Smart queue management for Ethiopia.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#2563eb",
+  "theme_color": "#10b981",
   "orientation": "any",
   "icons": [
     {

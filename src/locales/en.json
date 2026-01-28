@@ -16,10 +16,11 @@
     "dash": "—",
     "notAvailable": "N/A",
     "error": "Error",
-    "success": "Success"
+    "success": "Success",
+    "and": "and"
   },
   "layout": {
-    "footer": "© {{year}} QueueFlow by Easymaz. All rights reserved."
+    "footer": "© {{year}} ተራ - Tera by Easymaz. All rights reserved."
   },
   "calendar": {
     "selected": "Selected",
@@ -29,7 +30,10 @@
   },
   "login": {
     "title": "Welcome Back",
-    "subtitle": "Log in to your QueueFlow account",
+    "subtitle": "Log in to your ተራ - Tera account",
+    "businessTitle": "Business Login",
+    "businessSubtitle": "For Providers, Staff, and Administrators",
+    "customerLogin": "Customer sign in with FIN",
     "phoneLabel": "Phone Number",
     "phonePlaceholder": "0911223344",
     "passwordLabel": "Password",
@@ -37,20 +41,20 @@
     "roleLabel": "Login As",
     "roleCustomer": "Customer",
     "roleStaff": "Staff",
-    "roleAdmin": "Admin",
-    "roleProvider": "Provider",
+    "roleAdmin": "Administrator",
+    "roleProvider": "Service Provider",
     "signInButton": "Sign In",
-    "noAccount": "New to QueueFlow?",
+    "noAccount": "New to ተራ - Tera?",
     "createAccount": "Create an account",
-    "providerPrompt": "Provider?",
-    "providerRegister": "Register your service",
+    "providerPrompt": "New provider?",
+    "providerRegister": "Register here",
     "phoneError": "Phone number must start with 09 or 07 and be 10 digits long",
     "passwordError": "Password must be between 6 and 12 characters",
     "invalidCredentials": "Invalid phone or password. Please try again."
   },
   "register": {
     "title": "Create Account",
-    "subtitle": "Join QueueFlow for smart appointments",
+    "subtitle": "Join ተራ - Tera for smart appointments",
     "firstNameLabel": "First Name",
     "firstNamePlaceholder": "First Name",
     "fatherNameLabel": "Father Name",
@@ -828,5 +832,50 @@
     "status": "Status",
     "paid": "Paid",
     "backToDashboard": "Back to Dashboard"
+  },
+  "finAuth": {
+    "heroTitle": "No more long lines.",
+    "heroSubtitle": "Book your spot online!",
+    "heroDescription": "Save your place in line from home. Show up when it's your turn. Skip the wait!",
+    "benefit1": "Book from anywhere",
+    "benefit2": "Know your wait time",
+    "benefit3": "Show up on time",
+    "welcomeTitle": "Welcome to ተራ - Tera",
+    "welcomeSubtitle": "Get started in seconds",
+    "button": "Continue with VeriFayda",
+    "feature1Title": "Sign in super fast",
+    "feature1Desc": "Use your National ID - done in 10 seconds",
+    "feature2Title": "No forms to fill",
+    "feature2Desc": "Your info comes from your ID automatically",
+    "feature3Title": "Safe and secure",
+    "feature3Desc": "Protected by government security",
+    "businessPrompt": "Business user?",
+    "businessLogin": "Sign in as Provider or Staff",
+    "processing": "Authenticating...",
+    "connecting": "Securely connecting to VeriFayda",
+    "errorTitle": "Authentication Failed",
+    "tryAgain": "Try Again",
+    "poweredBy": "Powered by",
+    "termsText": "By continuing, you agree to our",
+    "terms": "Terms",
+    "privacy": "Privacy Policy"
+  },
+  "finSetPassword": {
+    "title": "Identity Verified!",
+    "subtitle": "One last step - set your password to complete registration",
+    "verifiedInfo": "Your Verified Information",
+    "profileAlt": "Profile",
+    "finLabel": "FIN",
+    "nameLabel": "Name",
+    "phoneLabel": "Phone",
+    "emailLabel": "Email",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "passwordHint": "Minimum 6 characters",
+    "confirmPasswordLabel": "Confirm Password",
+    "confirmPasswordPlaceholder": "Confirm your password",
+    "creating": "Creating account...",
+    "button": "Complete Registration",
+    "secureNote": "Your information is securely verified by VeriFayda eSignet."
   }
 }

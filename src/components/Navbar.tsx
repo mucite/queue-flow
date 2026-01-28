@@ -37,14 +37,19 @@ export default function Navbar() {
     };
 
     return (
-        <nav className="bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-900 text-white px-4 py-3 shadow-[0_10px_30px_rgba(15,23,42,0.35)]">
+        <nav className="bg-gradient-to-r from-slate-950 via-emerald-950 to-emerald-900 text-white px-4 py-3 shadow-[0_10px_30px_rgba(16,185,129,0.15)]">
             <div className="max-w-7xl mx-auto">
                 {/* Mobile Layout */}
                 <div className="flex md:hidden flex-col gap-3">
                     <div className="flex justify-between items-center">
-                        <Link to="/" className="group flex flex-col leading-none">
-                            <span className="brand-title text-xl text-white">QueueFlow</span>
-                            <span className="brand-tagline text-[10px] text-amber-200/90">by Easymaz</span>
+                        <Link to="/" className="group flex items-center gap-2">
+                            <div className="flex items-center justify-center w-8 h-8 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-lg shadow-md">
+                                <span className="text-white font-bold text-lg">ተ</span>
+                            </div>
+                            <div className="flex flex-col leading-none">
+                                <span className="brand-title text-lg text-white font-bold">ተራ - Tera</span>
+                                <span className="brand-tagline text-[9px] text-emerald-300/90">by Easymaz</span>
+                            </div>
                         </Link>
                         <div className="flex items-center gap-2">
                             <LanguageSwitcher />
@@ -86,9 +91,14 @@ export default function Navbar() {
                         )}
                     </div>
 
-                    <Link to="/" className="group flex flex-col leading-none items-center">
-                        <span className="brand-title text-2xl text-white">QueueFlow</span>
-                        <span className="brand-tagline text-[11px] text-amber-200/90">by Easymaz</span>
+                    <Link to="/" className="group flex items-center gap-3">
+                        <div className="flex items-center justify-center w-10 h-10 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-xl shadow-lg">
+                            <span className="text-white font-bold text-2xl">ተ</span>
+                        </div>
+                        <div className="flex flex-col leading-none">
+                            <span className="brand-title text-2xl text-white font-bold">ተራ - Tera</span>
+                            <span className="brand-tagline text-[11px] text-emerald-300/90">by Easymaz</span>
+                        </div>
                     </Link>
 
                     <div className="flex items-center space-x-4">
