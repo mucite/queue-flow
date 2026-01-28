@@ -264,7 +264,7 @@ export default function FINAuth() {
                                     onClick={() => navigate('/login')}
                                     className="w-full border-2 border-gray-300 text-gray-700 px-4 md:px-6 py-2.5 md:py-3 rounded-lg md:rounded-xl text-sm md:text-base font-semibold hover:bg-gray-50 hover:border-gray-400 transition-all hover:shadow-md"
                                 >
-                                    {t('finAuth.businessLogin', 'Sign in as Provider or Staff')} →
+                                    {t('finAuth.businessLogin', 'Sign in as Staff / Provider / Admin')} →
                                 </button>
                             </div>
                         )}

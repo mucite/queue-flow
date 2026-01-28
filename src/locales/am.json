@@ -17,7 +17,8 @@
     "notAvailable": "አይገኝም",
     "error": "ስህተት",
     "success": "ተሳክቷል",
-    "and": "እና"
+    "and": "እና",
+    "optional": "(አማራጭ)"
   },
   "layout": {
     "footer": "© {{year}} ተራ - Tera by Easymaz. መብት የተጠበቀ ነው።"
@@ -48,6 +49,9 @@
     "createAccount": "መለያ ይፍጠሩ",
     "providerPrompt": "አዲስ አገልግሎት ሰጪ?",
     "providerRegister": "እዚህ ይመዝገቡ",
+    "customerNote": "የደንበኛ መግቢያ - ተተኪ መንገድ",
+    "customerBackup": "የፊን ማረጋገጫ ሲታገድ ይህን ይጠቀሙ። አዲስ ደንበኞች እባክዎ የፊን ምዝገባን ይጠቀሙ።",
+    "useFIN": "በፊን ይመዝገቡ/ይግቡ",
     "phoneError": "ስልክ ቁጥር በ09 ወይም 07 መጀመር እና 10 አሃዞች መሆን አለበት",
     "passwordError": "የይለፍ ቃል ከ6 እስከ 12 ቁምፊዎች መካከል መሆን አለበት",
     "invalidCredentials": "ልክ ያልሆነ ስልክ ቁጥር ወይም የይለፍ ቃል። እባክዎ እንደገና ይሞክሩ።"
@@ -844,7 +848,14 @@
     "feature3Title": "ደህንነቱ የተጠበቀ",
     "feature3Desc": "በመንግስት ደህንነት የተጠበቀ",
     "businessPrompt": "የንግድ ተጠቃሚ?",
-    "businessLogin": "እንደ አቅራቢ ወይም ሰራተኛ ይግቡ",
+    "businessLogin": "እንደ ሰራተኛ / አቅራቢ / አስተዳዳሪ ይግቡ",
+    "whyFINRequired": "ለምን የፊን ማረጋገጫ ያስፈልጋል",
+    "reason1": "ማጭበርበር እና የውሸት መለያዎችን ይከላከላል",
+    "reason2": "የአገልግሎት ሰጪዎችን ይጠብቃል",
+    "reason3": "ደህንነቱ የተጠበቀ ክፍያዎችን ያስችላል",
+    "reason4": "በመንግስት የተረጋገጠ መታወቂያ",
+    "noFIN": "ፊን የለዎትም?",
+    "getFIN": "እንዴት እንደሚያገኙ ይወቁ",
     "processing": "በማረጋገጥ ላይ...",
     "connecting": "ወደ ቬሪፋይዳ በደህንነት በማገናኘት ላይ",
     "errorTitle": "ማረጋገጫ አልተሳካም",

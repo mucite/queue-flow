@@ -17,7 +17,8 @@
     "notAvailable": "N/A",
     "error": "Error",
     "success": "Success",
-    "and": "and"
+    "and": "and",
+    "optional": "(Optional)"
   },
   "layout": {
     "footer": "© {{year}} ተራ - Tera by Easymaz. All rights reserved."
@@ -48,6 +49,9 @@
     "createAccount": "Create an account",
     "providerPrompt": "New provider?",
     "providerRegister": "Register here",
+    "customerNote": "Customer Login - Backup Method",
+    "customerBackup": "Use this if FIN verification is unavailable. For new customers, please use FIN registration.",
+    "useFIN": "Register/Login with FIN",
     "phoneError": "Phone number must start with 09 or 07 and be 10 digits long",
     "passwordError": "Password must be between 6 and 12 characters",
     "invalidCredentials": "Invalid phone or password. Please try again."
@@ -850,7 +854,14 @@
     "feature3Title": "Safe and secure",
     "feature3Desc": "Protected by government security",
     "businessPrompt": "Business user?",
-    "businessLogin": "Sign in as Provider or Staff",
+    "businessLogin": "Sign in as Staff / Provider / Admin",
+    "whyFINRequired": "Why FIN verification is required",
+    "reason1": "Prevents fraud and fake accounts",
+    "reason2": "Protects service providers",
+    "reason3": "Enables secure payments",
+    "reason4": "Government-verified identity",
+    "noFIN": "Don't have FIN?",
+    "getFIN": "Learn how to get it",
     "processing": "Authenticating...",
     "connecting": "Securely connecting to VeriFayda",
     "errorTitle": "Authentication Failed",

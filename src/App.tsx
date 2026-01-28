@@ -72,7 +72,7 @@ function App() {
                     <Route path="/display/:serviceId" element={<QueueDisplay />} />
                     {/* Public payment success route - accessible after Chapa redirect */}
                     <Route path="/payment-success" element={<PaymentSuccess />} />
-                    {/* Public FIN authentication routes */}
+                    {/* Public FIN authentication routes - MANDATORY for customers */}
                     <Route path="/fin-auth" element={<FINAuth />} />
                     <Route path="/fin-auth/set-password" element={<FINSetPassword />} />
                     {!isAuthenticated ? (

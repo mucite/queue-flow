@@ -79,8 +79,9 @@ export default function Register() {
             return;
         }
 
+        // FIN is now optional
         const rawFin = fin.replace(/\D/g, '');
-        if (rawFin.length !== 12) {
+        if (rawFin.length > 0 && rawFin.length !== 12) {
             setError(t('register.finError'));
             return;
         }
@@ -95,7 +96,7 @@ export default function Register() {
                 fatherName,
                 grandfatherName,
                 phone,
-                fin: rawFin,
+                fin: rawFin || undefined, // Only include if provided
                 password
             });
             if (res.status === 201 || res.status === 200) {
@@ -135,7 +136,7 @@ export default function Register() {
                         <input type="text" placeholder={t('register.grandfatherNamePlaceholder')} className="w-full border-2 border-gray-50 bg-gray-50/50 p-3 rounded-xl focus:border-blue-500 focus:bg-white outline-none transition-all" value={grandfatherName} onChange={handleNameChange(setGrandfatherName)} maxLength={50} required/>
                         <div className="pt-2 border-t border-gray-50"></div>
                         <input type="text" placeholder={t('register.phonePlaceholder')} className="w-full border-2 border-gray-50 bg-gray-50/50 p-3 rounded-xl focus:border-blue-500 focus:bg-white outline-none transition-all" value={phone} onChange={handlePhoneChange} maxLength={10} required/>
-                        <input type="text" placeholder={t('register.finPlaceholder')} className="w-full border-2 border-gray-50 bg-gray-50/50 p-3 rounded-xl focus:border-blue-500 focus:bg-white outline-none transition-all" value={fin} onChange={handleFINChange} required/>
+                        <input type="text" placeholder={t('register.finPlaceholder') + ' ' + t('common.optional', '(Optional)')} className="w-full border-2 border-gray-50 bg-gray-50/50 p-3 rounded-xl focus:border-blue-500 focus:bg-white outline-none transition-all" value={fin} onChange={handleFINChange} />
                         <input type="password" placeholder={t('register.passwordPlaceholder')} className="w-full border-2 border-gray-50 bg-gray-50/50 p-3 rounded-xl focus:border-blue-500 focus:bg-white outline-none transition-all" value={password} onChange={e=>setPassword(e.target.value)} maxLength={12} required/>
                     </div>
                     <button type="submit" className="w-full bg-blue-600 text-white p-4 rounded-xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 transition-all active:scale-[0.98] mt-4">

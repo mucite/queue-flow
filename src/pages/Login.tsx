@@ -8,7 +8,7 @@ export default function Login() {
     const { t } = useTranslation();
     const [phone, setPhone] = useState('');
     const [password, setPassword] = useState('');
-    const [role, setRole] = useState('STAFF');
+    const [role, setRole] = useState('STAFF'); // Default to staff (business users)
     const [error, setError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const navigate = useNavigate();
@@ -74,13 +74,13 @@ export default function Login() {
         }
     };
 
-    // Business login only - Traditional (Provider, Staff, Admin)
+    // Traditional login - Backup for FIN-verified customers + Business users
     return (
         <Layout>
             <div className="max-w-md mx-auto bg-white p-10 rounded-2xl shadow-xl border border-gray-100 mt-16">
                 <div className="text-center mb-8">
-                    <h2 className="text-3xl font-extrabold text-gray-900">{t('login.businessTitle', 'Business Login')}</h2>
-                    <p className="text-gray-500 mt-2">{t('login.businessSubtitle', 'For Providers, Staff, and Administrators')}</p>
+                    <h2 className="text-3xl font-extrabold text-gray-900">{t('login.title', 'Sign In')}</h2>
+                    <p className="text-gray-500 mt-2">{t('login.subtitle', 'Enter your credentials to continue')}</p>
                 </div>
 
                 {error && (
@@ -99,6 +99,7 @@ export default function Login() {
                                 onChange={e => setRole(e.target.value)}
                                 required
                             >
+                                <option value="CUSTOMER">{t('login.roleCustomer', 'Customer')}</option>
                                 <option value="STAFF">{t('login.roleStaff', 'Staff')}</option>
                                 <option value="PROVIDER">{t('login.roleProvider', 'Service Provider')}</option>
                                 <option value="ADMIN">{t('login.roleAdmin', 'Administrator')}</option>
@@ -151,12 +152,22 @@ export default function Login() {
                 </form>
 
                 <div className="mt-8 space-y-4 text-center pt-6 border-t border-gray-100">
-                    <button
-                        onClick={() => navigate('/fin-auth')}
-                        className="text-sm text-gray-600 hover:text-gray-800 font-medium"
-                    >
-                        ← {t('login.customerLogin', 'Customer sign in with FIN')}
-                    </button>
+                    {role === 'CUSTOMER' && (
+                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                            <p className="text-sm text-blue-900 font-bold mb-2">
+                                ℹ️ {t('login.customerNote', 'Customer Login - Backup Method')}
+                            </p>
+                            <p className="text-xs text-blue-800 mb-3">
+                                {t('login.customerBackup', 'Use this if FIN verification is unavailable. For new customers, please use FIN registration.')}
+                            </p>
+                            <button
+                                onClick={() => navigate('/fin-auth')}
+                                className="text-sm bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 font-semibold transition"
+                            >
+                                ⚡ {t('login.useFIN', 'Register/Login with FIN')} →
+                            </button>
+                        </div>
+                    )}
 
                     {role === 'PROVIDER' && (
                         <p className="text-sm text-gray-500 font-medium">
