@@ -1,6 +1,6 @@
 import { useState, useMemo, memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import Kenat, { toEC, toGC, monthNames, getHolidaysInMonth } from 'kenat';
+import Kenat, { toEC, toGC, monthNames, getHolidaysForYear } from 'kenat';
 
 interface CalendarProps {
     selectedDate: string; // Gregorian date string for compatibility
@@ -67,24 +67,53 @@ const Calendar = memo(({ selectedDate, onDateSelect, serviceId, slotInterval, bo
     const currentYear = viewEthiopian.year;
     const currentMonth = viewEthiopian.month;
 
-    // Get Ethiopian holidays for the current month
+    // Get all Ethiopian holidays for the current year (cached)
+    const yearHolidays = useMemo(() => {
+        try {
+            return getHolidaysForYear(currentYear);
+        } catch (error) {
+            console.error('[Calendar] Error loading holidays for year:', error);
+            return [];
+        }
+    }, [currentYear]);
+
+    // Filter holidays for current month
     const holidays = useMemo(() => {
-        const monthHolidays = getHolidaysInMonth(currentYear, currentMonth);
-        // Create a map of day -> holiday for quick lookup
         const holidayMap: Record<number, { name: string; tags: string[] }> = {};
 
-        monthHolidays.forEach((holiday: any) => {
-            const ethDate = holiday.date.getEthiopian();
-            if (ethDate.month === currentMonth) {
-                holidayMap[ethDate.day] = {
-                    name: i18n.language === 'am' ? holiday.name.amharic : holiday.name.english,
+        // Official Ethiopian public holidays only
+        const officialHolidayKeys = [
+            'enkutatash',          // Ethiopian New Year (Meskerem 1)
+            'meskel',              // Finding of the True Cross (Meskerem 17)
+            'gena',                // Ethiopian Christmas (Tahsas 29)
+            'timket',              // Epiphany (Tir 11)
+            'adwa',                // Victory of Adwa (Yekatit 23)
+            'fasika',              // Ethiopian Easter (movable)
+            'eid_al_fitr',         // Eid al-Fitr (movable)
+            'eid_al_adha',         // Eid al-Adha (movable)
+            'mawlid',              // Mawlid al-Nabi (movable)
+            'labour_day',          // International Workers' Day (Miazia 23)
+            'patriots_day',        // Patriots' Victory Day (Ginbot 28)
+            'derg_downfall'        // Downfall of the Derg (Ginbot 20)
+        ];
+
+        yearHolidays.forEach((holiday: any) => {
+            // Only include official public holidays in the current month
+            if (holiday.ethiopian &&
+                holiday.ethiopian.month === currentMonth &&
+                officialHolidayKeys.includes(holiday.key)) {
+
+                holidayMap[holiday.ethiopian.day] = {
+                    name: i18n.language === 'am'
+                        ? (holiday.name?.amharic || holiday.name?.english || holiday.key)
+                        : (holiday.name?.english || holiday.name?.amharic || holiday.key),
                     tags: holiday.tags || []
                 };
             }
         });
 
         return holidayMap;
-    }, [currentYear, currentMonth, i18n.language]);
+    }, [yearHolidays, currentMonth, i18n.language]);
 
     const compareEthiopianDates = (date1: { year: number; month: number; day: number }, date2: { year: number; month: number; day: number }) => {
         if (date1.year !== date2.year) return date1.year - date2.year;

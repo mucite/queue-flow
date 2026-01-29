@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import axiosInstance from '../api/axios';
 import Layout from '../components/Layout';
 import { useTranslation } from 'react-i18next';
+import Select from '../components/Select';
 
 export default function ProviderRegister() {
     const { t } = useTranslation();
@@ -152,61 +153,54 @@ export default function ProviderRegister() {
                         <input className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none" placeholder={t('providerRegister.password')} type="password" value={form.password} onChange={e=>handleChange('password', e.target.value)} required />
                     </div>
                     <div className="grid sm:grid-cols-2 gap-4">
-                        <div className="relative">
-                            <select className="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-3 pr-10 text-sm font-semibold text-gray-800 shadow-sm transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100" value={form.subCity} onChange={e=>handleChange('subCity', e.target.value)} required>
-                                <option value="">{t('providerRegister.subCity')}</option>
-                                {subcityOptions.map(option => (
-                                    <option key={option} value={option}>{option}</option>
-                                ))}
-                            </select>
-                            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-gray-400">
-                                <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11l3.71-3.77a.75.75 0 1 1 1.08 1.04l-4.24 4.3a.75.75 0 0 1-1.08 0l-4.24-4.3a.75.75 0 0 1 .02-1.06z" clipRule="evenodd" />
-                                </svg>
-                            </span>
-                        </div>
-                        <div className="relative">
-                            <select className="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-3 pr-10 text-sm font-semibold text-gray-800 shadow-sm transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100" value={form.woreda} onChange={e=>handleChange('woreda', e.target.value)} required>
-                                <option value="">{t('providerRegister.woreda')}</option>
-                                {woredaOptions.map(option => (
-                                    <option key={option} value={option}>{option}</option>
-                                ))}
-                            </select>
-                            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-gray-400">
-                                <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11l3.71-3.77a.75.75 0 1 1 1.08 1.04l-4.24 4.3a.75.75 0 0 1-1.08 0l-4.24-4.3a.75.75 0 0 1 .02-1.06z" clipRule="evenodd" />
-                                </svg>
-                            </span>
-                        </div>
+                        <Select
+                            value={form.subCity}
+                            onChange={(value) => handleChange('subCity', value)}
+                            options={[
+                                { value: '', label: t('providerRegister.subCity') },
+                                ...subcityOptions.map(option => ({
+                                    value: option,
+                                    label: option
+                                }))
+                            ]}
+                            placeholder={t('providerRegister.subCity')}
+                        />
+                        <Select
+                            value={form.woreda}
+                            onChange={(value) => handleChange('woreda', value)}
+                            options={[
+                                { value: '', label: t('providerRegister.woreda') },
+                                ...woredaOptions.map(option => ({
+                                    value: option,
+                                    label: option
+                                }))
+                            ]}
+                            placeholder={t('providerRegister.woreda')}
+                        />
                         <input className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none" placeholder={t('providerRegister.deskCount')} type="number" min="1" value={form.deskCount} onChange={e=>handleChange('deskCount', e.target.value)} required />
-                        <div className="relative">
-                            <select className="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-3 pr-10 text-sm font-semibold text-gray-800 shadow-sm transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100" value={form.slotInterval} onChange={e=>handleChange('slotInterval', e.target.value)} required>
-                                <option value="">{t('providerRegister.timeGap')}</option>
-                                {timeGapOptions.map(option => (
-                                    <option key={option} value={option}>{option} {t('providerRegister.minutes')}</option>
-                                ))}
-                            </select>
-                            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-gray-400">
-                                <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11l3.71-3.77a.75.75 0 1 1 1.08 1.04l-4.24 4.3a.75.75 0 0 1-1.08 0l-4.24-4.3a.75.75 0 0 1 .02-1.06z" clipRule="evenodd" />
-                                </svg>
-                            </span>
-                        </div>
-                        <div className="relative sm:col-span-2">
-                            <select
-                                className="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-3 pr-10 text-sm font-semibold text-gray-800 shadow-sm transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                        <Select
+                            value={form.slotInterval}
+                            onChange={(value) => handleChange('slotInterval', value)}
+                            options={[
+                                { value: '', label: t('providerRegister.timeGap') },
+                                ...timeGapOptions.map(option => ({
+                                    value: option,
+                                    label: `${option} ${t('providerRegister.minutes')}`
+                                }))
+                            ]}
+                            placeholder={t('providerRegister.timeGap')}
+                        />
+                        <div className="sm:col-span-2">
+                            <Select
                                 value={form.payoutMethod}
-                                onChange={e=>handleChange('payoutMethod', e.target.value)}
-                            >
-                                <option value="">{t('providerRegister.payoutMethod')}</option>
-                                <option value="BANK">{t('providerRegister.payoutBank')}</option>
-                                <option value="MOBILE">{t('providerRegister.payoutMobile')}</option>
-                            </select>
-                            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-gray-400">
-                                <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11l3.71-3.77a.75.75 0 1 1 1.08 1.04l-4.24 4.3a.75.75 0 0 1-1.08 0l-4.24-4.3a.75.75 0 0 1 .02-1.06z" clipRule="evenodd" />
-                                </svg>
-                            </span>
+                                onChange={(value) => handleChange('payoutMethod', value)}
+                                options={[
+                                    { value: '', label: t('providerRegister.payoutMethod') },
+                                    { value: 'BANK', label: t('providerRegister.payoutBank') },
+                                    { value: 'MOBILE', label: t('providerRegister.payoutMobile') }
+                                ]}
+                                placeholder={t('providerRegister.payoutMethod')}
+                            />
                         </div>
                         {form.payoutMethod === 'BANK' && (
                             <>

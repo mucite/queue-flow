@@ -3,6 +3,7 @@ import axiosInstance from '../api/axios';
 import axios from 'axios';
 import Layout from '../components/Layout';
 import Calendar from '../components/Calendar';
+import Select from '../components/Select';
 import { useTranslation } from 'react-i18next';
 import {
     generateEthiopianTimeSlots,
@@ -91,6 +92,35 @@ export default function BookAppointment() {
 
     const nextStep = () => {
         setError('');
+
+        // Validate step 1: Location & Provider
+        if (step === 1) {
+            if (!selectedSubcity) {
+                setError(t('bookAppointment.selectSubcityError', 'Please select a subcity'));
+                alertRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+            if (!selectedWoreda) {
+                setError(t('bookAppointment.selectWoredaError', 'Please select a woreda'));
+                alertRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+            if (!selectedProvider) {
+                setError(t('bookAppointment.selectProviderError', 'Please select a service provider'));
+                alertRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+        }
+
+        // Validate step 2: Service
+        if (step === 2) {
+            if (!serviceId) {
+                setError(t('bookAppointment.selectServiceError', 'Please select a service'));
+                alertRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+        }
+
         setStep(prev => Math.min(prev + 1, 3));
     };
 
@@ -406,65 +436,41 @@ export default function BookAppointment() {
                     <div className="space-y-6">
                         <div className="space-y-2">
                             <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t('bookAppointment.subcityLabel')}</label>
-                            <div className="relative">
-                                <select value={selectedSubcity} onChange={e => handleSubcityChange(e.target.value)} className="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-3 pr-10 text-sm font-semibold text-gray-800 shadow-sm transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
-                                    <option value="">{t('bookAppointment.subcityPlaceholder')}</option>
-                                    {subcities.map(sc => (
-                                        <option key={sc} value={sc}>{sc}</option>
-                                    ))}
-                                </select>
-                                <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-gray-400">
-                                    <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                        <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11l3.71-3.77a.75.75 0 1 1 1.08 1.04l-4.24 4.3a.75.75 0 0 1-1.08 0l-4.24-4.3a.75.75 0 0 1 .02-1.06z" clipRule="evenodd" />
-                                    </svg>
-                                </span>
-                            </div>
+                            <Select
+                                value={selectedSubcity}
+                                onChange={handleSubcityChange}
+                                options={[
+                                    { value: '', label: t('bookAppointment.subcityPlaceholder') },
+                                    ...subcities.map(sc => ({ value: sc, label: sc }))
+                                ]}
+                                placeholder={t('bookAppointment.subcityPlaceholder')}
+                            />
                         </div>
                         <div className="space-y-2">
                             <label className={`text-xs font-bold uppercase tracking-wider ml-1 ${!selectedSubcity ? 'text-gray-300' : 'text-gray-400'}`}>{t('bookAppointment.woredaLabel')}</label>
-                            <div className="relative">
-                                <select 
-                                    value={selectedWoreda} 
-                                    onChange={e => handleWoredaChange(e.target.value)} 
-                                    disabled={!selectedSubcity}
-                                    className={`w-full appearance-none rounded-xl border px-4 py-3 pr-10 text-sm font-semibold shadow-sm transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 ${
-                                        !selectedSubcity ? 'border-gray-100 bg-gray-50 text-gray-400 cursor-not-allowed' : 'border-gray-200 bg-white text-gray-800'
-                                    }`}
-                                >
-                                    <option value="">{t('bookAppointment.woredaPlaceholder')}</option>
-                                    {woredas.map(w => (
-                                        <option key={w} value={w}>{w}</option>
-                                    ))}
-                                </select>
-                                <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-gray-400">
-                                    <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                        <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11l3.71-3.77a.75.75 0 1 1 1.08 1.04l-4.24 4.3a.75.75 0 0 1-1.08 0l-4.24-4.3a.75.75 0 0 1 .02-1.06z" clipRule="evenodd" />
-                                    </svg>
-                                </span>
-                            </div>
+                            <Select
+                                value={selectedWoreda}
+                                onChange={handleWoredaChange}
+                                options={[
+                                    { value: '', label: t('bookAppointment.woredaPlaceholder') },
+                                    ...woredas.map(w => ({ value: w, label: w }))
+                                ]}
+                                placeholder={t('bookAppointment.woredaPlaceholder')}
+                                disabled={!selectedSubcity}
+                            />
                         </div>
                         <div className="space-y-2">
                             <label className={`text-xs font-bold uppercase tracking-wider ml-1 ${!selectedWoreda ? 'text-gray-300' : 'text-gray-400'}`}>{t('bookAppointment.providerLabel')}</label>
-                            <div className="relative">
-                                <select 
-                                    value={selectedProvider} 
-                                    onChange={e => handleProviderChange(e.target.value)} 
-                                    disabled={!selectedWoreda}
-                                    className={`w-full appearance-none rounded-xl border px-4 py-3 pr-10 text-sm font-semibold shadow-sm transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 ${
-                                        !selectedWoreda ? 'border-gray-100 bg-gray-50 text-gray-400 cursor-not-allowed' : 'border-gray-200 bg-white text-gray-800'
-                                    }`}
-                                >
-                                    <option value="">{t('bookAppointment.providerPlaceholder')}</option>
-                                    {providers.map(p => (
-                                        <option key={p} value={p}>{p}</option>
-                                    ))}
-                                </select>
-                                <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-gray-400">
-                                    <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                        <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11l3.71-3.77a.75.75 0 1 1 1.08 1.04l-4.24 4.3a.75.75 0 0 1-1.08 0l-4.24-4.3a.75.75 0 0 1 .02-1.06z" clipRule="evenodd" />
-                                    </svg>
-                                </span>
-                            </div>
+                            <Select
+                                value={selectedProvider}
+                                onChange={handleProviderChange}
+                                options={[
+                                    { value: '', label: t('bookAppointment.providerPlaceholder') },
+                                    ...providers.map(p => ({ value: p, label: p }))
+                                ]}
+                                placeholder={t('bookAppointment.providerPlaceholder')}
+                                disabled={!selectedWoreda}
+                            />
                         </div>
                         <div className="flex justify-end pt-6 border-t border-gray-50 mt-8">
                             <button onClick={nextStep} className="bg-blue-600 text-white px-10 py-4 rounded-xl hover:bg-blue-700 font-bold shadow-lg shadow-blue-200 transition-all active:scale-95">

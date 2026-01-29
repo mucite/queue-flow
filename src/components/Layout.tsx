@@ -22,9 +22,9 @@ const Layout = memo(({ children }: Props) => {
     }, []);
 
     return (
-        <div className="min-h-screen flex flex-col app-shell">
+        <div className="min-h-screen flex flex-col app-shell bg-gradient-to-br from-slate-50 via-white to-emerald-50">
             <Navbar />
-            <main className="flex-1 container mx-auto px-4 py-6 sm:px-6 pb-24 md:pb-6">
+            <main className="flex-1 container mx-auto px-4 py-6 sm:px-6 pt-20 pb-8">
                 {loading && (
                     <div className="fixed inset-0 z-50 bg-white/70 backdrop-blur-sm flex items-center justify-center">
                         <div className="flex flex-col items-center gap-3">
@@ -36,7 +36,7 @@ const Layout = memo(({ children }: Props) => {
                 {children}
             </main>
             <footer className="p-6 text-center text-gray-600 bg-white/80 border-t border-gray-100 mt-auto">
-                {t('layout.footer', { year: new Date().getFullYear() })}
+                <p className="text-sm">{t('layout.footer', { year: new Date().getFullYear() })}</p>
             </footer>
         </div>
     );

@@ -4,6 +4,7 @@ import Layout from '../components/Layout';
 import axiosInstance from '../api/axios';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
+import Select from '../components/Select';
 
 interface AuditStats {
     timeframe: string;
@@ -77,16 +78,16 @@ const AdminAuditStats = () => {
                         </p>
                     </div>
                     <div>
-                        <select
+                        <Select
                             value={timeframe}
-                            onChange={(e) => setTimeframe(e.target.value)}
-                            className="px-4 py-2 border rounded-lg"
-                        >
-                            <option value="1h">{t('auditStats.periods.1hour')}</option>
-                            <option value="24h">{t('auditStats.periods.24hours')}</option>
-                            <option value="7d">{t('auditStats.periods.7days')}</option>
-                            <option value="30d">{t('auditStats.periods.30days')}</option>
-                        </select>
+                            onChange={(value) => setTimeframe(value)}
+                            options={[
+                                { value: '1h', label: t('auditStats.periods.1hour') },
+                                { value: '24h', label: t('auditStats.periods.24hours') },
+                                { value: '7d', label: t('auditStats.periods.7days') },
+                                { value: '30d', label: t('auditStats.periods.30days') }
+                            ]}
+                        />
                     </div>
                 </div>
 

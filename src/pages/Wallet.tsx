@@ -3,6 +3,7 @@ import axiosInstance from '../api/axios';
 import Layout from '../components/Layout';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
+import Select from '../components/Select';
 
 interface WalletInfo {
     walletDebt: number;
@@ -191,18 +192,18 @@ export default function Wallet() {
                                 <h4 className="text-sm font-bold text-gray-700">{t('wallet.transactionsTitle')}</h4>
                                 <div className="flex items-center gap-2 text-xs text-gray-500">
                                     <span>{t('wallet.perPage')}</span>
-                                    <select
-                                        value={transactionsLimit}
-                                        onChange={e => {
-                                            setTransactionsLimit(Number(e.target.value));
+                                    <Select
+                                        value={String(transactionsLimit)}
+                                        onChange={(value) => {
+                                            setTransactionsLimit(Number(value));
                                             setTransactionsPage(1);
                                         }}
-                                        className="border border-gray-200 rounded-lg px-2 py-1 text-xs"
-                                    >
-                                        {[5, 10, 25].map(value => (
-                                            <option key={value} value={value}>{value}</option>
-                                        ))}
-                                    </select>
+                                        options={[5, 10, 25].map(value => ({
+                                            value: String(value),
+                                            label: String(value)
+                                        }))}
+                                        className="w-20"
+                                    />
                                 </div>
                             </div>
                             {transactions.length === 0 ? (

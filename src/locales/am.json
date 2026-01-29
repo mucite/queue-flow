@@ -309,9 +309,12 @@
     "loadServicesError": "አገልግሎቶችን መጫን አልተሳካም። እባክዎ ገጹን እንደገና ያድሱ።",
     "selectedTimeUnavailable": "የተመረጠው ሰዓት አሁን አይገኝም። እባክዎ ሌላ ሰዓት ይምረጡ።",
     "step1Required": "አገልግሎት ሰጪ፣ ክፍለ ከተማ እና ወረዳ መምረጥ ግዴታ ናቸው።",
+    "selectSubcityError": "እባክዎ ክፍለ ከተማ ይምረጡ።",
+    "selectWoredaError": "እባክዎ ወረዳ ይምረጡ።",
+    "selectProviderError": "እባክዎ አገልግሎት ሰጪ ይምረጡ።",
     "selectServiceError": "እባክዎ አገልግሎት ይምረጡ።",
     "requiredFields": "እባክዎ ሁሉንም አስፈላጊ መስኮች ይሙሉ።",
-    "selectDateError": "እባክዎ ከቀን መቁጠሪያው ቀን ይምረጡ።",
+    "selectDateError": "እባክዎ ከቀን መቁጠሪያው ቀን ይምረጡ।",
     "selectTimeError": "እባክዎ ሰዓት ይምረጡ።",
     "bookError": "ቀጠሮ መያዝ አልተሳካም። እባክዎ እንደገና ይሞክሩ።",
     "stepLabels": {

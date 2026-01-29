@@ -1,10 +1,11 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Shield, Lock, AlertTriangle, ChevronDown, Check } from 'lucide-react';
+import { Shield, Lock, AlertTriangle } from 'lucide-react';
 import axiosInstance from '../api/axios';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import Select from '../components/Select';
 
 export default function AdminLogin() {
     const { t } = useTranslation();
@@ -13,21 +14,7 @@ export default function AdminLogin() {
     const [role, setRole] = useState('STAFF');
     const [error, setError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-    const dropdownRef = useRef<HTMLDivElement>(null);
     const navigate = useNavigate();
-
-    // Close dropdown when clicking outside
-    useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-                setIsDropdownOpen(false);
-            }
-        };
-
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, []);
 
     const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const digits = e.target.value.replace(/\D/g, '');
@@ -177,49 +164,15 @@ export default function AdminLogin() {
                         <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
                             {t('adminLogin.roleLabel', 'Account Type')}
                         </label>
-                        <div className="relative" ref={dropdownRef}>
-                            <button
-                                type="button"
-                                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                                className="w-full rounded-xl border-2 border-gray-50 bg-gray-50/50 px-4 py-3 text-left text-sm font-semibold text-gray-800 focus:border-emerald-500 focus:bg-white outline-none transition-all flex items-center justify-between"
-                            >
-                                <span>
-                                    {role === 'STAFF' && t('login.roleStaff', 'Staff')}
-                                    {role === 'PROVIDER' && t('login.roleProvider', 'Service Provider')}
-                                    {role === 'ADMIN' && t('login.roleAdmin', 'Administrator')}
-                                </span>
-                                <ChevronDown className={`w-5 h-5 text-gray-400 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
-                            </button>
-
-                            {isDropdownOpen && (
-                                <div className="absolute z-10 mt-2 w-full rounded-xl bg-white border-2 border-gray-100 shadow-lg overflow-hidden">
-                                    {[
-                                        { value: 'STAFF', label: t('login.roleStaff', 'Staff') },
-                                        { value: 'PROVIDER', label: t('login.roleProvider', 'Service Provider') },
-                                        { value: 'ADMIN', label: t('login.roleAdmin', 'Administrator') }
-                                    ].map((option) => (
-                                        <button
-                                            key={option.value}
-                                            type="button"
-                                            onClick={() => {
-                                                setRole(option.value);
-                                                setIsDropdownOpen(false);
-                                            }}
-                                            className={`w-full px-4 py-3 text-left text-sm font-semibold transition-colors flex items-center justify-between ${
-                                                role === option.value
-                                                    ? 'bg-emerald-50 text-emerald-700'
-                                                    : 'text-gray-700 hover:bg-gray-50'
-                                            }`}
-                                        >
-                                            <span>{option.label}</span>
-                                            {role === option.value && (
-                                                <Check className="w-5 h-5 text-emerald-600" strokeWidth={2.5} />
-                                            )}
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
+                        <Select
+                            value={role}
+                            onChange={setRole}
+                            options={[
+                                { value: 'STAFF', label: t('login.roleStaff', 'Staff') },
+                                { value: 'PROVIDER', label: t('login.roleProvider', 'Service Provider') },
+                                { value: 'ADMIN', label: t('login.roleAdmin', 'Administrator') }
+                            ]}
+                        />
                     </div>
 
                     {/* Phone */}

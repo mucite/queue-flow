@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import axiosInstance from '../api/axios';
 import { useTranslation } from 'react-i18next';
+import Select from '../components/Select';
 
 interface MoneyOverview {
     period: string;
@@ -108,15 +109,16 @@ export default function AdminMoneyMonitoring() {
             {/* Header with period selector */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                 <h2 className="text-xl md:text-2xl font-bold text-gray-800">💰 {t('moneyMonitoring.title')}</h2>
-                <select
-                    value={days}
-                    onChange={(e) => setDays(Number(e.target.value))}
-                    className="w-full sm:w-auto border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                >
-                    <option value={7}>{t('moneyMonitoring.periods.7days')}</option>
-                    <option value={30}>{t('moneyMonitoring.periods.30days')}</option>
-                    <option value={90}>{t('moneyMonitoring.periods.90days')}</option>
-                </select>
+                <Select
+                    value={String(days)}
+                    onChange={(value) => setDays(Number(value))}
+                    options={[
+                        { value: '7', label: t('moneyMonitoring.periods.7days') },
+                        { value: '30', label: t('moneyMonitoring.periods.30days') },
+                        { value: '90', label: t('moneyMonitoring.periods.90days') }
+                    ]}
+                    className="w-full sm:w-auto"
+                />
             </div>
 
             {/* Total Outstanding Debt */}

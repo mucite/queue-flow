@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axiosInstance from '../api/axios';
 import { useTranslation } from 'react-i18next';
+import Select from './Select';
 
 interface AuditLogEntry {
     _id: string;
@@ -120,56 +121,59 @@ const AuditLog = ({ endpoint, title, showUser = true, filters: initialFilters }:
             {/* Filters */}
             <div className="mb-6 grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                    <label className="block text-sm font-medium mb-2">{t('auditLog.filterByAction')}</label>
-                    <select
+                    <label className="block text-sm font-medium mb-2 text-gray-700">{t('auditLog.filterByAction')}</label>
+                    <Select
                         value={filters.action}
-                        onChange={(e) => setFilters({ ...filters, action: e.target.value })}
-                        className="w-full p-2 border rounded"
-                    >
-                        <option value="">{t('auditLog.allActions')}</option>
-                        <option value="LOGIN">{t('auditLog.actions.login')}</option>
-                        <option value="LOGOUT">{t('auditLog.actions.logout')}</option>
-                        <option value="REGISTER">{t('auditLog.actions.register')}</option>
-                        <option value="SERVICE_CREATE">{t('auditLog.actions.serviceCreate')}</option>
-                        <option value="SERVICE_UPDATE">{t('auditLog.actions.serviceUpdate')}</option>
-                        <option value="SERVICE_DELETE">{t('auditLog.actions.serviceDelete')}</option>
-                        <option value="APPOINTMENT_CREATE">{t('auditLog.actions.appointmentCreate')}</option>
-                        <option value="APPOINTMENT_CANCEL">{t('auditLog.actions.appointmentCancel')}</option>
-                        <option value="APPOINTMENT_COMPLETE">{t('auditLog.actions.appointmentComplete')}</option>
-                        <option value="STAFF_CREATE">{t('auditLog.actions.staffCreate')}</option>
-                        <option value="STAFF_UPDATE">{t('auditLog.actions.staffUpdate')}</option>
-                        <option value="STAFF_DELETE">{t('auditLog.actions.staffDelete')}</option>
-                    </select>
+                        onChange={(value) => setFilters({ ...filters, action: value })}
+                        options={[
+                            { value: '', label: t('auditLog.allActions') },
+                            { value: 'LOGIN', label: t('auditLog.actions.login') },
+                            { value: 'LOGOUT', label: t('auditLog.actions.logout') },
+                            { value: 'REGISTER', label: t('auditLog.actions.register') },
+                            { value: 'SERVICE_CREATE', label: t('auditLog.actions.serviceCreate') },
+                            { value: 'SERVICE_UPDATE', label: t('auditLog.actions.serviceUpdate') },
+                            { value: 'SERVICE_DELETE', label: t('auditLog.actions.serviceDelete') },
+                            { value: 'APPOINTMENT_CREATE', label: t('auditLog.actions.appointmentCreate') },
+                            { value: 'APPOINTMENT_CANCEL', label: t('auditLog.actions.appointmentCancel') },
+                            { value: 'APPOINTMENT_COMPLETE', label: t('auditLog.actions.appointmentComplete') },
+                            { value: 'STAFF_CREATE', label: t('auditLog.actions.staffCreate') },
+                            { value: 'STAFF_UPDATE', label: t('auditLog.actions.staffUpdate') },
+                            { value: 'STAFF_DELETE', label: t('auditLog.actions.staffDelete') }
+                        ]}
+                        placeholder={t('auditLog.allActions')}
+                    />
                 </div>
 
                 {showUser && (
                     <div>
-                        <label className="block text-sm font-medium mb-2">{t('auditLog.filterByRole')}</label>
-                        <select
+                        <label className="block text-sm font-medium mb-2 text-gray-700">{t('auditLog.filterByRole')}</label>
+                        <Select
                             value={filters.userRole}
-                            onChange={(e) => setFilters({ ...filters, userRole: e.target.value })}
-                            className="w-full p-2 border rounded"
-                        >
-                            <option value="">{t('auditLog.allRoles')}</option>
-                            <option value="CUSTOMER">{t('auditLog.roles.customer')}</option>
-                            <option value="STAFF">{t('auditLog.roles.staff')}</option>
-                            <option value="PROVIDER">{t('auditLog.roles.provider')}</option>
-                            <option value="ADMIN">{t('auditLog.roles.admin')}</option>
-                        </select>
+                            onChange={(value) => setFilters({ ...filters, userRole: value })}
+                            options={[
+                                { value: '', label: t('auditLog.allRoles') },
+                                { value: 'CUSTOMER', label: t('auditLog.roles.customer') },
+                                { value: 'STAFF', label: t('auditLog.roles.staff') },
+                                { value: 'PROVIDER', label: t('auditLog.roles.provider') },
+                                { value: 'ADMIN', label: t('auditLog.roles.admin') }
+                            ]}
+                            placeholder={t('auditLog.allRoles')}
+                        />
                     </div>
                 )}
 
                 <div>
-                    <label className="block text-sm font-medium mb-2">{t('auditLog.filterByStatus')}</label>
-                    <select
+                    <label className="block text-sm font-medium mb-2 text-gray-700">{t('auditLog.filterByStatus')}</label>
+                    <Select
                         value={filters.status}
-                        onChange={(e) => setFilters({ ...filters, status: e.target.value })}
-                        className="w-full p-2 border rounded"
-                    >
-                        <option value="">{t('auditLog.allStatus')}</option>
-                        <option value="SUCCESS">{t('auditLog.statuses.success')}</option>
-                        <option value="FAILED">{t('auditLog.statuses.failed')}</option>
-                    </select>
+                        onChange={(value) => setFilters({ ...filters, status: value })}
+                        options={[
+                            { value: '', label: t('auditLog.allStatus') },
+                            { value: 'SUCCESS', label: t('auditLog.statuses.success') },
+                            { value: 'FAILED', label: t('auditLog.statuses.failed') }
+                        ]}
+                        placeholder={t('auditLog.allStatus')}
+                    />
                 </div>
             </div>
 

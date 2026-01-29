@@ -1,13 +1,17 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Calendar, List, Wallet, LogOut, LayoutDashboard, ClipboardList, Shield, Menu, X } from 'lucide-react';
 import LanguageSwitcher from './LanguageSwitcher';
 import axiosInstance from '../api/axios';
+import { getDefaultRoute } from '../utils/auth';
 
 export default function Navbar() {
     const { t } = useTranslation();
+    const navigate = useNavigate();
     const [isAuthenticated, setIsAuthenticated] = useState(Boolean(localStorage.getItem('role')));
     const [role, setRole] = useState<string | null>(localStorage.getItem('role'));
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const location = useLocation();
 
     useEffect(() => {
@@ -26,6 +30,23 @@ export default function Navbar() {
         };
     }, []);
 
+    // Close mobile menu on route change
+    useEffect(() => {
+        setMobileMenuOpen(false);
+    }, [location.pathname]);
+
+    // Prevent body scroll when menu is open
+    useEffect(() => {
+        if (mobileMenuOpen) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = 'unset';
+        }
+        return () => {
+            document.body.style.overflow = 'unset';
+        };
+    }, [mobileMenuOpen]);
+
     const logout = async () => {
         try {
             await axiosInstance.post('/auth/logout');
@@ -33,157 +54,187 @@ export default function Navbar() {
             // Ignore logout errors.
         }
         localStorage.removeItem('role');
+        localStorage.removeItem('token');
+        localStorage.removeItem('userId');
         window.dispatchEvent(new Event('auth-change'));
+        navigate('/');
     };
 
+    const handleLogoClick = () => {
+        if (isAuthenticated) {
+            navigate(getDefaultRoute(role));
+        } else {
+            navigate('/');
+        }
+    };
+
+    const getNavLinks = () => {
+        if (!isAuthenticated || !role) return [];
+
+        switch (role) {
+            case 'CUSTOMER':
+                return [
+                    { to: '/book', label: t('navbar.bookAppointment'), icon: Calendar },
+                    { to: '/status', label: t('navbar.queueStatus'), icon: List },
+                    { to: '/wallet', label: t('navbar.wallet'), icon: Wallet }
+                ];
+            case 'STAFF':
+                return [
+                    { to: '/staff', label: t('navbar.staffQueue'), icon: ClipboardList }
+                ];
+            case 'PROVIDER':
+                return [
+                    { to: '/provider', label: t('navbar.providerDashboard'), icon: LayoutDashboard }
+                ];
+            case 'ADMIN':
+                return [
+                    { to: '/admin', label: t('navbar.adminDashboard'), icon: Shield }
+                ];
+            default:
+                return [];
+        }
+    };
+
+    const navLinks = getNavLinks();
+
     return (
-        <nav className="bg-gradient-to-r from-slate-950 via-emerald-950 to-emerald-900 text-white px-4 py-3 shadow-[0_10px_30px_rgba(16,185,129,0.15)]">
-            <div className="max-w-7xl mx-auto">
-                {/* Mobile Layout */}
-                <div className="flex md:hidden flex-col gap-3">
-                    <div className="flex justify-between items-center">
-                        <Link to="/" className="group flex items-center gap-2">
-                            <div className="flex items-center justify-center w-8 h-8 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-lg shadow-md">
-                                <span className="text-white font-bold text-lg">ተ</span>
+        <>
+            <nav className="fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-lg border-b border-gray-100 z-50 shadow-sm">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6">
+                    <div className="flex justify-between items-center h-16">
+                        {/* Logo */}
+                        <button
+                            onClick={handleLogoClick}
+                            className="flex items-center gap-2 sm:gap-3 hover:scale-105 transition-transform cursor-pointer group"
+                        >
+                            <div className="w-10 h-10 sm:w-11 sm:h-11 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-xl flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow">
+                                <span className="text-white font-bold text-xl sm:text-2xl">ተ</span>
                             </div>
                             <div className="flex flex-col leading-none">
-                                <span className="brand-title text-lg text-white font-bold">ተራ - Tera</span>
-                                <span className="brand-tagline text-[9px] text-emerald-300/90">by Easymaz</span>
+                                <span className="font-bold text-gray-900 text-base sm:text-lg">ተራ - Tera</span>
+                                <span className="text-[9px] sm:text-[10px] text-emerald-600 font-medium">by Easymaz</span>
                             </div>
-                        </Link>
-                        <div className="flex items-center gap-2">
+                        </button>
+
+                        {/* Desktop Navigation */}
+                        <div className="hidden md:flex items-center gap-2">
+                            {navLinks.map((link) => {
+                                const Icon = link.icon;
+                                const isActive = location.pathname === link.to;
+                                return (
+                                    <Link
+                                        key={link.to}
+                                        to={link.to}
+                                        className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
+                                            isActive
+                                                ? 'bg-emerald-50 text-emerald-700'
+                                                : 'text-gray-700 hover:bg-gray-50 hover:text-emerald-600'
+                                        }`}
+                                    >
+                                        <Icon className="w-4 h-4" />
+                                        <span className="text-sm">{link.label}</span>
+                                    </Link>
+                                );
+                            })}
+                            <div className="ml-2 pl-2 border-l border-gray-200 flex items-center gap-2">
+                                <LanguageSwitcher />
+                                {isAuthenticated && (
+                                    <button
+                                        onClick={logout}
+                                        className="flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-red-600 transition-colors px-4 py-2 rounded-lg hover:bg-red-50"
+                                    >
+                                        <LogOut className="w-4 h-4" />
+                                        <span>{t('common.logout')}</span>
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Mobile Navigation - Language Switcher & Menu */}
+                        <div className="flex md:hidden items-center gap-2">
                             <LanguageSwitcher />
-                            {isAuthenticated && (
-                                <button
-                                    onClick={logout}
-                                    className="bg-amber-300 text-slate-900 hover:bg-amber-200 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm transition-all active:scale-95"
-                                >
-                                    {t('common.logout')}
-                                </button>
-                            )}
+                            <button
+                                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                                className="p-2 rounded-lg hover:bg-gray-100 active:bg-gray-200 transition-colors"
+                                aria-label="Toggle menu"
+                            >
+                                {mobileMenuOpen ? (
+                                    <X className="w-6 h-6 text-gray-700" />
+                                ) : (
+                                    <Menu className="w-6 h-6 text-gray-700" />
+                                )}
+                            </button>
                         </div>
                     </div>
-                    <div />
                 </div>
+            </nav>
 
-                {/* Desktop Layout */}
-                <div className="hidden md:flex justify-between items-center">
-                    <div className="flex items-center space-x-6">
-                        {isAuthenticated && (
-                            <>
-                                {role === 'CUSTOMER' && (
-                                    <>
-                                        <Link to="/book" className="hover:text-amber-200 font-medium transition-colors">{t('navbar.bookAppointment')}</Link>
-                                        <Link to="/status" className="hover:text-amber-200 font-medium transition-colors">{t('navbar.queueStatus')}</Link>
-                                        <Link to="/wallet" className="hover:text-amber-200 font-medium transition-colors">{t('navbar.wallet')}</Link>
-                                    </>
-                                )}
-                                {role === 'STAFF' && (
-                                    <Link to="/staff" className="hover:text-amber-200 font-medium transition-colors">{t('navbar.staffQueue')}</Link>
-                                )}
-                                {role === 'PROVIDER' && (
-                                    <Link to="/provider" className="hover:text-amber-200 font-medium transition-colors">{t('navbar.providerDashboard')}</Link>
-                                )}
-                                {role === 'ADMIN' && (
-                                    <Link to="/admin" className="hover:text-amber-200 font-medium transition-colors">{t('navbar.adminDashboard')}</Link>
-                                )}
-                            </>
+            {/* Mobile Menu Overlay */}
+            <div
+                className={`fixed inset-0 bg-black/50 backdrop-blur-sm z-40 transition-opacity duration-300 md:hidden ${
+                    mobileMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                }`}
+                onClick={() => setMobileMenuOpen(false)}
+            />
+
+            {/* Mobile Menu Drawer */}
+            <div
+                className={`fixed top-16 right-0 bottom-0 w-[280px] bg-white shadow-lg z-40 transition-transform duration-300 ease-out md:hidden ${
+                    mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
+                }`}
+            >
+                <div className="flex flex-col h-full">
+                    <div className="flex-1 overflow-y-auto p-4">
+                        {/* Navigation Links */}
+                        {navLinks.length > 0 && (
+                            <div className="space-y-1">
+                                {navLinks.map((link) => {
+                                    const Icon = link.icon;
+                                    const isActive = location.pathname === link.to;
+                                    return (
+                                        <Link
+                                            key={link.to}
+                                            to={link.to}
+                                            className={`flex items-center gap-3 px-4 py-3.5 rounded-lg font-medium transition-all ${
+                                                isActive
+                                                    ? 'bg-emerald-50 text-emerald-700 shadow-sm'
+                                                    : 'text-gray-700 hover:bg-gray-50'
+                                            }`}
+                                        >
+                                            <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${
+                                                isActive ? 'bg-emerald-100' : 'bg-gray-100'
+                                            }`}>
+                                                <Icon className="w-5 h-5" />
+                                            </div>
+                                            <span className="text-base">{link.label}</span>
+                                        </Link>
+                                    );
+                                })}
+                            </div>
                         )}
-                    </div>
 
-                    <Link to="/" className="group flex items-center gap-3">
-                        <div className="flex items-center justify-center w-10 h-10 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-xl shadow-lg">
-                            <span className="text-white font-bold text-2xl">ተ</span>
-                        </div>
-                        <div className="flex flex-col leading-none">
-                            <span className="brand-title text-2xl text-white font-bold">ተራ - Tera</span>
-                            <span className="brand-tagline text-[11px] text-emerald-300/90">by Easymaz</span>
-                        </div>
-                    </Link>
-
-                    <div className="flex items-center space-x-4">
-                        <div className="mr-4" />
-                        <LanguageSwitcher />
+                        {/* Logout Button */}
                         {isAuthenticated && (
                             <button
                                 onClick={logout}
-                                className="bg-amber-300 text-slate-900 hover:bg-amber-200 px-4 py-1.5 rounded-full text-sm font-bold shadow-sm transition-all active:scale-95"
+                                className="w-full flex items-center gap-3 px-4 py-3.5 rounded-lg bg-red-50 text-red-700 font-medium hover:bg-red-100 active:scale-[0.98] transition-all mt-6"
                             >
-                                {t('common.logout')}
+                                <div className="w-9 h-9 rounded-lg bg-red-100 flex items-center justify-center">
+                                    <LogOut className="w-5 h-5" />
+                                </div>
+                                <span className="text-base">{t('common.logout')}</span>
                             </button>
                         )}
                     </div>
-                </div>
-            </div>
-            {isAuthenticated && (
-                <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-100 shadow-[0_-6px_20px_rgba(15,23,42,0.08)]">
-                    <div className={`grid ${role === 'CUSTOMER' ? 'grid-cols-3' : 'grid-cols-2'}`}>
-                        {role === 'CUSTOMER' && (
-                            <>
-                                <Link to="/book" className={`flex flex-col items-center justify-center py-2 text-[10px] font-semibold text-center px-2 ${location.pathname === '/book' ? 'text-blue-600' : 'text-gray-600 hover:text-blue-600'}`}>
-                                    <span className={`mb-1 inline-flex h-7 w-7 items-center justify-center rounded-full text-blue-600 ${location.pathname === '/book' ? 'bg-blue-100' : 'bg-blue-50'}`}>
-                                        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                                            <rect x="3" y="4" width="18" height="16" rx="2" />
-                                            <path d="M8 2v4M16 2v4M3 10h18" />
-                                        </svg>
-                                    </span>
-                                    <span>{t('navbar.bookAppointment')}</span>
-                                </Link>
-                                <Link to="/status" className={`flex flex-col items-center justify-center py-2 text-[10px] font-semibold text-center px-2 ${location.pathname === '/status' ? 'text-blue-600' : 'text-gray-600 hover:text-blue-600'}`}>
-                                    <span className={`mb-1 inline-flex h-7 w-7 items-center justify-center rounded-full text-blue-600 ${location.pathname === '/status' ? 'bg-blue-100' : 'bg-blue-50'}`}>
-                                        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                                            <path d="M4 7h16M4 12h16M4 17h10" />
-                                        </svg>
-                                    </span>
-                                    <span>{t('navbar.queueStatus')}</span>
-                                </Link>
-                                <Link to="/wallet" className={`flex flex-col items-center justify-center py-2 text-[10px] font-semibold text-center px-2 ${location.pathname === '/wallet' ? 'text-blue-600' : 'text-gray-600 hover:text-blue-600'}`}>
-                                    <span className={`mb-1 inline-flex h-7 w-7 items-center justify-center rounded-full text-blue-600 ${location.pathname === '/wallet' ? 'bg-blue-100' : 'bg-blue-50'}`}>
-                                        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                                            <rect x="3" y="6" width="18" height="12" rx="2" />
-                                            <path d="M16 12h3" />
-                                        </svg>
-                                    </span>
-                                    <span>{t('navbar.wallet')}</span>
-                                </Link>
-                            </>
-                        )}
-                        {role === 'STAFF' && (
-                            <Link to="/staff" className={`flex flex-col items-center justify-center py-2 text-[10px] font-semibold text-center px-2 ${location.pathname === '/staff' ? 'text-blue-600' : 'text-gray-600 hover:text-blue-600'}`}>
-                                <span className={`mb-1 inline-flex h-7 w-7 items-center justify-center rounded-full text-blue-600 ${location.pathname === '/staff' ? 'bg-blue-100' : 'bg-blue-50'}`}>
-                                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                                        <path d="M7 4h10v4H7z" />
-                                        <path d="M6 8h12v12H6z" />
-                                        <path d="M9 12h6M9 16h6" />
-                                    </svg>
-                                </span>
-                                <span>{t('navbar.staffQueue')}</span>
-                            </Link>
-                        )}
-                        {role === 'PROVIDER' && (
-                            <Link to="/provider" className={`flex flex-col items-center justify-center py-2 text-[10px] font-semibold text-center px-2 ${location.pathname === '/provider' ? 'text-blue-600' : 'text-gray-600 hover:text-blue-600'}`}>
-                                <span className={`mb-1 inline-flex h-7 w-7 items-center justify-center rounded-full text-blue-600 ${location.pathname === '/provider' ? 'bg-blue-100' : 'bg-blue-50'}`}>
-                                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                                        <path d="M4 4h16v6H4z" />
-                                        <path d="M4 14h16v6H4z" />
-                                    </svg>
-                                </span>
-                                <span>{t('navbar.providerDashboard')}</span>
-                            </Link>
-                        )}
-                        {role === 'ADMIN' && (
-                            <Link to="/admin" className={`flex flex-col items-center justify-center py-2 text-[10px] font-semibold text-center px-2 ${location.pathname === '/admin' ? 'text-blue-600' : 'text-gray-600 hover:text-blue-600'}`}>
-                                <span className={`mb-1 inline-flex h-7 w-7 items-center justify-center rounded-full text-blue-600 ${location.pathname === '/admin' ? 'bg-blue-100' : 'bg-blue-50'}`}>
-                                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                                        <path d="M12 3l7 4v5c0 4-2.6 7.2-7 9-4.4-1.8-7-5-7-9V7l7-4z" />
-                                    </svg>
-                                </span>
-                                <span>{t('navbar.adminDashboard')}</span>
-                            </Link>
-                        )}
+
+                    {/* Footer */}
+                    <div className="border-t border-gray-100 p-4">
+                        <p className="text-xs text-gray-500 text-center">
+                            &copy; 2026 Tera by Easymaz
+                        </p>
                     </div>
                 </div>
-            )}
-        </nav>
+            </div>
+        </>
     );
 }

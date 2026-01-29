@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import axiosInstance from '../api/axios';
 import Layout from '../components/Layout';
@@ -600,8 +600,8 @@ export default function QueueStatus() {
                                                                 </thead>
                                                                 <tbody className="divide-y divide-gray-100">
                                                                     {sectionItems.map(a => (
-                                                <>
-                                                <tr key={a._id} className="hover:bg-gray-50/50 transition-colors">
+                                                <Fragment key={a._id}>
+                                                <tr className="hover:bg-gray-50/50 transition-colors">
                                                     <td className="py-4 px-2">
                                                         <div className="font-bold text-gray-900">{a.serviceId?.name || t('common.notAvailable')}</div>
                                                         <div className="text-xs text-gray-500 mt-0.5">{a.providerName || t('common.notAvailable')} • {a.subCity}{a.woreda ? `, ${a.woreda}` : ''}</div>
@@ -727,7 +727,7 @@ export default function QueueStatus() {
                                                         </td>
                                                     </tr>
                                                 )}
-                                                </>
+                                                </Fragment>
                                                                     ))}
                                                                 </tbody>
                                                             </table>
