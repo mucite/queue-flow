@@ -5,6 +5,7 @@ import axiosInstance from '../api/axios';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 import Select from '../components/Select';
+import { formatEthiopianDateTime } from '../utils/ethiopianTime';
 
 interface AuditStats {
     timeframe: string;
@@ -16,7 +17,7 @@ interface AuditStats {
 }
 
 const AdminAuditStats = () => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const navigate = useNavigate();
     const [stats, setStats] = useState<AuditStats | null>(null);
     const [loading, setLoading] = useState(true);
@@ -42,13 +43,7 @@ const AdminAuditStats = () => {
     };
 
     const formatDate = (dateString: string) => {
-        const date = new Date(dateString);
-        return date.toLocaleString(undefined, {
-            month: 'short',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-        });
+        return formatEthiopianDateTime(dateString, i18n.language as 'en' | 'am');
     };
 
     const getActionColor = (action: string) => {

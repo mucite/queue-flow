@@ -213,6 +213,53 @@ export function formatEthiopianTimeWithPeriod(
 }
 
 /**
+ * Format current Ethiopian date and time with seconds for live clock display
+ * Example: "Tir 21, 2018 at 11:42:35 day" (en) or "ጥር 21, 2018 በ 11:42:35 ቀን" (am)
+ */
+export function formatEthiopianDateTimeWithSeconds(isoString: string, language: 'en' | 'am' = 'en'): string {
+    try {
+        const date = new Date(isoString);
+        const formatter = new Intl.DateTimeFormat('en-CA', {
+            timeZone: ETHIOPIAN_TIMEZONE,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+        });
+
+        const parts = formatter.formatToParts(date);
+        const year = parseInt(parts.find(p => p.type === 'year')?.value || '0', 10);
+        const month = parseInt(parts.find(p => p.type === 'month')?.value || '0', 10);
+        const day = parseInt(parts.find(p => p.type === 'day')?.value || '0', 10);
+        const hour = parseInt(parts.find(p => p.type === 'hour')?.value || '0', 10);
+        const minute = parseInt(parts.find(p => p.type === 'minute')?.value || '0', 10);
+        const second = parseInt(parts.find(p => p.type === 'second')?.value || '0', 10);
+
+        // Convert to Ethiopian calendar
+        const ethiopianDate = toEC(year, month, day);
+        const monthName = getMonthName(ethiopianDate.month - 1, language);
+
+        // Convert to Ethiopian time
+        const ethTime = standardToEthiopianTime(hour, minute);
+        const periodLabel = getPeriodLabel(ethTime.period, language);
+        const timeWithSeconds = `${ethTime.formatted}:${String(second).padStart(2, '0')}`;
+
+        // Format the output
+        if (language === 'am') {
+            return `${monthName} ${ethiopianDate.day}, ${ethiopianDate.year} በ ${timeWithSeconds} ${periodLabel}`;
+        } else {
+            return `${monthName} ${ethiopianDate.day}, ${ethiopianDate.year} at ${timeWithSeconds} ${periodLabel}`;
+        }
+    } catch (error) {
+        console.error('Error formatting Ethiopian datetime with seconds:', error);
+        return new Date(isoString).toLocaleString();
+    }
+}
+
+/**
  * Format Ethiopian date only (no time)
  * Example: "Meskerem 15, 2017" (en) or "መስከረም 15, 2017" (am)
  */

@@ -7,6 +7,8 @@ import { useTranslation } from 'react-i18next';
 import { openInvoicePrintWindow } from '../utils/printInvoice';
 import Modal from '../components/Modal';
 import { formatEthiopianDateTime } from '../utils/ethiopianTime';
+import EthiopianTimeInput from '../components/EthiopianTimeInput';
+import Select from '../components/Select';
 
 interface Service {
     _id: string;
@@ -69,8 +71,10 @@ interface ProviderProfile {
     payoutMethod?: 'BANK' | 'MOBILE';
     payoutAccountName?: string;
     payoutAccountNumber?: string;
+    payoutBankName?: string;
     payoutMobileName?: string;
     payoutMobilePhone?: string;
+    payoutMobileProvider?: string;
 }
 
 interface Appointment {
@@ -97,7 +101,6 @@ interface Appointment {
 
 export default function ProviderDashboard() {
     const { t, i18n } = useTranslation();
-    const [now, setNow] = useState(0);
     const telebirrName = import.meta.env.VITE_TELEBIRR_NAME || 'Musie Kebede';
     const telebirrPhone = import.meta.env.VITE_TELEBIRR_PHONE || '09...';
     const currencyLabel = import.meta.env.VITE_CURRENCY_LABEL || 'Br';
@@ -115,8 +118,10 @@ export default function ProviderDashboard() {
         payoutMethod: '',
         payoutAccountName: '',
         payoutAccountNumber: '',
+        payoutBankName: '',
         payoutMobileName: '',
-        payoutMobilePhone: ''
+        payoutMobilePhone: '',
+        payoutMobileProvider: ''
     });
     const [profileError, setProfileError] = useState('');
     const [profileSuccess, setProfileSuccess] = useState('');
@@ -185,6 +190,7 @@ export default function ProviderDashboard() {
     });
     const [offlineSearch, setOfflineSearch] = useState('');
     const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+    const [now, setNow] = useState(() => Date.now());
     const subcityOptions = [
         'Addis Ketema',
         'Akaky Kaliti',
@@ -199,7 +205,38 @@ export default function ProviderDashboard() {
         'Lemi Kura'
     ];
     const woredaOptions = Array.from({ length: 20 }, (_, i) => String(i + 1).padStart(2, '0'));
-    const timeGapOptions = Array.from({ length: 12 }, (_, i) => String((i + 1) * 5));
+    const ethiopianBanks = [
+        'Commercial Bank of Ethiopia',
+        'Awash Bank',
+        'Dashen Bank',
+        'Bank of Abyssinia',
+        'Wegagen Bank',
+        'United Bank',
+        'Nib International Bank',
+        'Cooperative Bank of Oromia',
+        'Lion International Bank',
+        'Oromia International Bank',
+        'Zemen Bank',
+        'Bunna International Bank',
+        'Berhan Bank',
+        'Abay Bank',
+        'Addis International Bank',
+        'Debub Global Bank',
+        'Enat Bank',
+        'Goh Betoch Bank',
+        'Hijra Bank',
+        'Shabelle Bank',
+        'Siinqee Bank',
+        'Tsehay Bank',
+        'Zemzem Bank'
+    ];
+    const mobilePaymentProviders = [
+        'Telebirr',
+        'M-PESA (Safaricom)',
+        'CBE Birr',
+        'Amole',
+        'HelloCash'
+    ];
     const displayBaseUrl = typeof window !== 'undefined' ? window.location.origin : '';
     const unifiedSlugs = services.map(service => service.publicSlug).filter(Boolean) as string[];
     const unifiedSlug = unifiedSlugs.join(',');
@@ -238,8 +275,10 @@ export default function ProviderDashboard() {
                     payoutMethod: res.data?.payoutMethod || '',
                     payoutAccountName: res.data?.payoutAccountName || '',
                     payoutAccountNumber: res.data?.payoutAccountNumber || '',
+                    payoutBankName: res.data?.payoutBankName || '',
                     payoutMobileName: res.data?.payoutMobileName || '',
-                    payoutMobilePhone: res.data?.payoutMobilePhone || ''
+                    payoutMobilePhone: res.data?.payoutMobilePhone || '',
+                    payoutMobileProvider: res.data?.payoutMobileProvider || ''
                 });
             })
             .catch(err => console.error(err));
@@ -281,8 +320,11 @@ export default function ProviderDashboard() {
         if (stored) {
             try {
                 const { data, timestamp } = JSON.parse(stored);
-                setAppointments(data);
-                setLastUpdated(new Date(timestamp));
+                // Use setTimeout to avoid cascading renders
+                setTimeout(() => {
+                    setAppointments(data);
+                    setLastUpdated(new Date(timestamp));
+                }, 0);
             } catch (err) {
                 console.error('Failed to parse stored data', err);
             }
@@ -347,6 +389,16 @@ export default function ProviderDashboard() {
         return '';
     }, [subscriptions, now]);
 
+    useEffect(() => {
+        const id = setInterval(() => setNow(Date.now()), 60_000); // update every minute
+        return () => clearInterval(id);
+    }, []);
+
+    const dataAgeMinutes = useMemo(() => {
+        if (!lastUpdated) return null;
+        return Math.floor((now - lastUpdated.getTime()) / 60000);
+    }, [now, lastUpdated]);
+
     const filteredAppointments = useMemo(() => {
         if (!offlineSearch.trim()) return appointments;
 
@@ -363,9 +415,7 @@ export default function ProviderDashboard() {
             if (appointment.userId?.phone?.includes(searchTerm)) return true;
 
             // Search by FIN
-            if (appointment.userId?.fin?.toLowerCase().includes(searchTerm)) return true;
-
-            return false;
+            return !!appointment.userId?.fin?.toLowerCase().includes(searchTerm);
         });
     }, [appointments, offlineSearch]);
 
@@ -492,8 +542,10 @@ export default function ProviderDashboard() {
                 payoutMethod: profileForm.payoutMethod || undefined,
                 payoutAccountName: profileForm.payoutAccountName || undefined,
                 payoutAccountNumber: profileForm.payoutAccountNumber || undefined,
+                payoutBankName: profileForm.payoutBankName || undefined,
                 payoutMobileName: profileForm.payoutMobileName || undefined,
-                payoutMobilePhone: profileForm.payoutMobilePhone || undefined
+                payoutMobilePhone: profileForm.payoutMobilePhone || undefined,
+                payoutMobileProvider: profileForm.payoutMobileProvider || undefined
             });
             setProfile(res.data);
             setProfileSuccess(t('providerDashboard.profileSuccess'));
@@ -577,11 +629,16 @@ export default function ProviderDashboard() {
             // Save payment ID to localStorage
             localStorage.setItem('pendingSubscriptionPaymentId', data.paymentId);
 
-            // Redirect to Chapa checkout
-            window.location.href = data.chapaCheckoutUrl;
-        } catch (err: any) {
+            // Schedule redirect outside render cycle
+            setTimeout(() => {
+                window.location.href = data.chapaCheckoutUrl;
+            }, 0);
+        } catch (err: unknown) {
             console.error('Subscription payment error:', err);
-            alert(err.response?.data?.message || 'Failed to initialize payment');
+            const message = axios.isAxiosError(err)
+                ? err.response?.data?.message || 'Failed to initialize payment'
+                : 'Failed to initialize payment';
+            alert(message);
         }
     };
 
@@ -838,17 +895,17 @@ export default function ProviderDashboard() {
                 </div>
 
                 <div className="flex flex-wrap gap-2 border-b border-gray-200 pb-2">
-                    {[
+                    {([
                         { key: 'OVERVIEW', label: 'Overview', icon: '📊' },
                         { key: 'SERVICES', label: 'Services', icon: '🏢' },
                         { key: 'APPOINTMENTS', label: 'Appointments', icon: '📅' },
                         { key: 'STAFF', label: 'Staff', icon: '👥' },
                         { key: 'SUBSCRIPTIONS', label: 'Subscriptions', icon: '💳' },
                         { key: 'PROFILE', label: 'Profile', icon: '⚙️' }
-                    ].map(tab => (
+                    ] as const).map(tab => (
                         <button
                             key={tab.key}
-                            onClick={() => setActiveTab(tab.key as any)}
+                            onClick={() => setActiveTab(tab.key)}
                             className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${
                                 activeTab === tab.key
                                     ? 'bg-blue-600 text-white shadow-md'
@@ -984,47 +1041,48 @@ export default function ProviderDashboard() {
                         </div>
                     )}
                     <form onSubmit={handleSaveProfile} className="grid sm:grid-cols-2 gap-4">
-                        <div className="relative">
-                            <select className="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-3 pr-10 text-sm font-semibold text-gray-800 shadow-sm transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100" value={profileForm.subCity} onChange={e=>handleProfileChange('subCity', e.target.value)} required>
-                                <option value="">{t('providerDashboard.subCity')}</option>
-                                {subcityOptions.map(option => (
-                                    <option key={option} value={option}>{option}</option>
-                                ))}
-                            </select>
-                            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-gray-400">
-                                <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11l3.71-3.77a.75.75 0 1 1 1.08 1.04l-4.24 4.3a.75.75 0 0 1-1.08 0l-4.24-4.3a.75.75 0 0 1 .02-1.06z" clipRule="evenodd" />
-                                </svg>
-                            </span>
-                        </div>
-                        <div className="relative">
-                            <select className="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-3 pr-10 text-sm font-semibold text-gray-800 shadow-sm transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100" value={profileForm.woreda} onChange={e=>handleProfileChange('woreda', e.target.value)} required>
-                                <option value="">{t('providerDashboard.woreda')}</option>
-                                {woredaOptions.map(option => (
-                                    <option key={option} value={option}>{option}</option>
-                                ))}
-                            </select>
-                            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-gray-400">
-                                <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11l3.71-3.77a.75.75 0 1 1 1.08 1.04l-4.24 4.3a.75.75 0 0 1-1.08 0l-4.24-4.3a.75.75 0 0 1 .02-1.06z" clipRule="evenodd" />
-                                </svg>
-                            </span>
-                        </div>
-                        <div className="relative sm:col-span-2">
-                            <select
-                                className="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-3 pr-10 text-sm font-semibold text-gray-800 shadow-sm transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                                value={profileForm.payoutMethod}
-                                onChange={e=>handleProfileChange('payoutMethod', e.target.value)}
-                            >
-                                <option value="">{t('providerDashboard.payoutMethod')}</option>
-                                <option value="BANK">{t('providerDashboard.payoutBank')}</option>
-                                <option value="MOBILE">{t('providerDashboard.payoutMobile')}</option>
-                            </select>
-                            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-gray-400">
-                                <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11l3.71-3.77a.75.75 0 1 1 1.08 1.04l-4.24 4.3a.75.75 0 0 1-1.08 0l-4.24-4.3a.75.75 0 0 1 .02-1.06z" clipRule="evenodd" />
-                                </svg>
-                            </span>
+                        <Select
+                            value={profileForm.subCity}
+                            onChange={(value) => handleProfileChange('subCity', value)}
+                            options={[
+                                { value: '', label: t('providerDashboard.subCity') },
+                                ...subcityOptions.map(option => ({ value: option, label: option }))
+                            ]}
+                        />
+                        <Select
+                            value={profileForm.woreda}
+                            onChange={(value) => handleProfileChange('woreda', value)}
+                            options={[
+                                { value: '', label: t('providerDashboard.woreda') },
+                                ...woredaOptions.map(option => ({ value: option, label: option }))
+                            ]}
+                        />
+                        <div className="sm:col-span-2">
+                            <div className="text-xs font-semibold text-gray-500 mb-2">{t('providerDashboard.payoutMethod')}</div>
+                            <div className="flex gap-3">
+                                <button
+                                    type="button"
+                                    onClick={() => handleProfileChange('payoutMethod', 'BANK')}
+                                    className={`flex-1 px-4 py-3 rounded-xl text-sm font-semibold border-2 transition ${
+                                        profileForm.payoutMethod === 'BANK'
+                                            ? 'bg-blue-600 text-white border-blue-600'
+                                            : 'bg-white text-gray-700 border-gray-200 hover:border-gray-300'
+                                    }`}
+                                >
+                                    {t('providerDashboard.payoutBank')}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => handleProfileChange('payoutMethod', 'MOBILE')}
+                                    className={`flex-1 px-4 py-3 rounded-xl text-sm font-semibold border-2 transition ${
+                                        profileForm.payoutMethod === 'MOBILE'
+                                            ? 'bg-blue-600 text-white border-blue-600'
+                                            : 'bg-white text-gray-700 border-gray-200 hover:border-gray-300'
+                                    }`}
+                                >
+                                    {t('providerDashboard.payoutMobile')}
+                                </button>
+                            </div>
                         </div>
                         {profileForm.payoutMethod === 'BANK' && (
                             <>
@@ -1041,6 +1099,12 @@ export default function ProviderDashboard() {
                                     value={profileForm.payoutAccountNumber}
                                     onChange={e=>handleProfileChange('payoutAccountNumber', e.target.value)}
                                     required
+                                />
+                                <Select
+                                    value={profileForm.payoutBankName}
+                                    onChange={(value) => handleProfileChange('payoutBankName', value)}
+                                    options={ethiopianBanks.map(bank => ({ value: bank, label: bank }))}
+                                    placeholder={t('providerDashboard.selectBank', 'Select Bank')}
                                 />
                             </>
                         )}
@@ -1059,6 +1123,12 @@ export default function ProviderDashboard() {
                                     value={profileForm.payoutMobilePhone}
                                     onChange={e=>handleProfileChange('payoutMobilePhone', e.target.value)}
                                     required
+                                />
+                                <Select
+                                    value={profileForm.payoutMobileProvider}
+                                    onChange={(value) => handleProfileChange('payoutMobileProvider', value)}
+                                    options={mobilePaymentProviders.map(provider => ({ value: provider, label: provider }))}
+                                    placeholder={t('providerDashboard.selectProvider', 'Select Provider')}
                                 />
                             </>
                         )}
@@ -1104,31 +1174,35 @@ export default function ProviderDashboard() {
                             {t('providerDashboard.woreda')}: {profile?.providerWoreda || t('common.dash')}
                         </div>
                         <input className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none" placeholder={t('providerDashboard.deskCount')} type="number" min="1" value={addServiceForm.deskCount} onChange={e=>handleAddServiceChange('deskCount', e.target.value)} required />
-                        <div className="relative">
-                            <select className="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-3 pr-10 text-sm font-semibold text-gray-800 shadow-sm transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100" value={addServiceForm.slotInterval} onChange={e=>handleAddServiceChange('slotInterval', e.target.value)} required>
-                                <option value="">{t('providerDashboard.timeGapSelect')}</option>
-                                {timeGapOptions.map(option => (
-                                    <option key={option} value={option}>{option} {t('providerDashboard.minutes')}</option>
+                        <div>
+                            <div className="text-xs font-semibold text-gray-500 mb-2">{t('providerDashboard.timeGapSelect')} *</div>
+                            <div className="grid grid-cols-4 gap-2">
+                                {['15', '30', '45', '60'].map(option => (
+                                    <button
+                                        key={option}
+                                        type="button"
+                                        onClick={() => handleAddServiceChange('slotInterval', option)}
+                                        className={`px-3 py-2.5 rounded-xl text-sm font-semibold border-2 transition ${
+                                            addServiceForm.slotInterval === option
+                                                ? 'bg-blue-600 text-white border-blue-600'
+                                                : 'bg-white text-gray-700 border-gray-200 hover:border-gray-300'
+                                        }`}
+                                    >
+                                        {option}
+                                    </button>
                                 ))}
-                            </select>
-                            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-gray-400">
-                                <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11l3.71-3.77a.75.75 0 1 1 1.08 1.04l-4.24 4.3a.75.75 0 0 1-1.08 0l-4.24-4.3a.75.75 0 0 1 .02-1.06z" clipRule="evenodd" />
-                                </svg>
-                            </span>
+                            </div>
                         </div>
-                        <input
-                            className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
-                            type="time"
+                        <EthiopianTimeInput
                             value={addServiceForm.startTime}
-                            onChange={e => handleAddServiceChange('startTime', e.target.value)}
+                            onChange={(time) => handleAddServiceChange('startTime', time)}
+                            label={t('providerDashboard.startTime', 'Start Time')}
                             required
                         />
-                        <input
-                            className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
-                            type="time"
+                        <EthiopianTimeInput
                             value={addServiceForm.endTime}
-                            onChange={e => handleAddServiceChange('endTime', e.target.value)}
+                            onChange={(time) => handleAddServiceChange('endTime', time)}
+                            label={t('providerDashboard.endTime', 'End Time')}
                             required
                         />
                         <div className="sm:col-span-2">
@@ -1243,31 +1317,35 @@ export default function ProviderDashboard() {
                                                 {t('providerDashboard.woreda')}: {profile?.providerWoreda || t('common.dash')}
                                             </div>
                                             <input className="border border-gray-200 bg-white p-2.5 rounded-lg text-xs font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none" placeholder={t('providerDashboard.deskCount')} type="number" min="1" value={editForm.deskCount} onChange={e=>handleEditChange('deskCount', e.target.value)} required />
-                                            <div className="relative">
-                                                <select className="w-full appearance-none rounded-lg border border-gray-200 bg-white px-3 py-2.5 pr-8 text-xs font-semibold text-gray-800 shadow-sm transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100" value={editForm.slotInterval} onChange={e=>handleEditChange('slotInterval', e.target.value)} required>
-                                                    <option value="">{t('providerDashboard.timeGapSelect')}</option>
-                                                    {timeGapOptions.map(option => (
-                                                        <option key={option} value={option}>{option} {t('providerDashboard.minutes')}</option>
+                                            <div>
+                                                <div className="text-xs font-semibold text-gray-500 mb-2">{t('providerDashboard.timeGapSelect')} *</div>
+                                                <div className="grid grid-cols-4 gap-2">
+                                                    {['15', '30', '45', '60'].map(option => (
+                                                        <button
+                                                            key={option}
+                                                            type="button"
+                                                            onClick={() => handleEditChange('slotInterval', option)}
+                                                            className={`px-2 py-2 rounded-lg text-xs font-semibold border-2 transition ${
+                                                                editForm.slotInterval === option
+                                                                    ? 'bg-blue-600 text-white border-blue-600'
+                                                                    : 'bg-white text-gray-700 border-gray-200 hover:border-gray-300'
+                                                            }`}
+                                                        >
+                                                            {option}
+                                                        </button>
                                                     ))}
-                                                </select>
-                                                <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-gray-400">
-                                                    <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-                                                        <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11l3.71-3.77a.75.75 0 1 1 1.08 1.04l-4.24 4.3a.75.75 0 0 1-1.08 0l-4.24-4.3a.75.75 0 0 1 .02-1.06z" clipRule="evenodd" />
-                                                    </svg>
-                                                </span>
+                                                </div>
                                             </div>
-                                            <input
-                                                className="border border-gray-200 bg-white p-2.5 rounded-lg text-xs font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
-                                                type="time"
+                                            <EthiopianTimeInput
                                                 value={editForm.startTime}
-                                                onChange={e=>handleEditChange('startTime', e.target.value)}
+                                                onChange={(time) => handleEditChange('startTime', time)}
+                                                label={t('providerDashboard.startTime', 'Start Time')}
                                                 required
                                             />
-                                            <input
-                                                className="border border-gray-200 bg-white p-2.5 rounded-lg text-xs font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
-                                                type="time"
+                                            <EthiopianTimeInput
                                                 value={editForm.endTime}
-                                                onChange={e=>handleEditChange('endTime', e.target.value)}
+                                                onChange={(time) => handleEditChange('endTime', time)}
+                                                label={t('providerDashboard.endTime', 'End Time')}
                                                 required
                                             />
                                             <div className="sm:col-span-2">
@@ -1341,11 +1419,17 @@ export default function ProviderDashboard() {
                         <div className="flex items-start gap-2">
                             <span className="text-base">ℹ️</span>
                             <div className="text-blue-700">
-                                <strong>Offline Verification:</strong> Appointments loaded at {lastUpdated ? lastUpdated.toLocaleTimeString() : 'startup'} are saved locally.
+                                <strong>Offline Verification:</strong> Appointments loaded at {lastUpdated ? (() => {
+                                    const fullDateTime = formatEthiopianDateTime(lastUpdated.toISOString(), i18n.language as 'en' | 'am');
+                                    // Extract just the time part (after "at" or "በ")
+                                    return i18n.language === 'am'
+                                        ? fullDateTime.split(' በ ')[1] || fullDateTime
+                                        : fullDateTime.split(' at ')[1] || fullDateTime;
+                                })() : 'startup'} are saved locally.
                                 <ul className="mt-2 text-xs space-y-1 list-disc ml-4">
                                     <li><strong>For customers in this list:</strong> Use search box below (works offline)</li>
                                     <li><strong>For customers NOT in list:</strong> Ask them to show full booking confirmation on their phone. Manually verify all details (queue#, name, date, service, "PAID" status). When internet returns, confirm in system.</li>
-                                    <li><strong>Data age:</strong> {lastUpdated && `${Math.floor((Date.now() - lastUpdated.getTime()) / 60000)} minutes old`}</li>
+                                    <li><strong>Data age:</strong> {dataAgeMinutes !== null && `${dataAgeMinutes} minutes old`}</li>
                                 </ul>
                             </div>
                         </div>
@@ -1381,31 +1465,31 @@ export default function ProviderDashboard() {
                         </div>
                         <div>
                             <label className="block text-xs font-semibold text-gray-600 mb-1">Service</label>
-                            <select
+                            <Select
                                 value={appointmentFilter.serviceId}
-                                onChange={e => setAppointmentFilter({ ...appointmentFilter, serviceId: e.target.value })}
-                                className="w-full border border-gray-200 bg-white p-2 rounded-lg text-sm"
-                            >
-                                <option value="">All Services</option>
-                                {services.map(s => (
-                                    <option key={s._id} value={s._id}>{s.name}</option>
-                                ))}
-                            </select>
+                                onChange={(value) => setAppointmentFilter({ ...appointmentFilter, serviceId: value })}
+                                options={[
+                                    { value: '', label: 'All Services' },
+                                    ...services.map(s => ({ value: s._id, label: s.name }))
+                                ]}
+                                className="text-sm"
+                            />
                         </div>
                         <div>
                             <label className="block text-xs font-semibold text-gray-600 mb-1">Status</label>
-                            <select
+                            <Select
                                 value={appointmentFilter.status}
-                                onChange={e => setAppointmentFilter({ ...appointmentFilter, status: e.target.value })}
-                                className="w-full border border-gray-200 bg-white p-2 rounded-lg text-sm"
-                            >
-                                <option value="">All Statuses</option>
-                                <option value="WAITING">Waiting</option>
-                                <option value="SERVING">Serving</option>
-                                <option value="COMPLETED">Completed</option>
-                                <option value="MISSED">Missed</option>
-                                <option value="CANCELLED">Cancelled</option>
-                            </select>
+                                onChange={(value) => setAppointmentFilter({ ...appointmentFilter, status: value })}
+                                options={[
+                                    { value: '', label: 'All Statuses' },
+                                    { value: 'WAITING', label: 'Waiting' },
+                                    { value: 'SERVING', label: 'Serving' },
+                                    { value: 'COMPLETED', label: 'Completed' },
+                                    { value: 'MISSED', label: 'Missed' },
+                                    { value: 'CANCELLED', label: 'Cancelled' }
+                                ]}
+                                className="text-sm"
+                            />
                         </div>
                     </div>
 
@@ -1524,7 +1608,7 @@ export default function ProviderDashboard() {
                                             type="button"
                                             onClick={() => openInvoicePrintWindow({
                                                 invoiceNo: sub._id,
-                                                issuedAt: sub.createdAt ? new Date(sub.createdAt).toLocaleDateString() : new Date().toLocaleDateString(),
+                                                issuedAt: sub.createdAt ? formatEthiopianDateTime(sub.createdAt, i18n.language as 'en' | 'am') : formatEthiopianDateTime(new Date().toISOString(), i18n.language as 'en' | 'am'),
                                                 period: sub.period,
                                                 amount: sub.amount,
                                                 status: sub.status,
@@ -1567,7 +1651,7 @@ export default function ProviderDashboard() {
                                                     type="button"
                                                     onClick={() => openInvoicePrintWindow({
                                                         invoiceNo: sub._id,
-                                                        issuedAt: sub.createdAt ? new Date(sub.createdAt).toLocaleDateString() : new Date().toLocaleDateString(),
+                                                        issuedAt: sub.createdAt ? formatEthiopianDateTime(sub.createdAt, i18n.language as 'en' | 'am') : formatEthiopianDateTime(new Date().toISOString(), i18n.language as 'en' | 'am'),
                                                         period: sub.period,
                                                         amount: sub.amount,
                                                         status: sub.status,
@@ -1672,24 +1756,16 @@ export default function ProviderDashboard() {
                                                     ))}
                                                 </div>
                                             </div>
-                                            <div className="relative">
-                                                <select
-                                                    className="w-full appearance-none rounded-lg border border-gray-200 bg-white px-3 py-2.5 pr-8 text-xs font-semibold text-gray-800 shadow-sm transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                                                    value={staffEditForm.deskNumber}
-                                                    onChange={e=>handleStaffEditChange('deskNumber', e.target.value)}
-                                                    disabled={editServices.length === 0}
-                                                >
-                                                    <option value="">{t('providerDashboard.staffDesk')}</option>
-                                                    {editDeskOptions.map(option => (
-                                                        <option key={option} value={option}>{option}</option>
-                                                    ))}
-                                                </select>
-                                                <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-gray-400">
-                                                    <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-                                                        <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11l3.71-3.77a.75.75 0 1 1 1.08 1.04l-4.24 4.3a.75.75 0 0 1-1.08 0l-4.24-4.3a.75.75 0 0 1 .02-1.06z" clipRule="evenodd" />
-                                                    </svg>
-                                                </span>
-                                            </div>
+                                            <Select
+                                                value={staffEditForm.deskNumber}
+                                                onChange={(value) => handleStaffEditChange('deskNumber', value)}
+                                                options={[
+                                                    { value: '', label: t('providerDashboard.staffDesk') },
+                                                    ...editDeskOptions.map(option => ({ value: option, label: option }))
+                                                ]}
+                                                disabled={editServices.length === 0}
+                                                className="text-xs"
+                                            />
                                             <div className="sm:col-span-2 flex flex-wrap gap-2">
                                                 <button type="submit" className="px-3 py-2 text-xs font-bold rounded-lg bg-blue-600 text-white hover:bg-blue-700">
                                                     {t('providerDashboard.saveChanges')}
@@ -1756,24 +1832,15 @@ export default function ProviderDashboard() {
                                     ))}
                                 </div>
                             </div>
-                            <div className="relative">
-                                <select
-                                    className="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-3 pr-10 text-sm font-semibold text-gray-800 shadow-sm transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                                    value={staffForm.deskNumber}
-                                    onChange={e=>handleStaffChange('deskNumber', e.target.value)}
-                                    disabled={selectedServices.length === 0}
-                                >
-                                    <option value="">{t('providerDashboard.staffDesk')}</option>
-                                    {deskOptions.map(option => (
-                                        <option key={option} value={option}>{option}</option>
-                                    ))}
-                                </select>
-                                <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-gray-400">
-                                    <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                        <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11l3.71-3.77a.75.75 0 1 1 1.08 1.04l-4.24 4.3a.75.75 0 0 1-1.08 0l-4.24-4.3a.75.75 0 0 1 .02-1.06z" clipRule="evenodd" />
-                                    </svg>
-                                </span>
-                            </div>
+                            <Select
+                                value={staffForm.deskNumber}
+                                onChange={(value) => handleStaffChange('deskNumber', value)}
+                                options={[
+                                    { value: '', label: t('providerDashboard.staffDesk') },
+                                    ...deskOptions.map(option => ({ value: option, label: option }))
+                                ]}
+                                disabled={selectedServices.length === 0}
+                            />
                             <button type="submit" className="sm:col-span-2 bg-blue-600 text-white px-4 py-3 rounded-xl font-bold hover:bg-blue-700 transition">
                                 {t('providerDashboard.addStaff')}
                             </button>

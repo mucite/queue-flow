@@ -436,11 +436,16 @@ export default function StaffQueue() {
                             <div className="flex items-start gap-2">
                                 <span className="text-base">ℹ️</span>
                                 <div className="text-blue-700">
-                                    <strong>Offline Verification:</strong> Appointments loaded at {lastUpdated ? lastUpdated.toLocaleTimeString() : 'startup'} are saved locally.
+                                    <strong>Offline Verification:</strong> Appointments loaded at {lastUpdated ? (() => {
+                                        const fullDateTime = formatEthiopianDateTime(lastUpdated.toISOString(), i18n.language as 'en' | 'am');
+                                        // Extract just the time part (after "at" or "በ")
+                                        return i18n.language === 'am'
+                                            ? fullDateTime.split(' በ ')[1] || fullDateTime
+                                            : fullDateTime.split(' at ')[1] || fullDateTime;
+                                    })() : 'startup'} are saved locally.
                                     <ul className="mt-2 text-xs space-y-1 list-disc ml-4">
                                         <li><strong>For customers in this list:</strong> Use search box below (works offline)</li>
                                         <li><strong>For customers NOT in list:</strong> Ask them to show full booking confirmation on their phone. Manually verify all details (queue#, name, date, service, "PAID" status). When internet returns, confirm in system.</li>
-                                        <li><strong>Data age:</strong> {lastUpdated && `${Math.floor((Date.now() - lastUpdated.getTime()) / 60000)} minutes old`}</li>
                                     </ul>
                                 </div>
                             </div>

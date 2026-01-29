@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import axiosInstance from '../api/axios';
 import { useTranslation } from 'react-i18next';
 import Select from '../components/Select';
+import { formatEthiopianDateTime } from '../utils/ethiopianTime';
 
 interface MoneyOverview {
     period: string;
@@ -52,7 +53,7 @@ interface MoneyOverview {
 }
 
 export default function AdminMoneyMonitoring() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [overview, setOverview] = useState<MoneyOverview | null>(null);
     const [loading, setLoading] = useState(true);
     const [days, setDays] = useState(30);
@@ -337,7 +338,7 @@ export default function AdminMoneyMonitoring() {
                                             </span>
                                         </td>
                                         <td className="px-3 md:px-4 py-3 text-xs md:text-sm text-gray-600 whitespace-nowrap">
-                                            {new Date(txn.createdAt).toLocaleString()}
+                                            {formatEthiopianDateTime(txn.createdAt, i18n.language as 'en' | 'am')}
                                         </td>
                                     </tr>
                                 ))}
@@ -349,7 +350,7 @@ export default function AdminMoneyMonitoring() {
 
             {/* Last Updated */}
             <div className="text-center text-sm text-gray-500">
-                {t('moneyMonitoring.lastUpdated', { timestamp: new Date(overview.timestamp).toLocaleString() })}
+                {t('moneyMonitoring.lastUpdated', { timestamp: formatEthiopianDateTime(overview.timestamp, i18n.language as 'en' | 'am') })}
             </div>
         </div>
     );

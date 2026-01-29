@@ -108,7 +108,7 @@ export default function AdminLogin() {
             if (status === 429) {
                 message = err.response?.data?.message || 'Too many login attempts. Please try again later.';
             } else if (status === 403) {
-                message = t('adminLogin.accountLocked', 'Account locked. Contact administrator.');
+                message = err.response?.data?.message || t('adminLogin.accountDeactivated', 'Account deactivated. Contact support.');
             }
 
             setError(message);

@@ -944,7 +944,7 @@ export default function AdminDashboard() {
                                     <button
                                         onClick={() => openInvoicePrintWindow({
                                             invoiceNo: inv._id,
-                                            issuedAt: inv.createdAt ? new Date(inv.createdAt).toLocaleDateString() : new Date().toLocaleDateString(),
+                                            issuedAt: inv.createdAt ? formatEthiopianDateTime(inv.createdAt, i18n.language as 'en' | 'am') : formatEthiopianDateTime(new Date().toISOString(), i18n.language as 'en' | 'am'),
                                             period: inv.period,
                                             amount: inv.amount,
                                             status: inv.status,
@@ -984,7 +984,7 @@ export default function AdminDashboard() {
                                                 <button
                                                     onClick={() => openInvoicePrintWindow({
                                                         invoiceNo: inv._id,
-                                                        issuedAt: inv.createdAt ? new Date(inv.createdAt).toLocaleDateString() : new Date().toLocaleDateString(),
+                                                        issuedAt: inv.createdAt ? formatEthiopianDateTime(inv.createdAt, i18n.language as 'en' | 'am') : formatEthiopianDateTime(new Date().toISOString(), i18n.language as 'en' | 'am'),
                                                         period: inv.period,
                                                         amount: inv.amount,
                                                         status: inv.status,

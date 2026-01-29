@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { QueueCache } from '../utils/queueCache';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
+import { formatEthiopianDateTimeWithSeconds } from '../utils/ethiopianTime';
 
 interface QueuePerson {
     _id: string;
@@ -23,12 +24,13 @@ interface WindowWithWebkit extends Window {
 }
 
 export default function QueueDisplay() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { serviceId: slugParam } = useParams<{ serviceId: string }>();
     const [queue, setQueue] = useState<QueuePayload>({ serving: [], waiting: [] });
     const [error, setError] = useState('');
     const [isFullScreen, setIsFullScreen] = useState(false);
     const [flashIds, setFlashIds] = useState<string[]>([]);
+    const [currentTime, setCurrentTime] = useState(() => new Date().toISOString());
     const [recentCalls, setRecentCalls] = useState<Array<{
         id: string;
         queueNumber: number;
@@ -197,7 +199,7 @@ export default function QueueDisplay() {
             console.log('[QueueDisplay] Closing SSE connection');
             events?.close();
         };
-    }, [slugParam, isOnline]);
+    }, [slugParam, isOnline, baseUrl, loadQueue]);
 
     useEffect(() => {
         const onFullScreenChange = () => {
@@ -320,6 +322,13 @@ export default function QueueDisplay() {
     }, [newsItems.length]);
 
     useEffect(() => {
+        const tickId = window.setInterval(() => {
+            setCurrentTime(new Date().toISOString());
+        }, 1000);
+        return () => window.clearInterval(tickId);
+    }, []);
+
+    useEffect(() => {
         const loadNews = async () => {
             try {
                 const res = await fetch(`${baseUrl}/public/news`);
@@ -363,7 +372,12 @@ export default function QueueDisplay() {
                 )}
 
                 {isKiosk && (
-                    <div className="flex justify-end">
+                    <div className="flex justify-between items-start mb-6">
+                        <div className="flex-1">
+                            <div className="text-5xl md:text-6xl font-extrabold text-emerald-400 tracking-tight">
+                                {formatEthiopianDateTimeWithSeconds(currentTime, i18n.language as 'en' | 'am')}
+                            </div>
+                        </div>
                         <button
                             type="button"
                             onClick={toggleFullScreen}
