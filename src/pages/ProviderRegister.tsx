@@ -37,8 +37,10 @@ export default function ProviderRegister() {
         payoutMethod: '',
         payoutAccountName: '',
         payoutAccountNumber: '',
+        payoutBankName: '',
         payoutMobileName: '',
-        payoutMobilePhone: ''
+        payoutMobilePhone: '',
+        payoutMobileProvider: ''
     });
     const subscriptionFee = Number(import.meta.env.VITE_PROVIDER_SUBSCRIPTION_FLAT || 1200);
     const [error, setError] = useState('');
@@ -48,7 +50,38 @@ export default function ProviderRegister() {
     const currentLanguage = i18n.language as 'en' | 'am';
     const subcityOptions = getSubCityOptions(currentLanguage);
     const woredaOptions = Array.from({ length: 20 }, (_, i) => String(i + 1).padStart(2, '0'));
-    const timeGapOptions = Array.from({ length: 12 }, (_, i) => String((i + 1) * 5));
+    const ethiopianBanks = [
+        'Commercial Bank of Ethiopia',
+        'Awash Bank',
+        'Dashen Bank',
+        'Bank of Abyssinia',
+        'Wegagen Bank',
+        'United Bank',
+        'Nib International Bank',
+        'Cooperative Bank of Oromia',
+        'Lion International Bank',
+        'Oromia International Bank',
+        'Zemen Bank',
+        'Bunna International Bank',
+        'Berhan Bank',
+        'Abay Bank',
+        'Addis International Bank',
+        'Debub Global Bank',
+        'Enat Bank',
+        'Goh Betoch Bank',
+        'Hijra Bank',
+        'Shabelle Bank',
+        'Siinqee Bank',
+        'Tsehay Bank',
+        'Zemzem Bank'
+    ];
+    const mobilePaymentProviders = [
+        'Telebirr',
+        'M-PESA (Safaricom)',
+        'CBE Birr',
+        'Amole',
+        'HelloCash'
+    ];
 
     const handleChange = (key: string, value: string) => {
         const normalized = ['businessName', 'areaName'].includes(key) ? value.toUpperCase() : value;
@@ -116,8 +149,10 @@ export default function ProviderRegister() {
                 payoutMethod: form.payoutMethod || undefined,
                 payoutAccountName: form.payoutAccountName || undefined,
                 payoutAccountNumber: form.payoutAccountNumber || undefined,
+                payoutBankName: form.payoutBankName || undefined,
                 payoutMobileName: form.payoutMobileName || undefined,
-                payoutMobilePhone: form.payoutMobilePhone || undefined
+                payoutMobilePhone: form.payoutMobilePhone || undefined,
+                payoutMobileProvider: form.payoutMobileProvider || undefined
             });
             setSuccess(t('providerRegister.successMessage'));
             // Don't auto-navigate - let them read the approval message
@@ -291,49 +326,73 @@ export default function ProviderRegister() {
                     {/* Service Configuration */}
                     <div className="space-y-3">
                         <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wide">{t('providerRegister.serviceConfig', 'Service Configuration')}</h3>
-                        <div className="grid sm:grid-cols-2 gap-4">
-                            <input
-                                className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none"
-                                placeholder={t('providerRegister.deskCount')}
-                                type="number"
-                                min="1"
-                                value={form.deskCount}
-                                onChange={e=>handleChange('deskCount', e.target.value)}
-                                required
-                            />
-                            <Select
-                                value={form.slotInterval}
-                                onChange={(value) => handleChange('slotInterval', value)}
-                                options={[
-                                    { value: '', label: t('providerRegister.timeGap') },
-                                    ...timeGapOptions.map(option => ({
-                                        value: option,
-                                        label: `${option} ${t('providerRegister.minutes')}`
-                                    }))
-                                ]}
-                                placeholder={t('providerRegister.timeGap')}
-                            />
+                        <div className="space-y-4">
+                            <div>
+                                <label className="block text-xs font-semibold text-gray-600 mb-2">{t('providerRegister.deskCount')}</label>
+                                <input
+                                    className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none"
+                                    type="number"
+                                    min="1"
+                                    value={form.deskCount}
+                                    onChange={e=>handleChange('deskCount', e.target.value)}
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-semibold text-gray-600 mb-2">{t('providerRegister.timeGap')}</label>
+                                <div className="grid grid-cols-4 gap-2">
+                                    {['15', '30', '45', '60'].map(option => (
+                                        <button
+                                            key={option}
+                                            type="button"
+                                            onClick={() => handleChange('slotInterval', option)}
+                                            className={`px-4 py-3 rounded-xl text-sm font-semibold border-2 transition ${
+                                                form.slotInterval === option
+                                                    ? 'bg-emerald-600 text-white border-emerald-600'
+                                                    : 'bg-white text-gray-700 border-gray-200 hover:border-gray-300'
+                                            }`}
+                                        >
+                                            {option}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
                         </div>
                     </div>
 
                     {/* Payout Information */}
                     <div className="space-y-3">
                         <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wide">{t('providerRegister.payoutInfo', 'Payout Information')}</h3>
-                        <div className="grid sm:grid-cols-2 gap-4">
-                            <div className="sm:col-span-2">
-                                <Select
-                                    value={form.payoutMethod}
-                                    onChange={(value) => handleChange('payoutMethod', value)}
-                                    options={[
-                                        { value: '', label: t('providerRegister.payoutMethod') },
-                                        { value: 'BANK', label: t('providerRegister.payoutBank') },
-                                        { value: 'MOBILE', label: t('providerRegister.payoutMobile') }
-                                    ]}
-                                    placeholder={t('providerRegister.payoutMethod')}
-                                />
+                        <div className="space-y-4">
+                            <div>
+                                <label className="block text-xs font-semibold text-gray-600 mb-2">{t('providerRegister.payoutMethod')}</label>
+                                <div className="flex gap-3">
+                                    <button
+                                        type="button"
+                                        onClick={() => handleChange('payoutMethod', 'BANK')}
+                                        className={`flex-1 px-4 py-3 rounded-xl text-sm font-semibold border-2 transition ${
+                                            form.payoutMethod === 'BANK'
+                                                ? 'bg-emerald-600 text-white border-emerald-600'
+                                                : 'bg-white text-gray-700 border-gray-200 hover:border-gray-300'
+                                        }`}
+                                    >
+                                        {t('providerRegister.payoutBank')}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleChange('payoutMethod', 'MOBILE')}
+                                        className={`flex-1 px-4 py-3 rounded-xl text-sm font-semibold border-2 transition ${
+                                            form.payoutMethod === 'MOBILE'
+                                                ? 'bg-emerald-600 text-white border-emerald-600'
+                                                : 'bg-white text-gray-700 border-gray-200 hover:border-gray-300'
+                                        }`}
+                                    >
+                                        {t('providerRegister.payoutMobile')}
+                                    </button>
+                                </div>
                             </div>
                             {form.payoutMethod === 'BANK' && (
-                                <>
+                                <div className="grid sm:grid-cols-2 gap-4">
                                     <input
                                         className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none"
                                         placeholder={t('providerRegister.bankAccountName')}
@@ -348,10 +407,18 @@ export default function ProviderRegister() {
                                         onChange={e=>handleChange('payoutAccountNumber', e.target.value)}
                                         required
                                     />
-                                </>
+                                    <div className="sm:col-span-2">
+                                        <Select
+                                            value={form.payoutBankName}
+                                            onChange={(value) => handleChange('payoutBankName', value)}
+                                            options={ethiopianBanks.map(bank => ({ value: bank, label: bank }))}
+                                            placeholder={t('providerDashboard.selectBank', 'Select Bank')}
+                                        />
+                                    </div>
+                                </div>
                             )}
                             {form.payoutMethod === 'MOBILE' && (
-                                <>
+                                <div className="grid sm:grid-cols-2 gap-4">
                                     <input
                                         className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none"
                                         placeholder={t('providerRegister.mobileFullName')}
@@ -368,7 +435,15 @@ export default function ProviderRegister() {
                                         maxLength={10}
                                         required
                                     />
-                                </>
+                                    <div className="sm:col-span-2">
+                                        <Select
+                                            value={form.payoutMobileProvider}
+                                            onChange={(value) => handleChange('payoutMobileProvider', value)}
+                                            options={mobilePaymentProviders.map(provider => ({ value: provider, label: provider }))}
+                                            placeholder={t('providerDashboard.selectProvider', 'Select Provider')}
+                                        />
+                                    </div>
+                                </div>
                             )}
                         </div>
                     </div>

@@ -136,3 +136,23 @@ textarea {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(15, 118, 110, 0.5);
 }
+
+/* Auto-capitalize text inputs (names, addresses, etc.) */
+input[type="text"]:not([inputmode="numeric"]):not([inputmode="tel"]):not([inputmode="email"]),
+input:not([type]):not([inputmode="numeric"]):not([inputmode="tel"]):not([inputmode="email"]),
+textarea {
+  text-transform: capitalize;
+}
+
+/* Exception: Don't capitalize email, password, or search fields */
+input[type="email"],
+input[type="password"],
+input[type="search"],
+input[type="url"],
+input[name*="email" i],
+input[name*="password" i],
+input[name*="search" i],
+input[placeholder*="@"],
+textarea[name*="description" i] {
+  text-transform: none;
+}
