@@ -24,7 +24,7 @@ interface Service {
     subCity?: string;
     subcity?: string;
     woreda?: string;
-    status?: 'PENDING' | 'ACTIVE';
+    status?: 'PENDING' | 'ACTIVE' | 'DECLINED';
     address?: string;
     buildingName?: string;
     providerUserId?: { firstName: string; fatherName: string; phone: string; businessName?: string; licenseNumber?: string; address?: string; buildingName?: string };
@@ -160,7 +160,7 @@ export default function AdminDashboard() {
     const [filterServiceId, setFilterServiceId] = useState('');
     const [perProvider, setPerProvider] = useState<ProviderStats[]>([]);
     const [statsView, setStatsView] = useState<'ALL' | 'TOTAL' | 'COMPLETED' | 'PENDING' | 'CANCELLED' | 'MISSED'>('ALL');
-    const [activeSection, setActiveSection] = useState<'OVERVIEW' | 'PROVIDERS' | 'PAYOUTS' | 'SUBSCRIPTIONS' | 'PLATFORM' | 'MONEY' | 'USERS' | 'SECURITY' | 'AUDIT' | 'DISPUTES'>('OVERVIEW');
+    const [activeSection, setActiveSection] = useState<'OVERVIEW' | 'PROVIDERS' | 'SERVICES' | 'PAYOUTS' | 'SUBSCRIPTIONS' | 'PLATFORM' | 'MONEY' | 'USERS' | 'SECURITY' | 'AUDIT' | 'DISPUTES'>('OVERVIEW');
     const [users, setUsers] = useState<AdminUser[]>([]);
     const [userQuery, setUserQuery] = useState('');
     const [userRoleFilter, setUserRoleFilter] = useState('');
@@ -176,6 +176,12 @@ export default function AdminDashboard() {
     const [resolutionNote, setResolutionNote] = useState('');
     const [disputeError, setDisputeError] = useState('');
     const [disputeSuccess, setDisputeSuccess] = useState('');
+    const [declineServiceId, setDeclineServiceId] = useState<string | null>(null);
+    const [declineReason, setDeclineReason] = useState('');
+    const [serviceSearch, setServiceSearch] = useState('');
+    const [servicePage, setServicePage] = useState(1);
+    const [serviceTotalPages, setServiceTotalPages] = useState(1);
+    const [serviceLoading, setServiceLoading] = useState(false);
 
     const loadDisputes = useCallback(async () => {
         try {
@@ -306,9 +312,37 @@ export default function AdminDashboard() {
         }
     }, [t]);
 
+    const loadServices = useCallback(async (search?: string, page?: number) => {
+        setServiceLoading(true);
+        setUserActionError('');
+        try {
+            const res = await axiosInstance.get('/services', {
+                params: {
+                    showAll: true,
+                    q: search || undefined,
+                    page: page || 1,
+                    limit: 20
+                }
+            });
+            const data = Array.isArray(res.data) ? res.data : (Array.isArray(res.data?.items) ? res.data.items : []);
+            setServices(data);
+
+            // Set pagination info
+            if (res.data?.total && res.data?.limit) {
+                const totalPages = Math.ceil(res.data.total / res.data.limit);
+                setServiceTotalPages(totalPages);
+            }
+        } catch (err) {
+            console.error(err);
+            setUserActionError('Failed to load services');
+        } finally {
+            setServiceLoading(false);
+        }
+    }, []);
+
     useEffect(() => {
         loadStats();
-        axiosInstance.get('/services')
+        axiosInstance.get('/services', { params: { showAll: true } })
             .then(res => {
                 const data = Array.isArray(res.data)
                     ? res.data
@@ -371,6 +405,14 @@ export default function AdminDashboard() {
         loadStats(filterSubcity, filterWoreda, filterServiceId);
     }, [filterSubcity, filterWoreda, filterServiceId, loadStats]);
 
+    useEffect(() => {
+        if (activeSection === 'SERVICES') {
+            loadServices('', 1);
+            setServiceSearch('');
+            setServicePage(1);
+        }
+    }, [activeSection, loadServices]);
+
     const approveService = async (serviceId: string) => {
         try {
             const res = await axiosInstance.patch(`/users/providers/services/${serviceId}/approve`);
@@ -384,7 +426,43 @@ export default function AdminDashboard() {
         }
     };
 
-    const updateUserStatus = async (id: string, action: 'DEACTIVATE' | 'ACTIVATE' | 'DELETE') => {
+    const declineService = async () => {
+        if (!declineServiceId || !declineReason.trim()) {
+            setPendingServicesError('Decline reason is required');
+            return;
+        }
+
+        try {
+            await axiosInstance.patch(`/users/providers/services/${declineServiceId}/decline`, {
+                reason: declineReason.trim()
+            });
+            setPendingServices(current => current.filter(s => s._id !== declineServiceId));
+            setDeclineServiceId(null);
+            setDeclineReason('');
+            await loadPendingServices();
+        } catch (err: unknown) {
+            console.error(err);
+            const message = axios.isAxiosError(err) ? err.response?.data?.message : t('adminDashboard.declineServiceError', 'Failed to decline service');
+            setPendingServicesError(message);
+        }
+    };
+
+    const toggleServiceFreeze = async (serviceId: string, currentStatus: string) => {
+        try {
+            const newStatus = currentStatus === 'ACTIVE' ? 'DECLINED' : 'ACTIVE';
+            await axiosInstance.patch(`/services/${serviceId}`, { status: newStatus });
+
+            // Reload services list with current search and page
+            await loadServices(serviceSearch, servicePage);
+
+            setUserActionSuccess(newStatus === 'ACTIVE' ? 'Service unfrozen' : 'Service frozen - no new bookings allowed');
+        } catch (err: unknown) {
+            const message = axios.isAxiosError(err) ? err.response?.data?.message : 'Failed to update service';
+            setUserActionError(message);
+        }
+    };
+
+    const updateUserStatus = async (id: string, action: 'DEACTIVATE' | 'ACTIVATE' | 'DELETE', userRole?: string) => {
         setUserActionError('');
         setUserActionSuccess('');
         try {
@@ -395,8 +473,31 @@ export default function AdminDashboard() {
                 await axiosInstance.patch(`/users/${id}/activate`);
                 setUserActionSuccess('User activated.');
             } else {
-                await axiosInstance.delete(`/users/${id}`);
-                setUserActionSuccess('User deleted.');
+                // Confirm deletion for providers
+                if (userRole === 'PROVIDER') {
+                    const confirmed = window.confirm(
+                        'Deleting a provider will:\n' +
+                        '1. Freeze all their services\n' +
+                        '2. Cancel future appointments\n' +
+                        '3. Refund all affected customers\n' +
+                        '4. Freeze the provider account\n\n' +
+                        'This action affects customers. Are you sure?'
+                    );
+                    if (!confirmed) return;
+                }
+
+                const res = await axiosInstance.delete(`/users/${id}`);
+
+                // Show detailed message for provider deletion
+                if (res.data?.refundedAppointments !== undefined) {
+                    setUserActionSuccess(
+                        `Provider deleted successfully. ` +
+                        `Services frozen: ${res.data.frozenServices || 0}. ` +
+                        `Customers refunded: ${res.data.refundedAppointments || 0}.`
+                    );
+                } else {
+                    setUserActionSuccess('User deleted.');
+                }
             }
             await loadUsers();
         } catch (err: unknown) {
@@ -537,6 +638,7 @@ export default function AdminDashboard() {
                     {([
                         { key: 'OVERVIEW', label: t('adminDashboard.menu.overview'), icon: '📊' },
                         { key: 'PROVIDERS', label: t('adminDashboard.menu.providers'), icon: '🏢' },
+                        { key: 'SERVICES', label: 'Services', icon: '🛎️' },
                         { key: 'PAYOUTS', label: t('adminDashboard.menu.payouts'), icon: '💰' },
                         { key: 'SUBSCRIPTIONS', label: t('adminDashboard.menu.subscriptions'), icon: '💳' },
                         { key: 'PLATFORM', label: t('adminDashboard.menu.platform'), icon: '📈' },
@@ -794,12 +896,227 @@ export default function AdminDashboard() {
                                             </div>
                                         )}
                                     </div>
-                                    <button onClick={() => approveService(service._id)} className="px-3 py-1.5 text-sm font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">{t('adminDashboard.approve')}</button>
+                                    <div className="flex gap-2">
+                                        <button onClick={() => approveService(service._id)} className="px-3 py-1.5 text-sm font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">{t('adminDashboard.approve')}</button>
+                                        <button onClick={() => setDeclineServiceId(service._id)} className="px-3 py-1.5 text-sm font-bold rounded-lg bg-red-600 text-white hover:bg-red-700">{t('adminDashboard.decline', 'Decline')}</button>
+                                    </div>
                                 </div>
                             ))}
                         </div>
                     )}
                 </div>
+                    </div>
+                )}
+
+                {activeSection === 'SERVICES' && (
+                    <div className="space-y-6">
+                        <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+                            <div className="mb-4">
+                                <h3 className="text-lg font-semibold mb-4">Service Management</h3>
+
+                                {/* Search and Controls */}
+                                <div className="flex flex-col sm:flex-row gap-3">
+                                    <input
+                                        type="text"
+                                        value={serviceSearch}
+                                        onChange={(e) => {
+                                            setServiceSearch(e.target.value);
+                                            setServicePage(1); // Reset to first page on search
+                                        }}
+                                        placeholder="Search by service name, provider, location..."
+                                        className="flex-1 border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => loadServices(serviceSearch, 1)}
+                                        disabled={serviceLoading}
+                                        className="px-4 py-2 bg-emerald-600 text-white rounded-lg font-semibold hover:bg-emerald-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
+                                    >
+                                        {serviceLoading ? 'Loading...' : 'Search'}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setServiceSearch('');
+                                            setServicePage(1);
+                                            loadServices('', 1);
+                                        }}
+                                        className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300"
+                                    >
+                                        Clear
+                                    </button>
+                                </div>
+                            </div>
+                            {userActionError && (
+                                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm font-medium mb-4">
+                                    {userActionError}
+                                </div>
+                            )}
+                            {userActionSuccess && (
+                                <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl text-sm font-medium mb-4">
+                                    {userActionSuccess}
+                                </div>
+                            )}
+                            {services.length === 0 ? (
+                                <p className="text-sm text-gray-500">No services found.</p>
+                            ) : (
+                                <div className="space-y-6">
+                                    {(() => {
+                                        // Group services by provider
+                                        const grouped = services.reduce((acc, service) => {
+                                            const providerId = service.providerUserId?._id || 'no-provider';
+                                            if (!acc[providerId]) {
+                                                acc[providerId] = {
+                                                    provider: service.providerUserId,
+                                                    providerName: service.providerName || 'Unknown Provider',
+                                                    services: []
+                                                };
+                                            }
+                                            acc[providerId].services.push(service);
+                                            return acc;
+                                        }, {} as Record<string, { provider: any; providerName: string; services: Service[] }>);
+
+                                        return Object.values(grouped).map((group, idx) => (
+                                            <div key={group.provider?._id || idx} className="border-2 border-gray-200 rounded-2xl p-4 bg-gray-50">
+                                                {/* Provider Header */}
+                                                <div className="mb-4 pb-3 border-b border-gray-300">
+                                                    <div className="flex items-start justify-between">
+                                                        <div>
+                                                            <div className="font-bold text-lg text-gray-900">{group.providerName}</div>
+                                                            {group.provider && (
+                                                                <div className="text-sm text-gray-600 mt-1">
+                                                                    {group.provider.firstName} {group.provider.fatherName} • {group.provider.phone}
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                        <div className="text-sm font-semibold text-gray-500">
+                                                            {group.services.length} {group.services.length === 1 ? 'service' : 'services'}
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                {/* Services List */}
+                                                <div className="space-y-3">
+                                                    {group.services.map(service => (
+                                                        <div key={service._id} className="border border-gray-200 bg-white rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                                                            <div className="text-sm flex-1">
+                                                                <div className="font-semibold text-base">{service.name}</div>
+                                                                <div className="text-gray-500 text-xs mt-2">
+                                                                    📍 {service.subCity}, {service.woreda}
+                                                                    {service.address && ` • ${service.address}`}
+                                                                    {service.buildingName && ` • ${service.buildingName}`}
+                                                                </div>
+                                                                <div className="mt-2">
+                                                                    <span className={`inline-block px-2 py-1 rounded text-xs font-bold ${
+                                                                        service.status === 'ACTIVE'
+                                                                            ? 'bg-emerald-100 text-emerald-700'
+                                                                            : service.status === 'PENDING'
+                                                                            ? 'bg-amber-100 text-amber-700'
+                                                                            : 'bg-red-100 text-red-700'
+                                                                    }`}>
+                                                                        {service.status === 'ACTIVE' ? '✓ Active' : service.status === 'PENDING' ? '⏳ Pending' : '🔒 Frozen'}
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                            <div className="flex gap-2">
+                                                                {service.status === 'ACTIVE' && (
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => toggleServiceFreeze(service._id, service.status || 'ACTIVE')}
+                                                                        className="px-3 py-1.5 text-sm font-bold rounded-lg bg-red-600 text-white hover:bg-red-700"
+                                                                    >
+                                                                        Freeze
+                                                                    </button>
+                                                                )}
+                                                                {service.status === 'DECLINED' && (
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => toggleServiceFreeze(service._id, service.status || 'DECLINED')}
+                                                                        className="px-3 py-1.5 text-sm font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700"
+                                                                    >
+                                                                        Unfreeze
+                                                                    </button>
+                                                                )}
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        ));
+                                    })()}
+
+                                    {/* Pagination Controls */}
+                                    {serviceTotalPages > 1 && (
+                                        <div className="flex items-center justify-center gap-2 mt-6 pt-4 border-t border-gray-200">
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    const newPage = servicePage - 1;
+                                                    setServicePage(newPage);
+                                                    loadServices(serviceSearch, newPage);
+                                                }}
+                                                disabled={servicePage === 1 || serviceLoading}
+                                                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
+                                            >
+                                                Previous
+                                            </button>
+
+                                            <div className="flex items-center gap-2">
+                                                {Array.from({ length: Math.min(5, serviceTotalPages) }, (_, i) => {
+                                                    // Show pages around current page
+                                                    let pageNum;
+                                                    if (serviceTotalPages <= 5) {
+                                                        pageNum = i + 1;
+                                                    } else if (servicePage <= 3) {
+                                                        pageNum = i + 1;
+                                                    } else if (servicePage >= serviceTotalPages - 2) {
+                                                        pageNum = serviceTotalPages - 4 + i;
+                                                    } else {
+                                                        pageNum = servicePage - 2 + i;
+                                                    }
+
+                                                    return (
+                                                        <button
+                                                            key={pageNum}
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setServicePage(pageNum);
+                                                                loadServices(serviceSearch, pageNum);
+                                                            }}
+                                                            disabled={serviceLoading}
+                                                            className={`px-3 py-2 rounded-lg font-semibold ${
+                                                                servicePage === pageNum
+                                                                    ? 'bg-emerald-600 text-white'
+                                                                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                                                            } disabled:opacity-50 disabled:cursor-not-allowed`}
+                                                        >
+                                                            {pageNum}
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    const newPage = servicePage + 1;
+                                                    setServicePage(newPage);
+                                                    loadServices(serviceSearch, newPage);
+                                                }}
+                                                disabled={servicePage === serviceTotalPages || serviceLoading}
+                                                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
+                                            >
+                                                Next
+                                            </button>
+
+                                            <span className="ml-4 text-sm text-gray-600">
+                                                Page {servicePage} of {serviceTotalPages}
+                                            </span>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
                     </div>
                 )}
 
@@ -1080,6 +1397,7 @@ export default function AdminDashboard() {
                                 <option value="">All statuses</option>
                                 <option value="ACTIVE">Active</option>
                                 <option value="DEACTIVATED">Deactivated</option>
+                                <option value="FROZEN">Frozen/Declined</option>
                             </select>
                         </div>
                         <div className="flex gap-2">
@@ -1130,6 +1448,11 @@ export default function AdminDashboard() {
                                                         </span>
                                                     )}
                                                 </div>
+                                                {user.isFrozen && user.frozenReason && (
+                                                    <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded px-2 py-1 mt-1">
+                                                        <strong>Reason:</strong> {user.frozenReason}
+                                                    </div>
+                                                )}
                                             </div>
                                             <div className="flex flex-wrap gap-2">
                                                 {user.isActive === false ? (
@@ -1151,7 +1474,7 @@ export default function AdminDashboard() {
                                                 )}
                                                 <button
                                                     type="button"
-                                                    onClick={() => updateUserStatus(user._id, 'DELETE')}
+                                                    onClick={() => updateUserStatus(user._id, 'DELETE', user.role)}
                                                     className="px-3 py-1.5 text-xs font-bold rounded-lg border border-red-200 text-red-600 hover:bg-red-50"
                                                 >
                                                     Delete
@@ -1745,6 +2068,44 @@ export default function AdminDashboard() {
                             </div>
                         </div>
                     )}
+                </div>
+            )}
+
+            {/* Decline Service Modal */}
+            {declineServiceId && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+                    <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+                        <h3 className="text-lg font-bold text-gray-900 mb-4">
+                            {t('adminDashboard.declineServiceTitle', 'Decline Provider Service')}
+                        </h3>
+                        <p className="text-sm text-gray-600 mb-4">
+                            {t('adminDashboard.declineServiceMessage', 'Please provide a reason for declining this service. This will be shown to the provider when they try to log in.')}
+                        </p>
+                        <textarea
+                            className="w-full border border-gray-300 rounded-lg p-3 text-sm mb-4 min-h-[120px] focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none"
+                            placeholder={t('adminDashboard.declineReasonPlaceholder', 'e.g., Business license does not match registered name')}
+                            value={declineReason}
+                            onChange={(e) => setDeclineReason(e.target.value)}
+                        />
+                        <div className="flex gap-3">
+                            <button
+                                onClick={declineService}
+                                disabled={!declineReason.trim()}
+                                className="flex-1 bg-red-600 hover:bg-red-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white py-2 rounded-lg text-sm font-semibold"
+                            >
+                                {t('adminDashboard.confirmDecline', 'Confirm Decline')}
+                            </button>
+                            <button
+                                onClick={() => {
+                                    setDeclineServiceId(null);
+                                    setDeclineReason('');
+                                }}
+                                className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 py-2 rounded-lg text-sm font-semibold"
+                            >
+                                {t('common.cancel', 'Cancel')}
+                            </button>
+                        </div>
+                    </div>
                 </div>
             )}
         </div>
