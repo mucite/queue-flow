@@ -4,6 +4,7 @@ import Layout from '../components/Layout';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import Select from '../components/Select';
+import { formatEthiopianDateTime } from '../utils/ethiopianTime';
 
 interface WalletInfo {
     walletDebt: number;
@@ -38,7 +39,7 @@ interface WalletTransaction {
 }
 
 export default function Wallet() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const location = useLocation();
     const [wallet, setWallet] = useState<WalletInfo | null>(null);
     const [debtHistory, setDebtHistory] = useState<DebtHistoryItem[]>([]);
@@ -177,7 +178,7 @@ export default function Wallet() {
                                         <div key={item._id} className="flex items-center justify-between border border-gray-100 rounded-lg p-3 text-sm bg-red-50">
                                             <div>
                                                 <div className="font-semibold text-gray-900">{transactionReasonLabel(item.reason)}</div>
-                                                <div className="text-gray-400 text-xs">{new Date(item.createdAt).toLocaleString()}</div>
+                                                <div className="text-gray-400 text-xs">{formatEthiopianDateTime(item.createdAt, i18n.language as 'en' | 'am')}</div>
                                             </div>
                                             <span className="text-sm font-bold text-red-600">
                                                 +{item.amount} {t('common.birr')}
@@ -225,11 +226,11 @@ export default function Wallet() {
                                                 )}
                                                     <div className="text-xs text-gray-400">
                                                         {tx.appointmentId?.appointmentDate
-                                                            ? new Date(tx.appointmentId.appointmentDate).toLocaleString()
-                                                            : new Date(tx.createdAt).toLocaleString()}
+                                                            ? formatEthiopianDateTime(tx.appointmentId.appointmentDate, i18n.language as 'en' | 'am')
+                                                            : formatEthiopianDateTime(tx.createdAt, i18n.language as 'en' | 'am')}
                                                     </div>
                                                     <div className="text-xs text-gray-400">
-                                                        {t('wallet.transactionAt')}: {new Date(tx.createdAt).toLocaleString()}
+                                                        {t('wallet.transactionAt')}: {formatEthiopianDateTime(tx.createdAt, i18n.language as 'en' | 'am')}
                                                     </div>
                                                 </div>
                                                 <div className={`text-sm font-bold ${

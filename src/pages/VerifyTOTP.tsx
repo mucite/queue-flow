@@ -239,18 +239,11 @@ export default function VerifyTOTP() {
                 {/* Recovery Options */}
                 <div className="mb-6 bg-amber-50 border border-amber-200 rounded-xl p-4">
                     <div className="text-center">
-                        <p className="text-sm text-amber-900 font-semibold mb-3">
+                        <p className="text-sm text-amber-900 font-semibold mb-2">
                             {t('verifyTOTP.lostAccess', "Lost access to your authenticator app?")}
                         </p>
-                        <button
-                            type="button"
-                            onClick={() => navigate('/recover-2fa')}
-                            className="w-full px-4 py-3 bg-amber-600 text-white rounded-lg font-semibold hover:bg-amber-700 transition shadow-md mb-2"
-                        >
-                            {t('verifyTOTP.useBackupCode', 'Use Backup Code')}
-                        </button>
                         <p className="text-xs text-amber-800">
-                            {t('verifyTOTP.noBackupCode', "Don't have backup codes? Contact your administrator")}
+                            {t('verifyTOTP.contactAdmin', "Contact your administrator to reset 2FA")}
                         </p>
                     </div>
                 </div>

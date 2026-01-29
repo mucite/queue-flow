@@ -11,8 +11,6 @@ const Login = lazy(() => import('./pages/Login'));
 const AdminLogin = lazy(() => import('./pages/AdminLogin'));
 const SetupAuthenticator = lazy(() => import('./pages/SetupAuthenticator'));
 const VerifyTOTP = lazy(() => import('./pages/VerifyTOTP'));
-const BackupCodes = lazy(() => import('./pages/BackupCodes'));
-const RecoverWith2FA = lazy(() => import('./pages/RecoverWith2FA'));
 const BookAppointment = lazy(() => import('./pages/BookAppointment'));
 const PaymentSuccess = lazy(() => import('./pages/PaymentSuccess'));
 const QueueStatus = lazy(() => import('./pages/QueueStatus'));
@@ -92,8 +90,6 @@ function App() {
                             <Route path="/admin/login" element={<AdminLogin />} />
                             <Route path="/setup-authenticator" element={<SetupAuthenticator />} />
                             <Route path="/verify-totp" element={<VerifyTOTP />} />
-                            <Route path="/backup-codes" element={<BackupCodes />} />
-                            <Route path="/recover-2fa" element={<RecoverWith2FA />} />
                             <Route path="*" element={<Navigate to="/" />} />
                         </>
                     ) : (
@@ -106,8 +102,6 @@ function App() {
                             <Route path="/fin-auth/set-password" element={<Navigate to={getDefaultRoute(role)} replace />} />
                             <Route path="/setup-authenticator" element={<Navigate to={getDefaultRoute(role)} replace />} />
                             <Route path="/verify-totp" element={<Navigate to={getDefaultRoute(role)} replace />} />
-                            <Route path="/backup-codes" element={<Navigate to={getDefaultRoute(role)} replace />} />
-                            <Route path="/recover-2fa" element={<Navigate to={getDefaultRoute(role)} replace />} />
 
                             {role === 'CUSTOMER' && (
                                 <>

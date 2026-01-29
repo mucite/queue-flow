@@ -21,6 +21,13 @@
     "notAvailable": "N/A",
     "error": "Error",
     "success": "Success",
+    "successTitle": "Registration Submitted!",
+    "successMessage": "Your registration has been submitted successfully. Please wait for admin approval before you can login.",
+    "nextSteps": "Next Steps",
+    "step1": "Admin will review your application",
+    "step2": "You will be notified via phone/email",
+    "step3": "Login after approval to access your dashboard",
+    "goToLogin": "Go to Business Login",
     "and": "and",
     "optional": "(Optional)"
   },
@@ -132,7 +139,7 @@
     "securityMessage": "This code is generated offline on your device and changes every 30 seconds for maximum security.",
     "lostAccess": "Lost access to your authenticator app?",
     "useBackupCode": "Use Backup Code",
-    "noBackupCode": "Don't have backup codes? Contact your administrator",
+    "contactAdmin": "Contact your administrator to reset 2FA",
     "backToLogin": "← Back to Login"
   },
   "backupCodes": {
@@ -226,6 +233,13 @@
     "alreadyApproved": "Already approved?",
     "login": "Log in",
     "success": "Registration submitted. Await admin approval.",
+    "successTitle": "Registration Submitted!",
+    "successMessage": "Your registration has been submitted successfully. Please wait for admin approval before you can login.",
+    "nextSteps": "Next Steps",
+    "step1": "Admin will review your application",
+    "step2": "You will be notified via phone/email",
+    "step3": "Login after approval to access your dashboard",
+    "goToLogin": "Go to Business Login",
     "error": "Failed to register."
   },
   "providerDashboard": {
@@ -305,6 +319,13 @@
     "selectTime": "Select a time",
     "bookButton": "Book Appointment",
     "success": "Appointment booked successfully!",
+    "successTitle": "Registration Submitted!",
+    "successMessage": "Your registration has been submitted successfully. Please wait for admin approval before you can login.",
+    "nextSteps": "Next Steps",
+    "step1": "Admin will review your application",
+    "step2": "You will be notified via phone/email",
+    "step3": "Login after approval to access your dashboard",
+    "goToLogin": "Go to Business Login",
     "error": "Failed to book appointment. Please try again.",
     "loadServicesError": "Failed to load services. Please refresh the page.",
     "selectedTimeUnavailable": "Selected time is no longer available. Please choose another time.",
@@ -610,6 +631,13 @@
     },
     "statuses": {
       "success": "Success",
+    "successTitle": "Registration Submitted!",
+    "successMessage": "Your registration has been submitted successfully. Please wait for admin approval before you can login.",
+    "nextSteps": "Next Steps",
+    "step1": "Admin will review your application",
+    "step2": "You will be notified via phone/email",
+    "step3": "Login after approval to access your dashboard",
+    "goToLogin": "Go to Business Login",
       "failed": "Failed"
     },
     "noLogs": "No audit logs found",
@@ -928,6 +956,13 @@
     "verifying": "Verifying Payment...",
     "pleaseWait": "Please wait while we confirm your payment",
     "success": {
+    "successTitle": "Registration Submitted!",
+    "successMessage": "Your registration has been submitted successfully. Please wait for admin approval before you can login.",
+    "nextSteps": "Next Steps",
+    "step1": "Admin will review your application",
+    "step2": "You will be notified via phone/email",
+    "step3": "Login after approval to access your dashboard",
+    "goToLogin": "Go to Business Login",
       "title": "Payment Successful!",
       "message": "Your appointment has been confirmed"
     },
@@ -947,6 +982,13 @@
     "verifying": "Verifying Payment...",
     "pleaseWait": "Please wait while we confirm your subscription payment",
     "success": {
+    "successTitle": "Registration Submitted!",
+    "successMessage": "Your registration has been submitted successfully. Please wait for admin approval before you can login.",
+    "nextSteps": "Next Steps",
+    "step1": "Admin will review your application",
+    "step2": "You will be notified via phone/email",
+    "step3": "Login after approval to access your dashboard",
+    "goToLogin": "Go to Business Login",
       "title": "Subscription Paid!",
       "message": "Your subscription has been successfully renewed"
     },

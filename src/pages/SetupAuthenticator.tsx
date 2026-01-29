@@ -113,7 +113,6 @@ export default function SetupAuthenticator() {
 
             // Store auth token and role
             const userRole = res.data.role || res.data.user?.role || role;
-            const backupCodes = res.data.backupCodes || [];
             localStorage.setItem('role', userRole);
 
             // Clear session storage
@@ -124,23 +123,15 @@ export default function SetupAuthenticator() {
             // Trigger auth change event
             window.dispatchEvent(new Event('auth-change'));
 
-            // IMPORTANT: Show backup codes before proceeding
-            if (backupCodes && backupCodes.length > 0) {
-                navigate('/backup-codes', {
-                    state: { backupCodes, role: userRole },
-                    replace: true
-                });
+            // Navigate to dashboard based on role
+            if (userRole === 'ADMIN') {
+                navigate('/admin');
+            } else if (userRole === 'STAFF') {
+                navigate('/staff');
+            } else if (userRole === 'PROVIDER') {
+                navigate('/provider');
             } else {
-                // Fallback: No backup codes (shouldn't happen)
-                if (userRole === 'ADMIN') {
-                    navigate('/admin');
-                } else if (userRole === 'STAFF') {
-                    navigate('/staff');
-                } else if (userRole === 'PROVIDER') {
-                    navigate('/provider');
-                } else {
-                    navigate('/');
-                }
+                navigate('/book');
             }
         } catch (err: any) {
             const message = err.response?.data?.message || t('setup2FA.verificationFailed', 'Invalid verification code. Please try again.');

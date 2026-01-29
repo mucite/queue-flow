@@ -4,6 +4,8 @@ import axiosInstance from '../api/axios';
 import Layout from '../components/Layout';
 import { useTranslation } from 'react-i18next';
 import Modal from '../components/Modal';
+import { ADDIS_ABABA_SUBCITIES } from '../data/subcities';
+import { formatEthiopianDateTime } from '../utils/ethiopianTime';
 
 interface Appointment {
     _id: string;
@@ -40,16 +42,30 @@ interface Dispute {
 }
 
 export default function QueueStatus() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+
+    // Helper function to translate subcity names based on current language
+    const translateSubcity = (subcityEnglish: string): string => {
+        if (i18n.language !== 'am') return subcityEnglish;
+        const subcity = ADDIS_ABABA_SUBCITIES.find(
+            sc => sc.nameEn.toLowerCase() === subcityEnglish.toLowerCase()
+        );
+        return subcity ? subcity.nameAm : subcityEnglish;
+    };
+
     const [appointments, setAppointments] = useState<Appointment[]>([]);
     const [disputes, setDisputes] = useState<Dispute[]>([]);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
     const [view, setView] = useState<'ACTIVE' | 'ARCHIVE' | 'COMPLETED' | 'DISPUTES'>('ACTIVE');
     const [archiveFilter, setArchiveFilter] = useState<'ALL' | 'CANCELLED' | 'MISSED'>('ALL');
-    const [page, setPage] = useState(1);
+    const [pagesByView, setPagesByView] = useState<Record<string, number>>({});
     const pageSize = Number(import.meta.env.VITE_PAGE_SIZE || 10);
     const [totalCount, setTotalCount] = useState(0);
+
+    // Compute the current page key and page number
+    const pageKey = `${view}-${archiveFilter}`;
+    const page = pagesByView[pageKey] || 1;
     const [expandedAppointmentId, setExpandedAppointmentId] = useState<string | null>(null);
     const [disputeModal, setDisputeModal] = useState<{ open: boolean; appointmentId: string | null }>({
         open: false,
@@ -61,19 +77,18 @@ export default function QueueStatus() {
         appointment: null
     });
 
-    const loadDisputes = async () => {
-        try {
-            const res = await axiosInstance.get('/disputes/me');
-            setDisputes(res.data || []);
-        } catch (err) {
-            console.error('Failed to load disputes:', err);
-            setError('Failed to load disputes');
-        }
-    };
-
+    // Load data whenever view, page, or archive filter changes
     useEffect(() => {
         if (view === 'DISPUTES') {
-            loadDisputes();
+            // Load disputes
+            axiosInstance.get('/disputes/me')
+                .then(res => {
+                    setDisputes(res.data || []);
+                })
+                .catch(err => {
+                    console.error('Failed to load disputes:', err);
+                    setError('Failed to load disputes');
+                });
         } else {
             let status = '';
             if (view === 'ACTIVE') {
@@ -91,7 +106,16 @@ export default function QueueStatus() {
                 }
             }
 
-            axiosInstance.get(`/appointments?status=${encodeURIComponent(status)}&page=${page}&limit=${pageSize}`)
+            // For archive view, only show appointments from past 3 months
+            let queryUrl = `/appointments?status=${encodeURIComponent(status)}&page=${page}&limit=${pageSize}`;
+            if (view === 'ARCHIVE') {
+                const threeMonthsAgo = new Date();
+                threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
+                const fromDate = threeMonthsAgo.toISOString();
+                queryUrl += `&fromDate=${encodeURIComponent(fromDate)}`;
+            }
+
+            axiosInstance.get(queryUrl)
                 .then(res => {
                     setAppointments(res.data.items || []);
                     setTotalCount(res.data.total || 0);
@@ -101,7 +125,7 @@ export default function QueueStatus() {
                     setError(t('queueStatus.loadError'));
                 });
         }
-    }, [view, page, archiveFilter]);
+    }, [view, page, archiveFilter, t, pageSize]);
 
     const confirmCancel = async () => {
         if (!cancelModal.appointment) return;
@@ -155,7 +179,11 @@ export default function QueueStatus() {
             setSuccess('Dispute submitted successfully. An admin will review your case and issue a full refund if approved.');
             setDisputeModal({ open: false, appointmentId: null });
             setDisputeReason('');
-            loadDisputes(); // Refresh disputes list
+
+            // Refresh disputes list
+            axiosInstance.get('/disputes/me')
+                .then(res => setDisputes(res.data || []))
+                .catch(err => console.error('Failed to refresh disputes:', err));
 
             // Refresh appointments
             const statusParam = view === 'ACTIVE'
@@ -173,8 +201,7 @@ export default function QueueStatus() {
     };
 
     const formatDateTime = (isoString: string) => {
-        const d = new Date(isoString);
-        return d.toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
+        return formatEthiopianDateTime(isoString, i18n.language as 'en' | 'am');
     };
 
     const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
@@ -193,7 +220,7 @@ export default function QueueStatus() {
                     <div className="p-6">
                         <div className="flex flex-wrap gap-2 mb-6">
                             <button
-                                onClick={() => { setView('ACTIVE'); setPage(1); }}
+                                onClick={() => setView('ACTIVE')}
                                 className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wide ${
                                     view === 'ACTIVE' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                                 }`}
@@ -201,7 +228,7 @@ export default function QueueStatus() {
                                 {t('queueStatus.activeTab')}
                             </button>
                             <button
-                                onClick={() => { setView('ARCHIVE'); setPage(1); }}
+                                onClick={() => setView('ARCHIVE')}
                                 className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wide ${
                                     view === 'ARCHIVE' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                                 }`}
@@ -209,7 +236,7 @@ export default function QueueStatus() {
                                 {t('queueStatus.archiveTab')}
                             </button>
                             <button
-                                onClick={() => { setView('COMPLETED'); setPage(1); }}
+                                onClick={() => setView('COMPLETED')}
                                 className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wide ${
                                     view === 'COMPLETED' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                                 }`}
@@ -217,7 +244,7 @@ export default function QueueStatus() {
                                 {t('queueStatus.completed')}
                             </button>
                             <button
-                                onClick={() => { setView('DISPUTES'); setPage(1); }}
+                                onClick={() => setView('DISPUTES')}
                                 className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wide ${
                                     view === 'DISPUTES' ? 'bg-orange-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                                 }`}
@@ -231,7 +258,7 @@ export default function QueueStatus() {
                                 <span className="text-sm font-semibold text-gray-700">Filter:</span>
                                 <div className="flex gap-2">
                                     <button
-                                        onClick={() => { setArchiveFilter('ALL'); setPage(1); }}
+                                        onClick={() => setArchiveFilter('ALL')}
                                         className={`px-3 py-1 rounded-lg text-xs font-bold ${
                                             archiveFilter === 'ALL' ? 'bg-blue-600 text-white' : 'bg-white text-gray-600 border border-gray-300 hover:bg-gray-50'
                                         }`}
@@ -239,7 +266,7 @@ export default function QueueStatus() {
                                         All
                                     </button>
                                     <button
-                                        onClick={() => { setArchiveFilter('MISSED'); setPage(1); }}
+                                        onClick={() => setArchiveFilter('MISSED')}
                                         className={`px-3 py-1 rounded-lg text-xs font-bold ${
                                             archiveFilter === 'MISSED' ? 'bg-red-600 text-white' : 'bg-white text-gray-600 border border-gray-300 hover:bg-gray-50'
                                         }`}
@@ -247,7 +274,7 @@ export default function QueueStatus() {
                                         Missed
                                     </button>
                                     <button
-                                        onClick={() => { setArchiveFilter('CANCELLED'); setPage(1); }}
+                                        onClick={() => setArchiveFilter('CANCELLED')}
                                         className={`px-3 py-1 rounded-lg text-xs font-bold ${
                                             archiveFilter === 'CANCELLED' ? 'bg-gray-600 text-white' : 'bg-white text-gray-600 border border-gray-300 hover:bg-gray-50'
                                         }`}
@@ -323,11 +350,11 @@ export default function QueueStatus() {
 
                                                 <div className="flex gap-4 text-xs text-gray-500 pt-2 border-t border-gray-200">
                                                     <div>
-                                                        <strong>{t('queueStatus.disputes.submitted')}:</strong> {new Date(dispute.createdAt).toLocaleString()}
+                                                        <strong>{t('queueStatus.disputes.submitted')}:</strong> {formatEthiopianDateTime(dispute.createdAt, i18n.language as 'en' | 'am')}
                                                     </div>
                                                     {dispute.resolvedAt && (
                                                         <div>
-                                                            <strong>{t('queueStatus.disputes.resolved')}:</strong> {new Date(dispute.resolvedAt).toLocaleString()}
+                                                            <strong>{t('queueStatus.disputes.resolved')}:</strong> {formatEthiopianDateTime(dispute.resolvedAt, i18n.language as 'en' | 'am')}
                                                         </div>
                                                     )}
                                                 </div>
@@ -401,7 +428,7 @@ export default function QueueStatus() {
                                             <div className="flex items-start justify-between gap-4">
                                                 <div>
                                                     <div className="text-sm font-bold text-gray-900">{a.serviceId?.name || t('common.notAvailable')}</div>
-                                                    <div className="text-xs text-gray-500 mt-1">{a.providerName || t('common.notAvailable')} • {a.subCity}{a.woreda ? `, ${a.woreda}` : ''}</div>
+                                                    <div className="text-xs text-gray-500 mt-1">{a.providerName || t('common.notAvailable')} • {translateSubcity(a.subCity)}{a.woreda ? `, ${a.woreda}` : ''}</div>
                                                     <div className="text-xs text-gray-500 mt-2">{formatDateTime(a.appointmentDate)}</div>
                                                     {a.assignedDeskNumber ? (
                                                         <div className="text-xs text-gray-500 mt-1">{t('queueStatus.counterLabel')}: {a.assignedDeskNumber}</div>
@@ -441,13 +468,13 @@ export default function QueueStatus() {
                                                         <div className="flex justify-between items-start">
                                                             <span className="text-gray-600">{t('queueStatus.verificationCard.dateTime')}</span>
                                                             <span className="font-bold text-gray-900 text-right">
-                                                                {new Date(a.appointmentDate).toLocaleString()}
+                                                                {formatEthiopianDateTime(a.appointmentDate, i18n.language as 'en' | 'am')}
                                                             </span>
                                                         </div>
                                                         <div className="flex justify-between items-start">
                                                             <span className="text-gray-600">{t('queueStatus.verificationCard.location')}</span>
                                                             <span className="font-bold text-gray-900 text-right">
-                                                                {a.subCity}{a.woreda ? `, ${a.woreda}` : ''}
+                                                                {translateSubcity(a.subCity)}{a.woreda ? `, ${a.woreda}` : ''}
                                                             </span>
                                                         </div>
                                                         {a.assignedDeskNumber && (
@@ -525,7 +552,7 @@ export default function QueueStatus() {
                                                 <div className="flex items-start justify-between gap-4">
                                                     <div>
                                                         <div className="text-sm font-bold text-gray-900">{a.serviceId?.name || t('common.notAvailable')}</div>
-                                                        <div className="text-xs text-gray-500 mt-1">{a.providerName || t('common.notAvailable')} • {a.subCity}{a.woreda ? `, ${a.woreda}` : ''}</div>
+                                                        <div className="text-xs text-gray-500 mt-1">{a.providerName || t('common.notAvailable')} • {translateSubcity(a.subCity)}{a.woreda ? `, ${a.woreda}` : ''}</div>
                                                         <div className="text-xs text-gray-500 mt-2">{formatDateTime(a.appointmentDate)}</div>
                                                         {a.assignedDeskNumber ? (
                                                             <div className="text-xs text-gray-500 mt-1">{t('queueStatus.counterLabel')}: {a.assignedDeskNumber}</div>
@@ -604,7 +631,7 @@ export default function QueueStatus() {
                                                 <tr className="hover:bg-gray-50/50 transition-colors">
                                                     <td className="py-4 px-2">
                                                         <div className="font-bold text-gray-900">{a.serviceId?.name || t('common.notAvailable')}</div>
-                                                        <div className="text-xs text-gray-500 mt-0.5">{a.providerName || t('common.notAvailable')} • {a.subCity}{a.woreda ? `, ${a.woreda}` : ''}</div>
+                                                        <div className="text-xs text-gray-500 mt-0.5">{a.providerName || t('common.notAvailable')} • {translateSubcity(a.subCity)}{a.woreda ? `, ${a.woreda}` : ''}</div>
                                                         {a.assignedDeskNumber ? (
                                                             <div className="text-xs text-gray-500 mt-1">{t('queueStatus.counterLabel')}: {a.assignedDeskNumber}</div>
                                                         ) : null}
@@ -687,13 +714,13 @@ export default function QueueStatus() {
                                                                         <div className="flex justify-between items-start">
                                                                             <span className="text-gray-600">{t('queueStatus.verificationCard.dateTime')}</span>
                                                                             <span className="font-bold text-gray-900 text-right">
-                                                                                {new Date(a.appointmentDate).toLocaleString()}
+                                                                                {formatEthiopianDateTime(a.appointmentDate, i18n.language as 'en' | 'am')}
                                                                             </span>
                                                                         </div>
                                                                         <div className="flex justify-between items-start">
                                                                             <span className="text-gray-600">{t('queueStatus.verificationCard.location')}</span>
                                                                             <span className="font-bold text-gray-900 text-right">
-                                                                                {a.subCity}{a.woreda ? `, ${a.woreda}` : ''}
+                                                                                {translateSubcity(a.subCity)}{a.woreda ? `, ${a.woreda}` : ''}
                                                                             </span>
                                                                         </div>
                                                                         {a.assignedDeskNumber && (
@@ -753,7 +780,7 @@ export default function QueueStatus() {
                                                         <tr key={a._id} className="hover:bg-gray-50/50 transition-colors">
                                                             <td className="py-4 px-2">
                                                                 <div className="font-bold text-gray-900">{a.serviceId?.name || t('common.notAvailable')}</div>
-                                                                <div className="text-xs text-gray-500 mt-0.5">{a.providerName || t('common.notAvailable')} • {a.subCity}{a.woreda ? `, ${a.woreda}` : ''}</div>
+                                                                <div className="text-xs text-gray-500 mt-0.5">{a.providerName || t('common.notAvailable')} • {translateSubcity(a.subCity)}{a.woreda ? `, ${a.woreda}` : ''}</div>
                                                                 {a.assignedDeskNumber ? (
                                                                     <div className="text-xs text-gray-500 mt-1">{t('queueStatus.counterLabel')}: {a.assignedDeskNumber}</div>
                                                                 ) : null}
@@ -802,7 +829,7 @@ export default function QueueStatus() {
                         {totalCount > pageSize && (
                             <div className="flex items-center justify-between mt-6">
                                 <button
-                                    onClick={() => setPage(p => Math.max(1, p - 1))}
+                                    onClick={() => setPagesByView(prev => ({ ...prev, [pageKey]: Math.max(1, page - 1) }))}
                                     disabled={page === 1}
                                     className={`px-4 py-2 rounded-lg text-sm font-semibold ${
                                         page === 1 ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
@@ -814,7 +841,7 @@ export default function QueueStatus() {
                                     {t('queueStatus.pagination.page', { page, total: totalPages })}
                                 </span>
                                 <button
-                                    onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                                    onClick={() => setPagesByView(prev => ({ ...prev, [pageKey]: Math.min(totalPages, page + 1) }))}
                                     disabled={page === totalPages}
                                     className={`px-4 py-2 rounded-lg text-sm font-semibold ${
                                         page === totalPages ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
@@ -908,7 +935,7 @@ export default function QueueStatus() {
                                 <div>
                                     <span className="font-semibold text-gray-700">{t('queueStatus.cancelModal.dateTime')}</span>{' '}
                                     <span className="text-gray-900">
-                                        {new Date(cancelModal.appointment.appointmentDate).toLocaleString()}
+                                        {formatEthiopianDateTime(cancelModal.appointment.appointmentDate, i18n.language as 'en' | 'am')}
                                     </span>
                                 </div>
                                 <div>

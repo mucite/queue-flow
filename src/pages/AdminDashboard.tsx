@@ -6,6 +6,7 @@ import Layout from '../components/Layout';
 import { useTranslation } from 'react-i18next';
 import { openInvoicePrintWindow } from '../utils/printInvoice';
 import AdminMoneyMonitoring from './AdminMoneyMonitoring';
+import { formatEthiopianDateTime } from '../utils/ethiopianTime';
 
 interface StatsTotals { total: number; completed: number; pending: number; cancelled: number; missed: number; }
 
@@ -134,7 +135,7 @@ interface SecurityEvent {
 }
 
 export default function AdminDashboard() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const telebirrName = import.meta.env.VITE_TELEBIRR_NAME;
     const telebirrPhone = import.meta.env.VITE_TELEBIRR_NUMBER;
     const currencyLabel = import.meta.env.VITE_CURRENCY_LABEL || 'Br';
@@ -777,10 +778,20 @@ export default function AdminDashboard() {
                             {pendingServices.map(service => (
                                 <div key={service._id} className="border border-gray-100 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                                     <div className="text-sm">
-                                        <div className="font-semibold">{service.name} • {service.providerName}</div>
-                                        <div className="text-gray-500">{service.subCity}, {service.woreda} • {service.address} {service.buildingName ? `• ${service.buildingName}` : ''} </div>
+                                        <div className="font-semibold text-base">{service.name}</div>
                                         {service.providerUserId && (
-                                            <div className="text-gray-500 text-xs">{t('adminDashboard.business')}: {service.providerUserId.businessName} • {t('adminDashboard.license')}: {service.providerUserId.licenseNumber} • {t('adminDashboard.contact')}: {service.providerUserId.firstName} {service.providerUserId.fatherName} • {service.providerUserId.phone}</div>
+                                            <div className="mt-1">
+                                                <div className="font-bold text-gray-900">{service.providerUserId.businessName}</div>
+                                                <div className="text-xs text-gray-500">by {service.providerUserId.firstName} {service.providerUserId.fatherName}</div>
+                                            </div>
+                                        )}
+                                        <div className="text-gray-500 text-xs mt-2">
+                                            📍 {service.subCity}, {service.woreda} • {service.address} {service.buildingName ? `• ${service.buildingName}` : ''}
+                                        </div>
+                                        {service.providerUserId && (
+                                            <div className="text-gray-400 text-xs mt-1">
+                                                {t('adminDashboard.license')}: {service.providerUserId.licenseNumber} • {t('adminDashboard.contact')}: {service.providerUserId.phone}
+                                            </div>
                                         )}
                                     </div>
                                     <button onClick={() => approveService(service._id)} className="px-3 py-1.5 text-sm font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">{t('adminDashboard.approve')}</button>
@@ -848,7 +859,7 @@ export default function AdminDashboard() {
                                                                 {item.serviceId?.name || t('common.dash')} • {item.penaltyType ? t(`adminDashboard.penaltyType.${item.penaltyType}`) : t('common.dash')}
                                                             </div>
                                                             <div className="text-gray-500">
-                                                                {new Date(item.appointmentDate).toLocaleString()}
+                                                                {formatEthiopianDateTime(item.appointmentDate, i18n.language as 'en' | 'am')}
                                                             </div>
                                                         </div>
                                                         <div className="text-right">
@@ -922,7 +933,7 @@ export default function AdminDashboard() {
                                             <div className="text-xs text-gray-500 mt-1">Chapa Tx: {inv.txId}</div>
                                         )}
                                         {inv.paymentSubmittedAt && (
-                                            <div className="text-xs text-gray-500">Submitted: {new Date(inv.paymentSubmittedAt).toLocaleString()}</div>
+                                            <div className="text-xs text-gray-500">Submitted: {formatEthiopianDateTime(inv.paymentSubmittedAt, i18n.language as 'en' | 'am')}</div>
                                         )}
                                     </div>
                                     {(inv.status === 'PENDING' || inv.status === 'DECLINED') && (
@@ -1098,13 +1109,17 @@ export default function AdminDashboard() {
                                     <div key={user._id} className="border border-gray-100 rounded-xl p-3">
                                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                                             <div>
-                                                <div className="font-semibold text-gray-900">
-                                                    {user.firstName} {user.fatherName}
-                                                </div>
-                                                <div className="text-gray-500">{user.phone} • {user.role}</div>
-                                                {user.businessName && (
-                                                    <div className="text-gray-500">{user.businessName}</div>
+                                                {user.businessName && user.role === 'PROVIDER' ? (
+                                                    <>
+                                                        <div className="font-bold text-gray-900">{user.businessName}</div>
+                                                        <div className="text-xs text-gray-500">by {user.firstName} {user.fatherName}</div>
+                                                    </>
+                                                ) : (
+                                                    <div className="font-semibold text-gray-900">
+                                                        {user.firstName} {user.fatherName}
+                                                    </div>
                                                 )}
+                                                <div className="text-gray-500 text-xs mt-1">{user.phone} • {user.role}</div>
                                                 <div className="text-xs text-gray-400">
                                                     {user.isActive === false ? 'Deactivated' : 'Active'}
                                                     {user.isFrozen ? ` • Frozen` : ''}
@@ -1382,7 +1397,7 @@ export default function AdminDashboard() {
                                                                     <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                                                     </svg>
-                                                                    <span>{new Date(event.createdAt).toLocaleString()}</span>
+                                                                    <span>{formatEthiopianDateTime(event.createdAt, i18n.language as 'en' | 'am')}</span>
                                                                 </div>
                                                             )}
                                                         </div>
@@ -1578,7 +1593,7 @@ export default function AdminDashboard() {
                                                 {dispute.appointmentId.serviceId?.name}
                                             </div>
                                             <div className="text-xs text-gray-600">
-                                                {new Date(dispute.appointmentId.appointmentDate).toLocaleString()}
+                                                {formatEthiopianDateTime(dispute.appointmentId.appointmentDate, i18n.language as 'en' | 'am')}
                                             </div>
                                         </div>
 
@@ -1592,7 +1607,7 @@ export default function AdminDashboard() {
                                                 {dispute.status}
                                             </div>
                                             <div className="text-xs text-gray-500 mt-2">
-                                                Submitted: {new Date(dispute.createdAt).toLocaleString()}
+                                                Submitted: {formatEthiopianDateTime(dispute.createdAt, i18n.language as 'en' | 'am')}
                                             </div>
                                         </div>
                                     </div>
@@ -1612,7 +1627,7 @@ export default function AdminDashboard() {
                                             </div>
                                             {dispute.resolvedAt && (
                                                 <div className="text-xs text-gray-500 mt-1">
-                                                    Resolved: {new Date(dispute.resolvedAt).toLocaleString()}
+                                                    Resolved: {formatEthiopianDateTime(dispute.resolvedAt, i18n.language as 'en' | 'am')}
                                                 </div>
                                             )}
                                         </div>

@@ -6,6 +6,7 @@ import Layout from '../components/Layout';
 import { useTranslation } from 'react-i18next';
 import { openInvoicePrintWindow } from '../utils/printInvoice';
 import Modal from '../components/Modal';
+import { formatEthiopianDateTime } from '../utils/ethiopianTime';
 
 interface Service {
     _id: string;
@@ -95,7 +96,7 @@ interface Appointment {
 }
 
 export default function ProviderDashboard() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [now, setNow] = useState(0);
     const telebirrName = import.meta.env.VITE_TELEBIRR_NAME || 'Musie Kebede';
     const telebirrPhone = import.meta.env.VITE_TELEBIRR_PHONE || '09...';
@@ -1445,12 +1446,7 @@ export default function ProviderDashboard() {
                                                 <div className="text-xs text-gray-500">{appointment.subCity}, {appointment.woreda}</div>
                                             </td>
                                             <td className="px-4 py-3 text-gray-700">
-                                                {new Date(appointment.appointmentDate).toLocaleString([], {
-                                                    month: 'short',
-                                                    day: 'numeric',
-                                                    hour: '2-digit',
-                                                    minute: '2-digit'
-                                                })}
+                                                {formatEthiopianDateTime(appointment.appointmentDate, i18n.language as 'en' | 'am')}
                                             </td>
                                             <td className="px-4 py-3 text-center text-gray-600">
                                                 {appointment.assignedDeskNumber || '—'}

@@ -4,6 +4,7 @@ import axios from 'axios';
 import Layout from '../components/Layout';
 import Modal from '../components/Modal';
 import { useTranslation } from 'react-i18next';
+import { formatEthiopianDateTime } from '../utils/ethiopianTime';
 
 interface Appointment {
     _id: string;
@@ -38,7 +39,7 @@ interface StaffProfile {
 }
 
 export default function StaffQueue() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [appointments, setAppointments] = useState<Appointment[]>([]);
     const [error, setError] = useState('');
     const [staffProfile, setStaffProfile] = useState<StaffProfile | null>(null);
@@ -213,8 +214,7 @@ export default function StaffQueue() {
     }), [filteredAppointments]);
 
     const formatDateTime = (isoString: string) => {
-        const d = new Date(isoString);
-        return d.toLocaleString([], { timeStyle: 'short' });
+        return formatEthiopianDateTime(isoString, i18n.language as 'en' | 'am');
     };
 
     const updateStatusOptimistic = async (id: string, nextStatus: Appointment['status'], endpoint: string) => {

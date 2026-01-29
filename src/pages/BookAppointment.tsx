@@ -7,8 +7,10 @@ import Select from '../components/Select';
 import { useTranslation } from 'react-i18next';
 import {
     generateEthiopianTimeSlots,
-    formatEthiopianTimeWithPeriod
+    formatEthiopianTimeWithPeriod,
+    createEthiopianDateTime
 } from '../utils/ethiopianTime';
+import { ADDIS_ABABA_SUBCITIES } from '../data/subcities';
 
 interface Service { 
     _id: string; 
@@ -43,6 +45,16 @@ export default function BookAppointment() {
 
     const alertRef = useRef<HTMLDivElement | null>(null);
     const getSubcity = (service: Service) => service.subCity || service.subcity || '';
+
+    // Helper function to translate subcity names based on the current language
+    const translateSubcity = (subcityEnglish: string): string => {
+        if (i18n.language !== 'am') return subcityEnglish; // Return English if not Amharic
+
+        const subcity = ADDIS_ABABA_SUBCITIES.find(
+            sc => sc.nameEn.toLowerCase() === subcityEnglish.toLowerCase()
+        );
+        return subcity ? subcity.nameAm : subcityEnglish;
+    };
 
     // Derived state using useMemo to avoid cascading renders
     const subcities = useMemo(() => {
@@ -315,7 +327,8 @@ export default function BookAppointment() {
         }
 
         try {
-            const appointmentDate = `${date}T${selectedTime}:00.000Z`;
+            // Create proper ISO datetime in Ethiopian timezone
+            const appointmentDate = createEthiopianDateTime(date, selectedTime);
 
             // Initialize Chapa payment
             const response = await axiosInstance.post('/payments/initialize-payment', {
@@ -441,7 +454,7 @@ export default function BookAppointment() {
                                 onChange={handleSubcityChange}
                                 options={[
                                     { value: '', label: t('bookAppointment.subcityPlaceholder') },
-                                    ...subcities.map(sc => ({ value: sc, label: sc }))
+                                    ...subcities.map(sc => ({ value: sc, label: translateSubcity(sc) }))
                                 ]}
                                 placeholder={t('bookAppointment.subcityPlaceholder')}
                             />

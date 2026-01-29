@@ -11,7 +11,62 @@
  * Ethiopia uses Africa/Addis_Ababa timezone (UTC+3)
  */
 
+import { toEC, monthNames } from 'kenat';
+
 const ETHIOPIAN_TIME_OFFSET_HOURS = 6;
+const ETHIOPIAN_TIMEZONE = 'Africa/Addis_Ababa';
+
+/**
+ * Parse ISO date string to Ethiopian timezone components
+ * @internal
+ */
+function parseToEthiopianTimezone(isoString: string): {
+    year: number;
+    month: number;
+    day: number;
+    hour: number;
+    minute: number;
+} {
+    const date = new Date(isoString);
+    const formatter = new Intl.DateTimeFormat('en-CA', {
+        timeZone: ETHIOPIAN_TIMEZONE,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+    });
+
+    const parts = formatter.formatToParts(date);
+    return {
+        year: parseInt(parts.find(p => p.type === 'year')?.value || '0', 10),
+        month: parseInt(parts.find(p => p.type === 'month')?.value || '0', 10),
+        day: parseInt(parts.find(p => p.type === 'day')?.value || '0', 10),
+        hour: parseInt(parts.find(p => p.type === 'hour')?.value || '0', 10),
+        minute: parseInt(parts.find(p => p.type === 'minute')?.value || '0', 10)
+    };
+}
+
+/**
+ * Get localized month name
+ * @internal
+ */
+function getMonthName(monthIndex: number, language: 'en' | 'am'): string {
+    return language === 'am'
+        ? monthNames.amharic[monthIndex]
+        : monthNames.english[monthIndex];
+}
+
+/**
+ * Get localized period label (day/night)
+ * @internal
+ */
+function getPeriodLabel(period: 'day' | 'night', language: 'en' | 'am'): string {
+    return language === 'am'
+        ? (period === 'day' ? 'ቀን' : 'ሌሊት')
+        : (period === 'day' ? 'day' : 'night');
+}
 
 /**
  * Convert standard time (24-hour format) to Ethiopian time
@@ -35,7 +90,7 @@ export function standardToEthiopianTime(standardHour: number, minute: number = 0
         ethHour -= 24;
     }
 
-    // Determine period (day: 12:00-11:59, night: 12:00-11:59)
+    // Determine period (day: 0-11, night: 12-23)
     const period: 'day' | 'night' = ethHour < 12 ? 'day' : 'night';
 
     // Convert to 12-hour format
@@ -68,10 +123,7 @@ export function ethiopianToStandardTime(
     formatted: string;
 } {
     // Convert 12-hour to 24-hour Ethiopian time
-    let eth24Hour = ethHour;
-    if (ethHour === 12) {
-        eth24Hour = 0;
-    }
+    let eth24Hour = ethHour === 12 ? 0 : ethHour;
     if (period === 'night') {
         eth24Hour += 12;
     }
@@ -94,27 +146,57 @@ export function ethiopianToStandardTime(
 }
 
 /**
- * Parse time string in HH:MM format and convert to Ethiopian time
+ * Create a Date object with Ethiopian timezone for a given date and time
+ * @param dateStr - Date string in YYYY-MM-DD format (Gregorian)
+ * @param timeStr - Time string in HH:MM format (24-hour standard time)
+ * @returns ISO string representing the date/time in Ethiopian timezone
  */
-export function parseAndConvertToEthiopian(timeStr: string): {
-    hour: number;
-    minute: number;
-    period: 'day' | 'night';
-    formatted: string;
-} {
-    const [hourStr, minuteStr] = timeStr.split(':');
-    const hour = parseInt(hourStr, 10);
-    const minute = parseInt(minuteStr || '0', 10);
+export function createEthiopianDateTime(dateStr: string, timeStr: string): string {
+    const [year, month, day] = dateStr.split('-').map(Number);
+    const [hour, minute] = timeStr.split(':').map(Number);
 
-    if (!Number.isFinite(hour) || !Number.isFinite(minute)) {
-        throw new Error('Invalid time format');
-    }
+    // Create a Date object assuming the input time is in Ethiopian timezone (UTC+3)
+    // We need to subtract 3 hours to convert to UTC
+    const date = new Date(Date.UTC(year, month - 1, day, hour - 3, minute, 0, 0));
 
-    return standardToEthiopianTime(hour, minute);
+    return date.toISOString();
 }
 
 /**
- * Format Ethiopian time with period
+ * Format ISO datetime string for display with Ethiopian calendar and time
+ * Example output: "Meskerem 15, 2017 at 2:30 day" (en) or "መስከረም 15, 2017 በ 2:30 ቀን" (am)
+ */
+export function formatEthiopianDateTime(isoString: string, language: 'en' | 'am' = 'en'): string {
+    try {
+        const { year, month, day, hour, minute } = parseToEthiopianTimezone(isoString);
+
+        // Convert to Ethiopian calendar
+        const ethiopianDate = toEC(year, month, day);
+        const monthName = getMonthName(ethiopianDate.month - 1, language);
+
+        // Convert to Ethiopian time
+        const ethTime = standardToEthiopianTime(hour, minute);
+        const periodLabel = getPeriodLabel(ethTime.period, language);
+
+        // Format the output
+        if (language === 'am') {
+            return `${monthName} ${ethiopianDate.day}, ${ethiopianDate.year} በ ${ethTime.formatted} ${periodLabel}`;
+        } else {
+            return `${monthName} ${ethiopianDate.day}, ${ethiopianDate.year} at ${ethTime.formatted} ${periodLabel}`;
+        }
+    } catch (error) {
+        console.error('Error formatting Ethiopian datetime:', error);
+        return new Date(isoString).toLocaleString();
+    }
+}
+
+/**
+ * Format Ethiopian time with period label
+ * @param hour - Ethiopian hour (1-12)
+ * @param minute - Minute (0-59)
+ * @param period - 'day' or 'night'
+ * @param locale - Language code ('en' or 'am')
+ * @returns Formatted time string with period
  */
 export function formatEthiopianTimeWithPeriod(
     hour: number,
@@ -131,90 +213,40 @@ export function formatEthiopianTimeWithPeriod(
 }
 
 /**
- * Get current Ethiopian time
+ * Format Ethiopian date only (no time)
+ * Example: "Meskerem 15, 2017" (en) or "መስከረም 15, 2017" (am)
  */
-export function getCurrentEthiopianTime(): {
-    hour: number;
-    minute: number;
-    period: 'day' | 'night';
-    formatted: string;
-} {
-    const now = new Date();
-    // Get time in Addis Ababa timezone
-    const addisTime = new Date(now.toLocaleString('en-US', { timeZone: 'Africa/Addis_Ababa' }));
+export function formatEthiopianDateOnly(isoString: string, language: 'en' | 'am' = 'en'): string {
+    try {
+        const date = new Date(isoString);
+        const formatter = new Intl.DateTimeFormat('en-CA', {
+            timeZone: ETHIOPIAN_TIMEZONE,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+        });
 
-    return standardToEthiopianTime(addisTime.getHours(), addisTime.getMinutes());
-}
+        const parts = formatter.formatToParts(date);
+        const year = parseInt(parts.find(p => p.type === 'year')?.value || '0', 10);
+        const month = parseInt(parts.find(p => p.type === 'month')?.value || '0', 10);
+        const day = parseInt(parts.find(p => p.type === 'day')?.value || '0', 10);
 
-/**
- * Create a Date object with Ethiopian timezone for a given date and time
- * @param dateStr - Date string in YYYY-MM-DD format (Gregorian)
- * @param timeStr - Time string in HH:MM format (24-hour standard time)
- * @returns ISO string representing the date/time in Ethiopian timezone
- */
-export function createEthiopianDateTime(dateStr: string, timeStr: string): string {
-    // Ethiopian timezone is UTC+3
-    // We need to create an ISO string that represents this time in Ethiopian timezone
-    // For example: if user selects "2024-01-15" and "14:00" (2:00 PM Ethiopian time)
-    // We want the ISO string to represent 2:00 PM in Addis Ababa time
+        const ethiopianDate = toEC(year, month, day);
+        const monthName = getMonthName(ethiopianDate.month - 1, language);
 
-    const [year, month, day] = dateStr.split('-').map(Number);
-    const [hour, minute] = timeStr.split(':').map(Number);
-
-    // Create a date string in ISO format without timezone (assumes Ethiopian timezone)
-    // The backend expects ISO strings and interprets them using Ethiopian timezone functions
-    const isoString = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00.000Z`;
-
-    return isoString;
-}
-
-/**
- * Parse ISO date string and return time in Ethiopian timezone
- */
-export function parseEthiopianDateTime(isoString: string): {
-    date: string;
-    time: string;
-    ethiopianTime: {
-        hour: number;
-        minute: number;
-        period: 'day' | 'night';
-        formatted: string;
-    };
-} {
-    const date = new Date(isoString);
-
-    // Get date/time in Ethiopian timezone
-    const formatter = new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'Africa/Addis_Ababa',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false
-    });
-
-    const parts = formatter.formatToParts(date);
-    const dateStr = `${parts.find(p => p.type === 'year')?.value}-${parts.find(p => p.type === 'month')?.value}-${parts.find(p => p.type === 'day')?.value}`;
-    const hour = parseInt(parts.find(p => p.type === 'hour')?.value || '0', 10);
-    const minute = parseInt(parts.find(p => p.type === 'minute')?.value || '0', 10);
-    const timeStr = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
-
-    const ethiopianTime = standardToEthiopianTime(hour, minute);
-
-    return {
-        date: dateStr,
-        time: timeStr,
-        ethiopianTime
-    };
+        return `${monthName} ${ethiopianDate.day}, ${ethiopianDate.year}`;
+    } catch (error) {
+        console.error('Error formatting Ethiopian date:', error);
+        return new Date(isoString).toLocaleDateString();
+    }
 }
 
 /**
  * Generate Ethiopian time slots
  * @param startHour - Start hour in standard time (24-hour)
- * @param startMinute
+ * @param startMinute - Start minute
  * @param endHour - End hour in standard time (24-hour)
- * @param endMinute
+ * @param endMinute - End minute
  * @param intervalMinutes - Interval in minutes
  * @returns Array of time slot objects with both standard and Ethiopian time
  */
@@ -231,14 +263,7 @@ export function generateEthiopianTimeSlots(
     ethiopianMinute: number;
     period: 'day' | 'night';
 }> {
-    const slots: Array<{
-        standardTime: string;
-        ethiopianTime: string;
-        ethiopianHour: number;
-        ethiopianMinute: number;
-        period: 'day' | 'night';
-    }> = [];
-
+    const slots = [];
     const startMinutes = startHour * 60 + startMinute;
     const endMinutes = endHour * 60 + endMinute;
 
