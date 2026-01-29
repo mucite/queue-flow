@@ -336,3 +336,38 @@ export function generateEthiopianTimeSlots(
 
     return slots;
 }
+
+/**
+ * Get current time in Ethiopian timezone (Africa/Addis_Ababa)
+ * This ensures time filtering works correctly regardless of server/browser timezone
+ * @returns Current date and time in Ethiopian timezone
+ */
+export function getCurrentEthiopianTimezoneTime(): {
+    year: number;
+    month: number;
+    day: number;
+    hour: number;
+    minute: number;
+    totalMinutes: number;
+} {
+    const now = new Date();
+    const formatter = new Intl.DateTimeFormat('en-CA', {
+        timeZone: ETHIOPIAN_TIMEZONE,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+    });
+
+    const parts = formatter.formatToParts(now);
+    const year = parseInt(parts.find(p => p.type === 'year')?.value || '0', 10);
+    const month = parseInt(parts.find(p => p.type === 'month')?.value || '0', 10);
+    const day = parseInt(parts.find(p => p.type === 'day')?.value || '0', 10);
+    const hour = parseInt(parts.find(p => p.type === 'hour')?.value || '0', 10);
+    const minute = parseInt(parts.find(p => p.type === 'minute')?.value || '0', 10);
+    const totalMinutes = hour * 60 + minute;
+
+    return { year, month, day, hour, minute, totalMinutes };
+}

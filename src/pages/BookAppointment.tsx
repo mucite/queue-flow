@@ -8,7 +8,8 @@ import { useTranslation } from 'react-i18next';
 import {
     generateEthiopianTimeSlots,
     formatEthiopianTimeWithPeriod,
-    createEthiopianDateTime
+    createEthiopianDateTime,
+    getCurrentEthiopianTimezoneTime
 } from '../utils/ethiopianTime';
 import { ADDIS_ABABA_SUBCITIES } from '../data/subcities';
 
@@ -258,24 +259,23 @@ export default function BookAppointment() {
             return slots;
         }
 
-        const now = new Date();
+        // Get current time in Ethiopian timezone (Africa/Addis_Ababa)
+        const ethiopianNow = getCurrentEthiopianTimezoneTime();
         const dateObj = new Date(date);
-        const [todayY, todayM, todayD] = [now.getFullYear(), now.getMonth(), now.getDate()];
-        const isToday = dateObj.getFullYear() === todayY &&
-                        dateObj.getMonth() === todayM &&
-                        dateObj.getDate() === todayD;
+        const [todayY, todayM, todayD] = [dateObj.getFullYear(), dateObj.getMonth() + 1, dateObj.getDate()];
+        const isToday = todayY === ethiopianNow.year && todayM === ethiopianNow.month && todayD === ethiopianNow.day;
 
         // Generate all time slots with Ethiopian time
         const allSlots = generateEthiopianTimeSlots(startHour, startMinute, endHour, endMinute, interval);
 
-        // Filter available slots
-        const nowMinutes = isToday ? (now.getHours() * 60 + now.getMinutes()) : -1;
+        // Filter available slots based on Ethiopian timezone
+        const nowMinutes = isToday ? ethiopianNow.totalMinutes : -1;
 
         for (const slot of allSlots) {
             const [slotHour, slotMinute] = slot.standardTime.split(':').map(Number);
             const slotMinutes = slotHour * 60 + slotMinute;
 
-            const isPastSlot = isToday && slotMinutes < nowMinutes;
+            const isPastSlot = isToday && slotMinutes <= nowMinutes;
             const bookedCount = bookedForDate[slot.standardTime] || 0;
 
             if (bookedCount < capacity && !isPastSlot) {

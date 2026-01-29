@@ -1,6 +1,7 @@
 import { useState, useMemo, memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import Kenat, { toEC, toGC, monthNames, getHolidaysForYear } from 'kenat';
+import { getCurrentEthiopianTimezoneTime } from '../utils/ethiopianTime';
 
 interface CalendarProps {
     selectedDate: string; // Gregorian date string for compatibility
@@ -156,16 +157,14 @@ const Calendar = memo(({ selectedDate, onDateSelect, serviceId, slotInterval, bo
             return false;
         }
 
-        const now = new Date();
+        // Get current time in Ethiopian timezone (Africa/Addis_Ababa)
+        const ethiopianNow = getCurrentEthiopianTimezoneTime();
         const [y, m, d] = dateStr.split('-').map(Number);
-        const dateObj = new Date(y, m - 1, d);
-        const isToday = dateObj.getFullYear() === now.getFullYear() &&
-                        dateObj.getMonth() === now.getMonth() &&
-                        dateObj.getDate() === now.getDate();
+        const isToday = y === ethiopianNow.year && m === ethiopianNow.month && d === ethiopianNow.day;
 
         let availableSlotCount = 0;
         let currentMinutes = startMinutes;
-        const nowMinutes = isToday ? (now.getHours() * 60 + now.getMinutes()) : -1;
+        const nowMinutes = isToday ? ethiopianNow.totalMinutes : -1;
 
         // Check each time slot
         while (currentMinutes <= endMinutes) {
@@ -173,8 +172,8 @@ const Calendar = memo(({ selectedDate, onDateSelect, serviceId, slotInterval, bo
             const minutes = String(currentMinutes % 60).padStart(2, '0');
             const timeStr = `${hours}:${minutes}`;
 
-            // Skip past slots on today
-            const isPast = isToday && currentMinutes < nowMinutes;
+            // Skip past slots on today (including current time)
+            const isPast = isToday && currentMinutes <= nowMinutes;
 
             // Check if this slot has capacity
             const bookedCount = bookedByTime[timeStr] || 0;
