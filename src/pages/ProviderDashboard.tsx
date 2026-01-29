@@ -1506,7 +1506,7 @@ export default function ProviderDashboard() {
                                         <th className="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase">Customer</th>
                                         <th className="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase">Service</th>
                                         <th className="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase">Date & Time</th>
-                                        <th className="px-4 py-3 text-center text-xs font-bold text-gray-600 uppercase">Desk</th>
+                                        <th className="px-4 py-3 text-center text-xs font-bold text-gray-600 uppercase">Window</th>
                                         <th className="px-4 py-3 text-center text-xs font-bold text-gray-600 uppercase">Status</th>
                                     </tr>
                                 </thead>

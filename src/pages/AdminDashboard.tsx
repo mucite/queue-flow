@@ -10,13 +10,6 @@ import { formatEthiopianDateTime } from '../utils/ethiopianTime';
 
 interface StatsTotals { total: number; completed: number; pending: number; cancelled: number; missed: number; }
 
-// @deprecated - Top-up requests removed - all payments now go through Chapa
-// @deprecated - Booking fees now charged automatically via Chapa
-// interface BookingFeeRequest { ... }
-
-// @deprecated - Penalties now added as debt automatically
-// interface PenaltyRequest { ... }
-
 interface Service {
     _id: string;
     name: string;
@@ -172,6 +165,9 @@ export default function AdminDashboard() {
     const [securityEventRoleFilter, setSecurityEventRoleFilter] = useState('');
     const [disputes, setDisputes] = useState<Dispute[]>([]);
     const [disputeStatusFilter, setDisputeStatusFilter] = useState('');
+    const [disputePage, setDisputePage] = useState(1);
+    const [disputeTotalPages, setDisputeTotalPages] = useState(1);
+    const [disputeTotal, setDisputeTotal] = useState(0);
     const [selectedDispute, setSelectedDispute] = useState<Dispute | null>(null);
     const [resolutionNote, setResolutionNote] = useState('');
     const [disputeError, setDisputeError] = useState('');
@@ -186,13 +182,29 @@ export default function AdminDashboard() {
     const loadDisputes = useCallback(async () => {
         try {
             const res = await axiosInstance.get('/disputes', {
-                params: { status: disputeStatusFilter || undefined }
+                params: {
+                    status: disputeStatusFilter || undefined,
+                    page: disputePage,
+                    limit: 10
+                }
             });
-            setDisputes(res.data || []);
+            const data = res.data;
+            if (data && typeof data === 'object' && 'items' in data) {
+                // Paginated response
+                setDisputes(data.items || []);
+                setDisputeTotal(data.total || 0);
+                setDisputeTotalPages(Math.ceil((data.total || 0) / (data.limit || 10)));
+            } else {
+                // Fallback for non-paginated response (backward compatibility)
+                setDisputes(Array.isArray(data) ? data : []);
+                setDisputeTotal(Array.isArray(data) ? data.length : 0);
+                setDisputeTotalPages(1);
+            }
         } catch (err) {
             console.error('Failed to load disputes:', err);
+            setDisputes([]);
         }
-    }, [disputeStatusFilter]);
+    }, [disputeStatusFilter, disputePage]);
 
     const resolveWithRefund = async () => {
         if (!selectedDispute || !resolutionNote.trim()) {
@@ -213,8 +225,9 @@ export default function AdminDashboard() {
             setSelectedDispute(null);
             setResolutionNote('');
             await loadDisputes();
-        } catch (err: any) {
-            setDisputeError(err.response?.data?.message || 'Failed to process refund');
+        } catch (err: unknown) {
+            const errorMessage = axios.isAxiosError(err) ? err.response?.data?.message : 'Failed to process refund';
+            setDisputeError(errorMessage || 'Failed to process refund');
         }
     };
 
@@ -237,8 +250,9 @@ export default function AdminDashboard() {
             setSelectedDispute(null);
             setResolutionNote('');
             await loadDisputes();
-        } catch (err: any) {
-            setDisputeError(err.response?.data?.message || 'Failed to reject dispute');
+        } catch (err: unknown) {
+            const errorMessage = axios.isAxiosError(err) ? err.response?.data?.message : 'Failed to reject dispute';
+            setDisputeError(errorMessage || 'Failed to reject dispute');
         }
     };
 
@@ -385,6 +399,13 @@ export default function AdminDashboard() {
             loadDisputes();
         }
     }, [activeSection, loadDisputes]);
+
+    useEffect(() => {
+        // Reset to page 1 when filter changes
+        if (activeSection === 'DISPUTES') {
+            setDisputePage(1);
+        }
+    }, [disputeStatusFilter, activeSection]);
 
     useEffect(() => {
         const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
@@ -964,7 +985,7 @@ export default function AdminDashboard() {
                                     {(() => {
                                         // Group services by provider
                                         const grouped = services.reduce((acc, service) => {
-                                            const providerId = service.providerUserId?._id || 'no-provider';
+                                            const providerId = service.providerUserId ? `${service.providerUserId.phone}` : 'no-provider';
                                             if (!acc[providerId]) {
                                                 acc[providerId] = {
                                                     provider: service.providerUserId,
@@ -974,10 +995,10 @@ export default function AdminDashboard() {
                                             }
                                             acc[providerId].services.push(service);
                                             return acc;
-                                        }, {} as Record<string, { provider: any; providerName: string; services: Service[] }>);
+                                        }, {} as Record<string, { provider: Service['providerUserId']; providerName: string; services: Service[] }>);
 
                                         return Object.values(grouped).map((group, idx) => (
-                                            <div key={group.provider?._id || idx} className="border-2 border-gray-200 rounded-2xl p-4 bg-gray-50">
+                                            <div key={group.provider?.phone || idx} className="border-2 border-gray-200 rounded-2xl p-4 bg-gray-50">
                                                 {/* Provider Header */}
                                                 <div className="mb-4 pb-3 border-b border-gray-300">
                                                     <div className="flex items-start justify-between">
@@ -1910,7 +1931,7 @@ export default function AdminDashboard() {
                                         <div>
                                             <div className="text-xs text-gray-500 uppercase font-bold mb-1">Appointment</div>
                                             <div className="font-semibold text-blue-600">
-                                                Queue #{dispute.appointmentId.queueNumber}
+                                                Window #{dispute.appointmentId.queueNumber}
                                             </div>
                                             <div className="text-xs text-gray-600">
                                                 {dispute.appointmentId.serviceId?.name}
@@ -1975,6 +1996,42 @@ export default function AdminDashboard() {
                         </div>
                     )}
 
+                    {/* Pagination */}
+                    {disputeTotalPages > 1 && (
+                        <div className="mt-6 flex items-center justify-between border-t border-gray-200 pt-4">
+                            <div className="text-sm text-gray-600">
+                                Showing {disputes.length > 0 ? ((disputePage - 1) * 10 + 1) : 0} to {Math.min(disputePage * 10, disputeTotal)} of {disputeTotal} disputes
+                            </div>
+                            <div className="flex gap-2">
+                                <button
+                                    onClick={() => setDisputePage(prev => Math.max(1, prev - 1))}
+                                    disabled={disputePage === 1}
+                                    className={`px-4 py-2 rounded-lg text-sm font-semibold ${
+                                        disputePage === 1
+                                            ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                                            : 'bg-blue-600 hover:bg-blue-700 text-white'
+                                    }`}
+                                >
+                                    Previous
+                                </button>
+                                <span className="px-4 py-2 text-sm font-semibold text-gray-700">
+                                    Page {disputePage} of {disputeTotalPages}
+                                </span>
+                                <button
+                                    onClick={() => setDisputePage(prev => Math.min(disputeTotalPages, prev + 1))}
+                                    disabled={disputePage === disputeTotalPages}
+                                    className={`px-4 py-2 rounded-lg text-sm font-semibold ${
+                                        disputePage === disputeTotalPages
+                                            ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                                            : 'bg-blue-600 hover:bg-blue-700 text-white'
+                                    }`}
+                                >
+                                    Next
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
                     {/* Resolution Modal */}
                     {selectedDispute && (
                         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
@@ -1986,7 +2043,7 @@ export default function AdminDashboard() {
                                         Customer: {selectedDispute.userId.firstName} {selectedDispute.userId.fatherName}
                                     </div>
                                     <div className="text-xs text-blue-800">
-                                        Queue #{selectedDispute.appointmentId.queueNumber} • {selectedDispute.appointmentId.serviceId?.name}
+                                        Window #{selectedDispute.appointmentId.queueNumber} • {selectedDispute.appointmentId.serviceId?.name}
                                     </div>
                                     <div className="text-xs text-blue-700 mt-2">
                                         <strong>Their complaint:</strong> {selectedDispute.reason}
