@@ -4,6 +4,10 @@ import axios from 'axios';
 import Layout from '../components/Layout';
 import Calendar from '../components/Calendar';
 import { useTranslation } from 'react-i18next';
+import {
+    generateEthiopianTimeSlots,
+    formatEthiopianTimeWithPeriod
+} from '../utils/ethiopianTime';
 
 interface Service { 
     _id: string; 
@@ -21,7 +25,7 @@ interface Service {
 }
 
 export default function BookAppointment() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const noShowFee = Number(import.meta.env.VITE_NO_SHOW_FEE || 25);
     const defaultBookingFee = Number(import.meta.env.VITE_BOOKING_FEE || 15);
     const [services, setServices] = useState<Service[]>([]);
@@ -195,45 +199,48 @@ export default function BookAppointment() {
         const interval = selectedService?.slotInterval || 30; // default 30 mins
         const bookedForDate = bookedSlotsByDate[date] || {};
         const capacity = selectedService?.deskCount || 1;
-        const slots: string[] = [];
+        const slots: Array<{
+            standardTime: string;
+            ethiopianTime: string;
+            ethiopianHour: number;
+            ethiopianMinute: number;
+            period: 'day' | 'night';
+        }> = [];
+
         const startTime = selectedService?.startTime || '08:00';
         const endTime = selectedService?.endTime || '17:00';
         const [startHour, startMinute] = startTime.split(':').map(Number);
         const [endHour, endMinute] = endTime.split(':').map(Number);
+
         if (!Number.isFinite(startHour) || !Number.isFinite(startMinute) || !Number.isFinite(endHour) || !Number.isFinite(endMinute)) {
-            return slots;
-        }
-        const startMinutes = startHour * 60 + startMinute;
-        const endMinutes = endHour * 60 + endMinute;
-        if (endMinutes <= startMinutes) {
             return slots;
         }
 
         const now = new Date();
         const dateObj = new Date(date);
         const [todayY, todayM, todayD] = [now.getFullYear(), now.getMonth(), now.getDate()];
-        const isToday = dateObj.getFullYear() === todayY && 
-                        dateObj.getMonth() === todayM && 
+        const isToday = dateObj.getFullYear() === todayY &&
+                        dateObj.getMonth() === todayM &&
                         dateObj.getDate() === todayD;
 
-        let currentMinutes = startMinutes;
-        while (currentMinutes <= endMinutes) {
-            const hours = String(Math.floor(currentMinutes / 60)).padStart(2, '0');
-            const minutes = String(currentMinutes % 60).padStart(2, '0');
-            const time = `${hours}:${minutes}`;
-            
-            let isPastSlot = false;
-            if (isToday) {
-                const nowMinutes = now.getHours() * 60 + now.getMinutes();
-                isPastSlot = currentMinutes < nowMinutes;
-            }
+        // Generate all time slots with Ethiopian time
+        const allSlots = generateEthiopianTimeSlots(startHour, startMinute, endHour, endMinute, interval);
 
-            const bookedCount = bookedForDate[time] || 0;
+        // Filter available slots
+        const nowMinutes = isToday ? (now.getHours() * 60 + now.getMinutes()) : -1;
+
+        for (const slot of allSlots) {
+            const [slotHour, slotMinute] = slot.standardTime.split(':').map(Number);
+            const slotMinutes = slotHour * 60 + slotMinute;
+
+            const isPastSlot = isToday && slotMinutes < nowMinutes;
+            const bookedCount = bookedForDate[slot.standardTime] || 0;
+
             if (bookedCount < capacity && !isPastSlot) {
-                slots.push(time);
+                slots.push(slot);
             }
-            currentMinutes += interval;
         }
+
         return slots;
     }, [selectedService, bookedSlotsByDate, date]);
 
@@ -244,7 +251,7 @@ export default function BookAppointment() {
         const available = generateTimeSlots();
         const unavailableMsg = t('bookAppointment.selectedTimeUnavailable');
 
-        if (selectedTime && !available.includes(selectedTime)) {
+        if (selectedTime && !available.some(slot => slot.standardTime === selectedTime)) {
             if (error !== unavailableMsg) {
                 queueMicrotask(() => {
                     setSelectedTime('');
@@ -513,9 +520,13 @@ export default function BookAppointment() {
 
                         {step === 3 && (
                     <form onSubmit={handleSubmit} className="space-y-8">
-                        <div className="space-y-4">
-                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t('bookAppointment.appointmentDate')}</label>
-                            <div className="bg-gray-50/50 p-4 rounded-2xl border-2 border-gray-50">
+                        {/* Responsive 2-column layout: calendar on left, time slots on right */}
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            {/* Calendar Section */}
+                            <div className="space-y-3">
+                                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
+                                    {t('bookAppointment.appointmentDate', 'Select Date')}
+                                </label>
                                 <Calendar
                                     selectedDate={date}
                                     onDateSelect={setDate}
@@ -528,33 +539,67 @@ export default function BookAppointment() {
                                     deskCount={selectedService?.deskCount}
                                 />
                             </div>
-                        </div>
-                        {date && (
-                            <div className="space-y-4 animate-in fade-in slide-in-from-top-4 duration-500">
+
+                            {/* Time Slots Section */}
+                            <div className="space-y-3">
                                 <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
-                                    {t('bookAppointment.availableTimesFor', { date: (() => {
-                                        const [y, m, d] = date.split('-').map(Number);
-                                        return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'long', day: 'numeric' });
-                                    })() })}
+                                    {date ? t('bookAppointment.selectTime', 'Select Time') : t('bookAppointment.selectDateFirst', 'Select a date first')}
                                 </label>
-                                <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
-                                    {generateTimeSlots().map(slot => (
-                                        <button
-                                            key={slot}
-                                            type="button"
-                                            onClick={() => setSelectedTime(slot)}
-                                            className={`p-3 rounded-xl text-sm font-bold transition-all ${
-                                                selectedTime === slot 
-                                                    ? 'bg-blue-600 text-white shadow-md shadow-blue-200 scale-105' 
-                                                    : 'bg-white border-2 border-gray-50 text-gray-600 hover:border-blue-200'
-                                            }`}
-                                        >
-                                            {slot}
-                                        </button>
-                                    ))}
-                                </div>
+                                {date ? (
+                                    <div className="bg-gradient-to-br from-white to-emerald-50/30 rounded-2xl p-6 shadow-sm border border-emerald-100/50 min-h-[400px]">
+                                        <div className="grid grid-cols-2 gap-3 max-h-[500px] overflow-y-auto pr-2">
+                                            {generateTimeSlots().length > 0 ? (
+                                                generateTimeSlots().map(slot => (
+                                                    <button
+                                                        key={slot.standardTime}
+                                                        type="button"
+                                                        onClick={() => setSelectedTime(slot.standardTime)}
+                                                        className={`p-3 rounded-xl text-sm font-bold transition-all ${
+                                                            selectedTime === slot.standardTime
+                                                                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-200 scale-[1.02]'
+                                                                : 'bg-white border-2 border-gray-100 text-gray-700 hover:border-emerald-200 hover:bg-emerald-50/50'
+                                                        }`}
+                                                    >
+                                                        <div className="flex flex-col items-center">
+                                                            <span className="text-base">
+                                                                {formatEthiopianTimeWithPeriod(
+                                                                    slot.ethiopianHour,
+                                                                    slot.ethiopianMinute,
+                                                                    slot.period,
+                                                                    i18n.language
+                                                                )}
+                                                            </span>
+                                                            <span className={`text-xs mt-0.5 ${selectedTime === slot.standardTime ? 'text-emerald-100' : 'text-gray-400'}`}>
+                                                                ({slot.standardTime})
+                                                            </span>
+                                                        </div>
+                                                    </button>
+                                                ))
+                                            ) : (
+                                                <div className="col-span-2 flex items-center justify-center py-12 text-gray-400">
+                                                    <div className="text-center">
+                                                        <svg className="w-12 h-12 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                        </svg>
+                                                        <p className="font-medium">{t('bookAppointment.noTimeSlotsAvailable', 'No time slots available')}</p>
+                                                        <p className="text-sm mt-1">{t('bookAppointment.tryAnotherDate', 'Please try another date')}</p>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className="bg-gradient-to-br from-white to-gray-50/30 rounded-2xl p-6 shadow-sm border border-gray-100/50 min-h-[400px] flex items-center justify-center">
+                                        <div className="text-center text-gray-400">
+                                            <svg className="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                            </svg>
+                                            <p className="font-medium text-lg">{t('bookAppointment.selectDateToViewTimes', 'Select a date to view available times')}</p>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
-                        )}
+                        </div>
                         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 pt-6 border-t border-gray-50 mt-10">
                             <div className="text-xs text-gray-500 max-w-xs">
                                 {t('bookAppointment.policyNote', {

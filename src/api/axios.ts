@@ -36,10 +36,10 @@ instance.interceptors.response.use(response => {
     // Handle maintenance mode
     if (error.response?.status === 503 && error.response?.data?.status === 'maintenance') {
         const maintenanceData = error.response.data;
-        console.warn('System in maintenance mode:', maintenanceData.message);
+        const maintenanceEnabled = import.meta.env.VITE_MAINTENANCE_MODE !== 'false';
 
-        // Dispatch custom event for maintenance mode
-        if (typeof window !== 'undefined') {
+        // Dispatch custom event for maintenance mode only if enabled
+        if (maintenanceEnabled && typeof window !== 'undefined') {
             window.dispatchEvent(new CustomEvent('maintenance-mode', {
                 detail: {
                     message: maintenanceData.message,

@@ -29,9 +29,32 @@
   },
   "calendar": {
     "selected": "ተመርጧል",
+    "today": "ዛሬ",
     "full": "ተሞልቷል",
     "fullyBooked": "ቀኑ ሙሉ ተይዟል",
+    "holiday": "በዓል",
     "maxAhead": "(ከ{{months}} ወር በፊት ብቻ)"
+  },
+  "ethiopianCalendar": {
+    "months": {
+      "meskerem": "መስከረም",
+      "tikimt": "ጥቅምት",
+      "hidar": "ኅዳር",
+      "tahsas": "ታኅሣሥ",
+      "tir": "ጥር",
+      "yekatit": "የካቲት",
+      "megabit": "መጋቢት",
+      "miazia": "ሚያዝያ",
+      "ginbot": "ግንቦት",
+      "sene": "ሰኔ",
+      "hamle": "ሐምሌ",
+      "nehase": "ነሐሴ",
+      "pagume": "ጳጉሜ"
+    },
+    "timeOfDay": {
+      "day": "ቀን",
+      "night": "ሌሊት"
+    }
   },
   "login": {
     "title": "እንኳን ደህና መጡ",
@@ -309,9 +332,18 @@
     "feeLabel": "ዋጋ: {{fee}} {{currency}}",
     "noServices": "ለዚህ ምርጫ አገልግሎት የለም።",
     "appointmentDate": "የቀጠሮ ቀን",
+    "selectDateFirst": "መጀመሪያ ቀን ይምረጡ",
     "availableTimesFor": "{{date}} ላይ ያሉ ባዶ ሰዓቶች",
+    "noTimeSlotsAvailable": "ምንም ባዶ ሰዓት የለም",
+    "tryAnotherDate": "እባክዎ ሌላ ቀን ይሞክሩ",
+    "selectDateToViewTimes": "ባዶ ሰዓቶችን ለማየት ቀን ይምረጡ",
     "policyNote": "የቀጠሮ ክፍያ ({{bookingFee}} {{currency}}) አይመለስም። ያልተገኘ/በመጨረሻ ሰዓት የተሰረዘ ቅጣት {{noShowFee}} {{currency}} ነው (በዋሌት ተይዟል)። ክፍያ በዋሌት ብቻ ነው።",
+    "proceedToPayment": "ወደ ክፍያ ይቀጥሉ",
     "confirmBooking": "ቀጠሮ አረጋግጥ",
+    "debtWarning": {
+      "title": "ያልተከፈለ ዕዳ",
+      "message": "{{debt}} {{currency}} ያልተከፈለ ዕዳ አለብዎት። አጠቃላይ ክፍያዎ {{total}} {{currency}} ይሆናል ({{debt}} ዕዳ + {{bookingFee}} የቀጠሮ ክፍያ)።"
+    },
     "successTitle": "ተሳክቷል!",
     "summary": {
       "service": "አገልግሎት:",

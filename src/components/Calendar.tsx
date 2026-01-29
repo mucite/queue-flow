@@ -1,9 +1,10 @@
 import { useState, useMemo, memo } from 'react';
 import { useTranslation } from 'react-i18next';
+import Kenat, { toEC, toGC, monthNames, getHolidaysInMonth } from 'kenat';
 
 interface CalendarProps {
-    selectedDate: string;
-    onDateSelect: (date: string) => void;
+    selectedDate: string; // Gregorian date string for compatibility
+    onDateSelect: (date: string) => void; // Returns Gregorian date string
     serviceId: string;
     slotInterval: number;
     bookedSlotsByDate: Record<string, Record<string, number>>; // date string -> time -> count
@@ -26,39 +27,92 @@ const parseTimeToMinutes = (value?: string) => {
 
 const Calendar = memo(({ selectedDate, onDateSelect, serviceId, slotInterval, bookedSlotsByDate, availableDays, startTime, endTime, deskCount }: CalendarProps) => {
     const { t, i18n } = useTranslation();
-    const locale = i18n.language === 'am' ? 'am-ET' : i18n.language || 'en-US';
 
-    const today = useMemo(() => {
-        const d = new Date();
-        d.setHours(0, 0, 0, 0);
-        return d;
+    // Get today's Ethiopian date using kenat
+    const todayEthiopian = useMemo(() => {
+        const now = Kenat.now();
+        return now.getEthiopian();
     }, []);
 
-    const [viewDate, setViewDate] = useState(new Date(selectedDate || today));
+    // Initialize view with selected date or today
+    const initialEthiopianDate = useMemo(() => {
+        if (selectedDate) {
+            try {
+                const parts = selectedDate.split('-').map(Number);
+                const ethDate = toEC(parts[0], parts[1], parts[2]);
+                return ethDate;
+            } catch {
+                return todayEthiopian;
+            }
+        }
+        return todayEthiopian;
+    }, [selectedDate, todayEthiopian]);
 
-    const maxDate = useMemo(() => {
-        const d = new Date();
-        d.setMonth(d.getMonth() + 3);
-        return d;
-    }, []);
+    const [viewEthiopian, setViewEthiopian] = useState(initialEthiopianDate);
 
-    const daysInMonth = (year: number, month: number) => new Date(year, month + 1, 0).getDate();
-    const firstDayOfMonth = (year: number, month: number) => new Date(year, month, 1).getDay();
+    // Calculate max date (3 months from today in Ethiopian calendar)
+    const maxEthiopian = useMemo(() => {
+        const maxMonth = todayEthiopian.month + 3;
+        let year = todayEthiopian.year;
+        let month = maxMonth;
 
-    const currentYear = viewDate.getFullYear();
-    const currentMonth = viewDate.getMonth();
+        if (maxMonth > 13) {
+            year += Math.floor((maxMonth - 1) / 13);
+            month = ((maxMonth - 1) % 13) + 1;
+        }
+
+        return { year, month, day: todayEthiopian.day };
+    }, [todayEthiopian]);
+
+    const currentYear = viewEthiopian.year;
+    const currentMonth = viewEthiopian.month;
+
+    // Get Ethiopian holidays for the current month
+    const holidays = useMemo(() => {
+        const monthHolidays = getHolidaysInMonth(currentYear, currentMonth);
+        // Create a map of day -> holiday for quick lookup
+        const holidayMap: Record<number, { name: string; tags: string[] }> = {};
+
+        monthHolidays.forEach((holiday: any) => {
+            const ethDate = holiday.date.getEthiopian();
+            if (ethDate.month === currentMonth) {
+                holidayMap[ethDate.day] = {
+                    name: i18n.language === 'am' ? holiday.name.amharic : holiday.name.english,
+                    tags: holiday.tags || []
+                };
+            }
+        });
+
+        return holidayMap;
+    }, [currentYear, currentMonth, i18n.language]);
+
+    const compareEthiopianDates = (date1: { year: number; month: number; day: number }, date2: { year: number; month: number; day: number }) => {
+        if (date1.year !== date2.year) return date1.year - date2.year;
+        if (date1.month !== date2.month) return date1.month - date2.month;
+        return date1.day - date2.day;
+    };
 
     const prevMonth = () => {
-        const d = new Date(currentYear, currentMonth - 1, 1);
-        if (d >= new Date(today.getFullYear(), today.getMonth(), 1)) {
-            setViewDate(d);
+        const newMonth = currentMonth === 1 ? 13 : currentMonth - 1;
+        const newYear = currentMonth === 1 ? currentYear - 1 : currentYear;
+        const newDate = { year: newYear, month: newMonth, day: 1 };
+
+        // Check if we can go back (not before today's month)
+        const todayMonthStart = { ...todayEthiopian, day: 1 };
+        if (compareEthiopianDates(newDate, todayMonthStart) >= 0) {
+            setViewEthiopian(newDate);
         }
     };
 
     const nextMonth = () => {
-        const d = new Date(currentYear, currentMonth + 1, 1);
-        if (d <= maxDate) {
-            setViewDate(d);
+        const newMonth = currentMonth === 13 ? 1 : currentMonth + 1;
+        const newYear = currentMonth === 13 ? currentYear + 1 : currentYear;
+        const newDate = { year: newYear, month: newMonth, day: 1 };
+
+        // Check if we can go forward (not past max date's month)
+        const maxMonthStart = { ...maxEthiopian, day: 1 };
+        if (compareEthiopianDates(newDate, maxMonthStart) <= 0) {
+            setViewEthiopian(newDate);
         }
     };
 
@@ -107,8 +161,16 @@ const Calendar = memo(({ selectedDate, onDateSelect, serviceId, slotInterval, bo
 
     const renderDays = () => {
         const days = [];
-        const totalDays = daysInMonth(currentYear, currentMonth);
-        const startDay = firstDayOfMonth(currentYear, currentMonth);
+
+        // Determine number of days in the Ethiopian month
+        const totalDays = currentMonth === 13
+            ? ((currentYear % 4 === 3) ? 6 : 5)  // Pagume has 5 or 6 days
+            : 30; // All other months have 30 days
+
+        // Get the first day of the month using kenat
+        const firstDayGC = toGC(currentYear, currentMonth, 1);
+        const firstDayDate = new Date(firstDayGC.year, firstDayGC.month - 1, firstDayGC.day);
+        const startDay = firstDayDate.getDay(); // 0 = Sunday, 6 = Saturday
 
         // Padding for first week
         for (let i = 0; i < startDay; i++) {
@@ -116,15 +178,39 @@ const Calendar = memo(({ selectedDate, onDateSelect, serviceId, slotInterval, bo
         }
 
         for (let day = 1; day <= totalDays; day++) {
-            const date = new Date(currentYear, currentMonth, day);
-            const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-            const isToday = date.getTime() === today.getTime();
+            const ethDate = { year: currentYear, month: currentMonth, day };
+
+            // Convert Ethiopian date to Gregorian using kenat
+            const gregDate = toGC(currentYear, currentMonth, day);
+
+            // Convert to Gregorian date string for backend compatibility
+            const dateStr = `${gregDate.year}-${String(gregDate.month).padStart(2, '0')}-${String(gregDate.day).padStart(2, '0')}`;
+
+            const isToday = compareEthiopianDates(ethDate, todayEthiopian) === 0;
             const isSelected = dateStr === selectedDate;
-            const isPast = date < today;
-            const isFutureLimit = date > maxDate;
+            const isPast = compareEthiopianDates(ethDate, todayEthiopian) < 0;
+            const isFutureLimit = compareEthiopianDates(ethDate, maxEthiopian) > 0;
             const fullyBooked = isFullyBooked(dateStr);
-            const isAllowedDay = !availableDays || availableDays.length === 0 || availableDays.includes(date.getDay());
-            const disabled = isPast || isFutureLimit || fullyBooked || !isAllowedDay;
+
+            // Check if this day is a holiday
+            const holiday = holidays[day];
+            const isHoliday = !!holiday;
+
+            // Check if day of week is allowed (convert to Gregorian day of week)
+            const gregDateObj = new Date(gregDate.year, gregDate.month - 1, gregDate.day);
+            const gregDayOfWeek = gregDateObj.getDay();
+            const isAllowedDay = !availableDays || availableDays.length === 0 || availableDays.includes(gregDayOfWeek);
+
+            // Disable booking on holidays, past dates, future limit, fully booked days, or not allowed days
+            const disabled = isPast || isFutureLimit || fullyBooked || !isAllowedDay || isHoliday;
+
+            // Build title/tooltip text
+            let title = '';
+            if (isHoliday) {
+                title = `${holiday.name} - ${t('calendar.holiday', 'Holiday')}`;
+            } else if (fullyBooked) {
+                title = t('calendar.fullyBooked', 'Fully Booked');
+            }
 
             days.push(
                 <button
@@ -132,71 +218,119 @@ const Calendar = memo(({ selectedDate, onDateSelect, serviceId, slotInterval, bo
                     type="button"
                     disabled={disabled}
                     onClick={() => onDateSelect(dateStr)}
-                    className={`p-2 rounded-full w-10 h-10 flex items-center justify-center text-sm transition-colors
-                        ${isSelected ? 'bg-blue-600 text-white font-bold' : ''}
-                        ${!isSelected && !disabled ? 'hover:bg-blue-100 text-gray-700' : ''}
-                        ${isToday && !isSelected ? 'border border-blue-600 text-blue-600' : ''}
+                    className={`relative p-2 rounded-full w-10 h-10 flex items-center justify-center text-sm transition-colors
+                        ${isSelected ? 'bg-emerald-600 text-white font-bold shadow-sm' : ''}
+                        ${!isSelected && !disabled ? 'hover:bg-emerald-50 text-gray-700' : ''}
+                        ${isToday && !isSelected ? 'border-2 border-emerald-600 text-emerald-600 font-semibold' : ''}
                         ${disabled ? 'text-gray-300 cursor-not-allowed' : ''}
-                        ${fullyBooked ? 'bg-red-50' : ''}
-                        ${!isAllowedDay ? 'opacity-40' : ''}
+                        ${fullyBooked && !isHoliday ? 'bg-red-50' : ''}
+                        ${isHoliday ? 'bg-amber-50 text-amber-700 font-medium' : ''}
+                        ${!isAllowedDay && !isHoliday ? 'opacity-40' : ''}
                     `}
-                    title={fullyBooked ? t('calendar.fullyBooked') : ''}
+                    title={title}
                 >
                     {day}
+                    {isHoliday && (
+                        <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 bg-amber-500 rounded-full"></span>
+                    )}
                 </button>
             );
         }
         return days;
     };
 
-    const monthLabel = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' })
-        .format(new Date(currentYear, currentMonth, 1));
+    // Get Ethiopian month name from kenat
+    const monthLabel = i18n.language === 'am'
+        ? monthNames.amharic[currentMonth - 1]
+        : monthNames.english[currentMonth - 1];
+
+    // Get weekday labels
+    const weekdayLabels = useMemo(() => {
+        return Array.from({ length: 7 }, (_, index) => {
+            const base = new Date(2021, 7, 1 + index); // Sunday = 0
+            return new Intl.DateTimeFormat(i18n.language === 'am' ? 'am-ET' : 'en-US', { weekday: 'short' }).format(base);
+        });
+    }, [i18n.language]);
+
+    // Check if we're at the boundary months
+    const todayMonthStart = { ...todayEthiopian, day: 1 };
+    const maxMonthStart = { ...maxEthiopian, day: 1 };
+    const canGoPrev = compareEthiopianDates({ year: currentYear, month: currentMonth, day: 1 }, todayMonthStart) > 0;
+    const canGoNext = compareEthiopianDates({ year: currentYear, month: currentMonth, day: 1 }, maxMonthStart) < 0;
 
     return (
-        <div className="border rounded-lg p-4 bg-white shadow-sm">
-            <div className="flex justify-between items-center mb-4">
-                <button 
+        <div className="bg-gradient-to-br from-white to-emerald-50/30 rounded-2xl p-6 shadow-sm border border-emerald-100/50">
+            {/* Header with navigation */}
+            <div className="flex justify-between items-center mb-6">
+                <button
                     type="button"
-                    onClick={prevMonth} 
-                    className="p-1 hover:bg-gray-100 rounded disabled:opacity-30"
-                    disabled={currentYear === today.getFullYear() && currentMonth === today.getMonth()}
+                    onClick={prevMonth}
+                    className="p-2 hover:bg-emerald-100 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                    disabled={!canGoPrev}
+                    aria-label="Previous month"
                 >
-                    &larr;
+                    <svg className="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                    </svg>
                 </button>
-                <h3 className="font-semibold text-gray-800">
-                    {monthLabel}
-                </h3>
-                <button 
+                <div className="text-center">
+                    <h3 className="font-bold text-lg text-gray-900">
+                        {monthLabel}
+                    </h3>
+                    <p className="text-sm text-gray-500 font-medium">{currentYear}</p>
+                </div>
+                <button
                     type="button"
-                    onClick={nextMonth} 
-                    className="p-1 hover:bg-gray-100 rounded disabled:opacity-30"
-                    disabled={currentYear === maxDate.getFullYear() && currentMonth === maxDate.getMonth()}
+                    onClick={nextMonth}
+                    className="p-2 hover:bg-emerald-100 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                    disabled={!canGoNext}
+                    aria-label="Next month"
                 >
-                    &rarr;
+                    <svg className="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
                 </button>
             </div>
-            <div className="grid grid-cols-7 gap-1 text-center mb-2">
-                {Array.from({ length: 7 }, (_, index) => {
-                    const base = new Date(2021, 7, 1 + index);
-                    return new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(base);
-                }).map(label => (
-                    <div key={label} className="text-xs font-medium text-gray-500 uppercase">{label}</div>
+
+            {/* Weekday labels */}
+            <div className="grid grid-cols-7 gap-1 text-center mb-3">
+                {weekdayLabels.map((label, idx) => (
+                    <div key={idx} className="text-xs font-bold text-gray-500 uppercase tracking-wide">
+                        {label}
+                    </div>
                 ))}
             </div>
-            <div className="grid grid-cols-7 gap-1">
+
+            {/* Calendar grid */}
+            <div className="grid grid-cols-7 gap-1.5 mb-6">
                 {renderDays()}
             </div>
-            <div className="mt-4 flex items-center space-x-4 text-xs">
-                <div className="flex items-center">
-                    <div className="w-3 h-3 bg-blue-600 rounded-full mr-1"></div>
-                    <span>{t('calendar.selected')}</span>
+
+            {/* Legend */}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs border-t border-emerald-100 pt-4">
+                <div className="flex items-center gap-1.5">
+                    <div className="w-3 h-3 bg-emerald-600 rounded-full shadow-sm"></div>
+                    <span className="text-gray-600 font-medium">{t('calendar.selected', 'Selected')}</span>
                 </div>
-                <div className="flex items-center">
-                    <div className="w-3 h-3 bg-red-50 border border-gray-200 rounded-full mr-1"></div>
-                    <span>{t('calendar.full')}</span>
+                <div className="flex items-center gap-1.5">
+                    <div className="w-3 h-3 border-2 border-emerald-600 rounded-full"></div>
+                    <span className="text-gray-600 font-medium">{t('calendar.today', 'Today')}</span>
                 </div>
-                <div className="flex items-center text-gray-400">
-                    <span>{t('calendar.maxAhead', { months: 3 })}</span>
+                <div className="flex items-center gap-1.5">
+                    <div className="relative w-3 h-3 bg-amber-50 border border-amber-300 rounded-full">
+                        <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 bg-amber-500 rounded-full"></span>
+                    </div>
+                    <span className="text-gray-600 font-medium">{t('calendar.holiday', 'Holiday')}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                    <div className="w-3 h-3 bg-red-50 border border-red-200 rounded-full"></div>
+                    <span className="text-gray-600 font-medium">{t('calendar.full', 'Full')}</span>
+                </div>
+                <div className="flex items-center gap-1.5 text-gray-400">
+                    <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                    </svg>
+                    <span className="font-medium">{t('calendar.maxAhead', '3 months ahead', { months: 3 })}</span>
                 </div>
             </div>
         </div>

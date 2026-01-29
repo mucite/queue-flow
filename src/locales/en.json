@@ -29,9 +29,32 @@
   },
   "calendar": {
     "selected": "Selected",
+    "today": "Today",
     "full": "Full",
     "fullyBooked": "Fully Booked",
+    "holiday": "Holiday",
     "maxAhead": "(Max {{months}} months ahead)"
+  },
+  "ethiopianCalendar": {
+    "months": {
+      "meskerem": "Meskerem",
+      "tikimt": "Tikimt",
+      "hidar": "Hidar",
+      "tahsas": "Tahsas",
+      "tir": "Tir",
+      "yekatit": "Yekatit",
+      "megabit": "Megabit",
+      "miazia": "Miazia",
+      "ginbot": "Ginbot",
+      "sene": "Sene",
+      "hamle": "Hamle",
+      "nehase": "Nehase",
+      "pagume": "Pagume"
+    },
+    "timeOfDay": {
+      "day": "Day",
+      "night": "Night"
+    }
   },
   "login": {
     "title": "Welcome Back",
@@ -309,7 +332,12 @@
     "feeLabel": "Fee: {{fee}} {{currency}}",
     "noServices": "No services available for this selection.",
     "appointmentDate": "Appointment Date",
+    "selectTime": "Select Time",
+    "selectDateFirst": "Select a date first",
     "availableTimesFor": "Available Times for {{date}}",
+    "noTimeSlotsAvailable": "No time slots available",
+    "tryAnotherDate": "Please try another date",
+    "selectDateToViewTimes": "Select a date to view available times",
     "policyNote": "Booking fee ({{bookingFee}} {{currency}}) is charged upfront. No-show or late cancel fee is {{noShowFee}} {{currency}} added as debt. Payment via Chapa.",
     "proceedToPayment": "Proceed to Payment",
     "confirmBooking": "Confirm Booking",
