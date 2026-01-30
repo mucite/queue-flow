@@ -21,6 +21,7 @@ interface Dispute {
     type: 'NOT_SERVED' | 'TECHNICAL_ISSUE' | 'OTHER';
     reason: string;
     status: 'PENDING' | 'APPROVED_REFUND' | 'REJECTED';
+    statusFormatted?: string;
     resolution?: string;
     resolvedBy?: string;
     resolvedAt?: string | BackendDateResponse;
@@ -156,7 +157,7 @@ export default function AdminDisputes({
                                         dispute.status === 'APPROVED_REFUND' ? 'bg-blue-100 text-blue-700' :
                                         'bg-gray-200 text-gray-700'
                                     }`}>
-                                        {dispute.status}
+                                        {dispute.statusFormatted || dispute.status}
                                     </div>
                                     <div className="text-xs text-gray-500 mt-2">
                                         Submitted: {formatDate(dispute.createdAt)}
