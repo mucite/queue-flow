@@ -9,8 +9,8 @@ import {
     generateEthiopianTimeSlots,
     formatEthiopianTimeWithPeriod,
     createEthiopianDateTime,
-    getCurrentEthiopianTimezoneTime
-} from '../utils/ethiopianTime';
+    getCurrentEthiopianTime
+} from '../utils/ethiopian';
 import { ADDIS_ABABA_SUBCITIES } from '../data/subcities';
 
 interface Service { 
@@ -260,7 +260,7 @@ export default function BookAppointment() {
         }
 
         // Get current time in Ethiopian timezone (Africa/Addis_Ababa)
-        const ethiopianNow = getCurrentEthiopianTimezoneTime();
+        const ethiopianNow = getCurrentEthiopianTime();
         const dateObj = new Date(date);
         const [todayY, todayM, todayD] = [dateObj.getFullYear(), dateObj.getMonth() + 1, dateObj.getDate()];
         const isToday = todayY === ethiopianNow.year && todayM === ethiopianNow.month && todayD === ethiopianNow.day;

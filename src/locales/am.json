@@ -989,6 +989,7 @@
     "debtWarning": "ሌላ ቀጠሮ ከማስያዝዎ በፊት ይህን ዕዳ መክፈል አለብዎት። በሚቀጥለው የቀጠሮ ክፍያ ጊዜ ይከፈላል።",
     "noDebt": "ያልተከፈለ ዕዳ የለዎትም",
     "debtHistory": "የዕዳ ታሪክ",
+    "currentMonth": "የአሁኑ ወር",
     "debt": "ዕዳ",
     "transactionsTitle": "የክፍያ ታሪክ",
     "noActivity": "እስካሁን የክፍያ ታሪክ የለም።",
@@ -1011,9 +1012,13 @@
       "bookingFee": "የቦታ ማስያዣ ክፍያ",
       "debtClearance": "ዕዳ ተከፍሏል",
       "noShowPenalty": "ያልተገኘ ቅጣት",
+      "noShowTimeout": "ያልተገኘ (ከ3 ሰዓት በኋላ ጊዜ ያለፈ)",
+      "noShow": "ያልተገኘ",
       "lateCancelFee": "በመጨረሻ ሰዓት መሰረዝ ክፍያ",
+      "lateCancel": "በመጨረሻ ሰዓት መሰረዝ (በ2 ሰዓት ውስጥ)",
       "earlyCancelRefund": "ቀደም ብሎ መሰረዝ ተመላሽ",
-      "forgiven": "ዕዳ ተሰርዟል"
+      "forgiven": "ዕዳ ተሰርዟል",
+      "adminForgiveness": "ዕዳ በአስተዳዳሪ ተሰርዟል"
     },
     "cancelBooking": "ቀጠሮ ይሰረዝ"
   },

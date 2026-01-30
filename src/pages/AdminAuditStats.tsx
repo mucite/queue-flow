@@ -5,7 +5,7 @@ import axiosInstance from '../api/axios';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 import Select from '../components/Select';
-import { formatEthiopianDateTime } from '../utils/ethiopianTime';
+import { formatEthiopianDateTime } from '../utils/ethiopian';
 
 interface AuditStats {
     timeframe: string;

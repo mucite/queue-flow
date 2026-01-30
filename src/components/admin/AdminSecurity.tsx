@@ -1,4 +1,4 @@
-import { formatEthiopianDateTime } from '../../utils/ethiopianTime';
+import { formatEthiopianDateTime } from '../../utils/ethiopian';
 
 interface SecurityEvent {
     _id: string;

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useMemo } from 'react';
 import Select from '../Select';
 import { useProviderDashboard } from '../../contexts/ProviderDashboardContext';
-import { formatEthiopianDateTime } from '../../utils/ethiopianTime';
+import { formatEthiopianDateTime } from '../../utils/ethiopian';
 
 export default function ProviderAppointments() {
     const { t, i18n } = useTranslation();

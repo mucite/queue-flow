@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import axiosInstance from '../api/axios';
 import SubscriptionNotificationBanner from './SubscriptionNotificationBanner';
 import Modal from './Modal';
-import { gregorianToEthiopian, getEthiopianMonthName, getTodayEthiopian } from '../utils/ethiopianCalendar';
+import { gregorianToEthiopian, getEthiopianMonthName, getTodayEthiopian } from '../utils/ethiopian';
 
 interface TierConfig {
     name: 'FREE' | 'STANDARD' | 'PRO';

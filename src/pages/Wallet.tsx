@@ -4,18 +4,19 @@ import Layout from '../components/Layout';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import Select from '../components/Select';
-import { formatEthiopianDateTime } from '../utils/ethiopianTime';
+import { extractEthiopianDateTime, type BackendDateResponse } from '../utils/dateResponse';
 
 interface WalletInfo {
     walletDebt: number;
 }
 interface DebtHistoryItem {
     _id: string;
-    createdAt: string;
+    createdAt: string | BackendDateResponse;
     amount: number;
     reason: string;
+    reasonFormatted?: string;
     appointmentId?: {
-        appointmentDate?: string;
+        appointmentDate?: string | BackendDateResponse;
         serviceId?: {
             name?: string;
         };
@@ -26,11 +27,12 @@ interface WalletTransaction {
     _id: string;
     type: 'PAYMENT' | 'REFUND' | 'DEBT' | 'DEBT_PAYMENT' | 'DEBT_FORGIVENESS';
     amount: number;
-    createdAt: string;
+    createdAt: string | BackendDateResponse;
     reason?: string;
+    reasonFormatted?: string;
     debtAmount?: number;
     appointmentId?: {
-        appointmentDate?: string;
+        appointmentDate?: string | BackendDateResponse;
         serviceId?: {
             name?: string;
             providerName?: string;
@@ -43,6 +45,9 @@ export default function Wallet() {
     const location = useLocation();
     const [wallet, setWallet] = useState<WalletInfo | null>(null);
     const [debtHistory, setDebtHistory] = useState<DebtHistoryItem[]>([]);
+    const [debtPage, setDebtPage] = useState(1);
+    const [debtLimit, setDebtLimit] = useState(5);
+    const [debtTotal, setDebtTotal] = useState(0);
     const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
     const [transactionsPage, setTransactionsPage] = useState(1);
     const [transactionsLimit, setTransactionsLimit] = useState(5);
@@ -55,16 +60,26 @@ export default function Wallet() {
         setSuccess('Booking draft cancelled.');
     };
 
+    // Helper to safely format dates from backend (handles both old and new formats)
+    const formatDate = (date: string | BackendDateResponse | undefined) => {
+        if (!date) return 'N/A';
+        const formatted = extractEthiopianDateTime(date, i18n.language as 'en' | 'am');
+        return formatted || 'N/A';
+    };
+
     const loadWallet = useCallback(async () => {
         try {
-            const res = await axiosInstance.get('/wallet/debt');
+            const res = await axiosInstance.get('/wallet/debt', {
+                params: { page: debtPage, limit: debtLimit }
+            });
             setWallet({ walletDebt: res.data?.walletDebt || 0 });
             setDebtHistory(res.data?.debtHistory || []);
+            setDebtTotal(res.data?.total || 0);
         } catch (err) {
             console.error(err);
             setError(t('wallet.loadError'));
         }
-    }, [t]);
+    }, [t, debtPage, debtLimit]);
 
     const loadTransactions = useCallback(async () => {
         try {
@@ -79,17 +94,33 @@ export default function Wallet() {
     }, [transactionsPage, transactionsLimit]);
 
     useEffect(() => {
-        loadWallet();
-        loadTransactions();
+        let isMounted = true;
+
+        const fetchData = async () => {
+            if (isMounted) {
+                await loadWallet();
+                await loadTransactions();
+            }
+        };
+
+        void fetchData();
+
+        return () => {
+            isMounted = false;
+        };
     }, [loadWallet, loadTransactions]);
 
     useEffect(() => {
         const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
         const events = new EventSource(`${baseUrl}/events`, { withCredentials: true });
 
+        let isSubscribed = true;
+
         const refreshWallet = () => {
-            loadWallet();
-            loadTransactions();
+            if (isSubscribed) {
+                loadWallet();
+                loadTransactions();
+            }
         };
 
         events.addEventListener('debt-added', refreshWallet);
@@ -97,6 +128,7 @@ export default function Wallet() {
         events.addEventListener('payment-success', refreshWallet);
 
         return () => {
+            isSubscribed = false;
             events.close();
         };
     }, [loadWallet, loadTransactions]);
@@ -112,15 +144,22 @@ export default function Wallet() {
         return labels[type] || type;
     };
 
-    const transactionReasonLabel = (reason?: string) => {
+    const transactionReasonLabel = (reason?: string, reasonFormatted?: string) => {
+        // Use backend-formatted reason if available
+        if (reasonFormatted) return reasonFormatted;
         if (!reason) return '';
+
         const labels: Record<string, string> = {
             BOOKING_FEE: t('wallet.transactionReasons.bookingFee'),
             DEBT_CLEARANCE: t('wallet.transactionReasons.debtClearance'),
             NO_SHOW_PENALTY: t('wallet.transactionReasons.noShowPenalty'),
+            NO_SHOW_TIMEOUT: t('wallet.transactionReasons.noShowTimeout', 'No Show (Timeout after 3 hours)'),
+            LATE_CANCEL: t('wallet.transactionReasons.lateCancel', 'Late Cancellation (Within 2 hours)'),
             LATE_CANCEL_FEE: t('wallet.transactionReasons.lateCancelFee'),
+            NO_SHOW: t('wallet.transactionReasons.noShow', 'No Show'),
             EARLY_CANCEL_REFUND: t('wallet.transactionReasons.earlyCancelRefund'),
-            FORGIVEN: t('wallet.transactionReasons.forgiven')
+            FORGIVEN: t('wallet.transactionReasons.forgiven'),
+            ADMIN_FORGIVENESS: t('wallet.transactionReasons.adminForgiveness', 'Debt Forgiven by Admin')
         };
         return labels[reason] || reason;
     };
@@ -128,6 +167,7 @@ export default function Wallet() {
     const isDebtIncrease = (type: WalletTransaction['type']) => type === 'DEBT';
     const isDebtDecrease = (type: WalletTransaction['type']) => ['DEBT_PAYMENT', 'DEBT_FORGIVENESS'].includes(type);
     const totalPages = Math.max(1, Math.ceil(transactionsTotal / transactionsLimit));
+    const debtTotalPages = Math.max(1, Math.ceil(debtTotal / debtLimit));
 
     return (
         <Layout>
@@ -172,19 +212,65 @@ export default function Wallet() {
 
                         {debtHistory.length > 0 && (
                             <div className="pt-4 border-t border-gray-100">
-                                <h4 className="text-sm font-bold text-gray-700 mb-3">{t('wallet.debtHistory')}</h4>
+                                <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                                    <h4 className="text-sm font-bold text-gray-700">{t('wallet.debtHistory')} ({t('wallet.currentMonth')})</h4>
+                                    <div className="flex items-center gap-2 text-xs text-gray-500">
+                                        <span>{t('wallet.perPage')}</span>
+                                        <Select
+                                            value={String(debtLimit)}
+                                            onChange={(value) => {
+                                                setDebtLimit(Number(value));
+                                                setDebtPage(1);
+                                            }}
+                                            options={[5, 10, 25].map(value => ({
+                                                value: String(value),
+                                                label: String(value)
+                                            }))}
+                                            className="w-20"
+                                        />
+                                    </div>
+                                </div>
                                 <div className="space-y-2">
                                     {debtHistory.map(item => (
                                         <div key={item._id} className="flex items-center justify-between border border-gray-100 rounded-lg p-3 text-sm bg-red-50">
                                             <div>
-                                                <div className="font-semibold text-gray-900">{transactionReasonLabel(item.reason)}</div>
-                                                <div className="text-gray-400 text-xs">{formatEthiopianDateTime(item.createdAt, i18n.language as 'en' | 'am')}</div>
+                                                <div className="font-semibold text-gray-900">{transactionReasonLabel(item.reason, item.reasonFormatted)}</div>
+                                                <div className="text-gray-400 text-xs">{formatDate(item.createdAt)}</div>
                                             </div>
                                             <span className="text-sm font-bold text-red-600">
                                                 +{item.amount} {t('common.birr')}
                                             </span>
                                         </div>
                                     ))}
+                                </div>
+                                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-gray-500">
+                                    <span>{t('wallet.pageOf', { page: debtPage, total: debtTotalPages })}</span>
+                                    <div className="flex gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => setDebtPage(page => Math.max(1, page - 1))}
+                                            disabled={debtPage <= 1}
+                                            className={`px-3 py-1.5 rounded-lg border text-xs font-semibold ${
+                                                debtPage <= 1
+                                                    ? 'border-gray-100 text-gray-300 cursor-not-allowed'
+                                                    : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+                                            }`}
+                                        >
+                                            {t('wallet.prev')}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setDebtPage(page => Math.min(debtTotalPages, page + 1))}
+                                            disabled={debtPage >= debtTotalPages}
+                                            className={`px-3 py-1.5 rounded-lg border text-xs font-semibold ${
+                                                debtPage >= debtTotalPages
+                                                    ? 'border-gray-100 text-gray-300 cursor-not-allowed'
+                                                    : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+                                            }`}
+                                        >
+                                            {t('wallet.next')}
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         )}
@@ -217,7 +303,7 @@ export default function Wallet() {
                                                 <div>
                                                 <div className="font-semibold text-gray-900">{transactionLabel(tx.type)}</div>
                                                 {tx.reason && (
-                                                    <div className="text-xs text-gray-500">{transactionReasonLabel(tx.reason)}</div>
+                                                    <div className="text-xs text-gray-500">{transactionReasonLabel(tx.reason, tx.reasonFormatted)}</div>
                                                 )}
                                                 {tx.appointmentId?.serviceId?.name && (
                                                     <div className="text-xs text-gray-500">
@@ -226,11 +312,11 @@ export default function Wallet() {
                                                 )}
                                                     <div className="text-xs text-gray-400">
                                                         {tx.appointmentId?.appointmentDate
-                                                            ? formatEthiopianDateTime(tx.appointmentId.appointmentDate, i18n.language as 'en' | 'am')
-                                                            : formatEthiopianDateTime(tx.createdAt, i18n.language as 'en' | 'am')}
+                                                            ? formatDate(tx.appointmentId.appointmentDate)
+                                                            : formatDate(tx.createdAt)}
                                                     </div>
                                                     <div className="text-xs text-gray-400">
-                                                        {t('wallet.transactionAt')}: {formatEthiopianDateTime(tx.createdAt, i18n.language as 'en' | 'am')}
+                                                        {t('wallet.transactionAt')}: {formatDate(tx.createdAt)}
                                                     </div>
                                                 </div>
                                                 <div className={`text-sm font-bold ${

@@ -5,7 +5,7 @@ import Layout from '../components/Layout';
 import { useTranslation } from 'react-i18next';
 import Modal from '../components/Modal';
 import { ADDIS_ABABA_SUBCITIES } from '../data/subcities';
-import { formatEthiopianDateTime } from '../utils/ethiopianTime';
+import { formatEthiopianDateTime } from '../utils/ethiopian';
 
 interface Appointment {
     _id: string;

@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { QueueCache } from '../utils/queueCache';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
-import { formatEthiopianDateTimeWithSeconds } from '../utils/ethiopianTime';
+import { formatEthiopianDateTimeWithSeconds } from '../utils/ethiopian';
 
 interface QueuePerson {
     _id: string;

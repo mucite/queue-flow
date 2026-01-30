@@ -1,11 +1,11 @@
-import { formatEthiopianDateTime } from '../../utils/ethiopianTime';
+import { extractEthiopianDateTime, type BackendDateResponse } from '../../utils/dateResponse';
 
 interface Dispute {
     _id: string;
     appointmentId: {
         _id: string;
         queueNumber: number;
-        appointmentDate: string;
+        appointmentDate: string | BackendDateResponse;
         serviceId?: {
             name: string;
             providerName?: string;
@@ -23,8 +23,8 @@ interface Dispute {
     status: 'PENDING' | 'APPROVED_REFUND' | 'REJECTED';
     resolution?: string;
     resolvedBy?: string;
-    resolvedAt?: string;
-    createdAt: string;
+    resolvedAt?: string | BackendDateResponse;
+    createdAt: string | BackendDateResponse;
 }
 
 interface AdminDisputesProps {
@@ -66,6 +66,13 @@ export default function AdminDisputes({
     onResolveWithRefund,
     onRejectDispute
 }: AdminDisputesProps) {
+    // Helper to safely format dates
+    const formatDate = (date: string | BackendDateResponse | undefined) => {
+        if (!date) return 'N/A';
+        const formatted = extractEthiopianDateTime(date, language);
+        return formatted || 'N/A';
+    };
+
     return (
         <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
             <h3 className="text-lg font-semibold mb-4">Customer Disputes</h3>
@@ -132,8 +139,13 @@ export default function AdminDisputes({
                                     <div className="text-xs text-gray-600">
                                         {dispute.appointmentId.serviceId?.name}
                                     </div>
+                                    {dispute.appointmentId.serviceId?.providerName && (
+                                        <div className="text-xs text-gray-600 font-medium">
+                                            Provider: {dispute.appointmentId.serviceId.providerName}
+                                        </div>
+                                    )}
                                     <div className="text-xs text-gray-600">
-                                        {formatEthiopianDateTime(dispute.appointmentId.appointmentDate, language)}
+                                        {formatDate(dispute.appointmentId.appointmentDate)}
                                     </div>
                                 </div>
 
@@ -147,7 +159,7 @@ export default function AdminDisputes({
                                         {dispute.status}
                                     </div>
                                     <div className="text-xs text-gray-500 mt-2">
-                                        Submitted: {formatEthiopianDateTime(dispute.createdAt, language)}
+                                        Submitted: {formatDate(dispute.createdAt)}
                                     </div>
                                 </div>
                             </div>
@@ -167,7 +179,7 @@ export default function AdminDisputes({
                                     </div>
                                     {dispute.resolvedAt && (
                                         <div className="text-xs text-gray-500 mt-1">
-                                            Resolved: {formatEthiopianDateTime(dispute.resolvedAt, language)}
+                                            Resolved: {formatDate(dispute.resolvedAt)}
                                         </div>
                                     )}
                                 </div>
@@ -229,92 +241,75 @@ export default function AdminDisputes({
             {/* Resolution Modal */}
             {selectedDispute && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6">
-                        <h3 className="text-xl font-bold mb-4">Resolve Dispute</h3>
+                    <div className="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6">
+                        <h3 className="text-lg font-bold mb-4">Resolve Dispute</h3>
 
-                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
-                            <div className="text-sm font-semibold text-blue-900 mb-2">
-                                Customer: {selectedDispute.userId.firstName} {selectedDispute.userId.fatherName}
+                        <div className="bg-gray-50 rounded-lg p-4 mb-4 text-sm">
+                            <div className="font-semibold text-gray-900 mb-1">
+                                {selectedDispute.userId.firstName} {selectedDispute.userId.fatherName}
                             </div>
-                            <div className="text-xs text-blue-800">
+                            <div className="text-gray-600 mb-2">
                                 Window #{selectedDispute.appointmentId.queueNumber} • {selectedDispute.appointmentId.serviceId?.name}
+                                {selectedDispute.appointmentId.serviceId?.providerName && (
+                                    <> • {selectedDispute.appointmentId.serviceId.providerName}</>
+                                )}
                             </div>
-                            <div className="text-xs text-blue-700 mt-2">
-                                <strong>Their complaint:</strong> {selectedDispute.reason}
+                            <div className="text-gray-700 border-t border-gray-200 pt-2 mt-2">
+                                <span className="font-medium">Complaint:</span> {selectedDispute.reason}
                             </div>
                         </div>
 
                         <div className="space-y-4">
                             <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                    Resolution Notes (required)
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    Resolution Notes *
                                 </label>
                                 <textarea
                                     value={resolutionNote}
                                     onChange={(e) => onResolutionNoteChange(e.target.value)}
                                     placeholder="Explain your decision to the customer..."
-                                    className="w-full border border-gray-300 rounded-lg p-3 text-sm h-24"
+                                    className="w-full border border-gray-300 rounded-lg p-3 text-sm h-24 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                                     maxLength={500}
                                 />
+                                <div className="text-xs text-gray-500 mt-1">{resolutionNote.length}/500</div>
                             </div>
 
-                            <div className="border-t border-gray-200 pt-4">
-                                <div className="text-sm font-semibold text-gray-700 mb-3">Choose Resolution:</div>
-
-                                <div className="space-y-3">
-                                    <div className="bg-blue-50 border-2 border-blue-200 rounded-lg p-4">
-                                        <div className="font-semibold text-blue-900 mb-2">Option 1: Full Refund (15br)</div>
-                                        <div className="text-xs text-blue-800 mb-3">
-                                            • Customer gets full 15br refund via Chapa<br />
-                                            • Any no-show debt (25br) is forgiven<br />
-                                            • Customer can rebook themselves when ready
-                                        </div>
-                                        <button
-                                            onClick={onResolveWithRefund}
-                                            disabled={!resolutionNote.trim()}
-                                            className={`w-full py-2 rounded-lg text-sm font-semibold ${
-                                                resolutionNote.trim()
-                                                    ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                                                    : 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                                            }`}
-                                        >
-                                            Approve Refund
-                                        </button>
-                                    </div>
-
-                                    <div className="bg-red-50 border-2 border-red-200 rounded-lg p-4">
-                                        <div className="font-semibold text-red-900 mb-2">Option 2: Reject</div>
-                                        <div className="text-xs text-red-800 mb-3">
-                                            • No refund<br />
-                                            • Debt remains (if applicable)<br />
-                                            • Use only if complaint is invalid
-                                        </div>
-                                        <button
-                                            onClick={onRejectDispute}
-                                            disabled={!resolutionNote.trim()}
-                                            className={`w-full py-2 rounded-lg text-sm font-semibold ${
-                                                resolutionNote.trim()
-                                                    ? 'bg-red-600 hover:bg-red-700 text-white'
-                                                    : 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                                            }`}
-                                        >
-                                            Reject Dispute
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="border-t border-gray-200 pt-4">
+                            <div className="flex gap-3">
                                 <button
-                                    onClick={() => {
-                                        onSelectDispute(null);
-                                        onResolutionNoteChange('');
-                                    }}
-                                    className="w-full bg-gray-200 hover:bg-gray-300 text-gray-700 py-2 rounded-lg text-sm font-semibold"
+                                    onClick={onResolveWithRefund}
+                                    disabled={!resolutionNote.trim()}
+                                    className={`flex-1 py-3 rounded-lg text-sm font-semibold ${
+                                        resolutionNote.trim()
+                                            ? 'bg-blue-600 hover:bg-blue-700 text-white'
+                                            : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                                    }`}
+                                    title="Refund 15br booking fee + forgive 25br debt"
                                 >
-                                    Cancel
+                                    Approve Refund
+                                </button>
+                                <button
+                                    onClick={onRejectDispute}
+                                    disabled={!resolutionNote.trim()}
+                                    className={`flex-1 py-3 rounded-lg text-sm font-semibold ${
+                                        resolutionNote.trim()
+                                            ? 'bg-red-600 hover:bg-red-700 text-white'
+                                            : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                                    }`}
+                                    title="No refund, debt remains"
+                                >
+                                    Reject
                                 </button>
                             </div>
+
+                            <button
+                                onClick={() => {
+                                    onSelectDispute(null);
+                                    onResolutionNoteChange('');
+                                }}
+                                className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 py-2 rounded-lg text-sm font-medium"
+                            >
+                                Cancel
+                            </button>
                         </div>
                     </div>
                 </div>

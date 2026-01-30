@@ -4,7 +4,7 @@ import axios from 'axios';
 import Layout from '../components/Layout';
 import Modal from '../components/Modal';
 import { useTranslation } from 'react-i18next';
-import { formatEthiopianDateTime } from '../utils/ethiopianTime';
+import { formatEthiopianDateTime } from '../utils/ethiopian';
 
 interface Appointment {
     _id: string;

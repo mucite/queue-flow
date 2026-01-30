@@ -1,7 +1,7 @@
 import { useState, useMemo, memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import Kenat, { toEC, toGC, monthNames, getHolidaysForYear } from 'kenat';
-import { getCurrentEthiopianTimezoneTime } from '../utils/ethiopianTime';
+import { getCurrentEthiopianTime } from '../utils/ethiopian';
 
 interface CalendarProps {
     selectedDate: string; // Gregorian date string for compatibility
@@ -158,7 +158,7 @@ const Calendar = memo(({ selectedDate, onDateSelect, serviceId, slotInterval, bo
         }
 
         // Get current time in Ethiopian timezone (Africa/Addis_Ababa)
-        const ethiopianNow = getCurrentEthiopianTimezoneTime();
+        const ethiopianNow = getCurrentEthiopianTime();
         const [y, m, d] = dateStr.split('-').map(Number);
         const isToday = y === ethiopianNow.year && m === ethiopianNow.month && d === ethiopianNow.day;
 

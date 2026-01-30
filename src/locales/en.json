@@ -988,6 +988,7 @@
     "debtWarning": "You must clear this debt before making another booking. Payment will be collected at your next booking.",
     "noDebt": "You have no outstanding debt",
     "debtHistory": "Debt History",
+    "currentMonth": "Current Month",
     "debt": "debt",
     "transactionsTitle": "Payment History",
     "noActivity": "No payment history yet.",
@@ -1011,9 +1012,13 @@
       "bookingFee": "Booking fee",
       "debtClearance": "Debt cleared",
       "noShowPenalty": "No-show penalty",
+      "noShowTimeout": "No Show (Timeout after 3 hours)",
+      "noShow": "No Show",
       "lateCancelFee": "Late cancellation fee",
+      "lateCancel": "Late Cancellation (Within 2 hours)",
       "earlyCancelRefund": "Early cancellation refund",
-      "forgiven": "Debt forgiven"
+      "forgiven": "Debt forgiven",
+      "adminForgiveness": "Debt Forgiven by Admin"
     },
     "cancelBooking": "Cancel Booking"
   },

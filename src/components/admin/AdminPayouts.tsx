@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { formatEthiopianDateTime } from '../../utils/ethiopianTime';
+import { formatEthiopianDateTime } from '../../utils/ethiopian';
 
 interface PayoutPreviewItem {
     serviceId: string;

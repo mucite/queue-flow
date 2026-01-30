@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { standardToEthiopianTime } from '../utils/ethiopianTime';
+import { standardToEthiopianTime } from '../utils/ethiopian';
 
 interface EthiopianTimeInputProps {
     value: string; // Standard time in HH:MM format (24-hour)
