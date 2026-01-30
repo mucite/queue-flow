@@ -145,23 +145,21 @@ export default function Wallet() {
     };
 
     const transactionReasonLabel = (reason?: string, reasonFormatted?: string) => {
-        // Use backend-formatted reason if available
+        // Backend provides formatted reasons - use that as the source of truth
         if (reasonFormatted) return reasonFormatted;
+
+        // Fallback for existing transactions without reasonFormatted
         if (!reason) return '';
 
-        const labels: Record<string, string> = {
-            BOOKING_FEE: t('wallet.transactionReasons.bookingFee'),
-            DEBT_CLEARANCE: t('wallet.transactionReasons.debtClearance'),
-            NO_SHOW_PENALTY: t('wallet.transactionReasons.noShowPenalty'),
-            NO_SHOW_TIMEOUT: t('wallet.transactionReasons.noShowTimeout', 'No Show (Timeout after 3 hours)'),
-            LATE_CANCEL: t('wallet.transactionReasons.lateCancel', 'Late Cancellation (Within 2 hours)'),
-            LATE_CANCEL_FEE: t('wallet.transactionReasons.lateCancelFee'),
-            NO_SHOW: t('wallet.transactionReasons.noShow', 'No Show'),
-            EARLY_CANCEL_REFUND: t('wallet.transactionReasons.earlyCancelRefund'),
-            FORGIVEN: t('wallet.transactionReasons.forgiven'),
-            ADMIN_FORGIVENESS: t('wallet.transactionReasons.adminForgiveness', 'Debt Forgiven by Admin')
+        const fallbackLabels: Record<string, string> = {
+            BOOKING_FEE: t('wallet.transactionReasons.bookingFee', 'Booking Fee'),
+            DEBT_CLEARANCE: t('wallet.transactionReasons.debtClearance', 'Debt Cleared'),
+            NO_SHOW_PENALTY: t('wallet.transactionReasons.noShowPenalty', 'No Show Penalty'),
+            EARLY_CANCEL_REFUND: t('wallet.transactionReasons.earlyCancelRefund', 'Cancellation Refund'),
+            DISPUTE_RESOLVED: 'Dispute Approved - Debt Forgiven',
+            DISPUTE_REFUND: 'Dispute Approved - Refund'
         };
-        return labels[reason] || reason;
+        return fallbackLabels[reason] || reason;
     };
 
     const isDebtIncrease = (type: WalletTransaction['type']) => type === 'DEBT';
@@ -310,14 +308,20 @@ export default function Wallet() {
                                                         {tx.appointmentId.serviceId.name} {tx.appointmentId.serviceId.providerName ? `• ${tx.appointmentId.serviceId.providerName}` : ''}
                                                     </div>
                                                 )}
+                                                {tx.appointmentId?.appointmentDate ? (
+                                                    <>
+                                                        <div className="text-xs text-gray-400">
+                                                            {formatDate(tx.appointmentId.appointmentDate)}
+                                                        </div>
+                                                        <div className="text-xs text-gray-400">
+                                                            {t('wallet.transactionAt')}: {formatDate(tx.createdAt)}
+                                                        </div>
+                                                    </>
+                                                ) : (
                                                     <div className="text-xs text-gray-400">
-                                                        {tx.appointmentId?.appointmentDate
-                                                            ? formatDate(tx.appointmentId.appointmentDate)
-                                                            : formatDate(tx.createdAt)}
+                                                        {formatDate(tx.createdAt)}
                                                     </div>
-                                                    <div className="text-xs text-gray-400">
-                                                        {t('wallet.transactionAt')}: {formatDate(tx.createdAt)}
-                                                    </div>
+                                                )}
                                                 </div>
                                                 <div className={`text-sm font-bold ${
                                                     isDebtDecrease(tx.type) || tx.type === 'REFUND' ? 'text-emerald-600' :

@@ -5,19 +5,19 @@
  * Automatically handles the new backend date format with backward compatibility.
  */
 
-import { useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
+import {useMemo} from 'react';
+import {useTranslation} from 'react-i18next';
 import {
-  BackendDateResponse,
-  extractISOString,
+  type BackendDateResponse,
+  compareDates,
   extractEthiopianDate,
   extractEthiopianDateTime,
-  toDateObject,
+  extractISOString,
   formatDate,
   getRelativeTime,
-  isPast,
   isFuture,
-  compareDates
+  isPast,
+  toDateObject
 } from '../utils/dateResponse';
 
 /**
@@ -30,7 +30,7 @@ export function useEthiopianDate(dateValue: BackendDateResponse | string | Date 
   const { i18n } = useTranslation();
   const language = i18n.language as 'en' | 'am';
 
-  const result = useMemo(() => {
+  return useMemo(() => {
     // Extract base values
     const isoString = extractISOString(dateValue);
     const dateObject = toDateObject(dateValue);
@@ -58,15 +58,13 @@ export function useEthiopianDate(dateValue: BackendDateResponse | string | Date 
 
       // Comparison function
       isAfter: (other: BackendDateResponse | string | Date | null | undefined) =>
-        compareDates(dateValue, other) > 0,
+          compareDates(dateValue, other) > 0,
       isBefore: (other: BackendDateResponse | string | Date | null | undefined) =>
-        compareDates(dateValue, other) < 0,
+          compareDates(dateValue, other) < 0,
       isSame: (other: BackendDateResponse | string | Date | null | undefined) =>
-        compareDates(dateValue, other) === 0,
+          compareDates(dateValue, other) === 0,
     };
   }, [dateValue, language]);
-
-  return result;
 }
 
 /**

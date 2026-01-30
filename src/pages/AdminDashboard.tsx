@@ -14,6 +14,7 @@ import AdminServices from '../components/admin/AdminServices';
 import AdminUsers from '../components/admin/AdminUsers';
 import AdminSecurity from '../components/admin/AdminSecurity';
 import AdminDisputes from '../components/admin/AdminDisputes';
+import { type BackendDateResponse } from '../utils/dateResponse';
 
 interface StatsTotals { total: number; completed: number; pending: number; cancelled: number; missed: number; }
 
@@ -91,7 +92,7 @@ interface Dispute {
     appointmentId: {
         _id: string;
         queueNumber: number;
-        appointmentDate: string;
+        appointmentDate: string | BackendDateResponse;
         serviceId?: {
             name: string;
             providerName?: string;
@@ -109,8 +110,8 @@ interface Dispute {
     status: 'PENDING' | 'APPROVED_REFUND' | 'REJECTED';
     resolution?: string;
     resolvedBy?: string;
-    resolvedAt?: string;
-    createdAt: string;
+    resolvedAt?: string | BackendDateResponse;
+    createdAt: string | BackendDateResponse;
 }
 interface SecurityEvent {
     _id: string;
