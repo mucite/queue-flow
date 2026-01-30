@@ -1,5 +1,5 @@
 /**
- * Ethiopian Calendar Utilities
+ * Ethiopian Calendar Utilities using kenat package
  *
  * The Ethiopian calendar has 13 months:
  * - 12 months of 30 days each
@@ -8,6 +8,8 @@
  * Ethiopian calendar is approximately 7-8 years behind Gregorian calendar.
  * Ethiopian New Year (1 Meskerem) falls on September 11 (or 12 in leap years).
  */
+
+import { toEC, toGC } from 'kenat';
 
 export interface EthiopianDate {
     year: number;
@@ -56,45 +58,25 @@ export function getDaysInEthiopianMonth(year: number, month: number): number {
 }
 
 /**
- * Convert Gregorian date to Ethiopian date
+ * Convert Gregorian date to Ethiopian date using kenat
  */
 export function gregorianToEthiopian(gregorianDate: Date): EthiopianDate {
     const year = gregorianDate.getFullYear();
     const month = gregorianDate.getMonth() + 1; // JS months are 0-indexed
     const day = gregorianDate.getDate();
 
-    // Calculate Julian Day Number
-    const a = Math.floor((14 - month) / 12);
-    const y = year + 4800 - a;
-    const m = month + 12 * a - 3;
-
-    let jdn = day + Math.floor((153 * m + 2) / 5) + 365 * y +
-              Math.floor(y / 4) - Math.floor(y / 100) +
-              Math.floor(y / 400) - 32045;
-
-    // Ethiopian epoch (JDN of 1/1/1 ET)
-    const JD_EPOCH_OFFSET_AMETE_MIHRET = 1724220.5;
-
-    // Calculate Ethiopian date from JDN
-    const r = (jdn - JD_EPOCH_OFFSET_AMETE_MIHRET) % 1461;
-    const n = (r % 365) + 365 * Math.floor(r / 1460);
-
-    const ethYear = 4 * Math.floor((jdn - JD_EPOCH_OFFSET_AMETE_MIHRET) / 1461) +
-                    Math.floor(r / 365) -
-                    Math.floor(r / 1460);
-
-    const ethMonth = Math.floor(n / 30) + 1;
-    const ethDay = (n % 30) + 1;
+    // Use kenat's toEC to convert Gregorian to Ethiopian Calendar
+    const result = toEC(year, month, day);
 
     return {
-        year: ethYear,
-        month: ethMonth,
-        day: ethDay
+        year: result.year,
+        month: result.month,
+        day: result.day
     };
 }
 
 /**
- * Convert Ethiopian date to Gregorian date
+ * Convert Ethiopian date to Gregorian date using kenat
  */
 export function ethiopianToGregorian(ethiopianDate: EthiopianDate): Date {
     const { year, month, day } = ethiopianDate;
@@ -109,29 +91,11 @@ export function ethiopianToGregorian(ethiopianDate: EthiopianDate): Date {
         throw new Error(`Invalid Ethiopian day for month ${month}`);
     }
 
-    // Ethiopian epoch
-    const JD_EPOCH_OFFSET_AMETE_MIHRET = 1724220.5;
+    // Use kenat's toGC to convert Ethiopian to Gregorian Calendar
+    const result = toGC(year, month, day);
 
-    // Calculate Julian Day Number
-    const jdn = JD_EPOCH_OFFSET_AMETE_MIHRET +
-                365 * (year - 1) +
-                Math.floor(year / 4) +
-                30 * (month - 1) +
-                day - 1;
-
-    // Convert JDN to Gregorian
-    const a = jdn + 32044;
-    const b = Math.floor((4 * a + 3) / 146097);
-    const c = a - Math.floor((146097 * b) / 4);
-    const d = Math.floor((4 * c + 3) / 1461);
-    const e = c - Math.floor((1461 * d) / 4);
-    const m = Math.floor((5 * e + 2) / 153);
-
-    const gregDay = e - Math.floor((153 * m + 2) / 5) + 1;
-    const gregMonth = m + 3 - 12 * Math.floor(m / 10);
-    const gregYear = 100 * b + d - 4800 + Math.floor(m / 10);
-
-    return new Date(gregYear, gregMonth - 1, gregDay);
+    // Return as JavaScript Date object
+    return new Date(result.year, result.month - 1, result.day);
 }
 
 /**

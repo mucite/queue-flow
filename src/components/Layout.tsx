@@ -5,9 +5,10 @@ import Navbar from './Navbar';
 
 interface Props {
     children: ReactNode;
+    disableLoadingOverlay?: boolean;
 }
 
-const Layout = memo(({ children }: Props) => {
+const Layout = memo(({ children, disableLoadingOverlay = false }: Props) => {
     const { t } = useTranslation();
     const [loading, setLoading] = useState(false);
 
@@ -25,7 +26,7 @@ const Layout = memo(({ children }: Props) => {
         <div className="min-h-screen flex flex-col app-shell bg-gradient-to-br from-slate-50 via-white to-emerald-50">
             <Navbar />
             <main className="flex-1 container mx-auto px-4 py-6 sm:px-6 pt-20 pb-8">
-                {loading && (
+                {!disableLoadingOverlay && loading && (
                     <div className="fixed inset-0 z-50 bg-white/70 backdrop-blur-sm flex items-center justify-center">
                         <div className="flex flex-col items-center gap-3">
                             <div className="h-12 w-12 rounded-full border-4 border-emerald-200 border-t-emerald-600 animate-spin" />

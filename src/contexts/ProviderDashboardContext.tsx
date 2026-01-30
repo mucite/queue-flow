@@ -1,0 +1,897 @@
+import { createContext, useContext, useState, useEffect, useRef, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import axiosInstance from '../api/axios';
+import axios from 'axios';
+
+interface Service {
+    _id: string;
+    name: string;
+    providerName?: string;
+    subCity?: string;
+    woreda?: string;
+    deskCount?: number;
+    slotInterval?: number;
+    address?: string;
+    status: 'PENDING' | 'ACTIVE';
+    publicSlug?: string;
+    availableDays?: number[];
+    startTime?: string;
+    endTime?: string;
+}
+
+interface StaffMember {
+    _id: string;
+    firstName: string;
+    fatherName: string;
+    grandfatherName: string;
+    phone: string;
+    assignedDeskNumber?: number;
+    staffRoleTitle?: string;
+    assignedServiceIds?: Array<{
+        _id: string;
+        name: string;
+        subCity?: string;
+        woreda?: string;
+    }>;
+    assignedServiceId?: {
+        _id: string;
+        name: string;
+        subCity?: string;
+        woreda?: string;
+    };
+}
+
+interface ProviderProfile {
+    businessName?: string;
+    providerSubCity?: string;
+    providerWoreda?: string;
+    payoutMethod?: 'BANK' | 'MOBILE';
+    payoutAccountName?: string;
+    payoutAccountNumber?: string;
+    payoutBankName?: string;
+    payoutMobileName?: string;
+    payoutMobilePhone?: string;
+    payoutMobileProvider?: string;
+}
+
+interface Appointment {
+    _id: string;
+    serviceId: {
+        _id: string;
+        name: string;
+    };
+    appointmentDate: string;
+    userId: {
+        firstName: string;
+        fatherName: string;
+        grandfatherName: string;
+        phone: string;
+        fin?: string;
+    };
+    queueNumber: number;
+    status: 'WAITING' | 'SERVING' | 'COMPLETED' | 'MISSED' | 'CANCELLED';
+    providerName: string;
+    subCity: string;
+    woreda: string;
+    assignedDeskNumber?: number;
+}
+
+interface ProviderDashboardContextType {
+    // Data
+    services: Service[];
+    staff: StaffMember[];
+    appointments: Appointment[];
+    profile: ProviderProfile | null;
+    activeTab: 'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'SUBSCRIPTIONS' | 'PROFILE';
+
+    // Forms
+    profileForm: any;
+    addServiceForm: any;
+    editingServiceId: string | null;
+    editForm: any;
+    staffForm: any;
+    editingStaffId: string | null;
+    staffEditForm: any;
+
+    // Filters
+    appointmentStatusFilter: string;
+    appointmentServiceFilter: string;
+
+    // Messages
+    error: string;
+    profileError: string;
+    profileSuccess: string;
+    serviceError: string;
+    serviceSuccess: string;
+    staffError: string;
+    staffSuccess: string;
+
+    // Utility
+    copiedServiceId: string | null;
+    copiedUnifiedLink: 'PUBLIC' | 'KIOSK' | null;
+    confirmState: any;
+    displayBaseUrl: string;
+    unifiedDisplayUrl: string;
+
+    // Handlers
+    setActiveTab: (tab: 'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'SUBSCRIPTIONS' | 'PROFILE') => void;
+    handleProfileChange: (key: string, value: string) => void;
+    handleSaveProfile: (e: React.FormEvent) => Promise<void>;
+    handleAddService: (e: React.FormEvent) => Promise<void>;
+    handleAddServiceChange: (key: string, value: string | number[]) => void;
+    openEditService: (service: Service) => void;
+    handleUpdateService: (e: React.FormEvent) => Promise<void>;
+    handleEditChange: (key: string, value: string | number[]) => void;
+    copyDisplayUrl: (service: Service) => Promise<void>;
+    copyUnifiedUrl: (type: 'PUBLIC' | 'KIOSK') => Promise<void>;
+    handleCreateStaff: (e: React.FormEvent) => Promise<void>;
+    handleStaffChange: (key: string, value: string | string[]) => void;
+    openEditStaff: (member: StaffMember) => void;
+    handleUpdateStaff: (e: React.FormEvent) => Promise<void>;
+    handleStaffEditChange: (key: string, value: string | string[]) => void;
+    openConfirm: (action: 'DELETE_ACCOUNT' | 'DELETE_SERVICE' | 'DELETE_STAFF', payload?: { id?: string; name?: string }) => void;
+    closeConfirm: () => void;
+    handleConfirm: () => Promise<void>;
+    toggleDaySelection: (current: number[], value: number) => number[];
+    toggleServiceSelection: (current: string[], serviceId: string) => string[];
+    setEditingServiceId: (id: string | null) => void;
+    setEditingStaffId: (id: string | null) => void;
+    setAppointmentStatusFilter: (status: string) => void;
+    setAppointmentServiceFilter: (serviceId: string) => void;
+}
+
+const ProviderDashboardContext = createContext<ProviderDashboardContextType | undefined>(undefined);
+
+export function ProviderDashboardProvider({ children }: { children: ReactNode }) {
+    const { t } = useTranslation();
+
+    // State
+    const [services, setServices] = useState<Service[]>([]);
+    const [staff, setStaff] = useState<StaffMember[]>([]);
+    const [appointments, setAppointments] = useState<Appointment[]>([]);
+    const [profile, setProfile] = useState<ProviderProfile | null>(null);
+    const [activeTab, setActiveTab] = useState<'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'SUBSCRIPTIONS' | 'PROFILE'>('OVERVIEW');
+
+    const [appointmentFilter, setAppointmentFilter] = useState({
+        date: new Date().toISOString().split('T')[0],
+        serviceId: '',
+        status: ''
+    });
+
+    const [profileForm, setProfileForm] = useState({
+        subCity: '',
+        woreda: '',
+        payoutMethod: '',
+        payoutAccountName: '',
+        payoutAccountNumber: '',
+        payoutBankName: '',
+        payoutMobileName: '',
+        payoutMobilePhone: '',
+        payoutMobileProvider: ''
+    });
+
+    const [addServiceForm, setAddServiceForm] = useState({
+        name: '',
+        subCity: '',
+        woreda: '',
+        deskCount: '',
+        slotInterval: '',
+        address: '',
+        availableDays: [1, 2, 3, 4, 5, 6] as number[],
+        startTime: '08:00',
+        endTime: '17:00'
+    });
+
+    const [editingServiceId, setEditingServiceId] = useState<string | null>(null);
+    const [editForm, setEditForm] = useState({
+        name: '',
+        subCity: '',
+        woreda: '',
+        deskCount: '',
+        slotInterval: '',
+        address: '',
+        availableDays: [1, 2, 3, 4, 5, 6] as number[],
+        startTime: '08:00',
+        endTime: '17:00'
+    });
+
+    const [staffForm, setStaffForm] = useState({
+        firstName: '',
+        fatherName: '',
+        grandfatherName: '',
+        phone: '',
+        password: '',
+        roleTitle: '',
+        serviceIds: [] as string[],
+        deskNumber: ''
+    });
+
+    const [editingStaffId, setEditingStaffId] = useState<string | null>(null);
+    const [staffEditForm, setStaffEditForm] = useState({
+        firstName: '',
+        fatherName: '',
+        grandfatherName: '',
+        phone: '',
+        password: '',
+        roleTitle: '',
+        serviceIds: [] as string[],
+        deskNumber: ''
+    });
+
+    const [error, setError] = useState('');
+    const [profileError, setProfileError] = useState('');
+    const [profileSuccess, setProfileSuccess] = useState('');
+    const [serviceError, setServiceError] = useState('');
+    const [serviceSuccess, setServiceSuccess] = useState('');
+    const [staffError, setStaffError] = useState('');
+    const [staffSuccess, setStaffSuccess] = useState('');
+
+    const [copiedServiceId, setCopiedServiceId] = useState<string | null>(null);
+    const [copiedUnifiedLink, setCopiedUnifiedLink] = useState<'PUBLIC' | 'KIOSK' | null>(null);
+
+    const [confirmState, setConfirmState] = useState({
+        open: false,
+        title: '',
+        message: '',
+        action: '' as 'DELETE_ACCOUNT' | 'DELETE_SERVICE' | 'DELETE_STAFF' | '',
+        payloadId: ''
+    });
+
+    const displayBaseUrl = typeof window !== 'undefined' ? window.location.origin : '';
+    const unifiedSlugs = services.map(service => service.publicSlug).filter(Boolean) as string[];
+    const unifiedSlug = unifiedSlugs.join(',');
+    const unifiedDisplayUrl = unifiedSlug ? `${displayBaseUrl}/display/${unifiedSlug}` : '';
+    const unifiedKioskUrl = unifiedSlug ? `${unifiedDisplayUrl}?kiosk=1` : '';
+
+    // Track initial load and current requests to prevent duplicate calls
+    const initialLoadRef = useRef(false);
+    const appointmentsAbortRef = useRef<AbortController | null>(null);
+
+    // Load initial data - only once on mount
+    useEffect(() => {
+        if (initialLoadRef.current) return;
+        initialLoadRef.current = true;
+
+        axiosInstance.get('/providers/me/services')
+            .then(res => setServices(res.data))
+            .catch(err => {
+                console.error(err);
+                setError('Failed to load services');
+            });
+        axiosInstance.get('/providers/me/staff')
+            .then(res => setStaff(res.data))
+            .catch(err => console.error(err));
+        axiosInstance.get('/providers/me/profile')
+            .then(res => {
+                setProfile(res.data);
+                setProfileForm({
+                    subCity: res.data?.providerSubCity || '',
+                    woreda: res.data?.providerWoreda || '',
+                    payoutMethod: res.data?.payoutMethod || '',
+                    payoutAccountName: res.data?.payoutAccountName || '',
+                    payoutAccountNumber: res.data?.payoutAccountNumber || '',
+                    payoutBankName: res.data?.payoutBankName || '',
+                    payoutMobileName: res.data?.payoutMobileName || '',
+                    payoutMobilePhone: res.data?.payoutMobilePhone || '',
+                    payoutMobileProvider: res.data?.payoutMobileProvider || ''
+                });
+            })
+            .catch(err => console.error(err));
+    }, []);
+
+    // Auto-clear service success message after 5 seconds
+    useEffect(() => {
+        if (serviceSuccess) {
+            const timer = setTimeout(() => {
+                setServiceSuccess('');
+            }, 5000);
+            return () => clearTimeout(timer);
+        }
+    }, [serviceSuccess]);
+
+    // Auto-clear service error message after 5 seconds
+    useEffect(() => {
+        if (serviceError) {
+            const timer = setTimeout(() => {
+                setServiceError('');
+            }, 5000);
+            return () => clearTimeout(timer);
+        }
+    }, [serviceError]);
+
+    // Auto-clear staff success message after 5 seconds
+    useEffect(() => {
+        if (staffSuccess) {
+            const timer = setTimeout(() => {
+                setStaffSuccess('');
+            }, 5000);
+            return () => clearTimeout(timer);
+        }
+    }, [staffSuccess]);
+
+    // Auto-clear staff error message after 5 seconds
+    useEffect(() => {
+        if (staffError) {
+            const timer = setTimeout(() => {
+                setStaffError('');
+            }, 5000);
+            return () => clearTimeout(timer);
+        }
+    }, [staffError]);
+
+    // Load appointments with abort control to prevent duplicate requests
+    useEffect(() => {
+        // Cancel previous request if still pending
+        if (appointmentsAbortRef.current) {
+            appointmentsAbortRef.current.abort();
+        }
+
+        const params = new URLSearchParams();
+        if (appointmentFilter.date) params.append('date', appointmentFilter.date);
+        if (appointmentFilter.serviceId) params.append('serviceId', appointmentFilter.serviceId);
+        if (appointmentFilter.status) params.append('status', appointmentFilter.status);
+
+        const storageKey = `provider_appointments_${appointmentFilter.date}_${appointmentFilter.serviceId}_${appointmentFilter.status}`;
+
+        // Clean old localStorage
+        try {
+            const keysToRemove: string[] = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key?.startsWith('provider_appointments_')) {
+                    const dateMatch = key.match(/provider_appointments_(\d{4}-\d{2}-\d{2})/);
+                    if (dateMatch) {
+                        const keyDate = new Date(dateMatch[1]);
+                        const today = new Date(appointmentFilter.date);
+                        const daysDiff = Math.floor((today.getTime() - keyDate.getTime()) / (1000 * 60 * 60 * 24));
+                        if (daysDiff > 3) keysToRemove.push(key);
+                    }
+                }
+            }
+            keysToRemove.forEach(key => localStorage.removeItem(key));
+        } catch (err) {
+            console.error('Failed to clean localStorage', err);
+        }
+
+        // Load from localStorage
+        const stored = localStorage.getItem(storageKey);
+        if (stored) {
+            try {
+                const { data } = JSON.parse(stored);
+                setTimeout(() => setAppointments(data), 0);
+            } catch (err) {
+                console.error('Failed to parse stored data', err);
+            }
+        }
+
+        // Create new abort controller for this request
+        const abortController = new AbortController();
+        appointmentsAbortRef.current = abortController;
+
+        // Fetch fresh data
+        axiosInstance.get(`/appointments?${params.toString()}`, { signal: abortController.signal })
+            .then(res => {
+                const data = Array.isArray(res.data) ? res.data : (Array.isArray(res.data?.items) ? res.data.items : []);
+                setAppointments(data);
+                const now = new Date();
+                localStorage.setItem(storageKey, JSON.stringify({ data, timestamp: now.toISOString() }));
+            })
+            .catch(err => {
+                if (err.name === 'CanceledError' || err.code === 'ERR_CANCELED') {
+                    // Request was cancelled, ignore
+                    return;
+                }
+                console.error(err);
+                if (stored) console.log('Using offline data (network unavailable)');
+            });
+
+        return () => {
+            // Cleanup: abort request when component unmounts or filter changes
+            abortController.abort();
+        };
+    }, [appointmentFilter.date, appointmentFilter.serviceId, appointmentFilter.status]);
+
+    // SSE connection
+    useEffect(() => {
+        const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+        const events = new EventSource(`${baseUrl}/events`, { withCredentials: true });
+        return () => events.close();
+    }, []);
+
+    // Helper functions
+    const toggleDaySelection = (current: number[], value: number) => {
+        return current.includes(value)
+            ? current.filter(day => day !== value)
+            : [...current, value].sort((a, b) => a - b);
+    };
+
+    const toggleServiceSelection = (current: string[], serviceId: string) => {
+        return current.includes(serviceId)
+            ? current.filter(id => id !== serviceId)
+            : [...current, serviceId];
+    };
+
+    const isInvalidTimeRange = (start?: string, end?: string) => {
+        if (!start || !end) return true;
+        const [startHour, startMinute] = start.split(':').map(Number);
+        const [endHour, endMinute] = end.split(':').map(Number);
+        if (!Number.isFinite(startHour) || !Number.isFinite(startMinute) || !Number.isFinite(endHour) || !Number.isFinite(endMinute)) {
+            return true;
+        }
+        return (endHour * 60 + endMinute) <= (startHour * 60 + startMinute);
+    };
+
+    const copyText = async (value: string) => {
+        if (!value) return false;
+        try {
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(value);
+            } else {
+                const textarea = document.createElement('textarea');
+                textarea.value = value;
+                textarea.style.position = 'fixed';
+                textarea.style.left = '-9999px';
+                document.body.appendChild(textarea);
+                textarea.focus();
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+            }
+            return true;
+        } catch (err) {
+            console.error(err);
+            return false;
+        }
+    };
+
+    // Handlers
+    const handleProfileChange = (key: string, value: string) => {
+        setProfileForm(prev => ({ ...prev, [key]: value }));
+    };
+
+    const handleSaveProfile = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setProfileError('');
+        setProfileSuccess('');
+        try {
+            const res = await axiosInstance.patch('/providers/me/profile', {
+                subCity: profileForm.subCity,
+                woreda: profileForm.woreda,
+                payoutMethod: profileForm.payoutMethod || undefined,
+                payoutAccountName: profileForm.payoutAccountName || undefined,
+                payoutAccountNumber: profileForm.payoutAccountNumber || undefined,
+                payoutBankName: profileForm.payoutBankName || undefined,
+                payoutMobileName: profileForm.payoutMobileName || undefined,
+                payoutMobilePhone: profileForm.payoutMobilePhone || undefined,
+                payoutMobileProvider: profileForm.payoutMobileProvider || undefined
+            });
+            setProfile(res.data);
+            setProfileSuccess(t('providerDashboard.profileSuccess'));
+        } catch (err: unknown) {
+            const message = axios.isAxiosError(err)
+                ? err.response?.data?.message
+                : t('providerDashboard.profileError');
+            setProfileError(message || t('providerDashboard.profileError'));
+        }
+    };
+
+    const handleDeleteAccount = async () => {
+        setProfileError('');
+        setProfileSuccess('');
+        try {
+            await axiosInstance.delete('/providers/me');
+            localStorage.removeItem('token');
+            window.location.href = '/login';
+        } catch (err: unknown) {
+            const message = axios.isAxiosError(err)
+                ? err.response?.data?.message
+                : 'Failed to delete account.';
+            setProfileError(message || 'Failed to delete account.');
+        }
+    };
+
+    const handleAddServiceChange = (key: string, value: string | number[]) => {
+        setAddServiceForm(prev => ({ ...prev, [key]: value }));
+    };
+
+    const handleAddService = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setServiceError('');
+        setServiceSuccess('');
+        if (addServiceForm.availableDays.length === 0) {
+            setServiceError('Please select at least one available day.');
+            return;
+        }
+        if (isInvalidTimeRange(addServiceForm.startTime, addServiceForm.endTime)) {
+            setServiceError('End time must be after start time.');
+            return;
+        }
+        try {
+            const res = await axiosInstance.post('/providers/me/services', {
+                name: addServiceForm.name,
+                subCity: profile?.providerSubCity || '',
+                woreda: profile?.providerWoreda || '',
+                deskCount: Number(addServiceForm.deskCount),
+                slotInterval: Number(addServiceForm.slotInterval),
+                address: addServiceForm.address,
+                availableDays: addServiceForm.availableDays,
+                startTime: addServiceForm.startTime,
+                endTime: addServiceForm.endTime
+            });
+            const createdService = res.data as Service;
+            setServices(current => [createdService, ...current]);
+            setServiceSuccess(t('providerDashboard.addServiceSuccess'));
+            setAddServiceForm({
+                name: '',
+                subCity: profile?.providerSubCity || '',
+                woreda: profile?.providerWoreda || '',
+                deskCount: '',
+                slotInterval: '',
+                address: '',
+                availableDays: [1, 2, 3, 4, 5, 6],
+                startTime: '08:00',
+                endTime: '17:00'
+            });
+        } catch (err: unknown) {
+            let message = t('providerDashboard.addServiceError');
+            if (axios.isAxiosError(err) && err.response?.data?.message) {
+                message = err.response.data.message;
+            }
+            setServiceError(message);
+        }
+    };
+
+    const openEditService = (service: Service) => {
+        setEditingServiceId(service._id);
+        setEditForm({
+            name: service.name || '',
+            subCity: service.subCity || '',
+            woreda: service.woreda || '',
+            deskCount: String(service.deskCount || 1),
+            slotInterval: String(service.slotInterval || 30),
+            address: service.address || '',
+            availableDays: service.availableDays || [1, 2, 3, 4, 5, 6],
+            startTime: service.startTime || '08:00',
+            endTime: service.endTime || '17:00'
+        });
+    };
+
+    const handleEditChange = (key: string, value: string | number[]) => {
+        setEditForm(prev => ({ ...prev, [key]: value }));
+    };
+
+    const handleUpdateService = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!editingServiceId) return;
+        setServiceError('');
+        setServiceSuccess('');
+        if (editForm.availableDays.length === 0) {
+            setServiceError('Please select at least one available day.');
+            return;
+        }
+        if (isInvalidTimeRange(editForm.startTime, editForm.endTime)) {
+            setServiceError('End time must be after start time.');
+            return;
+        }
+        try {
+            const payload: Record<string, string | number | number[]> = {
+                name: editForm.name,
+                address: editForm.address
+            };
+            payload.deskCount = Number(editForm.deskCount);
+            payload.slotInterval = Number(editForm.slotInterval);
+            payload.availableDays = editForm.availableDays;
+            payload.startTime = editForm.startTime;
+            payload.endTime = editForm.endTime;
+            const res = await axiosInstance.patch(`/providers/me/services/${editingServiceId}`, payload);
+            setServices(current => current.map(s => (s._id === editingServiceId ? res.data : s)));
+            setServiceSuccess(t('providerDashboard.updateServiceSuccess'));
+            setEditingServiceId(null);
+        } catch (err: unknown) {
+            let message = t('providerDashboard.updateServiceError');
+            if (axios.isAxiosError(err) && err.response?.data?.message) {
+                message = err.response.data.message;
+            }
+            setServiceError(message);
+        }
+    };
+
+    const handleDeleteService = async (service: Service) => {
+        setServiceError('');
+        setServiceSuccess('');
+        try {
+            await axiosInstance.delete(`/providers/me/services/${service._id}`);
+            setServices(current => current.filter(s => s._id !== service._id));
+            setServiceSuccess(t('providerDashboard.deleteServiceSuccess'));
+        } catch (err: unknown) {
+            let message = t('providerDashboard.deleteServiceError');
+            if (axios.isAxiosError(err) && err.response?.data?.message) {
+                message = err.response.data.message;
+            }
+            setServiceError(message);
+        }
+    };
+
+    const copyDisplayUrl = async (service: Service) => {
+        if (!service.publicSlug || !displayBaseUrl) return;
+        const url = `${displayBaseUrl}/display/${service.publicSlug}`;
+        const ok = await copyText(url);
+        if (!ok) return;
+        setCopiedServiceId(service._id);
+        window.setTimeout(() => {
+            setCopiedServiceId(current => (current === service._id ? null : current));
+        }, 2000);
+    };
+
+    const copyUnifiedUrl = async (type: 'PUBLIC' | 'KIOSK') => {
+        const url = type === 'PUBLIC' ? unifiedDisplayUrl : unifiedKioskUrl;
+        const ok = await copyText(url);
+        if (!ok) return;
+        setCopiedUnifiedLink(type);
+        window.setTimeout(() => {
+            setCopiedUnifiedLink(current => (current === type ? null : current));
+        }, 2000);
+    };
+
+    const handleStaffChange = (key: string, value: string | string[]) => {
+        const normalized = ['firstName', 'fatherName', 'grandfatherName'].includes(key) && typeof value === 'string'
+            ? value.toUpperCase()
+            : value;
+        setStaffForm(prev => ({ ...prev, [key]: normalized }));
+    };
+
+    const handleStaffEditChange = (key: string, value: string | string[]) => {
+        const normalized = ['firstName', 'fatherName', 'grandfatherName'].includes(key) && typeof value === 'string'
+            ? value.toUpperCase()
+            : value;
+        setStaffEditForm(prev => ({ ...prev, [key]: normalized }));
+    };
+
+    const handleCreateStaff = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setStaffError('');
+        setStaffSuccess('');
+        if (staffForm.serviceIds.length === 0) {
+            setStaffError('Please select at least one service.');
+            return;
+        }
+        try {
+            const payload: Record<string, string | number | string[]> = {
+                firstName: staffForm.firstName,
+                fatherName: staffForm.fatherName,
+                grandfatherName: staffForm.grandfatherName,
+                phone: staffForm.phone,
+                password: staffForm.password,
+                roleTitle: staffForm.roleTitle,
+                serviceIds: staffForm.serviceIds
+            };
+            if (staffForm.deskNumber) {
+                payload.deskNumber = Number(staffForm.deskNumber);
+            }
+            if (staffForm.serviceIds.length === 1) {
+                payload.serviceId = staffForm.serviceIds[0];
+                delete payload.serviceIds;
+            }
+            await axiosInstance.post('/providers/me/staff', payload);
+            setStaffSuccess(t('providerDashboard.staffSuccess'));
+            setStaffForm({
+                firstName: '',
+                fatherName: '',
+                grandfatherName: '',
+                phone: '',
+                password: '',
+                roleTitle: '',
+                serviceIds: [],
+                deskNumber: ''
+            });
+            const res = await axiosInstance.get('/providers/me/staff');
+            setStaff(res.data);
+        } catch (err: unknown) {
+            let message = t('providerDashboard.staffError');
+            if (axios.isAxiosError(err) && err.response?.data?.message) {
+                message = err.response.data.message;
+            }
+            setStaffError(message);
+        }
+    };
+
+    const openEditStaff = (member: StaffMember) => {
+        const assignedIds = (member.assignedServiceIds && member.assignedServiceIds.length > 0)
+            ? member.assignedServiceIds.map(service => service._id)
+            : (member.assignedServiceId?._id ? [member.assignedServiceId._id] : []);
+        setEditingStaffId(member._id);
+        setStaffEditForm({
+            firstName: member.firstName || '',
+            fatherName: member.fatherName || '',
+            grandfatherName: member.grandfatherName || '',
+            phone: member.phone || '',
+            password: '',
+            roleTitle: member.staffRoleTitle || '',
+            serviceIds: assignedIds,
+            deskNumber: member.assignedDeskNumber ? String(member.assignedDeskNumber) : ''
+        });
+    };
+
+    const handleUpdateStaff = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!editingStaffId) return;
+        setStaffError('');
+        setStaffSuccess('');
+        if (staffEditForm.serviceIds.length === 0) {
+            setStaffError('Please select at least one service.');
+            return;
+        }
+        try {
+            const payload: Record<string, string | number | string[]> = {
+                firstName: staffEditForm.firstName,
+                fatherName: staffEditForm.fatherName,
+                grandfatherName: staffEditForm.grandfatherName,
+                phone: staffEditForm.phone,
+                roleTitle: staffEditForm.roleTitle,
+                serviceIds: staffEditForm.serviceIds
+            };
+            if (staffEditForm.password) {
+                payload.password = staffEditForm.password;
+            }
+            if (staffEditForm.deskNumber) {
+                payload.deskNumber = Number(staffEditForm.deskNumber);
+            }
+            if (staffEditForm.serviceIds.length === 1) {
+                payload.serviceId = staffEditForm.serviceIds[0];
+                delete payload.serviceIds;
+            }
+            const res = await axiosInstance.patch(`/providers/me/staff/${editingStaffId}`, payload);
+            setStaff(current => current.map(item => (item._id === editingStaffId ? res.data : item)));
+            setStaffSuccess(t('providerDashboard.updateStaffSuccess'));
+            setEditingStaffId(null);
+        } catch (err: unknown) {
+            let message = t('providerDashboard.updateStaffError');
+            if (axios.isAxiosError(err)) {
+                message = err.response?.data?.message || err.message;
+            } else if (err instanceof Error) {
+                message = err.message;
+            }
+            setStaffError(message);
+        }
+    };
+
+    const handleDeleteStaff = async (member: StaffMember) => {
+        setStaffError('');
+        setStaffSuccess('');
+        try {
+            await axiosInstance.delete(`/providers/me/staff/${member._id}`);
+            setStaff(current => current.filter(item => item._id !== member._id));
+            setStaffSuccess(t('providerDashboard.deleteStaffSuccess'));
+        } catch (err: unknown) {
+            const message = axios.isAxiosError(err)
+                ? err.response?.data?.message
+                : err instanceof Error
+                    ? err.message
+                    : t('providerDashboard.deleteStaffError');
+            setStaffError(message || t('providerDashboard.deleteStaffError'));
+        }
+    };
+
+    const openConfirm = (action: 'DELETE_ACCOUNT' | 'DELETE_SERVICE' | 'DELETE_STAFF', payload?: { id?: string; name?: string }) => {
+        if (action === 'DELETE_ACCOUNT') {
+            setConfirmState({
+                open: true,
+                title: 'Delete account',
+                message: 'This will permanently delete your account and staff. Continue?',
+                action,
+                payloadId: ''
+            });
+            return;
+        }
+        if (action === 'DELETE_SERVICE') {
+            setConfirmState({
+                open: true,
+                title: 'Delete service',
+                message: t('providerDashboard.deleteServiceConfirm', { name: payload?.name || '' }),
+                action,
+                payloadId: payload?.id || ''
+            });
+            return;
+        }
+        setConfirmState({
+            open: true,
+            title: 'Delete staff',
+            message: t('providerDashboard.deleteStaffConfirm', { name: payload?.name || '' }),
+            action,
+            payloadId: payload?.id || ''
+        });
+    };
+
+    const closeConfirm = () => {
+        setConfirmState({
+            open: false,
+            title: '',
+            message: '',
+            action: '',
+            payloadId: ''
+        });
+    };
+
+    const handleConfirm = async () => {
+        if (!confirmState.action) return;
+        const action = confirmState.action;
+        const payloadId = confirmState.payloadId;
+        setConfirmState(prev => ({ ...prev, open: false }));
+        if (action === 'DELETE_ACCOUNT') {
+            await handleDeleteAccount();
+        } else if (action === 'DELETE_SERVICE' && payloadId) {
+            const service = services.find(item => item._id === payloadId);
+            if (service) await handleDeleteService(service);
+        } else if (action === 'DELETE_STAFF' && payloadId) {
+            const member = staff.find(item => item._id === payloadId);
+            if (member) await handleDeleteStaff(member);
+        }
+    };
+
+    const value = {
+        services,
+        staff,
+        appointments,
+        profile,
+        activeTab,
+        profileForm,
+        addServiceForm,
+        editingServiceId,
+        editForm,
+        staffForm,
+        editingStaffId,
+        staffEditForm,
+        appointmentStatusFilter: appointmentFilter.status,
+        appointmentServiceFilter: appointmentFilter.serviceId,
+        error,
+        profileError,
+        profileSuccess,
+        serviceError,
+        serviceSuccess,
+        staffError,
+        staffSuccess,
+        copiedServiceId,
+        copiedUnifiedLink,
+        confirmState,
+        displayBaseUrl,
+        unifiedDisplayUrl,
+        setActiveTab,
+        handleProfileChange,
+        handleSaveProfile,
+        handleAddService,
+        handleAddServiceChange,
+        openEditService,
+        handleUpdateService,
+        handleEditChange,
+        copyDisplayUrl,
+        copyUnifiedUrl,
+        handleCreateStaff,
+        handleStaffChange,
+        openEditStaff,
+        handleUpdateStaff,
+        handleStaffEditChange,
+        openConfirm,
+        closeConfirm,
+        handleConfirm,
+        toggleDaySelection,
+        toggleServiceSelection,
+        setEditingServiceId,
+        setEditingStaffId,
+        setAppointmentStatusFilter: (status: string) => setAppointmentFilter(prev => ({ ...prev, status })),
+        setAppointmentServiceFilter: (serviceId: string) => setAppointmentFilter(prev => ({ ...prev, serviceId }))
+    };
+
+    return (
+        <ProviderDashboardContext.Provider value={value}>
+            {children}
+        </ProviderDashboardContext.Provider>
+    );
+}
+
+export function useProviderDashboard() {
+    const context = useContext(ProviderDashboardContext);
+    if (context === undefined) {
+        throw new Error('useProviderDashboard must be used within a ProviderDashboardProvider');
+    }
+    return context;
+}

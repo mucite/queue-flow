@@ -52,7 +52,7 @@ export default function SubscriptionPaymentSuccess() {
 
     if (status === 'loading' || status === 'pending') {
         return (
-            <Layout>
+            <Layout disableLoadingOverlay={true}>
                 <div className="flex flex-col items-center justify-center min-h-[60vh]">
                     <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mb-4"></div>
                     <h2 className="text-2xl font-bold text-gray-800 mb-2">
@@ -66,7 +66,7 @@ export default function SubscriptionPaymentSuccess() {
 
     if (status === 'failed') {
         return (
-            <Layout>
+            <Layout disableLoadingOverlay={true}>
                 <div className="max-w-md mx-auto mt-10 px-4">
                     <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center">
                         <div className="w-20 h-20 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-6">
@@ -101,7 +101,7 @@ export default function SubscriptionPaymentSuccess() {
     }
 
     return (
-        <Layout>
+        <Layout disableLoadingOverlay={true}>
             <div className="max-w-md mx-auto mt-10 px-4">
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center">
                     <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
