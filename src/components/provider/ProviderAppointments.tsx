@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { useMemo } from 'react';
-import Select from '../Select';
+import { useMemo, memo } from 'react';
+import Select from '../ui/Select';
 import { useProviderDashboard } from '../../contexts/ProviderDashboardContext';
 import { formatEthiopianDateTime } from '../../utils/ethiopian';
 
-export default function ProviderAppointments() {
+const ProviderAppointments = memo(function ProviderAppointments() {
     const { t, i18n } = useTranslation();
     const language = i18n.language as 'en' | 'am';
 
@@ -201,4 +201,6 @@ export default function ProviderAppointments() {
             </div>
         </div>
     );
-}
+});
+
+export default ProviderAppointments;

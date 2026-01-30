@@ -1,5 +1,6 @@
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import Select from '../Select';
+import Select from '../ui/Select';
 
 const subcityOptions = [
     'Addis Ketema', 'Akaky Kaliti', 'Arada', 'Bole', 'Gullele',
@@ -29,7 +30,7 @@ interface ProviderProfileProps {
     onOpenConfirm: (action: 'DELETE_ACCOUNT') => void;
 }
 
-export default function ProviderProfile({
+const ProviderProfile = memo(function ProviderProfile({
     profile,
     profileForm,
     profileError,
@@ -161,4 +162,6 @@ export default function ProviderProfile({
             ) : null}
         </div>
     );
-}
+});
+
+export default ProviderProfile;

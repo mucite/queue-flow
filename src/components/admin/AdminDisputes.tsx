@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { extractEthiopianDateTime, type BackendDateResponse } from '../../utils/dateResponse';
 
 interface Dispute {
@@ -48,7 +49,7 @@ interface AdminDisputesProps {
     onRejectDispute: () => void;
 }
 
-export default function AdminDisputes({
+const AdminDisputes = memo(function AdminDisputes({
     disputes,
     disputeStatusFilter,
     disputePage,
@@ -317,4 +318,6 @@ export default function AdminDisputes({
             )}
         </div>
     );
-}
+});
+
+export default AdminDisputes;

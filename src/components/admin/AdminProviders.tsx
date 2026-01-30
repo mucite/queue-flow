@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface Service {
@@ -26,7 +27,7 @@ interface AdminProvidersProps {
     onDecline: (serviceId: string) => void;
 }
 
-export default function AdminProviders({
+const AdminProviders = memo(function AdminProviders({
     pendingServices,
     error,
     onRefresh,
@@ -99,4 +100,6 @@ export default function AdminProviders({
             </div>
         </div>
     );
-}
+});
+
+export default AdminProviders;

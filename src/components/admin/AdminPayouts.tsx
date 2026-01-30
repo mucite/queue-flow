@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatEthiopianDateTime } from '../../utils/ethiopian';
 
@@ -43,7 +44,7 @@ interface AdminPayoutsProps {
     onViewItems: (serviceId: string) => void;
 }
 
-export default function AdminPayouts({
+const AdminPayouts = memo(function AdminPayouts({
     period,
     payouts,
     payoutItems,
@@ -145,4 +146,6 @@ export default function AdminPayouts({
             </div>
         </div>
     );
-}
+});
+
+export default AdminPayouts;

@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { formatEthiopianDateTime } from '../../utils/ethiopian';
 
 interface SecurityEvent {
@@ -24,7 +25,7 @@ interface AdminSecurityProps {
     onRefresh: () => void;
 }
 
-export default function AdminSecurity({
+const AdminSecurity = memo(function AdminSecurity({
     securityEvents,
     securityEventTypeFilter,
     securityEventRoleFilter,
@@ -244,4 +245,6 @@ export default function AdminSecurity({
             </div>
         </div>
     );
-}
+});
+
+export default AdminSecurity;

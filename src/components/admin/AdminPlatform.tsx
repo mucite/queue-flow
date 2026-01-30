@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface PlatformEarnings {
@@ -15,7 +16,7 @@ interface AdminPlatformProps {
     onMarkWithdrawn: () => void;
 }
 
-export default function AdminPlatform({
+const AdminPlatform = memo(function AdminPlatform({
     platformPeriod,
     platformEarnings,
     onPeriodChange,
@@ -69,4 +70,6 @@ export default function AdminPlatform({
             </div>
         </div>
     );
-}
+});
+
+export default AdminPlatform;

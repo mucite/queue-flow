@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 interface AdminUser {
     _id: string;
     firstName?: string;
@@ -31,7 +33,7 @@ interface AdminUsersProps {
     onReset2FA: (userId: string, userName: string) => void;
 }
 
-export default function AdminUsers({
+const AdminUsers = memo(function AdminUsers({
     users,
     userQuery,
     userRoleFilter,
@@ -208,4 +210,6 @@ export default function AdminUsers({
             </div>
         </div>
     );
-}
+});
+
+export default AdminUsers;

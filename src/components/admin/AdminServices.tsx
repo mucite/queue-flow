@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 interface Service {
     _id: string;
     name: string;
@@ -31,7 +33,7 @@ interface AdminServicesProps {
     onToggleFreeze: (serviceId: string, currentStatus: string) => void;
 }
 
-export default function AdminServices({
+const AdminServices = memo(function AdminServices({
     services,
     serviceSearch,
     servicePage,
@@ -256,4 +258,6 @@ export default function AdminServices({
             </div>
         </div>
     );
-}
+});
+
+export default AdminServices;

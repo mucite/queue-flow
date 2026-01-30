@@ -1,0 +1,205 @@
+import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { useState, useEffect } from 'react';
+import { Menu, X, LogOut, User } from 'lucide-react';
+import { getDefaultRoute } from '../../utils/auth';
+import LanguageSwitcher from '../ui/LanguageSwitcher';
+
+export default function Header() {
+    const navigate = useNavigate();
+    const { t } = useTranslation();
+    const [isAuthenticated, setIsAuthenticated] = useState(() => Boolean(localStorage.getItem('role')));
+    const [role, setRole] = useState<string | null>(() => localStorage.getItem('role'));
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+    useEffect(() => {
+        const handleAuthChange = () => {
+            const storedRole = localStorage.getItem('role');
+            setIsAuthenticated(Boolean(storedRole));
+            setRole(storedRole);
+        };
+
+        window.addEventListener('storage', handleAuthChange);
+        window.addEventListener('auth-change', handleAuthChange);
+
+        return () => {
+            window.removeEventListener('storage', handleAuthChange);
+            window.removeEventListener('auth-change', handleAuthChange);
+        };
+    }, []);
+
+    // Close mobile menu on route change
+    useEffect(() => {
+        setMobileMenuOpen(false);
+    }, [navigate]);
+
+    // Prevent body scroll when menu is open
+    useEffect(() => {
+        if (mobileMenuOpen) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = 'unset';
+        }
+        return () => {
+            document.body.style.overflow = 'unset';
+        };
+    }, [mobileMenuOpen]);
+
+    const handleLogoClick = () => {
+        if (isAuthenticated) {
+            navigate(getDefaultRoute(role));
+        } else {
+            navigate('/');
+        }
+        setMobileMenuOpen(false);
+    };
+
+    const handleLoginClick = () => {
+        navigate('/admin/login');
+        setMobileMenuOpen(false);
+    };
+
+    const handleLogout = () => {
+        localStorage.removeItem('token');
+        localStorage.removeItem('role');
+        localStorage.removeItem('userId');
+        window.dispatchEvent(new Event('auth-change'));
+        setMobileMenuOpen(false);
+        navigate('/');
+    };
+
+    return (
+        <>
+            <header className="fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-lg border-b border-gray-100 z-50 shadow-sm">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex justify-between items-center">
+                    {/* Logo - Clickable */}
+                    <button
+                        onClick={handleLogoClick}
+                        className="flex items-center gap-2 sm:gap-3 hover:scale-105 transition-transform cursor-pointer group"
+                    >
+                        <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-xl flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow">
+                            <span className="text-white font-bold text-xl sm:text-2xl">ተ</span>
+                        </div>
+                        <div>
+                            <div className="font-bold text-gray-900 text-base sm:text-lg leading-tight">ተራ - Tera</div>
+                            <div className="text-[9px] sm:text-[10px] text-emerald-600 font-medium hidden xs:block">by Easymaz</div>
+                        </div>
+                    </button>
+
+                    {/* Desktop Navigation */}
+                    <div className="hidden sm:flex items-center gap-4">
+                        <LanguageSwitcher />
+                        {!isAuthenticated ? (
+                            <button
+                                onClick={handleLoginClick}
+                                className="text-sm font-medium text-gray-700 hover:text-emerald-600 transition-colors px-4 py-2 rounded-lg hover:bg-emerald-50"
+                            >
+                                {t('common.businessLogin', 'Business Login')}
+                            </button>
+                        ) : (
+                            <button
+                                onClick={handleLogout}
+                                className="flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-red-600 transition-colors px-4 py-2 rounded-lg hover:bg-red-50"
+                            >
+                                <LogOut className="w-4 h-4" />
+                                {t('common.logout', 'Logout')}
+                            </button>
+                        )}
+                    </div>
+
+                    {/* Mobile Menu Button */}
+                    <button
+                        onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                        className="sm:hidden p-2 rounded-lg hover:bg-gray-100 active:bg-gray-200 transition-colors"
+                        aria-label="Toggle menu"
+                    >
+                        {mobileMenuOpen ? (
+                            <X className="w-6 h-6 text-gray-700" />
+                        ) : (
+                            <Menu className="w-6 h-6 text-gray-700" />
+                        )}
+                    </button>
+                </div>
+            </header>
+
+            {/* Mobile Menu Overlay */}
+            <div
+                className={`fixed inset-0 bg-black/50 backdrop-blur-sm z-40 transition-opacity duration-300 sm:hidden ${
+                    mobileMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                }`}
+                onClick={() => setMobileMenuOpen(false)}
+            />
+
+            {/* Mobile Menu Drawer */}
+            <div
+                className={`fixed top-[73px] right-0 bottom-0 w-[280px] bg-white shadow-lg z-40 transition-transform duration-300 ease-out sm:hidden ${
+                    mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
+                }`}
+            >
+                <div className="flex flex-col h-full">
+                    {/* Menu Content */}
+                    <div className="flex-1 overflow-y-auto">
+                        <div className="p-6 space-y-6">
+                            {/* User Info (when authenticated) */}
+                            {isAuthenticated && (
+                                <div className="pb-6 border-b border-gray-100">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-12 h-12 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-full flex items-center justify-center shadow-sm">
+                                            <User className="w-6 h-6 text-white" />
+                                        </div>
+                                        <div>
+                                            <p className="font-semibold text-gray-900 capitalize">
+                                                {role?.toLowerCase() || 'User'}
+                                            </p>
+                                            <p className="text-xs text-gray-500">
+                                                {t('common.loggedIn', 'Logged in')}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Language Switcher */}
+                            <div>
+                                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
+                                    {t('common.language', 'Language')}
+                                </h3>
+                                <LanguageSwitcher />
+                            </div>
+
+                            {/* Account Section */}
+                            <div>
+                                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
+                                    {t('common.account', 'Account')}
+                                </h3>
+                                {!isAuthenticated ? (
+                                    <button
+                                        onClick={handleLoginClick}
+                                        className="w-full text-left px-4 py-3 rounded-lg bg-gradient-to-r from-emerald-600 to-emerald-500 text-white font-medium hover:from-emerald-700 hover:to-emerald-600 active:scale-[0.98] transition-all shadow-sm"
+                                    >
+                                        {t('common.businessLogin', 'Business Login')}
+                                    </button>
+                                ) : (
+                                    <button
+                                        onClick={handleLogout}
+                                        className="w-full flex items-center gap-3 px-4 py-3 rounded-lg bg-red-50 text-red-700 font-medium hover:bg-red-100 active:scale-[0.98] transition-all"
+                                    >
+                                        <LogOut className="w-5 h-5" />
+                                        {t('common.logout', 'Logout')}
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Footer */}
+                    <div className="border-t border-gray-100 p-6">
+                        <p className="text-xs text-gray-500 text-center">
+                            &copy; 2026 Tera by Easymaz
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </>
+    );
+}

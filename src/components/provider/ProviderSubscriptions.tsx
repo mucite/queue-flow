@@ -1,5 +1,8 @@
-import ThreeTierSubscription from '../ThreeTierSubscription';
+import { memo } from 'react';
+import ThreeTierSubscription from '../subscriptions/ThreeTierSubscription';
 
-export default function ProviderSubscriptions() {
+const ProviderSubscriptions = memo(function ProviderSubscriptions() {
     return <ThreeTierSubscription />;
-}
+});
+
+export default ProviderSubscriptions;

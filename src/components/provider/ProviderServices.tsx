@@ -1,9 +1,10 @@
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import EthiopianTimeInput from '../EthiopianTimeInput';
-import Select from '../Select';
+import EthiopianTimeInput from '../ui/EthiopianTimeInput';
+import Select from '../ui/Select';
 import { useProviderDashboard } from '../../contexts/ProviderDashboardContext';
 
-export default function ProviderServices() {
+const ProviderServices = memo(function ProviderServices() {
     const { t } = useTranslation();
     const {
         services,
@@ -303,4 +304,6 @@ export default function ProviderServices() {
             </div>
         </div>
     );
-}
+});
+
+export default ProviderServices;

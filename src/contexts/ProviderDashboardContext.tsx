@@ -1,7 +1,8 @@
-import { createContext, useContext, useState, useEffect, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, useRef, type ReactNode, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import axiosInstance from '../api/axios';
 import axios from 'axios';
+import { useAutoClearing } from '../hooks/useAutoClearing';
 
 interface Service {
     _id: string;
@@ -247,77 +248,41 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
     const initialLoadRef = useRef(false);
     const appointmentsAbortRef = useRef<AbortController | null>(null);
 
-    // Load initial data - only once on mount
+    // Load initial data - only once on mount (parallel for faster loading)
     useEffect(() => {
         if (initialLoadRef.current) return;
         initialLoadRef.current = true;
 
-        axiosInstance.get('/providers/me/services')
-            .then(res => setServices(res.data))
-            .catch(err => {
-                console.error(err);
-                setError('Failed to load services');
+        Promise.all([
+            axiosInstance.get('/providers/me/services'),
+            axiosInstance.get('/providers/me/staff'),
+            axiosInstance.get('/providers/me/profile')
+        ]).then(([servicesRes, staffRes, profileRes]) => {
+            setServices(servicesRes.data);
+            setStaff(staffRes.data);
+            setProfile(profileRes.data);
+            setProfileForm({
+                subCity: profileRes.data?.providerSubCity || '',
+                woreda: profileRes.data?.providerWoreda || '',
+                payoutMethod: profileRes.data?.payoutMethod || '',
+                payoutAccountName: profileRes.data?.payoutAccountName || '',
+                payoutAccountNumber: profileRes.data?.payoutAccountNumber || '',
+                payoutBankName: profileRes.data?.payoutBankName || '',
+                payoutMobileName: profileRes.data?.payoutMobileName || '',
+                payoutMobilePhone: profileRes.data?.payoutMobilePhone || '',
+                payoutMobileProvider: profileRes.data?.payoutMobileProvider || ''
             });
-        axiosInstance.get('/providers/me/staff')
-            .then(res => setStaff(res.data))
-            .catch(err => console.error(err));
-        axiosInstance.get('/providers/me/profile')
-            .then(res => {
-                setProfile(res.data);
-                setProfileForm({
-                    subCity: res.data?.providerSubCity || '',
-                    woreda: res.data?.providerWoreda || '',
-                    payoutMethod: res.data?.payoutMethod || '',
-                    payoutAccountName: res.data?.payoutAccountName || '',
-                    payoutAccountNumber: res.data?.payoutAccountNumber || '',
-                    payoutBankName: res.data?.payoutBankName || '',
-                    payoutMobileName: res.data?.payoutMobileName || '',
-                    payoutMobilePhone: res.data?.payoutMobilePhone || '',
-                    payoutMobileProvider: res.data?.payoutMobileProvider || ''
-                });
-            })
-            .catch(err => console.error(err));
+        }).catch(err => {
+            console.error('Initial load error:', err);
+            setError('Failed to load provider data');
+        });
     }, []);
 
-    // Auto-clear service success message after 5 seconds
-    useEffect(() => {
-        if (serviceSuccess) {
-            const timer = setTimeout(() => {
-                setServiceSuccess('');
-            }, 5000);
-            return () => clearTimeout(timer);
-        }
-    }, [serviceSuccess]);
-
-    // Auto-clear service error message after 5 seconds
-    useEffect(() => {
-        if (serviceError) {
-            const timer = setTimeout(() => {
-                setServiceError('');
-            }, 5000);
-            return () => clearTimeout(timer);
-        }
-    }, [serviceError]);
-
-    // Auto-clear staff success message after 5 seconds
-    useEffect(() => {
-        if (staffSuccess) {
-            const timer = setTimeout(() => {
-                setStaffSuccess('');
-            }, 5000);
-            return () => clearTimeout(timer);
-        }
-    }, [staffSuccess]);
-
-    // Auto-clear staff error message after 5 seconds
-    useEffect(() => {
-        if (staffError) {
-            const timer = setTimeout(() => {
-                setStaffError('');
-            }, 5000);
-            return () => clearTimeout(timer);
-        }
-    }, [staffError]);
+    // Auto-clear messages after 5 seconds using custom hook
+    useAutoClearing(serviceSuccess, useCallback(() => setServiceSuccess(''), []));
+    useAutoClearing(serviceError, useCallback(() => setServiceError(''), []));
+    useAutoClearing(staffSuccess, useCallback(() => setStaffSuccess(''), []));
+    useAutoClearing(staffError, useCallback(() => setStaffError(''), []));
 
     // Load appointments with abort control to prevent duplicate requests
     useEffect(() => {

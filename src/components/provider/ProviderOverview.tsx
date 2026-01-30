@@ -1,7 +1,8 @@
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useProviderDashboard } from '../../contexts/ProviderDashboardContext';
 
-export default function ProviderOverview() {
+const ProviderOverview = memo(function ProviderOverview() {
     const { t } = useTranslation();
     const {
         services,
@@ -213,4 +214,6 @@ export default function ProviderOverview() {
             )}
         </div>
     );
-}
+});
+
+export default ProviderOverview;

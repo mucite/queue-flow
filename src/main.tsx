@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import './index.css'
 import './i18n'
 import App from './App.tsx'
@@ -10,8 +11,23 @@ if (import.meta.env.PROD) {
   registerServiceWorker();
 }
 
+// Create TanStack Query client with optimized defaults
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 20000, // 20s default - balance between freshness and performance
+      gcTime: 300000, // 5min - cache for 5 minutes
+      retry: 1,
+      refetchOnWindowFocus: true, // Refetch when user returns to tab (prevents stale data)
+      refetchOnReconnect: true, // Refetch when connection restored
+    },
+  },
+});
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <QueryClientProvider client={queryClient}>
+      <App />
+    </QueryClientProvider>
   </StrictMode>,
 )

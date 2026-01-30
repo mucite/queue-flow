@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { useMemo, useState } from 'react';
-import Select from '../Select';
+import { useMemo, useState, memo } from 'react';
+import Select from '../ui/Select';
 import { useProviderDashboard } from '../../contexts/ProviderDashboardContext';
 
-export default function ProviderStaff() {
+const ProviderStaff = memo(function ProviderStaff() {
     const { t } = useTranslation();
     const {
         staff,
@@ -379,4 +379,6 @@ export default function ProviderStaff() {
             </div>
         </div>
     );
-}
+});
+
+export default ProviderStaff;

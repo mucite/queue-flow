@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { memo, useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import axiosInstance from '../../api/axios';
 
@@ -30,7 +30,7 @@ interface AdminSubscriptionsProps {
     onSuccess: (msg: string) => void;
 }
 
-export default function AdminSubscriptions({ onError, onSuccess }: AdminSubscriptionsProps) {
+const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess }: AdminSubscriptionsProps) {
     const { t } = useTranslation();
     const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
     const [loading, setLoading] = useState(false);
@@ -372,4 +372,6 @@ export default function AdminSubscriptions({ onError, onSuccess }: AdminSubscrip
             )}
         </div>
     );
-}
+});
+
+export default AdminSubscriptions;

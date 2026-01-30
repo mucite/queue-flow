@@ -1,33 +1,47 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { getDefaultRoute } from './utils/auth';
-import NetworkStatus from './components/NetworkStatus';
-import PWAInstallPrompt from './components/PWAInstallPrompt';
-import MaintenanceMode from './components/MaintenanceMode';
+import NetworkStatus from './components/system/NetworkStatus';
+import PWAInstallPrompt from './components/system/PWAInstallPrompt';
+import MaintenanceMode from './components/system/MaintenanceMode';
 
 // Lazy load route components for code splitting
-const Landing = lazy(() => import('./pages/Landing'));
-const Login = lazy(() => import('./pages/Login'));
-const AdminLogin = lazy(() => import('./pages/AdminLogin'));
-const SetupAuthenticator = lazy(() => import('./pages/SetupAuthenticator'));
-const VerifyTOTP = lazy(() => import('./pages/VerifyTOTP'));
-const BookAppointment = lazy(() => import('./pages/BookAppointment'));
-const PaymentSuccess = lazy(() => import('./pages/PaymentSuccess'));
-const QueueStatus = lazy(() => import('./pages/QueueStatus'));
-const StaffQueue = lazy(() => import('./pages/StaffQueue'));
-const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
-const Wallet = lazy(() => import('./pages/Wallet'));
-const ProviderDashboard = lazy(() => import('./pages/ProviderDashboard'));
-const SubscriptionPaymentSuccess = lazy(() => import('./pages/SubscriptionPaymentSuccess'));
-const ProviderRegister = lazy(() => import('./pages/ProviderRegister'));
-const QueueDisplay = lazy(() => import('./pages/QueueDisplay'));
-const ProviderStaffAudit = lazy(() => import('./pages/ProviderStaffAudit'));
-const AdminCustomerAudit = lazy(() => import('./pages/AdminCustomerAudit'));
-const AdminProviderAudit = lazy(() => import('./pages/AdminProviderAudit'));
-const AdminAuditStats = lazy(() => import('./pages/AdminAuditStats'));
-const FINVerification = lazy(() => import('./pages/FINVerification'));
-const FINAuth = lazy(() => import('./pages/FINAuth'));
-const FINSetPassword = lazy(() => import('./pages/FINSetPassword'));
+// Customer pages
+const Landing = lazy(() => import('./pages/customer/Landing'));
+const BookAppointment = lazy(() => import('./pages/customer/BookAppointment'));
+const QueueStatus = lazy(() => import('./pages/customer/QueueStatus'));
+const Wallet = lazy(() => import('./pages/customer/Wallet'));
+
+// Auth pages
+const Login = lazy(() => import('./pages/auth/Login'));
+const Register = lazy(() => import('./pages/auth/Register'));
+const SetupAuthenticator = lazy(() => import('./pages/auth/SetupAuthenticator'));
+const VerifyTOTP = lazy(() => import('./pages/auth/VerifyTOTP'));
+const FINVerification = lazy(() => import('./pages/auth/FINVerification'));
+const FINAuth = lazy(() => import('./pages/auth/FINAuth'));
+const FINSetPassword = lazy(() => import('./pages/auth/FINSetPassword'));
+
+// Admin pages
+const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
+const AdminCustomerAudit = lazy(() => import('./pages/admin/AdminCustomerAudit'));
+const AdminProviderAudit = lazy(() => import('./pages/admin/AdminProviderAudit'));
+const AdminAuditStats = lazy(() => import('./pages/admin/AdminAuditStats'));
+
+// Provider pages
+const ProviderDashboard = lazy(() => import('./pages/provider/ProviderDashboard'));
+const ProviderRegister = lazy(() => import('./pages/provider/ProviderRegister'));
+const ProviderStaffAudit = lazy(() => import('./pages/provider/ProviderStaffAudit'));
+
+// Staff pages
+const StaffQueue = lazy(() => import('./pages/staff/StaffQueue'));
+
+// Display pages
+const QueueDisplay = lazy(() => import('./pages/display/QueueDisplay'));
+
+// Payment pages
+const PaymentSuccess = lazy(() => import('./pages/payment/PaymentSuccess'));
+const SubscriptionPaymentSuccess = lazy(() => import('./pages/payment/SubscriptionPaymentSuccess'));
 
 // Loading fallback component
 const LoadingFallback = () => (

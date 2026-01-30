@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface StatsTotals {
@@ -45,7 +46,7 @@ interface AdminOverviewProps {
     onStatsViewChange: (view: 'ALL' | 'TOTAL' | 'COMPLETED' | 'PENDING' | 'CANCELLED' | 'MISSED') => void;
 }
 
-export default function AdminOverview({
+const AdminOverview = memo(function AdminOverview({
     stats,
     services,
     perProvider,
@@ -259,4 +260,6 @@ export default function AdminOverview({
             </div>
         </div>
     );
-}
+});
+
+export default AdminOverview;
