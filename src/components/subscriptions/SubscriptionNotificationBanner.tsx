@@ -30,14 +30,29 @@ export default function SubscriptionNotificationBanner({ subscription, usage }: 
         if (!subscription?.expiresAt) return;
 
         const calculateDaysUntilExpiry = () => {
-            const now = new Date();
-            const expiryDate = new Date(subscription.expiresAt!);
-            const diffTime = expiryDate.getTime() - now.getTime();
-            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-            setDaysUntilExpiry(diffDays);
+            try {
+                const now = new Date();
+                // Handle case where expiresAt might be an object
+                let expiresAtStr: string = subscription.expiresAt as string;
+                if (typeof expiresAtStr === 'object' && expiresAtStr !== null) {
+                    expiresAtStr = (expiresAtStr as any).iso || String(expiresAtStr);
+                }
 
-            // Grace period is 3 days after expiry
-            setIsInGracePeriod(diffDays < 0 && diffDays >= -3);
+                const expiryDate = new Date(expiresAtStr as string);
+                if (isNaN(expiryDate.getTime())) {
+                    console.error('Invalid expiry date:', subscription.expiresAt);
+                    return;
+                }
+
+                const diffTime = expiryDate.getTime() - now.getTime();
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                setDaysUntilExpiry(diffDays);
+
+                // Grace period is 3 days after expiry
+                setIsInGracePeriod(diffDays < 0 && diffDays >= -3);
+            } catch (error) {
+                console.error('Error calculating days until expiry:', error);
+            }
         };
 
         calculateDaysUntilExpiry();
@@ -138,7 +153,18 @@ export default function SubscriptionNotificationBanner({ subscription, usage }: 
                         </h3>
                         <div className="mt-2 text-sm text-yellow-700">
                             <p>
-                                Your {subscription.tier} subscription expires on {new Date(subscription.expiresAt!).toLocaleDateString()}.
+                                Your {subscription.tier} subscription expires on {(() => {
+                                    try {
+                                        let expiresAtStr: string = subscription.expiresAt as string;
+                                        if (typeof expiresAtStr === 'object' && expiresAtStr !== null) {
+                                            expiresAtStr = (expiresAtStr as any).iso || String(expiresAtStr);
+                                        }
+                                        const date = new Date(expiresAtStr);
+                                        return isNaN(date.getTime()) ? 'Unknown date' : date.toLocaleDateString();
+                                    } catch {
+                                        return 'Unknown date';
+                                    }
+                                })()}.
                                 Renew now to avoid service interruption.
                             </p>
                         </div>

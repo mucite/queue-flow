@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Shield, Lock, AlertTriangle } from 'lucide-react';
-import axiosInstance from '../api/axios';
-import Header from '../components/layout/Header';
-import Footer from '../components/layout/Footer';
-import Select from '../components/ui/Select';
+import axiosInstance from '../../api/axios';
+import Header from '../../components/layout/Header';
+import Footer from '../../components/layout/Footer';
+import Select from '../../components/ui/Select';
 
 export default function AdminLogin() {
     const { t } = useTranslation();

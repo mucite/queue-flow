@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import axiosInstance from '../api/axios';
-import Layout from '../components/layout/Layout';
+import axiosInstance from '../../api/axios';
+import Layout from '../../components/layout/Layout';
 import { useTranslation } from 'react-i18next';
-import Select from '../components/ui/Select';
-import { getSubCityOptions } from '../data/subcities';
+import Select from '../../components/ui/Select';
+import { getSubCityOptions } from '../../data/subcities';
 
 export default function ProviderRegister() {
     const { t, i18n } = useTranslation();

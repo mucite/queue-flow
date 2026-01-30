@@ -2,9 +2,9 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Shield, Smartphone, Copy, CheckCircle, AlertCircle, RefreshCw } from 'lucide-react';
-import axiosInstance from '../api/axios';
-import Header from '../components/layout/Header';
-import Footer from '../components/layout/Footer';
+import axiosInstance from '../../api/axios';
+import Header from '../../components/layout/Header';
+import Footer from '../../components/layout/Footer';
 
 export default function SetupAuthenticator() {
     const { t } = useTranslation();

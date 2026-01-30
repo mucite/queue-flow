@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Layout from '../components/layout/Layout';
-import axiosInstance from '../api/axios';
+import Layout from '../../components/layout/Layout';
+import axiosInstance from '../../api/axios';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
-import Select from '../components/ui/Select';
-import { formatEthiopianDateTime } from '../utils/ethiopian';
+import Select from '../../components/ui/Select';
+import { formatEthiopianDateTime } from '../../utils/ethiopian';
 
 interface AuditStats {
     timeframe: string;

@@ -66,6 +66,27 @@ const MOBILE_MONEY_PROVIDERS: SelectOption[] = [
     { value: 'HelloCash', label: 'HelloCash' }
 ];
 
+// Addis Ababa Sub-Cities
+const SUBCITY_OPTIONS: SelectOption[] = [
+    { value: 'Addis Ketema', label: 'Addis Ketema' },
+    { value: 'Akaky Kaliti', label: 'Akaky Kaliti' },
+    { value: 'Arada', label: 'Arada' },
+    { value: 'Bole', label: 'Bole' },
+    { value: 'Gullele', label: 'Gullele' },
+    { value: 'Kirkos', label: 'Kirkos' },
+    { value: 'Kolfe Keranio', label: 'Kolfe Keranio' },
+    { value: 'Lideta', label: 'Lideta' },
+    { value: 'Nifas Silk-Lafto', label: 'Nifas Silk-Lafto' },
+    { value: 'Yeka', label: 'Yeka' },
+    { value: 'Lemi Kura', label: 'Lemi Kura' }
+];
+
+// Woreda Options (01-20)
+const WOREDA_OPTIONS: SelectOption[] = Array.from({ length: 20 }, (_, i) => {
+    const num = String(i + 1).padStart(2, '0');
+    return { value: num, label: `Woreda ${num}` };
+});
+
 export default function ProviderProfile() {
     const { t } = useTranslation();
     const [profile, setProfile] = useState<ProviderProfileData | null>(null);
@@ -84,7 +105,7 @@ export default function ProviderProfile() {
     const fetchProfile = async () => {
         try {
             setLoading(true);
-            const response = await axiosInstance.get('/users/me');
+            const response = await axiosInstance.get('/providers/me/profile');
             setProfile(response.data);
             setFormData(response.data);
         } catch (err: unknown) {
@@ -124,7 +145,20 @@ export default function ProviderProfile() {
                 }
             }
 
-            await axiosInstance.patch('/users/me', formData);
+            // Transform formData to match backend expectations
+            const payload = {
+                subCity: formData.providerSubCity,
+                woreda: formData.providerWoreda,
+                payoutMethod: formData.payoutMethod,
+                payoutAccountName: formData.payoutAccountName,
+                payoutAccountNumber: formData.payoutAccountNumber,
+                payoutBankName: formData.payoutBankName,
+                payoutMobileName: formData.payoutMobileName,
+                payoutMobilePhone: formData.payoutMobilePhone,
+                payoutMobileProvider: formData.payoutMobileProvider
+            };
+
+            await axiosInstance.patch('/providers/me/profile', payload);
 
             setSuccess('Profile updated successfully');
             setEditMode(false);
@@ -228,27 +262,27 @@ export default function ProviderProfile() {
                         />
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
                             {t('profile.subCity') || 'Sub-City'}
                         </label>
-                        <input
-                            type="text"
+                        <Select
                             value={formData.providerSubCity || ''}
-                            onChange={(e) => setFormData({ ...formData, providerSubCity: e.target.value })}
+                            onChange={(value: string) => setFormData({ ...formData, providerSubCity: value })}
+                            options={SUBCITY_OPTIONS}
+                            placeholder="Select sub-city..."
                             disabled={!editMode}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
                         />
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
                             {t('profile.woreda') || 'Woreda'}
                         </label>
-                        <input
-                            type="text"
+                        <Select
                             value={formData.providerWoreda || ''}
-                            onChange={(e) => setFormData({ ...formData, providerWoreda: e.target.value })}
+                            onChange={(value: string) => setFormData({ ...formData, providerWoreda: value })}
+                            options={WOREDA_OPTIONS}
+                            placeholder="Select woreda..."
                             disabled={!editMode}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
                         />
                     </div>
                     <div className="md:col-span-2">

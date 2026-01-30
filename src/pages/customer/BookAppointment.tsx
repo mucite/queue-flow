@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import axiosInstance from '../api/axios';
+import axiosInstance from '../../api/axios';
 import axios from 'axios';
-import Layout from '../components/layout/Layout';
-import Calendar from '../components/ui/Calendar';
-import Select from '../components/ui/Select';
+import Layout from '../../components/layout/Layout';
+import Calendar from '../../components/ui/Calendar';
+import Select from '../../components/ui/Select';
 import { useTranslation } from 'react-i18next';
-import { useServices } from '../hooks/useQueries';
+import { useServices } from '../../hooks/useQueries';
 import {
     generateEthiopianTimeSlots,
     formatEthiopianTimeWithPeriod,
     createEthiopianDateTime,
     getCurrentEthiopianTime
-} from '../utils/ethiopian';
-import { ADDIS_ABABA_SUBCITIES } from '../data/subcities';
+} from '../../utils/ethiopian';
+import { ADDIS_ABABA_SUBCITIES } from '../../data/subcities';
 
 interface Service { 
     _id: string; 

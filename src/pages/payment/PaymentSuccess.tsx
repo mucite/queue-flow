@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import axiosInstance from '../api/axios';
-import Layout from '../components/layout/Layout';
+import axiosInstance from '../../api/axios';
+import Layout from '../../components/layout/Layout';
 import { useTranslation } from 'react-i18next';
 
 export default function PaymentSuccess() {

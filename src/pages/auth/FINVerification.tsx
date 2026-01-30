@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import axiosInstance from '../api/axios';
+import axiosInstance from '../../api/axios';
 import { useTranslation } from 'react-i18next';
 import { BadgeCheck, CheckCircle, Loader2 } from 'lucide-react';
-import Header from '../components/layout/Header';
-import Footer from '../components/layout/Footer';
+import Header from '../../components/layout/Header';
+import Footer from '../../components/layout/Footer';
 
 // PKCE helper functions
 const generateCodeVerifier = (): string => {

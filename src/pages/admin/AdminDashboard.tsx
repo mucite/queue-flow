@@ -1,20 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import axiosInstance from '../api/axios';
+import axiosInstance from '../../api/axios';
 import axios from 'axios';
-import Layout from '../components/layout/Layout';
+import Layout from '../../components/layout/Layout';
 import { useTranslation } from 'react-i18next';
 import AdminMoneyMonitoring from './AdminMoneyMonitoring';
-import AdminOverview from '../components/admin/AdminOverview';
-import AdminPlatform from '../components/admin/AdminPlatform';
-import AdminProviders from '../components/admin/AdminProviders';
-import AdminPayouts from '../components/admin/AdminPayouts';
-import AdminSubscriptions from '../components/admin/AdminSubscriptions';
-import AdminServices from '../components/admin/AdminServices';
-import AdminUsers from '../components/admin/AdminUsers';
-import AdminSecurity from '../components/admin/AdminSecurity';
-import AdminDisputes from '../components/admin/AdminDisputes';
-import { type BackendDateResponse } from '../utils/dateResponse';
+import AdminOverview from '../../components/admin/AdminOverview';
+import AdminPlatform from '../../components/admin/AdminPlatform';
+import AdminProviders from '../../components/admin/AdminProviders';
+import AdminPayouts from '../../components/admin/AdminPayouts';
+import AdminSubscriptions from '../../components/admin/AdminSubscriptions';
+import AdminServices from '../../components/admin/AdminServices';
+import AdminUsers from '../../components/admin/AdminUsers';
+import AdminSecurity from '../../components/admin/AdminSecurity';
+import AdminDisputes from '../../components/admin/AdminDisputes';
+import { type BackendDateResponse } from '../../utils/dateResponse';
 
 interface StatsTotals { total: number; completed: number; pending: number; cancelled: number; missed: number; }
 

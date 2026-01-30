@@ -1,9 +1,9 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import axiosInstance from '../api/axios';
+import axiosInstance from '../../api/axios';
 import { useTranslation } from 'react-i18next';
 import { BadgeCheck, AlertCircle, Loader2, AlertTriangle } from 'lucide-react';
-import Header from '../components/layout/Header';
+import Header from '../../components/layout/Header';
 
 // PKCE helper functions
 const generateCodeVerifier = (): string => {

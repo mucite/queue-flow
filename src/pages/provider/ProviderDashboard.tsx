@@ -1,15 +1,15 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useEffect } from 'react';
-import Layout from '../components/layout/Layout';
-import Modal from '../components/ui/Modal';
-import ProviderOverview from '../components/provider/ProviderOverview';
-import ProviderServices from '../components/provider/ProviderServices';
-import ProviderAppointments from '../components/provider/ProviderAppointments';
-import ProviderStaff from '../components/provider/ProviderStaff';
-import ProviderSubscriptions from '../components/provider/ProviderSubscriptions';
-import ProviderProfile from '../components/shared/ProviderProfile';
-import { ProviderDashboardProvider, useProviderDashboard } from '../contexts/ProviderDashboardContext';
+import Layout from '../../components/layout/Layout';
+import Modal from '../../components/ui/Modal';
+import ProviderOverview from '../../components/provider/ProviderOverview';
+import ProviderServices from '../../components/provider/ProviderServices';
+import ProviderAppointments from '../../components/provider/ProviderAppointments';
+import ProviderStaff from '../../components/provider/ProviderStaff';
+import ProviderSubscriptions from '../../components/provider/ProviderSubscriptions';
+import ProviderProfile from '../../components/shared/ProviderProfile';
+import { ProviderDashboardProvider, useProviderDashboard } from '../../contexts/ProviderDashboardContext';
 
 function ProviderDashboardContent() {
     const { t } = useTranslation();

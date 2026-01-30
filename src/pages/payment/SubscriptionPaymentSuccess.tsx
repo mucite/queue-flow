@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import axiosInstance from '../api/axios';
-import Layout from '../components/layout/Layout';
+import axiosInstance from '../../api/axios';
+import Layout from '../../components/layout/Layout';
 import { useTranslation } from 'react-i18next';
 
 export default function SubscriptionPaymentSuccess() {
@@ -47,7 +47,8 @@ export default function SubscriptionPaymentSuccess() {
     }, [searchParams, navigate]);
 
     const handleGoToDashboard = () => {
-        navigate('/provider');
+        // Navigate to provider dashboard with subscription tab open
+        navigate('/provider?tab=subscriptions');
     };
 
     if (status === 'loading' || status === 'pending') {
@@ -88,10 +89,10 @@ export default function SubscriptionPaymentSuccess() {
                                 {t('subscriptionPayment.backToDashboard')}
                             </button>
                             <button
-                                onClick={() => navigate('/')}
+                                onClick={() => navigate('/provider?tab=subscriptions')}
                                 className="w-full border-2 border-gray-300 text-gray-700 px-6 py-3 rounded-xl hover:bg-gray-50 font-bold transition"
                             >
-                                {t('common.goHome')}
+                                {t('subscriptionPayment.tryAgain')}
                             </button>
                         </div>
                     </div>

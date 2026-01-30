@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import axiosInstance from '../api/axios';
+import axiosInstance from '../../api/axios';
 import axios from 'axios';
-import Layout from '../components/layout/Layout';
-import Modal from '../components/ui/Modal';
+import Layout from '../../components/layout/Layout';
+import Modal from '../../components/ui/Modal';
 import { useTranslation } from 'react-i18next';
-import { formatEthiopianDateTime } from '../utils/ethiopian';
+import { formatEthiopianDateTime } from '../../utils/ethiopian';
 
 interface Appointment {
     _id: string;

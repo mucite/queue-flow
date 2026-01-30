@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Layout from '../components/layout/Layout';
-import AuditLog from '../components/system/AuditLog';
+import Layout from '../../components/layout/Layout';
+import AuditLog from '../../components/system/AuditLog';
 import { useTranslation } from 'react-i18next';
 
 const AdminProviderAudit = () => {

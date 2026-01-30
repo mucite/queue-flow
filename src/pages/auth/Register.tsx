@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import axiosInstance from '../api/axios';
-import Header from '../components/layout/Header';
-import Footer from '../components/layout/Footer';
+import axiosInstance from '../../api/axios';
+import Header from '../../components/layout/Header';
+import Footer from '../../components/layout/Footer';
 
 export default function Register() {
     const { t } = useTranslation();

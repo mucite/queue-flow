@@ -1,13 +1,13 @@
 import { useEffect, useState, Fragment, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import axiosInstance from '../api/axios';
-import Layout from '../components/layout/Layout';
+import axiosInstance from '../../api/axios';
+import Layout from '../../components/layout/Layout';
 import { useTranslation } from 'react-i18next';
-import Modal from '../components/ui/Modal';
-import { ADDIS_ABABA_SUBCITIES } from '../data/subcities';
-import { formatEthiopianDateTime } from '../utils/ethiopian';
-import { useAppointments, useDisputes } from '../hooks/useQueries';
-import AppointmentList from '../components/customer/AppointmentList';
+import Modal from '../../components/ui/Modal';
+import { ADDIS_ABABA_SUBCITIES } from '../../data/subcities';
+import { formatEthiopianDateTime } from '../../utils/ethiopian';
+import { useAppointments, useDisputes } from '../../hooks/useQueries';
+import AppointmentList from '../../components/customer/AppointmentList';
 
 interface Appointment {
     _id: string;

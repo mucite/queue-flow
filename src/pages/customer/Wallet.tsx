@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import axiosInstance from '../api/axios';
-import Layout from '../components/layout/Layout';
+import axiosInstance from '../../api/axios';
+import Layout from '../../components/layout/Layout';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
-import Select from '../components/ui/Select';
-import { extractEthiopianDateTime, type BackendDateResponse } from '../utils/dateResponse';
-import { useWalletDebt, useWalletTransactions } from '../hooks/useQueries';
+import Select from '../../components/ui/Select';
+import { extractEthiopianDateTime, type BackendDateResponse } from '../../utils/dateResponse';
+import { useWalletDebt, useWalletTransactions } from '../../hooks/useQueries';
 import { useQueryClient } from '@tanstack/react-query';
 
 interface WalletInfo {

@@ -136,14 +136,24 @@ const ThreeTierSubscription: React.FC = () => {
         fetchSubscriptionData();
     }, []);
 
-    const formatEthiopianDate = (dateString: string) => {
+    const formatEthiopianDate = (dateString: string | any) => {
         try {
-            const date = new Date(dateString);
+            // Handle case where dateString might be an object with iso/ethiopian keys
+            let dateStr = dateString;
+            if (typeof dateString === 'object' && dateString !== null) {
+                dateStr = dateString.iso || dateString.toString();
+            }
+
+            const date = new Date(dateStr);
+            if (isNaN(date.getTime())) {
+                return 'Invalid date';
+            }
+
             const ethDate = gregorianToEthiopian(date);
             return `${ethDate.day} ${getEthiopianMonthName(ethDate.month)} ${ethDate.year}`;
         } catch (error) {
             console.error('Date formatting error:', error);
-            return dateString;
+            return 'Invalid date';
         }
     };
 

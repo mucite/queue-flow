@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import axiosInstance from '../api/axios';
+import axiosInstance from '../../api/axios';
 import { useTranslation } from 'react-i18next';
-import Select from '../components/ui/Select';
-import { formatEthiopianDateTime } from '../utils/ethiopian';
+import Select from '../../components/ui/Select';
+import { formatEthiopianDateTime } from '../../utils/ethiopian';
 
 interface MoneyOverview {
     period: string;
