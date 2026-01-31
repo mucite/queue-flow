@@ -352,29 +352,19 @@ export default function TelegramApp() {
       <div className="min-h-screen p-6 bg-[var(--tg-theme-bg-color)] text-[var(--tg-theme-text-color)]">
         <div className="max-w-md mx-auto">
           {/* Hero Section */}
-          <div className="text-center mb-8 animate-fade-in">
+          <div className="text-center mb-8">
             <div className="mb-4">
-              <div className="text-6xl mb-3">🎯</div>
-              <h1 className="text-4xl font-bold mb-2">
-                <span className="bg-gradient-to-r from-blue-500 to-purple-600 bg-clip-text text-transparent">ተራ</span>
-              </h1>
-              <p className="text-2xl font-semibold mb-2">Tera Queue</p>
-            </div>
-            <div className="space-y-1">
-              <p className="text-base font-medium">ወረፊትን ዝለል! • Skip the line!</p>
-              <p className="text-sm opacity-70">ቀጠሮህን አስቀድመህ ይዝ • Book your spot ahead</p>
+              <div className="text-6xl mb-3">🧍</div>
+              <h1 className="text-3xl font-bold mb-2">ተራ • Tera</h1>
+              <p className="text-sm opacity-70">ወረፍት ይዝለሉ • Skip the queue</p>
             </div>
           </div>
 
           {/* Link Account Card */}
-          <div className="bg-[var(--tg-theme-secondary-bg-color)] rounded-3xl p-6 shadow-2xl border border-[var(--tg-theme-hint-color)]/20">
-            <div className="mb-6">
-              <h2 className="text-xl font-bold mb-1">📱 ስልክህን አገናኝ</h2>
-              <h3 className="text-lg font-semibold mb-2 opacity-90">Link Your Phone</h3>
-              <p className="text-sm opacity-70 leading-relaxed">
-                የስልክ ቁጥርህን በማገናኘት ቀጠሮ ይዝና ማሳወቂያዎችን ተቀበል።<br/>
-                <span className="opacity-60">Connect to start booking and get notifications.</span>
-              </p>
+          <div className="bg-[var(--tg-theme-secondary-bg-color)] rounded-2xl p-5 shadow-lg">
+            <div className="mb-5">
+              <h2 className="text-lg font-bold mb-1">📱 ስልክ ያገናኙ • Link Phone</h2>
+              <p className="text-sm opacity-70">ለመጀመር ስልክ ያገናኙ</p>
             </div>
 
             {error && (
@@ -413,67 +403,43 @@ export default function TelegramApp() {
                     href="https://teraye.com/fin-auth"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block w-full py-4 px-5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-bold text-center shadow-lg hover:shadow-xl transition-all transform hover:scale-[1.02] active:scale-[0.98]"
+                    className="block w-full py-3 px-4 bg-blue-600 text-white rounded-xl font-bold text-center shadow-lg"
                   >
-                    <div className="flex items-center justify-center gap-2">
-                      <span>🌐</span>
-                      <span>በድረ-ገጽ ይመዝገቡ • Register on Website</span>
-                      <span>→</span>
-                    </div>
-                    <div className="text-xs mt-2 opacity-90">teraye.com/fin-auth</div>
+                    🌐 ይመዝገቡ • Register
                   </a>
                 )}
               </div>
             )}
 
-            <div className="mb-6">
-              <label className="block text-sm font-semibold mb-3">
-                <span className="block mb-1">የስልክ ቁጥር • Phone Number</span>
-              </label>
-              <div className="relative">
-                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-xl">📞</div>
-                <input
-                  type="tel"
-                  placeholder="09__ ___ ___"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full pl-12 pr-4 py-4 rounded-2xl border-2 bg-[var(--tg-theme-bg-color)] text-[var(--tg-theme-text-color)] border-[var(--tg-theme-hint-color)] focus:border-[var(--tg-theme-button-color)] outline-none transition-all text-lg"
-                />
-              </div>
-              <p className="text-xs opacity-60 mt-2 text-center">
-                🇪🇹 የኢትዮጵያ ቅርጸት • 10 digits starting with 09 or 07<br/>
-                ምሳሌ • Example: 0912345678 or 0711223344
+            <div className="mb-5">
+              <label className="block text-sm font-medium mb-2">ስልክ • Phone</label>
+              <input
+                type="tel"
+                placeholder="09________"
+                value={phone}
+                maxLength={10}
+                onChange={(e) => {
+                  const value = e.target.value.replace(/\D/g, '');
+                  setPhone(value);
+                }}
+                className="w-full p-3 rounded-xl border-2 bg-[var(--tg-theme-bg-color)] text-[var(--tg-theme-text-color)] border-[var(--tg-theme-hint-color)] focus:border-[var(--tg-theme-button-color)] outline-none text-lg"
+              />
+              <p className="text-xs opacity-60 mt-1">
+                10 ቁጥር (09 ወይም 07)
               </p>
             </div>
 
             <button
               onClick={handleLinkAccount}
-              disabled={!phone || loading}
-              className="w-full py-4 rounded-2xl bg-gradient-to-r from-[var(--tg-theme-button-color)] to-blue-600 text-[var(--tg-theme-button-text-color)] font-bold text-lg shadow-xl hover:shadow-2xl transition-all disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-[1.02] active:scale-[0.98]"
+              disabled={!phone || phone.length !== 10 || loading}
+              className="w-full py-3 rounded-xl bg-[var(--tg-theme-button-color)] text-[var(--tg-theme-button-text-color)] font-bold shadow-lg disabled:opacity-50"
             >
-              {loading ? (
-                <span className="flex items-center justify-center gap-2">
-                  <span className="animate-spin">⏳</span>
-                  <span>በማገናኘት ላይ... • Linking...</span>
-                </span>
-              ) : (
-                <span>አገናኝ • Link Account</span>
-              )}
+              {loading ? '⏳ በመገናኘት...' : 'አገናኝ • Link'}
             </button>
           </div>
 
-          {/* Trust Indicators */}
-          <div className="mt-6 space-y-2">
-            <div className="text-center text-xs opacity-70 space-y-1">
-              <p className="flex items-center justify-center gap-2">
-                <span>🔒</span>
-                <span>በቴሌግራም የተጠበቀ • Secured by Telegram</span>
-              </p>
-              <p className="flex items-center justify-center gap-2">
-                <span>🛡️</span>
-                <span>መረጃህ የተመሰጠረ ነው • Your data is encrypted</span>
-              </p>
-            </div>
+          <div className="mt-4 text-center text-xs opacity-60">
+            🔒 በቴሌግራም የተጠበቀ
           </div>
         </div>
       </div>
@@ -484,22 +450,18 @@ export default function TelegramApp() {
   if (view === 'booking' && selectedService) {
     return (
       <div className="min-h-screen bg-[var(--tg-theme-bg-color)] text-[var(--tg-theme-text-color)]">
-        <div className="bg-gradient-to-br from-[var(--tg-theme-button-color)] to-blue-600 text-[var(--tg-theme-button-text-color)] p-5 shadow-2xl">
+        <div className="bg-[var(--tg-theme-button-color)] text-[var(--tg-theme-button-text-color)] p-4">
           <button
             onClick={() => {
               setView('services');
               setSelectedService(null);
             }}
-            className="mb-3 text-sm font-semibold flex items-center gap-2 hover:opacity-80 transition-opacity"
+            className="mb-2 text-sm"
           >
-            <span>←</span>
-            <span>ተመለስ • Back to Services</span>
+            ← ተመለስ
           </button>
-          <h1 className="text-xl font-bold mb-1">{selectedService.name}</h1>
-          <p className="text-sm opacity-90 flex items-center gap-2">
-            <span>📍</span>
-            <span>{selectedService.subCity}, ወረዳ•Woreda {selectedService.woreda}</span>
-          </p>
+          <h1 className="text-lg font-bold">{selectedService.name}</h1>
+          <p className="text-xs opacity-80">{selectedService.subCity}, W{selectedService.woreda}</p>
         </div>
 
         <div className="p-5 max-w-2xl mx-auto">
@@ -781,81 +743,64 @@ export default function TelegramApp() {
 
   return (
     <div className="min-h-screen bg-[var(--tg-theme-bg-color)] text-[var(--tg-theme-text-color)]">
-      {/* Header - Bilingual Welcome */}
-      <div className="bg-gradient-to-br from-[var(--tg-theme-button-color)] to-blue-600 text-[var(--tg-theme-button-text-color)] p-6 shadow-2xl">
+      {/* Header */}
+      <div className="bg-[var(--tg-theme-button-color)] text-[var(--tg-theme-button-text-color)] p-4 shadow-lg">
         <div className="max-w-4xl mx-auto">
-          <div className="flex items-center gap-3 mb-2">
-            <span className="text-4xl">👋</span>
+          <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-xl font-bold">እንኳን ደህና መጣህ • Welcome!</h1>
-              <p className="text-lg font-semibold">{user?.firstName}</p>
+              <h1 className="text-lg font-bold">{user?.firstName}</h1>
+              <p className="text-xs opacity-80">{user?.phone}</p>
             </div>
+            {user?.walletDebt !== undefined && user.walletDebt > 0 && (
+              <div className="text-sm bg-red-500/20 px-3 py-1 rounded-lg">
+                {user.walletDebt} ብር
+              </div>
+            )}
           </div>
-          <p className="text-sm opacity-90 flex items-center gap-2">
-            <span>📞</span>
-            <span>{user?.phone}</span>
-          </p>
-          {user?.walletDebt !== undefined && user.walletDebt > 0 && (
-            <div className="mt-3 text-sm bg-red-500/20 inline-flex items-center gap-2 px-4 py-2 rounded-full border border-red-300/30">
-              <span>💰</span>
-              <span>የተበደረ • Debt: {user.walletDebt} ብር • Birr</span>
-            </div>
-          )}
         </div>
       </div>
 
       <div className="max-w-4xl mx-auto p-4">
-        {/* Navigation - Bilingual Tabs */}
-        <div className="flex gap-3 mb-6 p-1 bg-[var(--tg-theme-secondary-bg-color)] rounded-2xl">
+        {/* Navigation */}
+        <div className="flex gap-2 mb-4 p-1 bg-[var(--tg-theme-secondary-bg-color)] rounded-xl">
           <button
             onClick={() => setView('services')}
-            className={`flex-1 py-3 px-4 rounded-xl font-semibold transition-all transform ${
+            className={`flex-1 py-2 rounded-lg font-medium text-sm ${
               currentView === 'services'
-                ? 'bg-[var(--tg-theme-button-color)] text-[var(--tg-theme-button-text-color)] shadow-lg scale-105'
-                : 'hover:bg-[var(--tg-theme-bg-color)]'
+                ? 'bg-[var(--tg-theme-button-color)] text-[var(--tg-theme-button-text-color)]'
+                : ''
             }`}
           >
-            <div className="flex flex-col items-center gap-1">
-              <span className="text-xl">🏢</span>
-              <span className="text-xs">አገልግሎቶች • Services</span>
-            </div>
+            🏢 አገልግሎት
           </button>
           <button
             onClick={() => setView('appointments')}
-            className={`flex-1 py-3 px-4 rounded-xl font-semibold transition-all transform relative ${
+            className={`flex-1 py-2 rounded-lg font-medium text-sm relative ${
               currentView === 'appointments'
-                ? 'bg-[var(--tg-theme-button-color)] text-[var(--tg-theme-button-text-color)] shadow-lg scale-105'
-                : 'hover:bg-[var(--tg-theme-bg-color)]'
+                ? 'bg-[var(--tg-theme-button-color)] text-[var(--tg-theme-button-text-color)]'
+                : ''
             }`}
           >
-            <div className="flex flex-col items-center gap-1">
-              <span className="text-xl">📅</span>
-              <span className="text-xs">ቀጠሮዎች • Bookings</span>
-              {appointments.length > 0 && (
-                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
-                  {appointments.length}
-                </span>
-              )}
-            </div>
+            📅 ቀጠሮዎች
+            {appointments.length > 0 && (
+              <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
+                {appointments.length}
+              </span>
+            )}
           </button>
         </div>
 
-        {/* Filters - Bilingual */}
-        <div className="mb-6 bg-[var(--tg-theme-secondary-bg-color)] rounded-2xl p-5 shadow-xl border border-[var(--tg-theme-hint-color)]/20">
-          <h2 className="text-base font-bold mb-4 flex items-center gap-2">
-            <span className="text-2xl">🔍</span>
-            <span>አጣራ • Filter Services</span>
-          </h2>
+        {/* Filters */}
+        <div className="mb-4 bg-[var(--tg-theme-secondary-bg-color)] rounded-xl p-4">
+          <h2 className="text-sm font-bold mb-3">🔍 አጣራ • Filter</h2>
           <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-xs font-semibold mb-2 opacity-80">
-                  ክልል • Sub City
-                </label>
+                <label className="block text-xs font-medium mb-1">ክልል</label>
                 <select
                   value={selectedSubCity}
                   onChange={(e) => setSelectedSubCity(e.target.value)}
-                  className="w-full p-3 rounded-xl bg-[var(--tg-theme-bg-color)] border-2 border-[var(--tg-theme-hint-color)] text-sm focus:border-[var(--tg-theme-button-color)] outline-none transition-all"
+                  className="w-full p-2 rounded-lg bg-[var(--tg-theme-bg-color)] border border-[var(--tg-theme-hint-color)] text-sm"
                 >
                   <option value="">ሁሉም • All</option>
                   <option value="Addis Ketema">አዲስ ከተማ • Addis Ketema</option>
@@ -872,13 +817,11 @@ export default function TelegramApp() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold mb-2 opacity-80">
-                  ወረዳ • Woreda
-                </label>
+                <label className="block text-xs font-medium mb-1">ወረዳ</label>
                 <select
                   value={selectedWoreda}
                   onChange={(e) => setSelectedWoreda(e.target.value)}
-                  className="w-full p-3 rounded-xl bg-[var(--tg-theme-bg-color)] border-2 border-[var(--tg-theme-hint-color)] text-sm focus:border-[var(--tg-theme-button-color)] outline-none transition-all"
+                  className="w-full p-2 rounded-lg bg-[var(--tg-theme-bg-color)] border border-[var(--tg-theme-hint-color)] text-sm"
                 >
                   <option value="">ሁሉም • All</option>
                   <option value="01">01</option>
@@ -900,13 +843,11 @@ export default function TelegramApp() {
               </div>
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-2 opacity-80">
-                ምድብ • Category
-              </label>
+              <label className="block text-xs font-medium mb-1">ምድብ</label>
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full p-3 rounded-xl bg-[var(--tg-theme-bg-color)] border-2 border-[var(--tg-theme-hint-color)] text-sm focus:border-[var(--tg-theme-button-color)] outline-none transition-all"
+                className="w-full p-2 rounded-lg bg-[var(--tg-theme-bg-color)] border border-[var(--tg-theme-hint-color)] text-sm"
               >
                 <option value="">ሁሉም • All Categories</option>
                 <option value="PASSPORT_IMMIGRATION">🛂 ፓስፖርትና ስደት • Passport & Immigration</option>
@@ -925,60 +866,38 @@ export default function TelegramApp() {
           </div>
         </div>
 
-        {/* Services List - Bilingual */}
+        {/* Services List */}
         <div>
-          <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
-            <span className="text-2xl">🏢</span>
-            <span>የሚገኙ አገልግሎቶች • Available Services</span>
-          </h2>
+          <h2 className="text-base font-bold mb-3">አገልግሎቶች • Services</h2>
 
           {services.length === 0 ? (
-            <div className="text-center py-16 bg-[var(--tg-theme-secondary-bg-color)] rounded-3xl border-2 border-dashed border-[var(--tg-theme-hint-color)]/30">
-              <div className="text-6xl mb-4">🔍</div>
-              <p className="text-base font-semibold mb-1">አገልግሎት አልተገኘም</p>
-              <p className="opacity-70 mb-1">No services found</p>
-              <p className="text-sm opacity-50">ፍለጋህን ለውጥ • Try adjusting your filters</p>
+            <div className="text-center py-12 bg-[var(--tg-theme-secondary-bg-color)] rounded-xl">
+              <div className="text-4xl mb-2">🔍</div>
+              <p className="text-sm opacity-70">የለም</p>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {services.map((service) => (
                 <div
                   key={service._id}
-                  className="bg-[var(--tg-theme-secondary-bg-color)] rounded-2xl p-5 shadow-lg hover:shadow-2xl transition-all transform hover:scale-[1.02] border border-[var(--tg-theme-hint-color)]/10"
+                  className="bg-[var(--tg-theme-secondary-bg-color)] rounded-xl p-4"
                 >
-                  <div className="flex justify-between items-start mb-3">
-                    <h3 className="font-bold text-lg flex-1 leading-tight">{service.name}</h3>
-                    <span className="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-4 py-2 rounded-full text-sm font-bold shadow-lg flex items-center gap-1 whitespace-nowrap ml-2">
-                      <span>{service.bookingFee}</span>
-                      <span className="text-xs">ብር•Br</span>
+                  <div className="flex justify-between items-start mb-2">
+                    <h3 className="font-bold flex-1">{service.name}</h3>
+                    <span className="bg-green-600 text-white px-3 py-1 rounded-full text-sm font-bold ml-2">
+                      {service.bookingFee} ብር
                     </span>
                   </div>
 
-                  <div className="space-y-2 text-sm mb-4">
-                    <p className="flex items-center gap-2 opacity-90">
-                      <span>📍</span>
-                      <span className="font-medium">{service.subCity}, ወረዳ•Woreda {service.woreda}</span>
-                    </p>
-                    {service.category && (
-                      <p className="flex items-center gap-2 opacity-80">
-                        <span>🏷️</span>
-                        <span>{service.category}</span>
-                      </p>
-                    )}
-                    {service.address && (
-                      <p className="flex items-center gap-2 text-xs opacity-60">
-                        <span>📧</span>
-                        <span>{service.address}</span>
-                      </p>
-                    )}
+                  <div className="text-sm mb-3 opacity-80">
+                    📍 {service.subCity}, W{service.woreda}
                   </div>
 
                   <button
                     onClick={() => handleSelectService(service)}
-                    className="w-full py-3 bg-gradient-to-r from-[var(--tg-theme-button-color)] to-blue-600 text-[var(--tg-theme-button-text-color)] rounded-xl font-bold hover:shadow-xl transition-all transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2"
+                    className="w-full py-2 bg-[var(--tg-theme-button-color)] text-[var(--tg-theme-button-text-color)] rounded-lg font-bold"
                   >
-                    <span>አሁኑኑ ይዘ • Book Now</span>
-                    <span>→</span>
+                    ይዘ • Book
                   </button>
                 </div>
               ))}
@@ -986,20 +905,8 @@ export default function TelegramApp() {
           )}
         </div>
 
-        {/* Footer - Bilingual */}
-        <div className="mt-8 mb-4 text-center">
-          <div className="inline-block bg-[var(--tg-theme-secondary-bg-color)] px-6 py-4 rounded-2xl border border-[var(--tg-theme-hint-color)]/20">
-            <p className="text-xs font-semibold mb-2 opacity-70">
-              በተራ የወረፊት አስተዳደር ስርዓት የተጎለበተ
-            </p>
-            <p className="text-xs font-medium opacity-60 mb-2">
-              Powered by Tera Queue Management System
-            </p>
-            <p className="text-xs opacity-50 flex items-center justify-center gap-2">
-              <span>🤖</span>
-              <span>Telegram Mini App</span>
-            </p>
-          </div>
+        <div className="mt-6 mb-4 text-center text-xs opacity-50">
+          Tera Queue
         </div>
       </div>
     </div>
