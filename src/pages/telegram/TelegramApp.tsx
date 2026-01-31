@@ -1,5 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import {
+  getTodayEthiopian,
+  ethiopianToGregorian,
+  gregorianToEthiopian,
+  getEthiopianMonthName,
+  getDaysInEthiopianMonth,
+  EthiopianDate
+} from '../../utils/ethiopian';
 
 // Telegram WebApp types
 declare global {
@@ -61,6 +69,7 @@ export default function TelegramApp() {
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedService, setSelectedService] = useState<Service | null>(null);
   const [selectedDate, setSelectedDate] = useState('');
+  const [selectedEthiopianDate, setSelectedEthiopianDate] = useState<EthiopianDate | null>(null);
   const [selectedTime, setSelectedTime] = useState('');
   const [availableSlots, setAvailableSlots] = useState<Array<{time: string; available: boolean; capacity: number; booked: number}>>([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
@@ -231,9 +240,12 @@ export default function TelegramApp() {
     setSelectedService(service);
     setView('booking');
 
-    // Set default date to tomorrow
+    // Set default date to tomorrow (Ethiopian calendar)
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
+    const tomorrowEthiopian = gregorianToEthiopian(tomorrow);
+
+    setSelectedEthiopianDate(tomorrowEthiopian);
     setSelectedDate(tomorrow.toISOString().slice(0, 10));
     setSelectedTime('');
 
@@ -262,11 +274,17 @@ export default function TelegramApp() {
     }
   };
 
-  const handleDateChange = (date: string) => {
-    setSelectedDate(date);
+  const handleEthiopianDateChange = (ethDate: EthiopianDate) => {
+    setSelectedEthiopianDate(ethDate);
     setSelectedTime('');
+
+    // Convert Ethiopian date to Gregorian for API
+    const gregorianDate = ethiopianToGregorian(ethDate);
+    const gregorianDateStr = gregorianDate.toISOString().slice(0, 10);
+    setSelectedDate(gregorianDateStr);
+
     if (selectedService) {
-      loadAvailableSlots(selectedService._id, date);
+      loadAvailableSlots(selectedService._id, gregorianDateStr);
     }
   };
 
@@ -294,19 +312,20 @@ export default function TelegramApp() {
 
       const data = await response.json();
 
-      if (response.ok) {
-        // Payment invoice sent via Telegram natively
-        // User will see the invoice in their Telegram chat
-        tg.showAlert(`✅ ${data.message}\n\nPlease check your Telegram messages to complete payment.`);
+      if (response.ok && data.chapaCheckoutUrl) {
+        // Open Chapa mobile payment page
+        tg.openLink(data.chapaCheckoutUrl);
+
+        tg.showAlert(`✅ ${data.message}\n\nክፍያውን ለማጠናቀቅ የተከፈተውን ገጽ ይጠቀሙ።\nUse the opened page to complete your payment.`);
 
         // Go back to services list
         setView('services');
         setSelectedService(null);
 
-        // Reload appointments after a delay to show new booking once paid
+        // Reload appointments after delay (webhook will create appointment)
         setTimeout(() => {
           loadAppointments(tg.initData);
-        }, 3000);
+        }, 5000);
       } else {
         // Handle FIN verification requirement
         if (data.message === 'FIN_VERIFICATION_REQUIRED' || data.requiresFIN) {
@@ -519,18 +538,91 @@ export default function TelegramApp() {
               <span>ቀንና ሰዓት ምረጥ • Select Date & Time</span>
             </h2>
 
-            {/* Date Selection */}
+            {/* Ethiopian Date Selection */}
             <div className="mb-5">
               <label className="block text-sm font-semibold mb-3">
-                📆 ቀን ምረጥ • Select Date
+                📆 ቀን ምረጥ • Select Date (የኢትዮጵያ ዘመን)
               </label>
-              <input
-                type="date"
-                value={selectedDate}
-                onChange={(e) => handleDateChange(e.target.value)}
-                min={new Date().toISOString().slice(0, 10)}
-                className="w-full p-4 rounded-2xl bg-[var(--tg-theme-bg-color)] border-2 border-[var(--tg-theme-hint-color)] text-[var(--tg-theme-text-color)] focus:border-[var(--tg-theme-button-color)] outline-none transition-all text-base font-medium"
-              />
+
+              {selectedEthiopianDate && (
+                <div className="grid grid-cols-3 gap-2">
+                  {/* Year Dropdown */}
+                  <div>
+                    <label className="block text-xs mb-1 opacity-70">ዓመት•Year</label>
+                    <select
+                      value={selectedEthiopianDate.year}
+                      onChange={(e) => {
+                        const newYear = parseInt(e.target.value);
+                        const newDate = { ...selectedEthiopianDate, year: newYear };
+                        handleEthiopianDateChange(newDate);
+                      }}
+                      className="w-full p-3 rounded-xl bg-[var(--tg-theme-bg-color)] border-2 border-[var(--tg-theme-hint-color)] text-[var(--tg-theme-text-color)] focus:border-[var(--tg-theme-button-color)] outline-none text-sm font-medium"
+                    >
+                      {[0, 1].map(offset => {
+                        const year = getTodayEthiopian().year + offset;
+                        return <option key={year} value={year}>{year}</option>;
+                      })}
+                    </select>
+                  </div>
+
+                  {/* Month Dropdown */}
+                  <div>
+                    <label className="block text-xs mb-1 opacity-70">ወር•Month</label>
+                    <select
+                      value={selectedEthiopianDate.month}
+                      onChange={(e) => {
+                        const newMonth = parseInt(e.target.value);
+                        let newDay = selectedEthiopianDate.day;
+                        const maxDays = getDaysInEthiopianMonth(selectedEthiopianDate.year, newMonth);
+                        if (newDay > maxDays) newDay = maxDays;
+
+                        const newDate = { ...selectedEthiopianDate, month: newMonth, day: newDay };
+                        handleEthiopianDateChange(newDate);
+                      }}
+                      className="w-full p-3 rounded-xl bg-[var(--tg-theme-bg-color)] border-2 border-[var(--tg-theme-hint-color)] text-[var(--tg-theme-text-color)] focus:border-[var(--tg-theme-button-color)] outline-none text-sm font-medium"
+                    >
+                      {Array.from({ length: 13 }, (_, i) => i + 1).map(month => (
+                        <option key={month} value={month}>
+                          {getEthiopianMonthName(month, 'am')}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Day Dropdown */}
+                  <div>
+                    <label className="block text-xs mb-1 opacity-70">ቀን•Day</label>
+                    <select
+                      value={selectedEthiopianDate.day}
+                      onChange={(e) => {
+                        const newDay = parseInt(e.target.value);
+                        const newDate = { ...selectedEthiopianDate, day: newDay };
+                        handleEthiopianDateChange(newDate);
+                      }}
+                      className="w-full p-3 rounded-xl bg-[var(--tg-theme-bg-color)] border-2 border-[var(--tg-theme-hint-color)] text-[var(--tg-theme-text-color)] focus:border-[var(--tg-theme-button-color)] outline-none text-sm font-medium"
+                    >
+                      {Array.from(
+                        { length: getDaysInEthiopianMonth(selectedEthiopianDate.year, selectedEthiopianDate.month) },
+                        (_, i) => i + 1
+                      ).map(day => (
+                        <option key={day} value={day}>{day}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              )}
+
+              {/* Show Gregorian equivalent */}
+              {selectedEthiopianDate && (
+                <div className="mt-2 text-xs opacity-60 text-center">
+                  {new Date(selectedDate).toLocaleDateString('en-US', {
+                    weekday: 'short',
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric'
+                  })}
+                </div>
+              )}
             </div>
 
             {/* Time Slots - Bilingual */}
@@ -575,14 +667,14 @@ export default function TelegramApp() {
                 </div>
               )}
 
-              {selectedTime && (
+              {selectedTime && selectedEthiopianDate && (
                 <div className="mt-4 p-4 bg-green-500/10 border-2 border-green-500/30 rounded-2xl">
                   <div className="flex items-center gap-3">
                     <span className="text-3xl">✓</span>
                     <div className="flex-1">
                       <p className="text-green-700 font-bold text-sm mb-1">የተመረጠ ሰዓት • Selected Time</p>
                       <p className="text-green-600 font-semibold">
-                        {new Date(selectedDate).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+                        {getEthiopianMonthName(selectedEthiopianDate.month, 'am')} {selectedEthiopianDate.day}, {selectedEthiopianDate.year}
                         {' @ '}{selectedTime}
                       </p>
                     </div>
@@ -637,20 +729,20 @@ export default function TelegramApp() {
             {bookingLoading ? (
               <span className="flex items-center justify-center gap-2">
                 <span className="animate-spin">⏳</span>
-                <span>በመላክ ላይ... • Sending...</span>
+                <span>በመጫን ላይ... • Loading...</span>
               </span>
             ) : (
               <span className="flex items-center justify-center gap-2">
-                <span>💳</span>
-                <span>የክፍያ ደረሰኝ ላክ • Send Payment Invoice</span>
+                <span>💰</span>
+                <span>ይክፈሉና ይያዙ • Pay & Book Now</span>
               </span>
             )}
           </button>
 
           <div className="mt-4 text-center space-y-2">
             <p className="text-xs opacity-60 flex items-center justify-center gap-2">
-              <span>📨</span>
-              <span>የክፍያ ደረሰኙ ወደ ቴሌግራም ይላካል • Invoice sent to your Telegram</span>
+              <span>📱</span>
+              <span>በሞባይል ገንዘብ ይክፈሉ • Pay with mobile money</span>
             </p>
           </div>
         </div>
@@ -711,14 +803,17 @@ export default function TelegramApp() {
                     <p className="text-sm flex items-center gap-2 opacity-90">
                       <span>📅</span>
                       <span className="font-medium">
-                        {new Date(apt.appointmentDate).toLocaleString('en-US', {
-                          timeZone: 'Africa/Addis_Ababa',
-                          weekday: 'short',
-                          month: 'short',
-                          day: 'numeric',
-                          hour: 'numeric',
-                          minute: '2-digit'
-                        })}
+                        {(() => {
+                          const date = new Date(apt.appointmentDate);
+                          const ethDate = gregorianToEthiopian(date);
+                          const monthName = getEthiopianMonthName(ethDate.month, 'am');
+                          const time = date.toLocaleTimeString('en-US', {
+                            timeZone: 'Africa/Addis_Ababa',
+                            hour: 'numeric',
+                            minute: '2-digit'
+                          });
+                          return `${monthName} ${ethDate.day}, ${ethDate.year} • ${time}`;
+                        })()}
                       </span>
                     </p>
                   </div>
