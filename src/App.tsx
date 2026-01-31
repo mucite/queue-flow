@@ -44,6 +44,7 @@ const SubscriptionPaymentSuccess = lazy(() => import('./pages/payment/Subscripti
 
 // Telegram Mini App
 const TelegramApp = lazy(() => import('./pages/telegram/TelegramApp'));
+const TelegramPaymentSuccess = lazy(() => import('./pages/telegram/TelegramPaymentSuccess'));
 
 // Loading fallback component
 const LoadingFallback = () => (
@@ -96,6 +97,7 @@ function App() {
                     <Route path="/payment-success" element={<PaymentSuccess />} />
                     <Route path="/provider/register" element={<ProviderRegister />} />
                     <Route path="/telegram" element={<TelegramApp />} />
+                    <Route path="/telegram-payment-success" element={<TelegramPaymentSuccess />} />
 
                     {!isAuthenticated ? (
                         <>

@@ -252,6 +252,39 @@ export default function TelegramApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSubCity, selectedWoreda, selectedCategory, isLinked]);
 
+  // Check URL params to auto-switch to appointments view (e.g., after payment)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const viewParam = params.get('view');
+    if (viewParam === 'appointments' && isLinked) {
+      setView('appointments');
+      // Reload appointments when returning from payment
+      if (tg?.initData) {
+        loadAppointments(tg.initData);
+      }
+    }
+  }, [isLinked, tg]);
+
+  // Reload appointments when switching to appointments view
+  useEffect(() => {
+    if (view === 'appointments' && isLinked && tg?.initData) {
+      loadAppointments(tg.initData);
+    }
+  }, [view, isLinked, tg]);
+
+  // Reload appointments when app regains focus (e.g., after external payment)
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (!document.hidden && isLinked && tg?.initData) {
+        // Reload appointments when app becomes visible
+        loadAppointments(tg.initData);
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, [isLinked, tg]);
+
   const handleSelectService = (service: Service) => {
     setSelectedService(service);
     setView('booking');
