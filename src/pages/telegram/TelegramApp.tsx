@@ -162,10 +162,10 @@ export default function TelegramApp() {
         // Handle specific error cases
         if (data.message === 'ACCOUNT_NOT_FOUND' || data.requiresWebRegistration) {
           setError('ACCOUNT_NOT_FOUND');
-          tg.showAlert('⚠️ Account not found!\n\nPlease register on the web first with your Fayda ID.');
+          tg.showAlert('መለያ የለም\n\nበዚህ ስልክ ቁጥር መለያ አልተገኘም። አዲስ መለያ ለመክፈት በድረ-ገጽ ይመዝገቡ (teraye.com)');
         } else if (data.message === 'FIN_NOT_VERIFIED' || data.requiresFIN) {
           setError('FIN_NOT_VERIFIED');
-          tg.showAlert('⚠️ FIN verification required!\n\nPlease verify your Fayda ID on the web first.');
+          tg.showAlert('FIN ያረጋግጡ\n\nመለያዎ FIN ማረጋገጫ ያስፈልጋል። በድረ-ገጽ ይመዝገቡ (teraye.com)');
         } else {
           setError(data.error || data.message || 'Failed to link account');
           tg.showAlert('❌ ' + (data.error || data.message || 'Failed to link account'));
@@ -368,46 +368,45 @@ export default function TelegramApp() {
             </div>
 
             {error && (
-              <div className="mb-4 p-5 bg-gradient-to-br from-orange-50 to-red-50 border-2 border-orange-300/50 rounded-2xl">
-                <div className="flex items-start gap-3 mb-3">
-                  <span className="text-3xl">⚠️</span>
-                  <div className="flex-1">
-                    {error === 'ACCOUNT_NOT_FOUND' ? (
-                      <>
-                        <p className="text-orange-800 font-bold mb-1">መለያ አልተገኘም • Account Not Found</p>
-                        <p className="text-orange-700 text-sm leading-relaxed mb-3">
-                          በዚህ ስልክ ቁጥር የተመዘገበ መለያ የለም። እባክዎ በድረ-ገጻችን ላይ በመጀመሪያ ይመዝገቡ።
-                        </p>
-                        <p className="text-orange-600 text-xs leading-relaxed mb-3">
-                          No account found with this phone number. Please register on our website first.
-                        </p>
-                      </>
-                    ) : error === 'FIN_NOT_VERIFIED' ? (
-                      <>
-                        <p className="text-orange-800 font-bold mb-1">FIN ማረጋገጫ ያስፈልጋል • FIN Verification Required</p>
-                        <p className="text-orange-700 text-sm leading-relaxed mb-3">
-                          የእርስዎ መለያ የፋይዳ መታወቂያ (FIN) ማረጋገጫ ያስፈልገዋል።
-                        </p>
-                        <p className="text-orange-600 text-xs leading-relaxed mb-3">
-                          Your account needs Fayda ID (FIN) verification before linking to Telegram.
-                        </p>
-                      </>
-                    ) : (
-                      <p className="text-red-500 text-sm font-medium leading-relaxed whitespace-pre-line">{error}</p>
-                    )}
-                  </div>
+              <div className="mb-4 p-4 bg-orange-50 border-2 border-orange-200 rounded-xl">
+                <div className="mb-3">
+                  {error === 'ACCOUNT_NOT_FOUND' ? (
+                    <>
+                      <p className="font-bold mb-2">⚠️ መለያ የለም</p>
+                      <p className="text-sm mb-2">
+                        በዚህ ስልክ ቁጥር መለያ አልተገኘም።
+                      </p>
+                      <p className="text-xs opacity-80 mb-3">
+                        አዲስ መለያ ለመክፈት በድረ-ገጽ ይመዝገቡ።
+                      </p>
+                      <a
+                        href="https://teraye.com/fin-auth"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block w-full py-3 bg-blue-600 text-white rounded-lg font-bold text-center"
+                      >
+                        ይመዝገቡ • Register Now
+                      </a>
+                    </>
+                  ) : error === 'FIN_NOT_VERIFIED' ? (
+                    <>
+                      <p className="font-bold mb-2">⚠️ FIN ያረጋግጡ</p>
+                      <p className="text-sm mb-3">
+                        መለያዎ FIN ማረጋገጫ ያስፈልጋል።
+                      </p>
+                      <a
+                        href="https://teraye.com/fin-auth"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block w-full py-3 bg-blue-600 text-white rounded-lg font-bold text-center"
+                      >
+                        FIN ያረጋግጡ • Verify FIN
+                      </a>
+                    </>
+                  ) : (
+                    <p className="text-sm">{error}</p>
+                  )}
                 </div>
-
-                {(error === 'ACCOUNT_NOT_FOUND' || error === 'FIN_NOT_VERIFIED') && (
-                  <a
-                    href="https://teraye.com/fin-auth"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block w-full py-3 px-4 bg-blue-600 text-white rounded-xl font-bold text-center shadow-lg"
-                  >
-                    🌐 ይመዝገቡ • Register
-                  </a>
-                )}
               </div>
             )}
 
