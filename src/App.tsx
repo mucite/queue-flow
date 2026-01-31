@@ -42,6 +42,9 @@ const QueueDisplay = lazy(() => import('./pages/display/QueueDisplay'));
 const PaymentSuccess = lazy(() => import('./pages/payment/PaymentSuccess'));
 const SubscriptionPaymentSuccess = lazy(() => import('./pages/payment/SubscriptionPaymentSuccess'));
 
+// Telegram Mini App
+const TelegramApp = lazy(() => import('./pages/telegram/TelegramApp'));
+
 // Loading fallback component
 const LoadingFallback = () => (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 flex items-center justify-center">
@@ -92,6 +95,7 @@ function App() {
                     <Route path="/display/:serviceId" element={<QueueDisplay />} />
                     <Route path="/payment-success" element={<PaymentSuccess />} />
                     <Route path="/provider/register" element={<ProviderRegister />} />
+                    <Route path="/telegram" element={<TelegramApp />} />
 
                     {!isAuthenticated ? (
                         <>
