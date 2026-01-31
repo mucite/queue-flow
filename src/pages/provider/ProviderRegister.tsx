@@ -1,18 +1,41 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import axiosInstance from '../../api/axios';
 import Layout from '../../components/layout/Layout';
 import { useTranslation } from 'react-i18next';
 import Select from '../../components/ui/Select';
 import { getSubCityOptions } from '../../data/subcities';
+import { formatPhoneInput } from '../../utils/phoneValidation';
+import { getEthiopianBankNames } from '../../data/banks';
+import { getMobilePaymentProviderNames } from '../../data/mobilePayment';
+import { getWoredaNumbers } from '../../data/locations';
+
+// Service category options
+const SERVICE_CATEGORIES = [
+    { value: 'PASSPORT_IMMIGRATION', labelEn: 'Passport & Immigration', labelAm: 'ፓስፖርት እና ኢሚግሬሽን', icon: '📘' },
+    { value: 'TRANSPORT_VEHICLES', labelEn: 'Transport & Vehicles', labelAm: 'መጓጓዣ እና ተሽከርካሪዎች', icon: '🚗' },
+    { value: 'CIVIL_REGISTRATION', labelEn: 'Birth & Legal Documents', labelAm: 'የልደት እና ሕጋዊ ሰነዶች', icon: '📋' },
+    { value: 'TAX_REVENUE', labelEn: 'Tax & Revenue', labelAm: 'ግብር እና ገቢ', icon: '💼' },
+    { value: 'MAJOR_HOSPITALS', labelEn: 'Major Hospitals', labelAm: 'ዋና ሆስፒታሎች', icon: '🏥' },
+    { value: 'BUSINESS_TRADE', labelEn: 'Business & Trade', labelAm: 'ንግድ እና ንግድ', icon: '💰' },
+    { value: 'BANKING_FINANCE', labelEn: 'Banking & Finance', labelAm: 'የባንክ እና የፋይናንስ', icon: '🏦' },
+    { value: 'EMBASSY_CONSULAR', labelEn: 'Embassy Services', labelAm: 'የኤምባሲ አገልግሎቶች', icon: '🌍' },
+    { value: 'LEGAL_NOTARY', labelEn: 'Legal & Notary', labelAm: 'ሕግ እና ኖታሪ', icon: '⚖️' },
+    { value: 'LAND_PROPERTY', labelEn: 'Land & Property', labelAm: 'መሬት እና ንብረት', icon: '🏘️' },
+    { value: 'OTHER', labelEn: 'Other Services', labelAm: 'ሌሎች አገልግሎቶች', icon: '📦' }
+];
 
 export default function ProviderRegister() {
     const { t, i18n } = useTranslation();
+    const [searchParams] = useSearchParams();
+    const navigate = useNavigate();
+    const selectedTier = (searchParams.get('tier') || 'FREE') as 'FREE' | 'STANDARD' | 'PRO';
     const [form, setForm] = useState({
         // Business Information
         businessName: '',
         licenseNumber: '',
         serviceList: '',
+        category: '', // NEW: Service category
 
         // Contact Person (Authorized Representative)
         contactFirstName: '',
@@ -42,46 +65,17 @@ export default function ProviderRegister() {
         payoutMobilePhone: '',
         payoutMobileProvider: ''
     });
-    const subscriptionFee = Number(import.meta.env.VITE_PROVIDER_SUBSCRIPTION_FLAT || 1200);
+
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
+    const [loading, setLoading] = useState(false);
 
-    // Get subcity options based on current language
+    // Get options based on current language
     const currentLanguage = i18n.language as 'en' | 'am';
     const subcityOptions = getSubCityOptions(currentLanguage);
-    const woredaOptions = Array.from({ length: 20 }, (_, i) => String(i + 1).padStart(2, '0'));
-    const ethiopianBanks = [
-        'Commercial Bank of Ethiopia',
-        'Awash Bank',
-        'Dashen Bank',
-        'Bank of Abyssinia',
-        'Wegagen Bank',
-        'United Bank',
-        'Nib International Bank',
-        'Cooperative Bank of Oromia',
-        'Lion International Bank',
-        'Oromia International Bank',
-        'Zemen Bank',
-        'Bunna International Bank',
-        'Berhan Bank',
-        'Abay Bank',
-        'Addis International Bank',
-        'Debub Global Bank',
-        'Enat Bank',
-        'Goh Betoch Bank',
-        'Hijra Bank',
-        'Shabelle Bank',
-        'Siinqee Bank',
-        'Tsehay Bank',
-        'Zemzem Bank'
-    ];
-    const mobilePaymentProviders = [
-        'Telebirr',
-        'M-PESA (Safaricom)',
-        'CBE Birr',
-        'Amole',
-        'HelloCash'
-    ];
+    const woredaOptions = getWoredaNumbers();
+    const ethiopianBanks = getEthiopianBankNames();
+    const mobilePaymentProviders = getMobilePaymentProviderNames();
 
     const handleChange = (key: string, value: string) => {
         const normalized = ['businessName', 'areaName'].includes(key) ? value.toUpperCase() : value;
@@ -89,18 +83,7 @@ export default function ProviderRegister() {
     };
 
     const handlePhoneChange = (value: string) => {
-        const digits = value.replace(/\D/g, '');
-        let formatted = digits;
-
-        if (digits.length > 0 && digits[0] !== '0') {
-            formatted = '';
-        } else if (digits.length > 1 && !['7', '9'].includes(digits[1])) {
-            formatted = digits[0];
-        } else {
-            formatted = digits.slice(0, 10);
-        }
-
-        setForm(prev => ({ ...prev, phone: formatted }));
+        setForm(prev => ({ ...prev, phone: formatPhoneInput(value) }));
     };
 
     const handleLicenseChange = (value: string) => {
@@ -127,8 +110,18 @@ export default function ProviderRegister() {
         e.preventDefault();
         setError('');
         setSuccess('');
+
+        // Validate category is selected
+        if (!form.category) {
+            setError(t('providerRegister.selectCategoryError', 'Please select a service category'));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+        }
+
+        setLoading(true);
+        console.log('Submitting provider registration...', { category: form.category });
         try {
-            await axiosInstance.post('/providers/register', {
+            const response = await axiosInstance.post('/providers/register', {
                 // Contact person (authorized representative)
                 firstName: form.contactFirstName,
                 fatherName: form.contactFatherName,
@@ -140,6 +133,7 @@ export default function ProviderRegister() {
                 email: form.email,
                 businessName: form.businessName,
                 licenseNumber: form.licenseNumber,
+                category: form.category, // NEW: Service category
                 address: form.areaName,
                 subCity: form.subCity,
                 woreda: form.woreda,
@@ -152,14 +146,22 @@ export default function ProviderRegister() {
                 payoutBankName: form.payoutBankName || undefined,
                 payoutMobileName: form.payoutMobileName || undefined,
                 payoutMobilePhone: form.payoutMobilePhone || undefined,
-                payoutMobileProvider: form.payoutMobileProvider || undefined
+                payoutMobileProvider: form.payoutMobileProvider || undefined,
+                tier: selectedTier
             });
+
+            console.log('Registration successful:', response.data);
             setSuccess(t('providerRegister.successMessage'));
-            // Don't auto-navigate - let them read the approval message
-            // setTimeout(() => navigate('/admin/login'), 3000);
-        } catch (err: any) {
-            const message = err.response?.data?.message || t('providerRegister.error');
+        } catch (err: unknown) {
+            console.error('Registration error:', err);
+            const message = err instanceof Error && 'response' in err
+                ? ((err as { response?: { data?: { message?: string } } }).response?.data?.message || t('providerRegister.error'))
+                : t('providerRegister.error');
             setError(message);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } finally {
+            console.log('Setting loading to false');
+            setLoading(false);
         }
     };
 
@@ -167,7 +169,48 @@ export default function ProviderRegister() {
         <Layout>
             <div className="max-w-2xl mx-auto bg-white p-8 rounded-2xl shadow-sm border border-gray-100 mt-6">
                 <h2 className="text-2xl font-bold text-gray-900 mb-2">{t('providerRegister.title')}</h2>
-                <p className="text-sm text-gray-500 mb-6">{t('providerRegister.subtitle')} {t('providerRegister.subscriptionNote', { fee: subscriptionFee })}</p>
+                <p className="text-sm text-gray-500 mb-4">{t('providerRegister.subtitle')}</p>
+
+                {/* Selected Tier Display */}
+                <div className={`rounded-xl p-4 mb-6 border-2 ${
+                    selectedTier === 'FREE' ? 'bg-gray-50 border-gray-300' :
+                    selectedTier === 'STANDARD' ? 'bg-blue-50 border-blue-300' :
+                    'bg-gray-900 text-white border-gray-900'
+                }`}>
+                    <div className="flex items-center justify-between">
+                        <div>
+                            <p className="text-sm font-semibold mb-1 opacity-80">
+                                {t('providerRegister.selectedPlan', 'Selected Plan')}
+                            </p>
+                            <p className="text-2xl font-black">
+                                {selectedTier} {selectedTier === 'STANDARD' && '⭐'}
+                            </p>
+                        </div>
+                        <div className="text-right">
+                            <p className="text-3xl font-black">
+                                {selectedTier === 'FREE' ? '0' :
+                                 selectedTier === 'STANDARD' ? '1,000' : '2,000'}
+                            </p>
+                            <p className="text-sm opacity-80">
+                                {selectedTier === 'FREE' ? t('landing.free', 'Free Forever') : t('landing.perMonth', 'birr/month')}
+                            </p>
+                        </div>
+                    </div>
+                    {selectedTier !== 'FREE' && (
+                        <p className="text-xs mt-3 opacity-75">
+                            {t('providerRegister.paymentAfterApproval', 'After approval, login to complete payment and activate your subscription')}
+                        </p>
+                    )}
+                    <button
+                        type="button"
+                        onClick={() => navigate('/landing#pricing')}
+                        className={`text-xs mt-2 underline ${
+                            selectedTier === 'PRO' ? 'text-white opacity-75' : 'text-gray-600'
+                        }`}
+                    >
+                        {t('providerRegister.changePlan', 'Change plan')}
+                    </button>
+                </div>
                 {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm font-medium">{error}</div>}
                 {success && (
                     <div className="bg-emerald-50 border-2 border-emerald-300 rounded-xl p-6 mb-4">
@@ -222,6 +265,38 @@ export default function ProviderRegister() {
                                 maxLength={10}
                                 required
                             />
+                        </div>
+                    </div>
+
+                    {/* Service Category */}
+                    <div className="space-y-3">
+                        <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wide">
+                            {t('providerRegister.serviceCategory', 'Service Category')} *
+                        </h3>
+                        <p className="text-xs text-gray-500">
+                            {t('providerRegister.serviceCategoryDesc', 'Select the primary category that best describes your service')}
+                        </p>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            {SERVICE_CATEGORIES.map(category => {
+                                const label = i18n.language === 'am' ? category.labelAm : category.labelEn;
+                                return (
+                                    <button
+                                        key={category.value}
+                                        type="button"
+                                        onClick={() => handleChange('category', category.value)}
+                                        className={`p-3 rounded-xl text-sm font-semibold border-2 transition text-left ${
+                                            form.category === category.value
+                                                ? 'bg-emerald-600 text-white border-emerald-600 shadow-md'
+                                                : 'bg-white text-gray-700 border-gray-200 hover:border-emerald-300 hover:bg-emerald-50'
+                                        }`}
+                                    >
+                                        <div className="flex items-start gap-2">
+                                            <span className="text-xl flex-shrink-0">{category.icon}</span>
+                                            <span className="text-xs leading-tight">{label}</span>
+                                        </div>
+                                    </button>
+                                );
+                            })}
                         </div>
                     </div>
 
@@ -301,10 +376,7 @@ export default function ProviderRegister() {
                                 onChange={(value) => handleChange('subCity', value)}
                                 options={[
                                     { value: '', label: t('providerRegister.subCity') },
-                                    ...subcityOptions.map(option => ({
-                                        value: option,
-                                        label: option
-                                    }))
+                                    ...subcityOptions
                                 ]}
                                 placeholder={t('providerRegister.subCity')}
                             />
@@ -461,8 +533,26 @@ export default function ProviderRegister() {
                         />
                     </div>
 
-                    <button type="submit" className="w-full bg-gradient-to-r from-emerald-600 to-emerald-500 text-white p-3.5 rounded-xl font-bold hover:from-emerald-700 hover:to-emerald-600 transition-all shadow-md hover:shadow-lg">
-                        {t('providerRegister.submit')}
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className={`w-full p-3.5 rounded-xl font-bold transition-all shadow-md ${
+                            loading
+                                ? 'bg-gray-400 cursor-not-allowed'
+                                : 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-700 hover:to-emerald-600 hover:shadow-lg'
+                        }`}
+                    >
+                        {loading ? (
+                            <span className="flex items-center justify-center gap-2">
+                                <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                                </svg>
+                                {t('common.loading', 'Loading...')}
+                            </span>
+                        ) : (
+                            t('providerRegister.submit')
+                        )}
                     </button>
                 </form>
                 )}

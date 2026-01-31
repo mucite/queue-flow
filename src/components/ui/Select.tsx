@@ -34,7 +34,7 @@ export default function Select({ value, onChange, options, placeholder = 'Select
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [isOpen]);
 
-    const selectedOption = options.find(opt => opt.value === value);
+    const selectedOption = options.find(opt => opt.value.trim() === value?.trim());
     const displayText = selectedOption ? selectedOption.label : placeholder;
 
     return (
@@ -68,13 +68,13 @@ export default function Select({ value, onChange, options, placeholder = 'Select
                                 setIsOpen(false);
                             }}
                             className={`w-full px-4 py-3 text-left text-sm font-semibold transition-colors flex items-center justify-between ${
-                                value === option.value
+                                value?.trim() === option.value.trim()
                                     ? 'bg-emerald-50 text-emerald-700'
                                     : 'text-gray-700 hover:bg-gray-50'
                             }`}
                         >
                             <span>{option.label}</span>
-                            {value === option.value && (
+                            {value?.trim() === option.value.trim() && (
                                 <Check className="w-5 h-5 text-emerald-600" strokeWidth={2.5} />
                             )}
                         </button>

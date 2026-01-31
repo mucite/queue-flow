@@ -14,13 +14,15 @@ import {
 } from '../../utils/ethiopian';
 import { ADDIS_ABABA_SUBCITIES } from '../../data/subcities';
 
-interface Service { 
-    _id: string; 
-    name: string; 
-    subCity?: string; 
+interface Service {
+    _id: string;
+    name: string;
+    subCity?: string;
     subcity?: string;
-    woreda?: string; 
-    providerName?: string; 
+    woreda?: string;
+    providerName?: string;
+    branch?: string;
+    category?: string;
     slotInterval?: number; // in minutes
     bookingFee?: number;
     deskCount?: number;
@@ -29,17 +31,38 @@ interface Service {
     endTime?: string;
 }
 
+interface ServiceCategory {
+    _id: string;
+    services: Service[];
+    count: number;
+}
+
+// Category metadata for UI display
+const CATEGORY_INFO: Record<string, { icon: string; label: string; labelAm: string }> = {
+    'PASSPORT_IMMIGRATION': { icon: '📘', label: 'Passport & Immigration', labelAm: 'ፓስፖርት እና ኢሚግሬሽን' },
+    'TRANSPORT_VEHICLES': { icon: '🚗', label: 'Transport & Vehicles', labelAm: 'መጓጓዣ እና ተሽከርካሪዎች' },
+    'CIVIL_REGISTRATION': { icon: '📋', label: 'Birth & Legal Documents', labelAm: 'የልደት እና ሕጋዊ ሰነዶች' },
+    'TAX_REVENUE': { icon: '💼', label: 'Tax & Revenue', labelAm: 'ግብር እና ገቢ' },
+    'MAJOR_HOSPITALS': { icon: '🏥', label: 'Major Hospitals', labelAm: 'ዋና ሆስፒታሎች' },
+    'BUSINESS_TRADE': { icon: '💰', label: 'Business & Trade', labelAm: 'ንግድ እና ንግድ' },
+    'BANKING_FINANCE': { icon: '🏦', label: 'Banking & Finance', labelAm: 'የባንክ እና የፋይናንስ' },
+    'EMBASSY_CONSULAR': { icon: '🌍', label: 'Embassy Services', labelAm: 'የኤምባሲ አገልግሎቶች' },
+    'LEGAL_NOTARY': { icon: '⚖️', label: 'Legal & Notary', labelAm: 'ሕግ እና ኖታሪ' },
+    'LAND_PROPERTY': { icon: '🏘️', label: 'Land & Property', labelAm: 'መሬት እና ንብረት' },
+    'OTHER': { icon: '📦', label: 'Other Services', labelAm: 'ሌሎች አገልግሎቶች' }
+};
+
 export default function BookAppointment() {
     const { t, i18n } = useTranslation();
     const noShowFee = Number(import.meta.env.VITE_NO_SHOW_FEE || 25);
     const defaultBookingFee = Number(import.meta.env.VITE_BOOKING_FEE || 15);
 
     // Use TanStack Query for services (cached & deduplicated)
-    const { data: services = [], isLoading: servicesLoading, error: servicesError } = useServices();
+    const { data: services = [], error: servicesError } = useServices();
 
-    const [selectedProvider, setSelectedProvider] = useState('');
     const [selectedSubcity, setSelectedSubcity] = useState('');
     const [selectedWoreda, setSelectedWoreda] = useState('');
+    const [selectedCategory, setSelectedCategory] = useState('');
     const [serviceId, setServiceId] = useState('');
     const [date, setDate] = useState('');
     const [selectedTime, setSelectedTime] = useState('');
@@ -47,6 +70,7 @@ export default function BookAppointment() {
     const [error, setError] = useState('');
     const [userDebt, setUserDebt] = useState(0);
     const [step, setStep] = useState(1);
+    const [groupedServices, setGroupedServices] = useState<ServiceCategory[]>([]);
 
     const alertRef = useRef<HTMLDivElement | null>(null);
     const getSubcity = (service: Service) => service.subCity || service.subcity || '';
@@ -70,47 +94,21 @@ export default function BookAppointment() {
     const woredas = useMemo(() => {
         let filtered = services;
         if (selectedSubcity) {
-            filtered = filtered.filter(s => getSubcity(s) === selectedSubcity);
+            filtered = filtered.filter((s: Service) => getSubcity(s) === selectedSubcity);
         }
-        const uniqueWoredas = Array.from(new Set(filtered.map(s => s.woreda).filter(Boolean))) as string[];
+        const uniqueWoredas = Array.from(new Set(filtered.map((s: Service) => s.woreda).filter(Boolean))) as string[];
         return uniqueWoredas.sort();
     }, [services, selectedSubcity]);
 
-    const providers = useMemo(() => {
-        let filtered = services;
-        if (selectedSubcity) {
-            filtered = filtered.filter(s => getSubcity(s) === selectedSubcity);
-        }
-        if (selectedWoreda) {
-            filtered = filtered.filter(s => s.woreda === selectedWoreda);
-        }
-        const uniqueProviders = Array.from(new Set(filtered.map(s => s.providerName).filter(Boolean))) as string[];
-        return uniqueProviders.sort();
-    }, [services, selectedSubcity, selectedWoreda]);
-
-    const filteredServices = useMemo(() => {
-        let filtered = services;
-        if (selectedProvider) {
-            filtered = filtered.filter(s => s.providerName === selectedProvider);
-        }
-        if (selectedSubcity) {
-            filtered = filtered.filter(s => getSubcity(s) === selectedSubcity);
-        }
-        if (selectedWoreda) {
-            filtered = filtered.filter(s => s.woreda === selectedWoreda);
-        }
-        return filtered;
-    }, [selectedProvider, selectedSubcity, selectedWoreda, services]);
-
     const selectedService = useMemo(() => {
         if (!serviceId || services.length === 0) return null;
-        return services.find(s => s._id === serviceId) || null;
+        return services.find((s: Service) => s._id === serviceId) || null;
     }, [serviceId, services]);
 
     const nextStep = () => {
         setError('');
 
-        // Validate step 1: Location & Provider
+        // Validate step 1: Location only
         if (step === 1) {
             if (!selectedSubcity) {
                 setError(t('bookAppointment.selectSubcityError', 'Please select a subcity'));
@@ -122,11 +120,8 @@ export default function BookAppointment() {
                 alertRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 return;
             }
-            if (!selectedProvider) {
-                setError(t('bookAppointment.selectProviderError', 'Please select a service provider'));
-                alertRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                return;
-            }
+            // Fetch grouped services when moving to step 2
+            fetchGroupedServices();
         }
 
         // Validate step 2: Service
@@ -149,20 +144,22 @@ export default function BookAppointment() {
     const handleSubcityChange = (value: string) => {
         setSelectedSubcity(value);
         setSelectedWoreda('');
-        setSelectedProvider('');
+        setSelectedCategory('');
         setServiceId('');
         setSelectedTime('');
+        setGroupedServices([]);
     };
 
     const handleWoredaChange = (value: string) => {
         setSelectedWoreda(value);
-        setSelectedProvider('');
+        setSelectedCategory('');
         setServiceId('');
         setSelectedTime('');
+        setGroupedServices([]);
     };
 
-    const handleProviderChange = (value: string) => {
-        setSelectedProvider(value);
+    const handleCategoryChange = (category: string) => {
+        setSelectedCategory(selectedCategory === category ? '' : category);
         setServiceId('');
         setSelectedTime('');
     };
@@ -170,6 +167,29 @@ export default function BookAppointment() {
     const handleServiceChange = (id: string) => {
         setServiceId(id);
         setSelectedTime('');
+    };
+
+    // Fetch grouped services by category
+    const fetchGroupedServices = async () => {
+        if (!selectedSubcity || !selectedWoreda) return;
+
+        try {
+            const response = await axiosInstance.get('/services', {
+                params: {
+                    subCity: selectedSubcity,
+                    woreda: selectedWoreda,
+                    groupByCategory: true,
+                    onlyActive: true
+                }
+            });
+
+            if (response.data.groupedByCategory) {
+                setGroupedServices(response.data.categories || []);
+            }
+        } catch (err) {
+            console.error('Failed to fetch grouped services:', err);
+            setError(t('bookAppointment.loadServicesError'));
+        }
     };
 
     // Fetch wallet debt (services now via TanStack Query)
@@ -196,12 +216,16 @@ export default function BookAppointment() {
             queueMicrotask(() => {
                 setSelectedSubcity(draft.selectedSubcity || '');
                 setSelectedWoreda(draft.selectedWoreda || '');
-                setSelectedProvider(draft.selectedProvider || '');
+                setSelectedCategory(draft.selectedCategory || '');
                 setServiceId(draft.serviceId || '');
                 setDate(draft.date || '');
                 setSelectedTime(draft.selectedTime || '');
                 const restoredStep = draft.date ? 3 : draft.serviceId ? 2 : 1;
                 setStep(restoredStep);
+                // Re-fetch grouped services if we're on step 2 or 3
+                if (restoredStep >= 2 && draft.selectedSubcity && draft.selectedWoreda) {
+                    fetchGroupedServices();
+                }
             });
         } catch (err) {
             console.error('Failed to restore booking draft', err);
@@ -304,7 +328,7 @@ export default function BookAppointment() {
         e.preventDefault();
         setError('');
 
-        if (!selectedProvider || !selectedSubcity || !selectedWoreda || !serviceId) {
+        if (!selectedSubcity || !selectedWoreda || !serviceId) {
             setError(t('bookAppointment.requiredFields'));
             alertRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
             return;
@@ -329,7 +353,7 @@ export default function BookAppointment() {
             const response = await axiosInstance.post('/payments/initialize-payment', {
                 serviceId,
                 appointmentDate,
-                providerName: selectedProvider,
+                providerName: selectedService?.providerName || '',
                 subCity: selectedSubcity,
                 woreda: selectedWoreda,
                 slotInterval: selectedService?.slotInterval || 30
@@ -409,9 +433,9 @@ export default function BookAppointment() {
 
                 <div className="mb-8 text-center">
                     <span className="bg-blue-50 text-blue-700 px-4 py-1.5 rounded-full text-sm font-bold tracking-wide uppercase">
-                        {step === 1 && t('bookAppointment.stepLabels.locationProvider')}
-                        {step === 2 && t('bookAppointment.stepLabels.selectService')}
-                        {step === 3 && t('bookAppointment.stepLabels.dateTime')}
+                        {step === 1 && (t('bookAppointment.stepLabels.location') || 'Select Location')}
+                        {step === 2 && (t('bookAppointment.stepLabels.selectService') || 'Choose Service')}
+                        {step === 3 && (t('bookAppointment.stepLabels.dateTime') || 'Date & Time')}
                     </span>
                 </div>
 
@@ -467,21 +491,16 @@ export default function BookAppointment() {
                                 disabled={!selectedSubcity}
                             />
                         </div>
-                        <div className="space-y-2">
-                            <label className={`text-xs font-bold uppercase tracking-wider ml-1 ${!selectedWoreda ? 'text-gray-300' : 'text-gray-400'}`}>{t('bookAppointment.providerLabel')}</label>
-                            <Select
-                                value={selectedProvider}
-                                onChange={handleProviderChange}
-                                options={[
-                                    { value: '', label: t('bookAppointment.providerPlaceholder') },
-                                    ...providers.map(p => ({ value: p, label: p }))
-                                ]}
-                                placeholder={t('bookAppointment.providerPlaceholder')}
-                                disabled={!selectedWoreda}
-                            />
-                        </div>
                         <div className="flex justify-end pt-6 border-t border-gray-50 mt-8">
-                            <button onClick={nextStep} className="bg-blue-600 text-white px-10 py-4 rounded-xl hover:bg-blue-700 font-bold shadow-lg shadow-blue-200 transition-all active:scale-95">
+                            <button
+                                onClick={nextStep}
+                                disabled={!selectedSubcity || !selectedWoreda}
+                                className={`px-10 py-4 rounded-xl font-bold shadow-lg transition-all active:scale-95 ${
+                                    selectedSubcity && selectedWoreda
+                                        ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-200'
+                                        : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                                }`}
+                            >
                                 {t('bookAppointment.nextStep')}
                             </button>
                         </div>
@@ -492,40 +511,106 @@ export default function BookAppointment() {
                     <div className="space-y-6">
                         <div className="space-y-4">
                             <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t('bookAppointment.chooseService')}</label>
-                            <div className="grid grid-cols-1 gap-4">
-                                {filteredServices.length > 0 ? filteredServices.map(s => (
-                                    <div 
-                                        key={s._id} 
-                                        onClick={() => handleServiceChange(s._id)}
-                                        className={`p-5 border-2 rounded-2xl cursor-pointer transition-all ${serviceId === s._id ? 'border-blue-600 bg-blue-50/50 shadow-sm' : 'border-gray-50 bg-gray-50/30 hover:border-gray-200'}`}
-                                    >
-                                        <div className="font-bold text-gray-900 text-lg">{s.name}</div>
-                                        <div className="text-sm text-gray-500 mt-1 flex items-center">
-                                            <span className="mr-2">📍</span> {s.providerName}
-                                        </div>
-                                        {s.slotInterval && (
-                                            <div className="mt-3 inline-flex items-center text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">
-                                                ⏱ {s.slotInterval} {t('bookAppointment.minutesShort')}
+
+                            {groupedServices.length > 0 ? (
+                                <div className="space-y-3">
+                                    {groupedServices.map((category: ServiceCategory) => {
+                                        const categoryInfo = CATEGORY_INFO[category._id] || CATEGORY_INFO['OTHER'];
+                                        const categoryLabel = i18n.language === 'am' ? categoryInfo.labelAm : categoryInfo.label;
+                                        const isExpanded = selectedCategory === category._id;
+
+                                        return (
+                                            <div key={category._id} className="border-2 border-gray-100 rounded-2xl overflow-hidden transition-all">
+                                                {/* Category Header */}
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleCategoryChange(category._id)}
+                                                    className="w-full p-4 bg-gradient-to-r from-gray-50 to-white hover:from-blue-50 hover:to-blue-50/30 transition-all flex items-center justify-between"
+                                                >
+                                                    <div className="flex items-center gap-3">
+                                                        <span className="text-2xl">{categoryInfo.icon}</span>
+                                                        <div className="text-left">
+                                                            <div className="font-bold text-gray-900">{categoryLabel}</div>
+                                                            <div className="text-xs text-gray-500 mt-0.5">
+                                                                {category.count} {category.count === 1 ? t('bookAppointment.service') : t('bookAppointment.services')}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <svg
+                                                        className={`w-5 h-5 text-gray-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        viewBox="0 0 24 24"
+                                                    >
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                                                    </svg>
+                                                </button>
+
+                                                {/* Services List (Expandable) */}
+                                                {isExpanded && (
+                                                    <div className="p-4 bg-white space-y-3 border-t border-gray-100">
+                                                        {category.services.map((s: Service) => (
+                                                            <div
+                                                                key={s._id}
+                                                                onClick={() => handleServiceChange(s._id)}
+                                                                className={`p-4 border-2 rounded-xl cursor-pointer transition-all ${
+                                                                    serviceId === s._id
+                                                                        ? 'border-blue-600 bg-blue-50/50 shadow-sm'
+                                                                        : 'border-gray-100 hover:border-blue-200 hover:bg-blue-50/20'
+                                                                }`}
+                                                            >
+                                                                <div className="font-bold text-gray-900">{s.name}</div>
+                                                                {s.branch && (
+                                                                    <div className="text-sm text-gray-600 mt-1">{s.branch}</div>
+                                                                )}
+                                                                <div className="text-sm text-gray-500 mt-1 flex items-center">
+                                                                    <span className="mr-2">📍</span> {s.providerName}
+                                                                </div>
+                                                                <div className="flex flex-wrap gap-2 mt-3">
+                                                                    {s.slotInterval && (
+                                                                        <div className="inline-flex items-center text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">
+                                                                            ⏱ {s.slotInterval} {t('bookAppointment.minutesShort')}
+                                                                        </div>
+                                                                    )}
+                                                                    {s.bookingFee && s.bookingFee > 0 && (
+                                                                        <div className="inline-flex items-center text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg">
+                                                                            {t('bookAppointment.feeLabel', { fee: s.bookingFee, currency: t('common.birr') })}
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                )}
                                             </div>
-                                        )}
-                                        {s.bookingFee && s.bookingFee > 0 && (
-                                            <div className="mt-2 inline-flex items-center text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg">
-                                                {t('bookAppointment.feeLabel', { fee: s.bookingFee, currency: t('common.birr') })}
-                                            </div>
-                                        )}
+                                        );
+                                    })}
+                                </div>
+                            ) : (
+                                <div className="text-center py-12 bg-gray-50/30 rounded-2xl border-2 border-dashed border-gray-100">
+                                    <div className="text-gray-400">
+                                        <svg className="w-12 h-12 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
+                                        <p className="font-medium">{t('bookAppointment.noServices')}</p>
+                                        <p className="text-sm mt-1">{t('bookAppointment.tryDifferentLocation')}</p>
                                     </div>
-                                )) : (
-                                    <div className="text-center py-12 bg-gray-50/30 rounded-2xl border-2 border-dashed border-gray-100">
-                                        <p className="text-gray-400 font-medium">{t('bookAppointment.noServices')}</p>
-                                    </div>
-                                )}
-                            </div>
+                                </div>
+                            )}
                         </div>
                         <div className="flex justify-between items-center pt-6 border-t border-gray-50 mt-8">
                             <button onClick={prevStep} className="text-gray-400 hover:text-gray-600 font-bold px-6 py-2 transition-colors">
                                 &larr; {t('common.back')}
                             </button>
-                            <button onClick={nextStep} disabled={!serviceId} className={`px-10 py-4 rounded-xl font-bold shadow-lg transition-all active:scale-95 ${serviceId ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-200' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}>
+                            <button
+                                onClick={nextStep}
+                                disabled={!serviceId}
+                                className={`px-10 py-4 rounded-xl font-bold shadow-lg transition-all active:scale-95 ${
+                                    serviceId
+                                        ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-200'
+                                        : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                                }`}
+                            >
                                 {t('bookAppointment.nextStep')}
                             </button>
                         </div>

@@ -13,6 +13,7 @@ export default function AdminLogin() {
     const [password, setPassword] = useState('');
     const [role, setRole] = useState('STAFF');
     const [error, setError] = useState('');
+    const [errorKey, setErrorKey] = useState<string | null>(null); // Store translation key
     const [isSubmitting, setIsSubmitting] = useState(false);
     const navigate = useNavigate();
 
@@ -38,17 +39,20 @@ export default function AdminLogin() {
 
         const phoneRegex = /^(09|07)\d{8}$/;
         if (!phoneRegex.test(phone)) {
-            setError(t('login.phoneError', 'Invalid phone number format'));
+            setErrorKey('login.phoneError');
+            setError('');
             return;
         }
 
         if (password.length < 6 || password.length > 12) {
-            setError(t('login.passwordError', 'Password must be between 6 and 12 characters'));
+            setErrorKey('login.passwordError');
+            setError('');
             return;
         }
 
         setIsSubmitting(true);
         setError('');
+        setErrorKey(null);
 
         try {
             const res = await axiosInstance.post('/auth/business-login', {
@@ -85,7 +89,8 @@ export default function AdminLogin() {
 
             // Verify this is actually a privileged account
             if (userRole === 'CUSTOMER') {
-                setError(t('adminLogin.notAuthorized', 'This account is not authorized for admin access'));
+                setErrorKey('adminLogin.notAuthorized');
+                setError('');
                 setIsSubmitting(false);
                 return;
             }
@@ -103,15 +108,39 @@ export default function AdminLogin() {
             }
         } catch (err: any) {
             const status = err.response?.status;
-            let message = err.response?.data?.message || t('login.invalidCredentials');
+            const backendMessage = err.response?.data?.message || '';
+
+            // Store error key for reactive translation
+            let translationKey: string | null = null;
 
             if (status === 429) {
-                message = err.response?.data?.message || 'Too many login attempts. Please try again later.';
-            } else if (status === 403) {
-                message = err.response?.data?.message || t('adminLogin.accountDeactivated', 'Account deactivated. Contact support.');
+                setError(backendMessage || 'Too many login attempts. Please try again later.');
+                setErrorKey(null);
+            } else if (status === 400 || status === 403) {
+                // Check for wrong account type first
+                if (backendMessage.includes('Wrong account type') || backendMessage.includes('Providers must use the business login')) {
+                    translationKey = 'adminLogin.wrongAccountType';
+                } else if (backendMessage.includes('pending admin approval')) {
+                    // Only show pending approval if user is logging in as PROVIDER
+                    if (role === 'PROVIDER') {
+                        translationKey = 'adminLogin.providerPendingApproval';
+                    } else {
+                        // If trying to login as STAFF/ADMIN but account is PROVIDER, show wrong type
+                        translationKey = 'adminLogin.wrongAccountType';
+                    }
+                } else {
+                    translationKey = 'adminLogin.accountDeactivated';
+                }
+
+                if (translationKey) {
+                    setErrorKey(translationKey);
+                    setError(''); // Clear direct error
+                }
+            } else {
+                setError(backendMessage || t('login.invalidCredentials'));
+                setErrorKey(null);
             }
 
-            setError(message);
             setIsSubmitting(false);
         }
     };
@@ -151,10 +180,10 @@ export default function AdminLogin() {
                     </div>
                 </div>
 
-                {error && (
+                {(error || errorKey) && (
                     <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6 text-sm font-medium flex items-start gap-2">
                         <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" />
-                        <span>{error}</span>
+                        <span>{errorKey ? t(errorKey) : error}</span>
                     </div>
                 )}
 

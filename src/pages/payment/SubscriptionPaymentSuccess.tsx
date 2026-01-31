@@ -48,7 +48,7 @@ export default function SubscriptionPaymentSuccess() {
 
     const handleGoToDashboard = () => {
         // Navigate to provider dashboard with subscription tab open
-        navigate('/provider?tab=subscriptions');
+        navigate('/provider/dashboard?tab=subscriptions');
     };
 
     if (status === 'loading' || status === 'pending') {
@@ -89,7 +89,7 @@ export default function SubscriptionPaymentSuccess() {
                                 {t('subscriptionPayment.backToDashboard')}
                             </button>
                             <button
-                                onClick={() => navigate('/provider?tab=subscriptions')}
+                                onClick={() => navigate('/provider/dashboard?tab=subscriptions')}
                                 className="w-full border-2 border-gray-300 text-gray-700 px-6 py-3 rounded-xl hover:bg-gray-50 font-bold transition"
                             >
                                 {t('subscriptionPayment.tryAgain')}

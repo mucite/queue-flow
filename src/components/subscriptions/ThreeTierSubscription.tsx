@@ -117,10 +117,7 @@ const ThreeTierSubscription: React.FC = () => {
 
     const fetchSubscriptionData = async () => {
         try {
-            const token = localStorage.getItem('token');
-            const response = await axiosInstance.get('/subscriptions/me', {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const response = await axiosInstance.get('/subscriptions/me');
             setData(response.data);
             setError('');
         } catch (err: unknown) {
@@ -173,14 +170,9 @@ const ThreeTierSubscription: React.FC = () => {
         try {
             setProcessing(true);
             setError('');
-            const token = localStorage.getItem('token');
 
             // Initialize payment (backend handles existing PENDING payments)
-            const paymentResponse = await axiosInstance.post(
-                '/subscriptions/pay',
-                {},
-                { headers: { Authorization: `Bearer ${token}` } }
-            );
+            const paymentResponse = await axiosInstance.post('/subscriptions/pay');
 
             if (!paymentResponse.data.paymentId || !paymentResponse.data.chapaCheckoutUrl) {
                 throw new Error('Payment initialization failed - missing payment details');
@@ -204,14 +196,9 @@ const ThreeTierSubscription: React.FC = () => {
         try {
             setProcessing(true);
             setError('');
-            const token = localStorage.getItem('token');
 
             // Call generic upgrade endpoint to set subscription to PENDING
-            await axiosInstance.post(
-                '/subscriptions/upgrade-tier',
-                { tier: targetTier },
-                { headers: { Authorization: `Bearer ${token}` } }
-            );
+            await axiosInstance.post('/subscriptions/upgrade-tier', { tier: targetTier });
 
             // Initialize payment for the pending subscription
             await handlePayment();
@@ -227,17 +214,15 @@ const ThreeTierSubscription: React.FC = () => {
         try {
             setProcessing(true);
             setError('');
-            const token = localStorage.getItem('token');
 
-            await axiosInstance.post(
-                '/subscriptions/downgrade-tier',
-                { tier: targetTier },
-                { headers: { Authorization: `Bearer ${token}` } }
-            );
+            console.log('Downgrading to:', targetTier);
+            const response = await axiosInstance.post('/subscriptions/downgrade-tier', { tier: targetTier });
+            console.log('Downgrade response:', response.data);
 
             setConfirmModal({ isOpen: false, title: '', message: '', onConfirm: () => {} });
             await fetchSubscriptionData();
         } catch (err: unknown) {
+            console.error('Downgrade error:', err);
             const error = err as { response?: { data?: { message?: string } } };
             setError(error.response?.data?.message || t('subscription.downgradeFailed') || `Failed to downgrade to ${targetTier}`);
         } finally {

@@ -5,7 +5,8 @@ const API_URL = import.meta.env.VITE_API_URL || '/api';
 const instance = axios.create({
     baseURL: API_URL,
     headers: { 'Content-Type': 'application/json' },
-    withCredentials: true
+    withCredentials: true,
+    timeout: 30000 // 30 second timeout
 });
 
 let pendingRequests = 0;
@@ -33,6 +34,15 @@ instance.interceptors.response.use(response => {
     pendingRequests = Math.max(0, pendingRequests - 1);
     notifyLoading();
 
+    // Log errors for debugging
+    if (error.code === 'ECONNABORTED') {
+        console.error('Request timeout:', error.config?.url);
+    } else if (error.response?.status === 401) {
+        console.warn('401 Unauthorized:', error.config?.url);
+    } else if (!error.response) {
+        console.error('Network error:', error.message);
+    }
+
     // Handle maintenance mode
     if (error.response?.status === 503 && error.response?.data?.status === 'maintenance') {
         const maintenanceData = error.response.data;
@@ -47,11 +57,6 @@ instance.interceptors.response.use(response => {
                 }
             }));
         }
-    }
-
-    // Log 401 errors for debugging
-    if (error.response?.status === 401) {
-        console.warn('401 Unauthorized:', error.config?.url);
     }
 
     return Promise.reject(error);

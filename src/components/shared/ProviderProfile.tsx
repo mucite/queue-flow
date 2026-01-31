@@ -2,7 +2,10 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import axiosInstance from '../../api/axios';
 import Select from '../ui/Select';
-import type { SelectOption } from '../ui/Select';
+import { ETHIOPIAN_BANKS } from '../../data/banks';
+import { MOBILE_MONEY_PROVIDERS } from '../../data/mobilePayment';
+import { WOREDA_OPTIONS } from '../../data/locations';
+import { getSubCityOptions } from '../../data/subcities';
 
 interface ProviderProfileData {
     firstName: string;
@@ -25,70 +28,12 @@ interface ProviderProfileData {
     payoutMobileProvider?: string;
 }
 
-// Ethiopian Banks
-const ETHIOPIAN_BANKS: SelectOption[] = [
-    { value: 'Commercial Bank of Ethiopia', label: 'Commercial Bank of Ethiopia (CBE)' },
-    { value: 'Awash Bank', label: 'Awash Bank' },
-    { value: 'Dashen Bank', label: 'Dashen Bank' },
-    { value: 'Bank of Abyssinia', label: 'Bank of Abyssinia' },
-    { value: 'Wegagen Bank', label: 'Wegagen Bank' },
-    { value: 'United Bank', label: 'United Bank' },
-    { value: 'Nib International Bank', label: 'Nib International Bank' },
-    { value: 'Cooperative Bank of Oromia', label: 'Cooperative Bank of Oromia' },
-    { value: 'Lion International Bank', label: 'Lion International Bank' },
-    { value: 'Zemen Bank', label: 'Zemen Bank' },
-    { value: 'Bunna International Bank', label: 'Bunna International Bank' },
-    { value: 'Berhan International Bank', label: 'Berhan International Bank' },
-    { value: 'Abay Bank', label: 'Abay Bank' },
-    { value: 'Addis International Bank', label: 'Addis International Bank' },
-    { value: 'Debub Global Bank', label: 'Debub Global Bank' },
-    { value: 'Enat Bank', label: 'Enat Bank' },
-    { value: 'Gadaa Bank', label: 'Gadaa Bank' },
-    { value: 'Shabelle Bank', label: 'Shabelle Bank' },
-    { value: 'Siinqee Bank', label: 'Siinqee Bank' },
-    { value: 'Hijra Bank', label: 'Hijra Bank' },
-    { value: 'Zamzam Bank', label: 'Zamzam Bank' },
-    { value: 'Goh Betoch Bank', label: 'Goh Betoch Bank' },
-    { value: 'Tsehay Bank', label: 'Tsehay Bank' },
-    { value: 'Ahadu Bank', label: 'Ahadu Bank' },
-    { value: 'Ramis Bank', label: 'Ramis Bank' },
-    { value: 'Sidama Bank', label: 'Sidama Bank' },
-    { value: 'Omo Bank', label: 'Omo Bank' },
-    { value: 'Rammis Bank', label: 'Rammis Bank' }
-];
-
-// Mobile Money Providers
-const MOBILE_MONEY_PROVIDERS: SelectOption[] = [
-    { value: 'TeleBirr', label: 'TeleBirr (Ethio Telecom)' },
-    { value: 'CBE Birr', label: 'CBE Birr (Commercial Bank of Ethiopia)' },
-    { value: 'M-Pesa', label: 'M-Pesa (Safaricom Ethiopia)' },
-    { value: 'Amole', label: 'Amole (Dashen Bank)' },
-    { value: 'HelloCash', label: 'HelloCash' }
-];
-
-// Addis Ababa Sub-Cities
-const SUBCITY_OPTIONS: SelectOption[] = [
-    { value: 'Addis Ketema', label: 'Addis Ketema' },
-    { value: 'Akaky Kaliti', label: 'Akaky Kaliti' },
-    { value: 'Arada', label: 'Arada' },
-    { value: 'Bole', label: 'Bole' },
-    { value: 'Gullele', label: 'Gullele' },
-    { value: 'Kirkos', label: 'Kirkos' },
-    { value: 'Kolfe Keranio', label: 'Kolfe Keranio' },
-    { value: 'Lideta', label: 'Lideta' },
-    { value: 'Nifas Silk-Lafto', label: 'Nifas Silk-Lafto' },
-    { value: 'Yeka', label: 'Yeka' },
-    { value: 'Lemi Kura', label: 'Lemi Kura' }
-];
-
-// Woreda Options (01-20)
-const WOREDA_OPTIONS: SelectOption[] = Array.from({ length: 20 }, (_, i) => {
-    const num = String(i + 1).padStart(2, '0');
-    return { value: num, label: `Woreda ${num}` };
-});
 
 export default function ProviderProfile() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const currentLanguage = i18n.language as 'en' | 'am';
+    const SUBCITY_OPTIONS = getSubCityOptions(currentLanguage);
+
     const [profile, setProfile] = useState<ProviderProfileData | null>(null);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -147,6 +92,9 @@ export default function ProviderProfile() {
 
             // Transform formData to match backend expectations
             const payload = {
+                email: formData.email,
+                address: formData.address,
+                buildingName: formData.buildingName,
                 subCity: formData.providerSubCity,
                 woreda: formData.providerWoreda,
                 payoutMethod: formData.payoutMethod,
@@ -336,6 +284,17 @@ export default function ProviderProfile() {
                         <input
                             type="text"
                             value={formData.fatherName || ''}
+                            disabled={true}
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-500"
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                            {t('profile.grandfatherName') || 'Grandfather Name'}
+                        </label>
+                        <input
+                            type="text"
+                            value={formData.grandfatherName || ''}
                             disabled={true}
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-500"
                         />

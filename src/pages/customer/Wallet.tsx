@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
-import axiosInstance from '../../api/axios';
+import { useEffect, useState } from 'react';
 import Layout from '../../components/layout/Layout';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
@@ -8,23 +7,6 @@ import { extractEthiopianDateTime, type BackendDateResponse } from '../../utils/
 import { useWalletDebt, useWalletTransactions } from '../../hooks/useQueries';
 import { useQueryClient } from '@tanstack/react-query';
 
-interface WalletInfo {
-    walletDebt: number;
-}
-interface DebtHistoryItem {
-    _id: string;
-    createdAt: string | BackendDateResponse;
-    amount: number;
-    reason: string;
-    reasonFormatted?: string;
-    appointmentId?: {
-        appointmentDate?: string | BackendDateResponse;
-        serviceId?: {
-            name?: string;
-        };
-    };
-    type: 'DEBT';
-}
 interface WalletTransaction {
     _id: string;
     type: 'PAYMENT' | 'REFUND' | 'DEBT' | 'DEBT_PAYMENT' | 'DEBT_FORGIVENESS';
@@ -225,7 +207,7 @@ export default function Wallet() {
                                     </div>
                                 </div>
                                 <div className="space-y-2">
-                                    {debtHistory.map(item => (
+                                    {debtHistory.map((item: any) => (
                                         <div key={item._id} className="flex items-center justify-between border border-gray-100 rounded-lg p-3 text-sm bg-red-50">
                                             <div>
                                                 <div className="font-semibold text-gray-900">{transactionReasonLabel(item.reason, item.reasonFormatted)}</div>
@@ -292,7 +274,7 @@ export default function Wallet() {
                             ) : (
                                 <>
                                     <div className="space-y-2">
-                                        {transactions.map(tx => (
+                                        {transactions.map((tx: WalletTransaction) => (
                                             <div key={tx._id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border border-gray-100 rounded-lg p-3 text-sm">
                                                 <div>
                                                 <div className="font-semibold text-gray-900">{transactionLabel(tx.type)}</div>

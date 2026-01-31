@@ -5,28 +5,19 @@ import { Info, Zap, ArrowRight } from 'lucide-react';
 import axiosInstance from '../../api/axios';
 import Header from '../../components/layout/Header';
 import Footer from '../../components/layout/Footer';
+import { formatPhoneInput, isValidEthiopianPhone } from '../../utils/phoneValidation';
 
 export default function Login() {
     const { t } = useTranslation();
     const [phone, setPhone] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
+    const [errorKey, setErrorKey] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const navigate = useNavigate();
 
     const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const digits = e.target.value.replace(/\D/g, '');
-        let formatted = digits;
-
-        if (digits.length > 0 && digits[0] !== '0') {
-            formatted = '';
-        } else if (digits.length > 1 && !['7', '9'].includes(digits[1])) {
-            formatted = digits[0];
-        } else {
-            formatted = digits.slice(0, 10);
-        }
-
-        setPhone(formatted);
+        setPhone(formatPhoneInput(e.target.value));
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -34,8 +25,7 @@ export default function Login() {
 
         if (isSubmitting) return;
 
-        const phoneRegex = /^(09|07)\d{8}$/;
-        if (!phoneRegex.test(phone)) {
+        if (!isValidEthiopianPhone(phone)) {
             setError(t('login.phoneError'));
             return;
         }
@@ -49,7 +39,7 @@ export default function Login() {
         setError('');
 
         try {
-            const res = await axiosInstance.post('/auth/login', { phone, password });
+            const res = await axiosInstance.post('/auth/login', { phone, password, role: 'CUSTOMER' });
 
             // Backend determines the role
             const userRole = res.data.role || res.data.user?.role;
@@ -67,13 +57,36 @@ export default function Login() {
             navigate('/book');
         } catch (err: any) {
             const status = err.response?.status;
-            let message = err.response?.data?.message || t('login.invalidCredentials');
+            const backendMessage = err.response?.data?.message || '';
+
+            // Store error key for reactive translation
+            let translationKey: string | null = null;
 
             if (status === 429) {
-                message = err.response?.data?.message || 'Too many login attempts. Please try again later.';
+                setError(backendMessage || 'Too many login attempts. Please try again later.');
+                setErrorKey(null);
+            } else if (status === 400 || status === 403) {
+                // Check for specific error messages and store translation key
+                if (backendMessage.includes('Providers must use the business login')) {
+                    translationKey = 'adminLogin.wrongAccountType';
+                } else if (backendMessage.includes('pending admin approval')) {
+                    translationKey = 'adminLogin.providerPendingApproval';
+                } else if (backendMessage.includes('Use business login')) {
+                    translationKey = 'adminLogin.wrongAccountType';
+                } else {
+                    setError(backendMessage);
+                    setErrorKey(null);
+                }
+
+                if (translationKey) {
+                    setErrorKey(translationKey);
+                    setError(''); // Clear direct error
+                }
+            } else {
+                setError(backendMessage || t('login.invalidCredentials'));
+                setErrorKey(null);
             }
 
-            setError(message);
             setIsSubmitting(false);
         }
     };
@@ -89,9 +102,9 @@ export default function Login() {
                     <p className="text-gray-500 mt-2">{t('login.subtitle', 'Enter your credentials to continue')}</p>
                 </div>
 
-                {error && (
+                {(error || errorKey) && (
                     <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6 text-sm font-medium">
-                        {error}
+                        {errorKey ? t(errorKey) : error}
                     </div>
                 )}
 

@@ -4,6 +4,8 @@
  * Updated: 2026
  */
 
+import type { SelectOption } from '../components/ui/Select';
+
 export interface SubCity {
     id: string;
     nameEn: string;
@@ -81,9 +83,20 @@ export function getSubCityName(subCityId: string, language: 'en' | 'am'): string
 }
 
 /**
- * Get all subcity names for dropdown (language-aware)
+ * Get all subcity options for Select component (language-aware)
+ * Note: Uses nameEn as value for backend compatibility (backend stores English names)
  */
-export function getSubCityOptions(language: 'en' | 'am'): string[] {
+export function getSubCityOptions(language: 'en' | 'am'): SelectOption[] {
+    return ADDIS_ABABA_SUBCITIES.map(sc => ({
+        value: sc.nameEn,  // Backend expects English display name like "Bole"
+        label: language === 'am' ? sc.nameAm : sc.nameEn
+    }));
+}
+
+/**
+ * Get all subcity names as string array (for backwards compatibility)
+ */
+export function getSubCityNames(language: 'en' | 'am'): string[] {
     return ADDIS_ABABA_SUBCITIES.map(sc => language === 'am' ? sc.nameAm : sc.nameEn);
 }
 

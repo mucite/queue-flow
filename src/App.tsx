@@ -14,7 +14,6 @@ const Wallet = lazy(() => import('./pages/customer/Wallet'));
 
 // Auth pages
 const Login = lazy(() => import('./pages/auth/Login'));
-const Register = lazy(() => import('./pages/auth/Register'));
 const SetupAuthenticator = lazy(() => import('./pages/auth/SetupAuthenticator'));
 const VerifyTOTP = lazy(() => import('./pages/auth/VerifyTOTP'));
 const FINVerification = lazy(() => import('./pages/auth/FINVerification'));
@@ -138,6 +137,7 @@ function App() {
                             {role === 'PROVIDER' && (
                                 <>
                                     <Route path="/provider" element={<ProviderDashboard />} />
+                                    <Route path="/provider/dashboard" element={<ProviderDashboard />} />
                                     <Route path="/provider/audit/staff" element={<ProviderStaffAudit />} />
                                     <Route path="/subscription-payment-success" element={<SubscriptionPaymentSuccess />} />
                                 </>
