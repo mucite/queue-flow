@@ -33,7 +33,7 @@ export default function Landing() {
         // Fetch tier configurations from backend
         const fetchTiers = async () => {
             try {
-                const response = await axios.get(`${API_URL}/api/subscriptions/tiers`);
+                const response = await axios.get(`${API_URL}/subscriptions/tiers`);
                 const pricing: any = {};
                 response.data.tiers.forEach((tier: any) => {
                     pricing[tier.name] = { price: tier.price, currency: tier.currency };
