@@ -367,19 +367,35 @@ export default function QueueDisplay() {
         await document.documentElement.requestFullscreen();
     };
 
-    // Format Ethiopian date and time using existing utilities
+    // Format Ethiopian date and time using Ethiopian timezone (UTC+3)
     const getEthiopianDateTime = () => {
         try {
             const now = new Date(currentTime);
 
-            // Convert to Ethiopian calendar
-            const ethiopianDate = gregorianToEthiopian(now);
-            const monthName = getEthiopianMonthName(ethiopianDate.month, displayLang);
+            // Get time components in Ethiopian timezone (Africa/Addis_Ababa, UTC+3)
+            const formatter = new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Africa/Addis_Ababa',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            });
 
-            // Get Ethiopian time (adjusts for Ethiopian timezone offset)
-            const ethiopianHour = now.getHours();
-            const minute = now.getMinutes();
-            const second = now.getSeconds();
+            const parts = formatter.formatToParts(now);
+            const year = parseInt(parts.find(p => p.type === 'year')?.value || '0', 10);
+            const month = parseInt(parts.find(p => p.type === 'month')?.value || '0', 10);
+            const day = parseInt(parts.find(p => p.type === 'day')?.value || '0', 10);
+            const ethiopianHour = parseInt(parts.find(p => p.type === 'hour')?.value || '0', 10);
+            const minute = parseInt(parts.find(p => p.type === 'minute')?.value || '0', 10);
+            const second = parseInt(parts.find(p => p.type === 'second')?.value || '0', 10);
+
+            // Convert the Ethiopian timezone date to Ethiopian calendar
+            const addisDate = new Date(year, month - 1, day);
+            const ethiopianDate = gregorianToEthiopian(addisDate);
+            const monthName = getEthiopianMonthName(ethiopianDate.month, displayLang);
 
             // Format time as HH:MM:SS
             const time = `${String(ethiopianHour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')}`;
