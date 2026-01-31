@@ -5,9 +5,9 @@ import {
   ethiopianToGregorian,
   gregorianToEthiopian,
   getEthiopianMonthName,
-  getDaysInEthiopianMonth,
-  EthiopianDate
+  getDaysInEthiopianMonth
 } from '../../utils/ethiopian';
+import type { EthiopianDate } from '../../utils/ethiopian';
 
 // Telegram WebApp types
 declare global {
@@ -54,6 +54,9 @@ interface Appointment {
   };
 }
 
+// Helper to get API URL with fallback
+const getApiUrl = () => import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+
 export default function TelegramApp() {
   const { t } = useTranslation();
   const [tg, setTg] = useState<any>(null);
@@ -96,7 +99,14 @@ export default function TelegramApp() {
 
   const checkLinkStatus = async (initData: string) => {
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/telegram/user-info`, {
+      if (!initData) {
+        console.warn('No initData provided');
+        setLoading(false);
+        return;
+      }
+
+      const apiUrl = getApiUrl();
+      const response = await fetch(`${apiUrl}/telegram/user-info`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ initData })
@@ -150,7 +160,8 @@ export default function TelegramApp() {
       setLoading(true);
       setError('');
 
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/telegram/link-account`, {
+      const apiUrl = getApiUrl();
+      const response = await fetch(`${apiUrl}/telegram/link-account`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -199,7 +210,8 @@ export default function TelegramApp() {
       if (selectedWoreda) params.append('woreda', selectedWoreda);
       if (selectedCategory) params.append('category', selectedCategory);
 
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/telegram/services?${params}`);
+      const apiUrl = getApiUrl();
+      const response = await fetch(`${apiUrl}/telegram/services?${params}`);
 
       if (!response.ok) {
         throw new Error('Failed to load services');
@@ -209,13 +221,18 @@ export default function TelegramApp() {
       setServices(data.services || []);
     } catch (error: any) {
       console.error('Load services error:', error);
-      tg?.showAlert('Failed to load services');
+      if (tg) {
+        tg.showAlert('Failed to load services');
+      }
     }
   };
 
   const loadAppointments = async (initData: string) => {
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/telegram/my-appointments`, {
+      if (!initData) return;
+
+      const apiUrl = getApiUrl();
+      const response = await fetch(`${apiUrl}/telegram/my-appointments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ initData })
@@ -234,6 +251,7 @@ export default function TelegramApp() {
     if (isLinked) {
       loadServices();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSubCity, selectedWoreda, selectedCategory, isLinked]);
 
   const handleSelectService = (service: Service) => {
@@ -256,8 +274,9 @@ export default function TelegramApp() {
   const loadAvailableSlots = async (serviceId: string, date: string) => {
     try {
       setLoadingSlots(true);
+      const apiUrl = getApiUrl();
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/telegram/available-slots?serviceId=${serviceId}&date=${date}`
+        `${apiUrl}/telegram/available-slots?serviceId=${serviceId}&date=${date}`
       );
 
       if (response.ok) {
@@ -300,7 +319,8 @@ export default function TelegramApp() {
       const appointmentDateTime = new Date(selectedDate);
       appointmentDateTime.setHours(parseInt(hours), parseInt(minutes), 0, 0);
 
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/telegram/initialize-booking`, {
+      const apiUrl = getApiUrl();
+      const response = await fetch(`${apiUrl}/telegram/initialize-booking`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
