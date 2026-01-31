@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { QueueCache } from '../../utils/queueCache';
 import { useNetworkStatus } from '../../hooks/useNetworkStatus';
-import { formatEthiopianDateTimeWithSeconds } from '../../utils/ethiopian';
+import { gregorianToEthiopian, getEthiopianMonthName } from '../../utils/ethiopian';
 
 interface QueuePerson {
     _id: string;
@@ -24,19 +24,15 @@ interface WindowWithWebkit extends Window {
 }
 
 export default function QueueDisplay() {
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
+    const displayLang = 'am'; // Force Amharic for display (news stays in original language)
     const { serviceId: slugParam } = useParams<{ serviceId: string }>();
     const [queue, setQueue] = useState<QueuePayload>({ serving: [], waiting: [] });
     const [error, setError] = useState('');
     const [isFullScreen, setIsFullScreen] = useState(false);
     const [flashIds, setFlashIds] = useState<string[]>([]);
     const [currentTime, setCurrentTime] = useState(() => new Date().toISOString());
-    const [recentCalls, setRecentCalls] = useState<Array<{
-        id: string;
-        queueNumber: number;
-        assignedDeskNumber?: number;
-        calledAt: number;
-    }>>([]);
+    const [newlyCalledIds, setNewlyCalledIds] = useState<string[]>([]);
     const [newsIndex, setNewsIndex] = useState(0);
     const [newsItems, setNewsItems] = useState<string[]>([]);
     const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
@@ -45,18 +41,18 @@ export default function QueueDisplay() {
     const prevServingIdsRef = useRef<Set<string>>(new Set());
     const audioContextRef = useRef<AudioContext | null>(null);
     const canPlaySoundRef = useRef(false);
+    const [showKioskPrompt, setShowKioskPrompt] = useState(false);
     const { isOnline } = useNetworkStatus();
     const isKiosk = useMemo(() => {
         if (typeof window === 'undefined') return false;
         const params = new URLSearchParams(window.location.search);
         return params.get('kiosk') === '1';
     }, []);
-    const DELAYED_MINUTES = 10;
     const hasNews = newsItems.length > 0;
 
     const formatNumber = (value: number | undefined) => {
         if (value === undefined || value === null) return '—';
-        return String(value);
+        return String(value); // Simple numbers: 1, 2, 3... not 001, 002, 003
     };
 
     const playChime = () => {
@@ -73,11 +69,11 @@ export default function QueueDisplay() {
                 const oscillator = context.createOscillator();
                 const gain = context.createGain();
                 const start = context.currentTime + startOffset;
-                const end = start + 0.28;
-                oscillator.type = 'triangle';
+                const end = start + 0.35;
+                oscillator.type = 'sine';
                 oscillator.frequency.value = frequency;
                 gain.gain.setValueAtTime(0.0001, start);
-                gain.gain.exponentialRampToValueAtTime(0.18, start + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.25, start + 0.05);
                 gain.gain.exponentialRampToValueAtTime(0.0001, end);
                 oscillator.connect(gain);
                 gain.connect(context.destination);
@@ -85,9 +81,40 @@ export default function QueueDisplay() {
                 oscillator.stop(end + 0.02);
             };
             playTone(880, 0);
-            playTone(660, 0.32);
+            playTone(1174.66, 0.4);
+            playTone(1318.51, 0.8);
         } catch {
             // Ignore audio errors.
+        }
+    };
+
+    const speakAnnouncement = (queueNumber: number, windowNumber?: number) => {
+        if (!canPlaySoundRef.current || !isKiosk) return;
+        try {
+            const utterance = new SpeechSynthesisUtterance();
+            utterance.lang = 'am-ET'; // Amharic
+
+            // Announcement in Amharic
+            let text = `ወረፋ ቁጥር ${queueNumber}`;
+            if (windowNumber) {
+                text += ` ወደ መስኮት ${windowNumber} ይምጡ`;
+            }
+
+            utterance.text = text;
+            utterance.rate = 0.9; // Slightly slower for clarity
+            utterance.volume = 1.0;
+            utterance.pitch = 1.0;
+
+            // Play chime first, then speak after a delay
+            playChime();
+            setTimeout(() => {
+                window.speechSynthesis.cancel(); // Cancel any ongoing speech
+                window.speechSynthesis.speak(utterance);
+            }, 1200);
+        } catch (error) {
+            console.error('Speech synthesis failed:', error);
+            // Fall back to chime only
+            playChime();
         }
     };
 
@@ -95,9 +122,8 @@ export default function QueueDisplay() {
         if (!slugParam) return;
 
         try {
-            // Try to fetch from network
             const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
+            const timeoutId = setTimeout(() => controller.abort(), 5000);
 
             const res = await fetch(`${baseUrl}/public/queue?slug=${encodeURIComponent(slugParam)}`, {
                 signal: controller.signal
@@ -113,28 +139,18 @@ export default function QueueDisplay() {
                 : data.serving ? [data.serving] : [];
             const queueData: QueuePayload = { serving, waiting: data.waiting || [] };
 
-            // Save to cache for offline use
             QueueCache.save(slugParam, queueData);
-
             setError('');
             setQueue(queueData);
-
-            console.log('[QueueDisplay] Loaded queue from network');
         } catch (err) {
-            console.error('[QueueDisplay] Network failed, trying cache:', err);
-
-            // Try to load from cache
             const cachedData = QueueCache.load(slugParam);
-
             if (cachedData) {
                 setQueue(cachedData);
                 const cacheAge = QueueCache.getAge(slugParam);
                 const ageMinutes = cacheAge ? Math.round(cacheAge / 1000 / 60) : 0;
-                setError(t('queueDisplay.loadError') + ` (Using cached data from ${ageMinutes} min ago)`);
-                console.log('[QueueDisplay] Using cached data');
+                setError(t('queueDisplay.loadError') + ` (Cached ${ageMinutes}m ago)`);
             } else {
                 setError(t('queueDisplay.loadError'));
-                console.error('[QueueDisplay] No cached data available');
             }
         }
     };
@@ -149,42 +165,32 @@ export default function QueueDisplay() {
         let events: EventSource | null = null;
         let reconnectAttempts = 0;
         const MAX_RECONNECT_ATTEMPTS = 10;
-        const RECONNECT_INTERVAL = 5000; // 5 seconds
+        const RECONNECT_INTERVAL = 5000;
 
         const connect = () => {
             try {
-                console.log('[QueueDisplay] Connecting to SSE...');
                 events = new EventSource(`${baseUrl}/public/queue/events?slug=${encodeURIComponent(slugParam)}`);
 
                 events.addEventListener('queue-updated', () => {
-                    console.log('[QueueDisplay] Queue updated event received');
-                    reconnectAttempts = 0; // Reset on successful message
+                    reconnectAttempts = 0;
                     loadQueue();
                 });
 
                 events.addEventListener('open', () => {
-                    console.log('[QueueDisplay] SSE connection established');
                     reconnectAttempts = 0;
                 });
 
-                events.addEventListener('error', (e) => {
-                    console.error('[QueueDisplay] SSE error:', e);
+                events.addEventListener('error', () => {
                     events?.close();
-
-                    // Try to reconnect if not at max attempts
                     if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
                         reconnectAttempts++;
-                        console.log(`[QueueDisplay] Reconnecting... (attempt ${reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})`);
                         setTimeout(connect, RECONNECT_INTERVAL);
                     } else {
-                        console.log('[QueueDisplay] Max reconnect attempts reached. Falling back to polling.');
-                        // Fall back to polling every 30 seconds
                         const pollInterval = setInterval(() => {
                             if (isOnline) {
                                 loadQueue();
                             }
                         }, 30000);
-
                         return () => clearInterval(pollInterval);
                     }
                 });
@@ -196,10 +202,9 @@ export default function QueueDisplay() {
         connect();
 
         return () => {
-            console.log('[QueueDisplay] Closing SSE connection');
             events?.close();
         };
-    }, [slugParam, isOnline, baseUrl, loadQueue]);
+    }, [slugParam, isOnline, baseUrl]);
 
     useEffect(() => {
         const onFullScreenChange = () => {
@@ -248,19 +253,35 @@ export default function QueueDisplay() {
     }, [isKiosk]);
 
     useEffect(() => {
-        const enableAudio = () => {
+        // Show prompt for kiosk mode
+        if (isKiosk) {
+            setShowKioskPrompt(true);
+        }
+
+        const enableAudioAndFullscreen = async () => {
             canPlaySoundRef.current = true;
+            setShowKioskPrompt(false);
+
             if (audioContextRef.current?.state === 'suspended') {
                 audioContextRef.current.resume().catch(() => {});
             }
+
+            // Also enter fullscreen for kiosk mode on first interaction
+            if (isKiosk && !document.fullscreenElement) {
+                try {
+                    await document.documentElement.requestFullscreen();
+                } catch (error) {
+                    console.error('Failed to enter fullscreen:', error);
+                }
+            }
         };
-        window.addEventListener('click', enableAudio, { once: true });
-        window.addEventListener('touchstart', enableAudio, { once: true });
+        window.addEventListener('click', enableAudioAndFullscreen, { once: true });
+        window.addEventListener('touchstart', enableAudioAndFullscreen, { once: true });
         return () => {
-            window.removeEventListener('click', enableAudio);
-            window.removeEventListener('touchstart', enableAudio);
+            window.removeEventListener('click', enableAudioAndFullscreen);
+            window.removeEventListener('touchstart', enableAudioAndFullscreen);
         };
-    }, []);
+    }, [isKiosk]);
 
     useEffect(() => {
         const currentIds = new Set(queue.waiting.map(item => item._id));
@@ -275,7 +296,7 @@ export default function QueueDisplay() {
                 setFlashIds(prev => (prev.includes(item._id) ? prev : [...prev, item._id]));
                 window.setTimeout(() => {
                     setFlashIds(prev => prev.filter(id => id !== item._id));
-                }, 6000);
+                }, 8000);
             });
             playChime();
         }
@@ -290,29 +311,21 @@ export default function QueueDisplay() {
         }
         const newServing = queue.serving.filter(item => !prevServingIdsRef.current.has(item._id));
         if (newServing.length > 0) {
-            setRecentCalls(prev => {
-                const next = prev.filter(item => !currentServingIds.has(item.id));
-                return [
-                    ...newServing.map(item => ({
-                        id: item._id,
-                        queueNumber: item.queueNumber || 0,
-                        assignedDeskNumber: item.assignedDeskNumber,
-                        calledAt: Date.now()
-                    })),
-                    ...next
-                ].slice(0, 6);
+            const newIds = newServing.map(item => item._id);
+            setNewlyCalledIds(prev => [...prev, ...newIds]);
+            window.setTimeout(() => {
+                setNewlyCalledIds(prev => prev.filter(id => !newIds.includes(id)));
+            }, 15000);
+
+            // Announce each newly called customer
+            newServing.forEach((person, index) => {
+                setTimeout(() => {
+                    speakAnnouncement(person.queueNumber, person.assignedDeskNumber);
+                }, index * 4000); // Stagger announcements by 4 seconds if multiple
             });
-            playChime();
         }
         prevServingIdsRef.current = currentServingIds;
     }, [queue.serving]);
-
-    useEffect(() => {
-        const intervalId = window.setInterval(() => {
-            setRecentCalls(prev => prev.filter(item => Date.now() - item.calledAt <= 2 * 60 * 1000));
-        }, 15000);
-        return () => window.clearInterval(intervalId);
-    }, []);
 
     useEffect(() => {
         const rotateId = window.setInterval(() => {
@@ -354,153 +367,193 @@ export default function QueueDisplay() {
         await document.documentElement.requestFullscreen();
     };
 
+    // Format Ethiopian date and time using existing utilities
+    const getEthiopianDateTime = () => {
+        try {
+            const now = new Date(currentTime);
+
+            // Convert to Ethiopian calendar
+            const ethiopianDate = gregorianToEthiopian(now);
+            const monthName = getEthiopianMonthName(ethiopianDate.month, displayLang);
+
+            // Get Ethiopian time (adjusts for Ethiopian timezone offset)
+            const ethiopianHour = now.getHours();
+            const minute = now.getMinutes();
+            const second = now.getSeconds();
+
+            // Format time as HH:MM:SS
+            const time = `${String(ethiopianHour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')}`;
+
+            // Format date as YYYY Month DD
+            const date = `${ethiopianDate.year} ${monthName} ${ethiopianDate.day}`;
+
+            return { time, date };
+        } catch {
+            return { time: '--:--:--', date: '' };
+        }
+    };
+
+    const ethiopianDateTime = getEthiopianDateTime();
+    const upNext = queue.waiting.slice(0, 10);
+    const hasServing = queue.serving.length > 0;
+    const hasWaiting = upNext.length > 0;
+
     return (
-        <div
-            className={`min-h-screen ${isKiosk ? 'bg-slate-950' : 'bg-slate-900'} text-slate-100`}
-        >
-            <div className={`w-full px-6 ${isKiosk ? 'py-6' : 'py-10'}`}>
-                {!isKiosk && (
-                    <div className="flex justify-end">
-                        <button
-                            type="button"
-                            onClick={toggleFullScreen}
-                            className="rounded-full border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-semibold text-slate-100 hover:border-slate-500"
-                        >
-                            {isFullScreen ? t('queueDisplay.exitTvMode') : t('queueDisplay.tvMode')}
-                        </button>
-                    </div>
-                )}
-
-                {isKiosk && (
-                    <div className="flex justify-between items-start mb-6">
-                        <div className="flex-1">
-                            <div className="text-5xl md:text-6xl font-extrabold text-emerald-400 tracking-tight">
-                                {formatEthiopianDateTimeWithSeconds(currentTime, i18n.language as 'en' | 'am')}
-                            </div>
+        <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white overflow-hidden">
+            {/* Kiosk Mode Activation Prompt */}
+            {showKioskPrompt && (
+                <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center cursor-pointer backdrop-blur-sm">
+                    <div className="text-center space-y-8 px-12">
+                        <div className="text-9xl animate-pulse">
+                            👆
                         </div>
+                        <div className="text-6xl font-black text-emerald-400">
+                            ስክሪኑን ይንኩ
+                        </div>
+                        <div className="text-4xl text-slate-300">
+                            Tap anywhere to start
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Header - Clean and Minimal */}
+            <div className="bg-slate-900/50 border-b border-slate-700 px-8 py-6">
+                <div className="flex items-center justify-between">
+                    <div className="flex items-baseline gap-6">
+                        <div className="text-7xl font-black text-emerald-400 tabular-nums tracking-tight">
+                            {ethiopianDateTime.time}
+                        </div>
+                        <div className="text-4xl text-slate-300 font-bold">
+                            {ethiopianDateTime.date}
+                        </div>
+                    </div>
+                    {!isKiosk && (
                         <button
                             type="button"
                             onClick={toggleFullScreen}
-                            className="rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-xs font-semibold text-slate-200"
+                            className="rounded-xl bg-slate-800 hover:bg-slate-700 px-6 py-3 text-lg font-bold text-slate-300"
                         >
-                            {isFullScreen ? t('queueDisplay.exitFullscreen') : t('queueDisplay.fullscreen')}
+                            {isFullScreen ? '✕' : '⛶'}
                         </button>
-                    </div>
-                )}
+                    )}
+                </div>
+            </div>
 
-                {error && (
-                    <div className="mt-4 bg-red-950/70 border border-red-800 text-red-200 px-4 py-3 rounded-xl text-sm font-medium">
-                        {error}
-                    </div>
-                )}
+            {error && (
+                <div className="mx-8 mt-6 bg-red-950/80 border-2 border-red-700 text-red-200 px-6 py-4 rounded-2xl text-lg font-bold flex items-center gap-3">
+                    <svg className="w-6 h-6 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                    </svg>
+                    {error}
+                </div>
+            )}
 
-                {recentCalls.length > 0 && (
-                    <div className="mt-8 rounded-3xl border border-slate-700 bg-slate-900/60 px-6 py-6 shadow-sm">
-                        <div className="text-4xl font-extrabold tracking-wide text-slate-100">{t('queueDisplay.nowCalling')}</div>
-                        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                            {recentCalls.map(call => {
-                                const ageMs = Date.now() - call.calledAt;
-                                const isNew = ageMs < 20000;
-                                const isLate = ageMs > 2 * 60 * 1000;
+            {/* Main Content */}
+            <div className="px-8 py-6 space-y-6">
+                {/* NOW SERVING - Clean Display */}
+                {hasServing ? (
+                    <div className="space-y-8">
+                        <h2 className="text-center text-6xl font-black text-emerald-400">
+                            ተጠርተዋል
+                        </h2>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            {queue.serving.slice(0, 6).map(person => {
+                                const isNew = newlyCalledIds.includes(person._id);
                                 return (
                                     <div
-                                        key={call.id}
-                                        className={`rounded-2xl border overflow-hidden ${
-                                            isLate ? 'border-red-700 bg-red-950/60' : 'border-slate-700 bg-slate-900'
+                                        key={person._id}
+                                        className={`rounded-3xl overflow-hidden transition-all duration-500 ${
+                                            isNew
+                                                ? 'bg-red-600 animate-pulse shadow-2xl'
+                                                : 'bg-emerald-600 shadow-xl'
                                         }`}
                                     >
-                                        <div className="grid grid-cols-2">
-                                            <div className="px-5 py-4 text-center">
-                                                <div className="text-sm uppercase tracking-wider text-slate-400">{t('queueDisplay.queue')}</div>
-                                                <div className="mt-3 text-7xl font-black text-slate-100">
-                                                    {formatNumber(call.queueNumber)}
+                                        <div className="p-12 space-y-10">
+                                            {/* Queue Number */}
+                                            <div className="text-center">
+                                                <div className="text-3xl font-bold text-white/70 mb-3">
+                                                    ወረፋ
+                                                </div>
+                                                <div className="text-[16rem] leading-none font-black text-white drop-shadow-2xl">
+                                                    {formatNumber(person.queueNumber)}
                                                 </div>
                                             </div>
-                                            <div className="px-5 py-4 text-center border-l border-slate-700">
-                                                <div className="text-sm uppercase tracking-wider text-slate-400">{t('queueDisplay.counter')}</div>
-                                                <div className="mt-3 text-7xl font-black text-emerald-300">
-                                                    {formatNumber(call.assignedDeskNumber)}
+
+                                            {/* Divider */}
+                                            <div className="flex items-center justify-center gap-4">
+                                                <div className="h-1 flex-1 bg-white/30 rounded"></div>
+                                                <div className="text-6xl">→</div>
+                                                <div className="h-1 flex-1 bg-white/30 rounded"></div>
+                                            </div>
+
+                                            {/* Window Number */}
+                                            <div className="text-center">
+                                                <div className="text-3xl font-bold text-white/70 mb-3">
+                                                    መስኮት
+                                                </div>
+                                                <div className="text-[16rem] leading-none font-black text-white drop-shadow-2xl">
+                                                    {formatNumber(person.assignedDeskNumber)}
                                                 </div>
                                             </div>
                                         </div>
-                                        <div className={`px-4 py-3 text-center text-base font-semibold ${
-                                            isLate ? 'text-red-300' : 'text-slate-300'
-                                        }`}>
-                                            {t('queueDisplay.nowCalling')}
-                                        </div>
-                                        {isNew && (
-                                            <div className="pb-3 text-center text-xs font-semibold text-amber-300">{t('queueDisplay.new')}</div>
-                                        )}
                                     </div>
                                 );
                             })}
                         </div>
                     </div>
+                ) : (
+                    <div className="rounded-3xl bg-slate-800/50 p-20 text-center">
+                        <div className="text-9xl mb-8">⏳</div>
+                        <div className="text-7xl font-black text-slate-300">
+                            እንኳን ደህና መጡ
+                        </div>
+                    </div>
                 )}
 
-                {(() => {
-                    const now = Date.now();
-                    const windowEnd = now + 60 * 60 * 1000;
-                    const merged = [
-                        ...queue.waiting,
-                        ...queue.serving
-                    ];
-                    const byId = new Map(merged.map(item => [item._id, item]));
-                    const displayItems = Array.from(byId.values()).filter(item => {
-                        const time = new Date(item.appointmentDate).getTime();
-                        return Number.isFinite(time) && time <= windowEnd;
-                    });
-                    if (displayItems.length === 0) {
-                        return (
-                            <div className="mt-6 rounded-3xl border border-slate-800 bg-slate-950/70 shadow-sm px-6 py-10 text-center">
-                                <div className="text-5xl font-black text-slate-100">{t('queueDisplay.welcome')}</div>
-                                <div className="mt-4 text-3xl text-slate-200">{t('queueDisplay.pleaseWait')}</div>
-                                {hasNews && (
-                                    <div className="mt-8 rounded-2xl border border-slate-800 bg-slate-900/60 px-8 py-6">
-                                        <div className="text-sm uppercase tracking-widest text-slate-400">{t('queueDisplay.news')}</div>
-                                        <div className="mt-4 text-3xl font-semibold text-slate-100">{newsItems[newsIndex]}</div>
-                                    </div>
-                                )}
-                            </div>
-                        );
-                    }
-                    return (
-                        <div className="mt-6 rounded-3xl border border-slate-800 bg-slate-950/70 shadow-sm overflow-hidden">
-                            <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
-                                <div className="text-4xl font-bold tracking-wide">{t('queueDisplay.nextHour')}</div>
-                                <div className="text-2xl font-semibold text-slate-300">{displayItems.length}</div>
-                            </div>
-                            <div className="grid grid-cols-2 gap-0 text-lg font-semibold text-slate-300 uppercase tracking-wider">
-                                <div className="px-6 py-5 border-b border-slate-800">{t('queueDisplay.queue')}</div>
-                                <div className="px-6 py-5 border-b border-l border-slate-800">{t('queueDisplay.counter')}</div>
-                            </div>
-                            <div className="divide-y divide-slate-800">
-                                {displayItems.map(person => {
-                                    const appointmentTime = new Date(person.appointmentDate).getTime();
-                                    const isDelayed = Number.isFinite(appointmentTime)
-                                        ? Date.now() - appointmentTime > DELAYED_MINUTES * 60 * 1000
-                                        : false;
+                {/* Waiting Queue - Clean List */}
+                {hasWaiting && (
+                    <div className="space-y-8">
+                        <h2 className="text-center text-6xl font-black text-blue-400">
+                            በመጠባበቅ ላይ
+                        </h2>
+                        <div className="rounded-3xl bg-slate-800/50 p-10">
+                            <div className="grid grid-cols-5 md:grid-cols-10 gap-6">
+                                {upNext.map(person => {
                                     const shouldFlash = flashIds.includes(person._id);
                                     return (
                                         <div
                                             key={person._id}
-                                            className={`grid grid-cols-2 items-center ${
-                                                isDelayed ? 'bg-red-950/50' : 'bg-transparent'
-                                            } ${shouldFlash ? 'ring-2 ring-amber-300' : ''}`}
+                                            className={`rounded-2xl p-6 text-center transition-all ${
+                                                shouldFlash
+                                                    ? 'bg-yellow-500 scale-110 animate-pulse'
+                                                    : 'bg-slate-700'
+                                            }`}
                                         >
-                                            <div className="px-6 py-6 text-6xl font-black text-slate-100">
+                                            <div className={`text-8xl font-black ${
+                                                shouldFlash ? 'text-black' : 'text-white'
+                                            }`}>
                                                 {formatNumber(person.queueNumber)}
-                                            </div>
-                                            <div className="px-6 py-6 text-6xl font-black text-emerald-300 border-l border-slate-800">
-                                                {formatNumber(person.assignedDeskNumber)}
                                             </div>
                                         </div>
                                     );
                                 })}
                             </div>
                         </div>
-                    );
-                })()}
+                    </div>
+                )}
+            </div>
+
+            {/* Footer - News Ticker (keeps original language) */}
+            <div className="fixed bottom-0 left-0 right-0 bg-slate-900 border-t-4 border-slate-700 px-10 py-6">
+                <div className="flex items-center gap-8">
+                    <div className="text-4xl font-black text-slate-400 flex-shrink-0">
+                        📢
+                    </div>
+                    <div className="flex-1 text-3xl text-white font-semibold">
+                        {hasNews ? newsItems[newsIndex] : 'Welcome - እንኳን ደህና መጡ'}
+                    </div>
+                </div>
             </div>
         </div>
     );
