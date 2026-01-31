@@ -1,13 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  getTodayEthiopian,
-  ethiopianToGregorian,
   gregorianToEthiopian,
-  getEthiopianMonthName,
-  getDaysInEthiopianMonth
+  getEthiopianMonthName
 } from '../../utils/ethiopian';
 import type { EthiopianDate } from '../../utils/ethiopian';
+import EthiopianCalendarMini from '../../components/telegram/EthiopianCalendarMini';
 
 // Telegram WebApp types
 declare global {
@@ -293,19 +291,6 @@ export default function TelegramApp() {
     }
   };
 
-  const handleEthiopianDateChange = (ethDate: EthiopianDate) => {
-    setSelectedEthiopianDate(ethDate);
-    setSelectedTime('');
-
-    // Convert Ethiopian date to Gregorian for API
-    const gregorianDate = ethiopianToGregorian(ethDate);
-    const gregorianDateStr = gregorianDate.toISOString().slice(0, 10);
-    setSelectedDate(gregorianDateStr);
-
-    if (selectedService) {
-      loadAvailableSlots(selectedService._id, gregorianDateStr);
-    }
-  };
 
   const handleBookNow = async () => {
     if (!selectedService || !selectedDate || !selectedTime || !tg) return;
@@ -558,91 +543,25 @@ export default function TelegramApp() {
               <span>ቀንና ሰዓት ምረጥ • Select Date & Time</span>
             </h2>
 
-            {/* Ethiopian Date Selection */}
+            {/* Ethiopian Calendar */}
             <div className="mb-5">
               <label className="block text-sm font-semibold mb-3">
-                📆 ቀን ምረጥ • Select Date (የኢትዮጵያ ዘመን)
+                📆 ቀን ምረጥ • Select Date
               </label>
 
-              {selectedEthiopianDate && (
-                <div className="grid grid-cols-3 gap-2">
-                  {/* Year Dropdown */}
-                  <div>
-                    <label className="block text-xs mb-1 opacity-70">ዓመት•Year</label>
-                    <select
-                      value={selectedEthiopianDate.year}
-                      onChange={(e) => {
-                        const newYear = parseInt(e.target.value);
-                        const newDate = { ...selectedEthiopianDate, year: newYear };
-                        handleEthiopianDateChange(newDate);
-                      }}
-                      className="w-full p-3 rounded-xl bg-[var(--tg-theme-bg-color)] border-2 border-[var(--tg-theme-hint-color)] text-[var(--tg-theme-text-color)] focus:border-[var(--tg-theme-button-color)] outline-none text-sm font-medium"
-                    >
-                      {[0, 1].map(offset => {
-                        const year = getTodayEthiopian().year + offset;
-                        return <option key={year} value={year}>{year}</option>;
-                      })}
-                    </select>
-                  </div>
-
-                  {/* Month Dropdown */}
-                  <div>
-                    <label className="block text-xs mb-1 opacity-70">ወር•Month</label>
-                    <select
-                      value={selectedEthiopianDate.month}
-                      onChange={(e) => {
-                        const newMonth = parseInt(e.target.value);
-                        let newDay = selectedEthiopianDate.day;
-                        const maxDays = getDaysInEthiopianMonth(selectedEthiopianDate.year, newMonth);
-                        if (newDay > maxDays) newDay = maxDays;
-
-                        const newDate = { ...selectedEthiopianDate, month: newMonth, day: newDay };
-                        handleEthiopianDateChange(newDate);
-                      }}
-                      className="w-full p-3 rounded-xl bg-[var(--tg-theme-bg-color)] border-2 border-[var(--tg-theme-hint-color)] text-[var(--tg-theme-text-color)] focus:border-[var(--tg-theme-button-color)] outline-none text-sm font-medium"
-                    >
-                      {Array.from({ length: 13 }, (_, i) => i + 1).map(month => (
-                        <option key={month} value={month}>
-                          {getEthiopianMonthName(month, 'am')}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Day Dropdown */}
-                  <div>
-                    <label className="block text-xs mb-1 opacity-70">ቀን•Day</label>
-                    <select
-                      value={selectedEthiopianDate.day}
-                      onChange={(e) => {
-                        const newDay = parseInt(e.target.value);
-                        const newDate = { ...selectedEthiopianDate, day: newDay };
-                        handleEthiopianDateChange(newDate);
-                      }}
-                      className="w-full p-3 rounded-xl bg-[var(--tg-theme-bg-color)] border-2 border-[var(--tg-theme-hint-color)] text-[var(--tg-theme-text-color)] focus:border-[var(--tg-theme-button-color)] outline-none text-sm font-medium"
-                    >
-                      {Array.from(
-                        { length: getDaysInEthiopianMonth(selectedEthiopianDate.year, selectedEthiopianDate.month) },
-                        (_, i) => i + 1
-                      ).map(day => (
-                        <option key={day} value={day}>{day}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              )}
-
-              {/* Show Gregorian equivalent */}
-              {selectedEthiopianDate && (
-                <div className="mt-2 text-xs opacity-60 text-center">
-                  {new Date(selectedDate).toLocaleDateString('en-US', {
-                    weekday: 'short',
-                    month: 'short',
-                    day: 'numeric',
-                    year: 'numeric'
-                  })}
-                </div>
-              )}
+              <EthiopianCalendarMini
+                selectedDate={selectedDate}
+                onDateSelect={(dateStr) => {
+                  const [year, month, day] = dateStr.split('-').map(Number);
+                  const ethDate = gregorianToEthiopian(new Date(year, month - 1, day));
+                  setSelectedEthiopianDate(ethDate);
+                  setSelectedDate(dateStr);
+                  setSelectedTime('');
+                  if (selectedService) {
+                    loadAvailableSlots(selectedService._id, dateStr);
+                  }
+                }}
+              />
             </div>
 
             {/* Time Slots - Bilingual */}
