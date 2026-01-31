@@ -19,6 +19,8 @@
     "birr": "birr",
     "dash": "—",
     "notAvailable": "N/A",
+    "min": "min",
+    "hr": "hr",
     "error": "Error",
     "success": "Success",
     "successTitle": "Registration Submitted!",
@@ -474,7 +476,15 @@
     "bookAnother": "Book Another Appointment",
     "service": "service",
     "services": "services",
-    "tryDifferentLocation": "Try a different location"
+    "tryDifferentLocation": "Try a different location",
+    "travelTime": "Travel Time to Service",
+    "travelTimeHelp": "How long does it take you to get there? This helps us send you a reminder at the right time.",
+    "travelVeryNear": "Very Near",
+    "travelNear": "Near",
+    "travelMedium": "Medium",
+    "travelFar": "Far",
+    "travelVeryFar": "Very Far",
+    "travelExtremelyFar": "Extremely Far"
   },
   "queueStatus": {
     "title": "Queue Status",

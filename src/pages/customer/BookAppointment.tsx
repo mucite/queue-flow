@@ -66,6 +66,7 @@ export default function BookAppointment() {
     const [serviceId, setServiceId] = useState('');
     const [date, setDate] = useState('');
     const [selectedTime, setSelectedTime] = useState('');
+    const [travelTime, setTravelTime] = useState(60); // Default: 60 minutes (1 hour) - typical for Addis Ababa subcity/woreda travel
     const [bookedSlotsByDate, setBookedSlotsByDate] = useState<Record<string, Record<string, number>>>({});
     const [error, setError] = useState('');
     const [userDebt, setUserDebt] = useState(0);
@@ -356,7 +357,8 @@ export default function BookAppointment() {
                 providerName: selectedService?.providerName || '',
                 subCity: selectedSubcity,
                 woreda: selectedWoreda,
-                slotInterval: selectedService?.slotInterval || 30
+                slotInterval: selectedService?.slotInterval || 30,
+                estimatedTravelMinutes: travelTime
             });
 
             const data = response.data;
@@ -697,6 +699,98 @@ export default function BookAppointment() {
                                         </div>
                                     </div>
                                 )}
+                            </div>
+
+                            {/* Travel Time Selection */}
+                            <div className="space-y-3">
+                                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
+                                    🚗 {t('bookAppointment.travelTime', 'Travel Time to Subcity/Woreda')}
+                                </label>
+                                <div className="bg-gradient-to-br from-white to-blue-50/30 rounded-2xl p-5 shadow-sm border border-blue-100/50">
+                                    <p className="text-sm text-gray-600 mb-4">
+                                        {t('bookAppointment.travelTimeHelp', 'How long does it take to reach the subcity/woreda office? This helps us send you a reminder at the right time.')}
+                                    </p>
+                                    <div className="grid grid-cols-3 gap-3">
+                                        <button
+                                            type="button"
+                                            onClick={() => setTravelTime(20)}
+                                            className={`p-3 rounded-xl text-sm font-bold transition-all ${
+                                                travelTime === 20
+                                                    ? 'bg-blue-600 text-white shadow-md shadow-blue-200'
+                                                    : 'bg-white border-2 border-gray-100 text-gray-700 hover:border-blue-200 hover:bg-blue-50/50'
+                                            }`}
+                                        >
+                                            <div className="text-2xl mb-1">🏃</div>
+                                            <div>{t('bookAppointment.travelVeryNear', 'Very Near')}</div>
+                                            <div className="text-xs mt-1 opacity-70">20 {t('common.min', 'min')}</div>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setTravelTime(40)}
+                                            className={`p-3 rounded-xl text-sm font-bold transition-all ${
+                                                travelTime === 40
+                                                    ? 'bg-blue-600 text-white shadow-md shadow-blue-200'
+                                                    : 'bg-white border-2 border-gray-100 text-gray-700 hover:border-blue-200 hover:bg-blue-50/50'
+                                            }`}
+                                        >
+                                            <div className="text-2xl mb-1">🚶</div>
+                                            <div>{t('bookAppointment.travelNear', 'Near')}</div>
+                                            <div className="text-xs mt-1 opacity-70">40 {t('common.min', 'min')}</div>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setTravelTime(60)}
+                                            className={`p-3 rounded-xl text-sm font-bold transition-all ${
+                                                travelTime === 60
+                                                    ? 'bg-blue-600 text-white shadow-md shadow-blue-200'
+                                                    : 'bg-white border-2 border-gray-100 text-gray-700 hover:border-blue-200 hover:bg-blue-50/50'
+                                            }`}
+                                        >
+                                            <div className="text-2xl mb-1">🚌</div>
+                                            <div>{t('bookAppointment.travelMedium', 'Medium')}</div>
+                                            <div className="text-xs mt-1 opacity-70">1 {t('common.hr', 'hr')}</div>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setTravelTime(90)}
+                                            className={`p-3 rounded-xl text-sm font-bold transition-all ${
+                                                travelTime === 90
+                                                    ? 'bg-blue-600 text-white shadow-md shadow-blue-200'
+                                                    : 'bg-white border-2 border-gray-100 text-gray-700 hover:border-blue-200 hover:bg-blue-50/50'
+                                            }`}
+                                        >
+                                            <div className="text-2xl mb-1">🚕</div>
+                                            <div>{t('bookAppointment.travelFar', 'Far')}</div>
+                                            <div className="text-xs mt-1 opacity-70">1.5 {t('common.hr', 'hr')}</div>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setTravelTime(120)}
+                                            className={`p-3 rounded-xl text-sm font-bold transition-all ${
+                                                travelTime === 120
+                                                    ? 'bg-blue-600 text-white shadow-md shadow-blue-200'
+                                                    : 'bg-white border-2 border-gray-100 text-gray-700 hover:border-blue-200 hover:bg-blue-50/50'
+                                            }`}
+                                        >
+                                            <div className="text-2xl mb-1">🚗</div>
+                                            <div>{t('bookAppointment.travelVeryFar', 'Very Far')}</div>
+                                            <div className="text-xs mt-1 opacity-70">2 {t('common.hr', 'hr')}</div>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setTravelTime(150)}
+                                            className={`p-3 rounded-xl text-sm font-bold transition-all ${
+                                                travelTime === 150
+                                                    ? 'bg-blue-600 text-white shadow-md shadow-blue-200'
+                                                    : 'bg-white border-2 border-gray-100 text-gray-700 hover:border-blue-200 hover:bg-blue-50/50'
+                                            }`}
+                                        >
+                                            <div className="text-2xl mb-1">🚙</div>
+                                            <div>{t('bookAppointment.travelExtremelyFar', 'Extremely Far')}</div>
+                                            <div className="text-xs mt-1 opacity-70">2.5 {t('common.hr', 'hr')}</div>
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 pt-6 border-t border-gray-50 mt-10">

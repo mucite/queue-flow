@@ -19,6 +19,8 @@
     "birr": "ብር",
     "dash": "—",
     "notAvailable": "አይገኝም",
+    "min": "ደቂቃ",
+    "hr": "ሰዓት",
     "error": "ስህተት",
     "success": "ተሳክቷል",
     "successTitle": "ምዝገባ ገብቷል!",
@@ -475,7 +477,15 @@
     "bookAnother": "ሌላ ቀጠሮ ይይዙ",
     "service": "አገልግሎት",
     "services": "አገልግሎቶች",
-    "tryDifferentLocation": "ሌላ አካባቢ ይሞክሩ"
+    "tryDifferentLocation": "ሌላ አካባቢ ይሞክሩ",
+    "travelTime": "የመጓጓዣ ጊዜ ወደ አገልግሎት",
+    "travelTimeHelp": "ለመድረስ ምን ያህል ጊዜ ይወስድዎታል? ይህ በትክክለኛው ጊዜ ማስታወሻ እንድንልክልዎ ይረዳናል።",
+    "travelVeryNear": "በጣም ቅርብ",
+    "travelNear": "በቅርብ",
+    "travelMedium": "መካከለኛ",
+    "travelFar": "ሩቅ",
+    "travelVeryFar": "በጣም ሩቅ",
+    "travelExtremelyFar": "እጅግ ሩቅ"
   },
   "queueStatus": {
     "title": "የወረፋ ሁኔታ",
