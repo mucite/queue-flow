@@ -102,8 +102,8 @@ export default function TelegramApp() {
       if (data.linkedUser) {
         setIsLinked(true);
         setUser(data.linkedUser);
-        loadServices();
-        loadAppointments(initData);
+        await loadServices();
+        await loadAppointments(initData);
       }
     } catch (error: any) {
       console.error('Check link error:', error);
@@ -156,8 +156,8 @@ export default function TelegramApp() {
         setIsLinked(true);
         setUser(data.user);
         tg.showAlert('✅ Account linked successfully!');
-        loadServices();
-        loadAppointments(tg.initData);
+        await loadServices();
+        await loadAppointments(tg.initData);
       } else {
         // Handle specific error cases
         if (data.message === 'ACCOUNT_NOT_FOUND' || data.requiresWebRegistration) {
@@ -166,6 +166,9 @@ export default function TelegramApp() {
         } else if (data.message === 'FIN_NOT_VERIFIED' || data.requiresFIN) {
           setError('FIN_NOT_VERIFIED');
           tg.showAlert('FIN ያረጋግጡ\n\nመለያዎ FIN ማረጋገጫ ያስፈልጋል። በድረ-ገጽ ይመዝገቡ (teraye.com)');
+        } else if (data.message === 'INVALID_ACCOUNT_TYPE') {
+          setError('INVALID_ACCOUNT_TYPE');
+          tg.showAlert('የደንበኛ መለያ ብቻ\n\nይህ የሰራተኛ/አቅራቢ መለያ ነው። ቴሌግራም የደንበኛ መለያ ብቻ ነው።');
         } else {
           setError(data.error || data.message || 'Failed to link account');
           tg.showAlert('❌ ' + (data.error || data.message || 'Failed to link account'));
@@ -403,6 +406,13 @@ export default function TelegramApp() {
                         FIN ያረጋግጡ • Verify FIN
                       </a>
                     </>
+                  ) : error === 'INVALID_ACCOUNT_TYPE' ? (
+                    <>
+                      <p className="font-bold mb-2">⚠️ የደንበኛ መለያ ብቻ</p>
+                      <p className="text-sm">
+                        ይህ የሰራተኛ/አቅራቢ መለያ ነው። ቴሌግራም የደንበኛ መለያ ብቻ ይገናኛል።
+                      </p>
+                    </>
                   ) : (
                     <p className="text-sm">{error}</p>
                   )}
@@ -424,7 +434,7 @@ export default function TelegramApp() {
                 className="w-full p-3 rounded-xl border-2 bg-[var(--tg-theme-bg-color)] text-[var(--tg-theme-text-color)] border-[var(--tg-theme-hint-color)] focus:border-[var(--tg-theme-button-color)] outline-none text-lg"
               />
               <p className="text-xs opacity-60 mt-1">
-                10 ቁጥር (09 ወይም 07)
+                (09 ወይም 07 ይጀምር)
               </p>
             </div>
 
