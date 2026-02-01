@@ -6,6 +6,9 @@ import axiosInstance from '../../api/axios';
 import Header from '../../components/layout/Header';
 import Footer from '../../components/layout/Footer';
 import Select from '../../components/ui/Select';
+import { formatPhoneInput, isValidEthiopianPhone } from '../../utils/phoneValidation';
+import { handleLoginError } from '../../utils/errorHandler';
+import { getDefaultRoute } from '../../utils/auth';
 
 export default function AdminLogin() {
     const { t } = useTranslation();
@@ -18,18 +21,7 @@ export default function AdminLogin() {
     const navigate = useNavigate();
 
     const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const digits = e.target.value.replace(/\D/g, '');
-        let formatted = digits;
-
-        if (digits.length > 0 && digits[0] !== '0') {
-            formatted = '';
-        } else if (digits.length > 1 && !['7', '9'].includes(digits[1])) {
-            formatted = digits[0];
-        } else {
-            formatted = digits.slice(0, 10);
-        }
-
-        setPhone(formatted);
+        setPhone(formatPhoneInput(e.target.value));
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -37,8 +29,7 @@ export default function AdminLogin() {
 
         if (isSubmitting) return;
 
-        const phoneRegex = /^(09|07)\d{8}$/;
-        if (!phoneRegex.test(phone)) {
+        if (!isValidEthiopianPhone(phone)) {
             setErrorKey('login.phoneError');
             setError('');
             return;
@@ -99,46 +90,21 @@ export default function AdminLogin() {
             window.dispatchEvent(new Event('auth-change'));
 
             // Redirect based on role
-            if (userRole === 'ADMIN') {
-                navigate('/admin');
-            } else if (userRole === 'STAFF') {
-                navigate('/staff');
-            } else if (userRole === 'PROVIDER') {
-                navigate('/provider');
-            }
+            navigate(getDefaultRoute(userRole));
         } catch (err: any) {
-            const status = err.response?.status;
-            const backendMessage = err.response?.data?.message || '';
+            const { message, translationKey } = handleLoginError(err);
 
-            // Store error key for reactive translation
-            let translationKey: string | null = null;
-
-            if (status === 429) {
-                setError(backendMessage || 'Too many login attempts. Please try again later.');
-                setErrorKey(null);
-            } else if (status === 400 || status === 403) {
-                // Check for wrong account type first
-                if (backendMessage.includes('Wrong account type') || backendMessage.includes('Providers must use the business login')) {
-                    translationKey = 'adminLogin.wrongAccountType';
-                } else if (backendMessage.includes('pending admin approval')) {
-                    // Only show pending approval if user is logging in as PROVIDER
-                    if (role === 'PROVIDER') {
-                        translationKey = 'adminLogin.providerPendingApproval';
-                    } else {
-                        // If trying to login as STAFF/ADMIN but account is PROVIDER, show wrong type
-                        translationKey = 'adminLogin.wrongAccountType';
-                    }
-                } else {
-                    translationKey = 'adminLogin.accountDeactivated';
-                }
-
-                if (translationKey) {
-                    setErrorKey(translationKey);
-                    setError(''); // Clear direct error
-                }
+            // Special handling for provider approval (only if logging in as PROVIDER)
+            if (translationKey === 'adminLogin.providerPendingApproval' && role !== 'PROVIDER') {
+                setErrorKey('adminLogin.wrongAccountType');
+                setError('');
+            } else if (!message && !translationKey) {
+                // Default fallback for admin login
+                setErrorKey('adminLogin.accountDeactivated');
+                setError('');
             } else {
-                setError(backendMessage || t('login.invalidCredentials'));
-                setErrorKey(null);
+                setError(message);
+                setErrorKey(translationKey);
             }
 
             setIsSubmitting(false);

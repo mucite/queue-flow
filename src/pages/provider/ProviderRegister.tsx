@@ -93,18 +93,7 @@ export default function ProviderRegister() {
     };
 
     const handleMobilePayoutPhoneChange = (value: string) => {
-        const digits = value.replace(/\D/g, '');
-        let formatted = digits;
-
-        if (digits.length > 0 && digits[0] !== '0') {
-            formatted = '';
-        } else if (digits.length > 1 && !['7', '9'].includes(digits[1])) {
-            formatted = digits[0];
-        } else {
-            formatted = digits.slice(0, 10);
-        }
-
-        setForm(prev => ({ ...prev, payoutMobilePhone: formatted }));
+        setForm(prev => ({ ...prev, payoutMobilePhone: formatPhoneInput(value) }));
     };
 
     const handleSubmit = async (e: React.FormEvent) => {

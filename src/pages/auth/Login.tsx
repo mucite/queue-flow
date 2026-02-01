@@ -6,6 +6,7 @@ import axiosInstance from '../../api/axios';
 import Header from '../../components/layout/Header';
 import Footer from '../../components/layout/Footer';
 import { formatPhoneInput, isValidEthiopianPhone } from '../../utils/phoneValidation';
+import { handleLoginError } from '../../utils/errorHandler';
 
 export default function Login() {
     const { t } = useTranslation();
@@ -56,37 +57,9 @@ export default function Login() {
             window.dispatchEvent(new Event('auth-change'));
             navigate('/book');
         } catch (err: any) {
-            const status = err.response?.status;
-            const backendMessage = err.response?.data?.message || '';
-
-            // Store error key for reactive translation
-            let translationKey: string | null = null;
-
-            if (status === 429) {
-                setError(backendMessage || 'Too many login attempts. Please try again later.');
-                setErrorKey(null);
-            } else if (status === 400 || status === 403) {
-                // Check for specific error messages and store translation key
-                if (backendMessage.includes('Providers must use the business login')) {
-                    translationKey = 'adminLogin.wrongAccountType';
-                } else if (backendMessage.includes('pending admin approval')) {
-                    translationKey = 'adminLogin.providerPendingApproval';
-                } else if (backendMessage.includes('Use business login')) {
-                    translationKey = 'adminLogin.wrongAccountType';
-                } else {
-                    setError(backendMessage);
-                    setErrorKey(null);
-                }
-
-                if (translationKey) {
-                    setErrorKey(translationKey);
-                    setError(''); // Clear direct error
-                }
-            } else {
-                setError(backendMessage || t('login.invalidCredentials'));
-                setErrorKey(null);
-            }
-
+            const { message, translationKey } = handleLoginError(err);
+            setError(message);
+            setErrorKey(translationKey);
             setIsSubmitting(false);
         }
     };

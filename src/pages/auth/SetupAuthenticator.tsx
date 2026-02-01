@@ -1,39 +1,28 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Shield, Smartphone, Copy, CheckCircle, AlertCircle, RefreshCw } from 'lucide-react';
 import axiosInstance from '../../api/axios';
 import Header from '../../components/layout/Header';
 import Footer from '../../components/layout/Footer';
+import { useTOTPInput } from '../../hooks/useTOTPInput';
+import { getDefaultRoute } from '../../utils/auth';
 
 export default function SetupAuthenticator() {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const [qrCodeUrl, setQrCodeUrl] = useState('');
     const [secret, setSecret] = useState('');
-    const [verificationCode, setVerificationCode] = useState(['', '', '', '', '', '']);
     const [error, setError] = useState('');
     const [isVerifying, setIsVerifying] = useState(false);
     const [copiedSecret, setCopiedSecret] = useState(false);
-    const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
     // Get stored data from session
     const tempToken = sessionStorage.getItem('setup_2fa_token');
     const phone = sessionStorage.getItem('setup_2fa_phone');
     const role = sessionStorage.getItem('setup_2fa_role');
 
-    useEffect(() => {
-        // Redirect if no temp token
-        if (!tempToken || !phone) {
-            navigate('/admin/login');
-            return;
-        }
-
-        // Fetch QR code and secret from backend
-        fetchQRCode();
-    }, [tempToken, phone, navigate]);
-
-    const fetchQRCode = async () => {
+    const fetchQRCode = useCallback(async () => {
         try {
             const response = await axiosInstance.post('/auth/setup-2fa', {
                 tempToken
@@ -45,56 +34,20 @@ export default function SetupAuthenticator() {
             console.error('Failed to fetch QR code:', err);
             setError(t('setup2FA.fetchError', 'Failed to generate QR code. Please try again.'));
         }
-    };
+    }, [tempToken, t]);
 
-    const handleCodeChange = (index: number, value: string) => {
-        // Only allow digits
-        if (value && !/^\d$/.test(value)) return;
-
-        const newCode = [...verificationCode];
-        newCode[index] = value;
-        setVerificationCode(newCode);
-        setError('');
-
-        // Auto-focus next input
-        if (value && index < 5) {
-            inputRefs.current[index + 1]?.focus();
+    useEffect(() => {
+        // Redirect if no temp token
+        if (!tempToken || !phone) {
+            navigate('/admin/login');
+            return;
         }
 
-        // Auto-submit when all filled
-        if (index === 5 && value && newCode.every(digit => digit !== '')) {
-            handleVerify(newCode.join(''));
-        }
-    };
+        // Fetch QR code and secret from backend
+        fetchQRCode();
+    }, [tempToken, phone, navigate, fetchQRCode]);
 
-    const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === 'Backspace' && !verificationCode[index] && index > 0) {
-            inputRefs.current[index - 1]?.focus();
-        }
-    };
-
-    const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
-        e.preventDefault();
-        const pastedData = e.clipboardData.getData('text').slice(0, 6);
-
-        if (!/^\d+$/.test(pastedData)) return;
-
-        const newCode = [...verificationCode];
-        for (let i = 0; i < pastedData.length && i < 6; i++) {
-            newCode[i] = pastedData[i];
-        }
-        setVerificationCode(newCode);
-
-        const lastIndex = Math.min(pastedData.length, 5);
-        inputRefs.current[lastIndex]?.focus();
-
-        if (pastedData.length === 6) {
-            handleVerify(pastedData);
-        }
-    };
-
-    const handleVerify = async (code?: string) => {
-        const totpCode = code || verificationCode.join('');
+    const handleVerify = async (totpCode: string) => {
 
         if (totpCode.length !== 6) {
             setError(t('setup2FA.invalidCode', 'Please enter the complete 6-digit code'));
@@ -124,25 +77,31 @@ export default function SetupAuthenticator() {
             window.dispatchEvent(new Event('auth-change'));
 
             // Navigate to dashboard based on role
-            if (userRole === 'ADMIN') {
-                navigate('/admin');
-            } else if (userRole === 'STAFF') {
-                navigate('/staff');
-            } else if (userRole === 'PROVIDER') {
-                navigate('/provider');
-            } else {
-                navigate('/book');
-            }
+            navigate(getDefaultRoute(userRole));
         } catch (err: any) {
             const message = err.response?.data?.message || t('setup2FA.verificationFailed', 'Invalid verification code. Please try again.');
             setError(message);
             setIsVerifying(false);
 
             // Clear code inputs on error
-            setVerificationCode(['', '', '', '', '', '']);
-            inputRefs.current[0]?.focus();
+            reset();
         }
     };
+
+    // Use the TOTP input hook
+    const {
+        code: verificationCode,
+        inputRefs,
+        handleChange: handleCodeChange,
+        handleKeyDown,
+        handlePaste,
+        reset
+    } = useTOTPInput({
+        length: 6,
+        autoSubmit: true,
+        onComplete: handleVerify,
+        autoFocusFirst: false // We'll focus after QR code loads
+    });
 
     const copySecret = () => {
         navigator.clipboard.writeText(secret);
@@ -309,7 +268,7 @@ export default function SetupAuthenticator() {
                                 {/* Verify Button */}
                                 <button
                                     type="button"
-                                    onClick={() => handleVerify()}
+                                    onClick={() => handleVerify(verificationCode.join(''))}
                                     disabled={verificationCode.some(d => !d) || isVerifying}
                                     className={`w-full p-3 rounded-lg font-bold transition-all ${
                                         verificationCode.some(d => !d) || isVerifying

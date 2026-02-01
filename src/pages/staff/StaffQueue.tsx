@@ -232,7 +232,11 @@ export default function StaffQueue() {
         }
     };
 
-    const serve = async (id: string) => updateStatusOptimistic(id, 'SERVING', 'serve');
+    const serve = async (id: string) => {
+        await updateStatusOptimistic(id, 'SERVING', 'serve');
+        // Refetch to ensure display is updated
+        await fetchAppointments();
+    };
     const complete = async (id: string) => {
         await updateStatusOptimistic(id, 'COMPLETED', 'complete');
         if (!autoNext) return;
@@ -243,8 +247,14 @@ export default function StaffQueue() {
             await fetchAppointments();
         }
     };
-    const miss = async (id: string) => updateStatusOptimistic(id, 'MISSED', 'miss');
-    const release = async (id: string) => updateStatusOptimistic(id, 'CANCELLED', 'release');
+    const miss = async (id: string) => {
+        await updateStatusOptimistic(id, 'MISSED', 'miss');
+        await fetchAppointments();
+    };
+    const release = async (id: string) => {
+        await updateStatusOptimistic(id, 'CANCELLED', 'release');
+        await fetchAppointments();
+    };
     const requeue = async (id: string) => {
         setError('');
         try {
@@ -295,6 +305,16 @@ export default function StaffQueue() {
                             {staffProfile?.staffRoleTitle ? ` • ${staffProfile.staffRoleTitle}` : ''}
                         </div>
                     </div>
+                    <button
+                        type="button"
+                        onClick={fetchAppointments}
+                        className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold flex items-center gap-2 transition"
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        Refresh Queue
+                    </button>
                 </div>
                 <div className="flex flex-wrap gap-2 justify-center md:justify-start mb-6">
                     {([

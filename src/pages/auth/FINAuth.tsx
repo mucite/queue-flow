@@ -4,6 +4,8 @@ import axiosInstance from '../../api/axios';
 import { useTranslation } from 'react-i18next';
 import { BadgeCheck, AlertCircle, Loader2, AlertTriangle } from 'lucide-react';
 import Header from '../../components/layout/Header';
+import { formatPhoneInput, isValidEthiopianPhone } from '../../utils/phoneValidation';
+import { handleLoginError } from '../../utils/errorHandler';
 
 // PKCE helper functions
 const generateCodeVerifier = (): string => {
@@ -123,18 +125,7 @@ export default function FINAuth() {
     }, [searchParams, handleCallback]);
 
     const handlePhoneChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-        const digits = e.target.value.replace(/\D/g, '');
-        let formatted = digits;
-
-        if (digits.length > 0 && digits[0] !== '0') {
-            formatted = '';
-        } else if (digits.length > 1 && !['7', '9'].includes(digits[1])) {
-            formatted = digits[0];
-        } else {
-            formatted = digits.slice(0, 10);
-        }
-
-        setPhone(formatted);
+        setPhone(formatPhoneInput(e.target.value));
     }, []);
 
     const handleCustomerLogin = useCallback(async (e: React.FormEvent) => {
@@ -142,8 +133,7 @@ export default function FINAuth() {
 
         if (isSubmitting) return;
 
-        const phoneRegex = /^(09|07)\d{8}$/;
-        if (!phoneRegex.test(phone)) {
+        if (!isValidEthiopianPhone(phone)) {
             setLoginError(t('login.phoneError', 'Phone number must start with 09 or 07 and be 10 digits long'));
             return;
         }
@@ -173,15 +163,8 @@ export default function FINAuth() {
             window.dispatchEvent(new Event('auth-change'));
             navigate('/book');
         } catch (err: unknown) {
-            const error = err as { response?: { status?: number; data?: { message?: string } } };
-            const status = error.response?.status;
-            let message = error.response?.data?.message || t('login.invalidCredentials', 'Invalid credentials');
-
-            if (status === 429) {
-                message = error.response?.data?.message || 'Too many login attempts. Please try again later.';
-            }
-
-            setLoginError(message);
+            const { message } = handleLoginError(err);
+            setLoginError(message || t('login.invalidCredentials', 'Invalid credentials'));
             setIsSubmitting(false);
         }
     }, [isSubmitting, phone, password, t, navigate]);

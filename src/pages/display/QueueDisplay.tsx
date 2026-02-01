@@ -32,7 +32,6 @@ export default function QueueDisplay() {
     const [isFullScreen, setIsFullScreen] = useState(false);
     const [flashIds, setFlashIds] = useState<string[]>([]);
     const [currentTime, setCurrentTime] = useState(() => new Date().toISOString());
-    const [newlyCalledIds, setNewlyCalledIds] = useState<string[]>([]);
     const [newsIndex, setNewsIndex] = useState(0);
     const [newsItems, setNewsItems] = useState<string[]>([]);
     const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
@@ -41,6 +40,7 @@ export default function QueueDisplay() {
     const prevServingIdsRef = useRef<Set<string>>(new Set());
     const audioContextRef = useRef<AudioContext | null>(null);
     const canPlaySoundRef = useRef(false);
+    const servingTimestampsRef = useRef<Map<string, number>>(new Map());
     const [showKioskPrompt, setShowKioskPrompt] = useState(false);
     const { isOnline } = useNetworkStatus();
     const isKiosk = useMemo(() => {
@@ -88,33 +88,32 @@ export default function QueueDisplay() {
         }
     };
 
-    const speakAnnouncement = (queueNumber: number, windowNumber?: number) => {
-        if (!canPlaySoundRef.current || !isKiosk) return;
+    const playAnnouncementSound = () => {
+        console.log('[playAnnouncementSound] Called - canPlaySound:', canPlaySoundRef.current, 'isKiosk:', isKiosk);
+
+        if (!canPlaySoundRef.current) {
+            console.warn('[playAnnouncementSound] Blocked: canPlaySound is false');
+            return;
+        }
+
+        if (!isKiosk) {
+            console.warn('[playAnnouncementSound] Blocked: not in kiosk mode. Add ?kiosk=1 to URL');
+            return;
+        }
+
         try {
-            const utterance = new SpeechSynthesisUtterance();
-            utterance.lang = 'am-ET'; // Amharic
-
-            // Announcement in Amharic
-            let text = `ወረፋ ቁጥር ${queueNumber}`;
-            if (windowNumber) {
-                text += ` ወደ መስኮት ${windowNumber} ይምጡ`;
-            }
-
-            utterance.text = text;
-            utterance.rate = 0.9; // Slightly slower for clarity
-            utterance.volume = 1.0;
-            utterance.pitch = 1.0;
-
-            // Play chime first, then speak after a delay
-            playChime();
-            setTimeout(() => {
-                window.speechSynthesis.cancel(); // Cancel any ongoing speech
-                window.speechSynthesis.speak(utterance);
-            }, 1200);
+            console.log('[playAnnouncementSound] Creating and playing audio...');
+            const audio = new Audio('/announcement.mp3');
+            audio.volume = 1.0;
+            audio.play()
+                .then(() => {
+                    console.log('[playAnnouncementSound] ✓ Audio playing successfully');
+                })
+                .catch(error => {
+                    console.error('[playAnnouncementSound] ✗ Failed to play:', error);
+                });
         } catch (error) {
-            console.error('Speech synthesis failed:', error);
-            // Fall back to chime only
-            playChime();
+            console.error('[playAnnouncementSound] ✗ Exception:', error);
         }
     };
 
@@ -165,66 +164,70 @@ export default function QueueDisplay() {
 
         let events: EventSource | null = null;
         let reconnectAttempts = 0;
-        let fallbackPollInterval: number | null = null;
+        let pollInterval: number | null = null;
         const MAX_RECONNECT_ATTEMPTS = 10;
         const RECONNECT_INTERVAL = 5000;
 
-        const stopFallbackPolling = () => {
-            if (fallbackPollInterval) {
-                clearInterval(fallbackPollInterval);
-                fallbackPollInterval = null;
-            }
-        };
-
-        const startFallbackPolling = () => {
-            stopFallbackPolling();
-            console.log('[QueueDisplay] SSE failed - using fallback polling (3s)');
-            fallbackPollInterval = setInterval(() => {
+        // Always poll every 2 seconds for immediate updates (backup for SSE)
+        const startPolling = () => {
+            if (pollInterval) return;
+            console.log('[QueueDisplay] Starting polling (2s interval)');
+            pollInterval = setInterval(() => {
                 if (isOnline) {
                     void loadQueue();
                 }
-            }, 3000);
+            }, 2000); // Poll every 2 seconds for real-time feel
+        };
+
+        const stopPolling = () => {
+            if (pollInterval) {
+                clearInterval(pollInterval);
+                pollInterval = null;
+            }
         };
 
         const connect = () => {
             try {
                 events = new EventSource(`${baseUrl}/public/queue/events?slug=${encodeURIComponent(slugParam)}`);
 
-                events.addEventListener('queue-updated', () => {
+                events.addEventListener('queue-updated', (event) => {
+                    console.log('[QueueDisplay] Queue update received via SSE', event);
                     reconnectAttempts = 0;
-                    stopFallbackPolling(); // SSE working, stop polling
                     void loadQueue();
                 });
 
-                events.addEventListener('open', () => {
-                    console.log('[QueueDisplay] SSE connected');
-                    reconnectAttempts = 0;
-                    stopFallbackPolling(); // SSE connected, stop polling
+                events.addEventListener('connected', () => {
+                    console.log('[QueueDisplay] SSE connected event received');
                 });
 
-                events.addEventListener('error', () => {
-                    console.log('[QueueDisplay] SSE error, attempt', reconnectAttempts + 1);
+                events.addEventListener('open', () => {
+                    console.log('[QueueDisplay] SSE connection opened');
+                    reconnectAttempts = 0;
+                });
+
+                events.addEventListener('error', (err) => {
+                    console.log('[QueueDisplay] SSE error:', err, 'attempt', reconnectAttempts + 1);
                     events?.close();
 
                     if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
                         reconnectAttempts++;
                         setTimeout(connect, RECONNECT_INTERVAL);
                     } else {
-                        // SSE failed permanently - start fallback polling
-                        startFallbackPolling();
+                        console.log('[QueueDisplay] SSE failed permanently, relying on polling');
                     }
                 });
             } catch (error) {
                 console.error('[QueueDisplay] Failed to create SSE connection:', error);
-                startFallbackPolling();
             }
         };
 
+        // Start both SSE and polling
         connect();
+        startPolling();
 
         return () => {
             events?.close();
-            stopFallbackPolling();
+            stopPolling();
         };
     }, [slugParam, isOnline, baseUrl, loadQueue]);
 
@@ -320,32 +323,45 @@ export default function QueueDisplay() {
                     setFlashIds(prev => prev.filter(id => id !== item._id));
                 }, 8000);
             });
-            playChime();
         }
         prevWaitingIdsRef.current = currentIds;
     }, [queue.waiting]);
 
     useEffect(() => {
         const currentServingIds = new Set(queue.serving.map(item => item._id));
+        const now = Date.now();
+
         if (!hasInitializedRef.current) {
             prevServingIdsRef.current = currentServingIds;
+            // Initialize timestamps for existing serving
+            queue.serving.forEach(item => {
+                servingTimestampsRef.current.set(item._id, now);
+            });
             return;
         }
-        const newServing = queue.serving.filter(item => !prevServingIdsRef.current.has(item._id));
-        if (newServing.length > 0) {
-            const newIds = newServing.map(item => item._id);
-            setNewlyCalledIds(prev => [...prev, ...newIds]);
-            window.setTimeout(() => {
-                setNewlyCalledIds(prev => prev.filter(id => !newIds.includes(id)));
-            }, 15000);
 
-            // Announce each newly called customer
+        const newServing = queue.serving.filter(item => !prevServingIdsRef.current.has(item._id));
+
+        // Track timestamps for newly called customers
+        if (newServing.length > 0) {
+            newServing.forEach(person => {
+                servingTimestampsRef.current.set(person._id, now);
+            });
+
+            // Play announcement sound for each newly called customer
             newServing.forEach((person, index) => {
                 setTimeout(() => {
-                    speakAnnouncement(person.queueNumber, person.assignedDeskNumber);
+                    playAnnouncementSound();
                 }, index * 4000); // Stagger announcements by 4 seconds if multiple
             });
         }
+
+        // Clean up timestamps for customers no longer serving
+        const removedIds = Array.from(prevServingIdsRef.current).filter(id => !currentServingIds.has(id));
+        removedIds.forEach(id => {
+            servingTimestampsRef.current.delete(id);
+        });
+
         prevServingIdsRef.current = currentServingIds;
     }, [queue.serving]);
 
@@ -431,9 +447,77 @@ export default function QueueDisplay() {
         }
     };
 
+    // Filter serving list to only show people called within last 2 minutes
+    const [displayServing, setDisplayServing] = useState<QueuePerson[]>([]);
+
+    useEffect(() => {
+        const updateDisplayServing = () => {
+            const now = Date.now();
+            const DISPLAY_DURATION = 120000; // 2 minutes (120 seconds)
+
+            const filtered = queue.serving.filter(person => {
+                const calledTime = servingTimestampsRef.current.get(person._id);
+                if (!calledTime) return false;
+                return (now - calledTime) < DISPLAY_DURATION;
+            });
+
+            setDisplayServing(filtered);
+        };
+
+        updateDisplayServing();
+
+        // Update every second to remove people after 60 seconds
+        const intervalId = setInterval(updateDisplayServing, 1000);
+
+        return () => clearInterval(intervalId);
+    }, [queue.serving]);
+
+    // Repeat announcement every 30 seconds for displayed customers
+    // Runs continuously, doesn't reset when serving list changes
+    const queueServingRef = useRef(queue.serving);
+    queueServingRef.current = queue.serving;
+
+    useEffect(() => {
+        if (!isKiosk) {
+            console.log('[QueueDisplay] Not in kiosk mode, skipping announcement repeat');
+            return;
+        }
+
+        console.log('[QueueDisplay] Setting up persistent announcement repeat interval (every 30s)');
+
+        const repeatInterval = setInterval(() => {
+            const now = Date.now();
+            const DISPLAY_DURATION = 120000; // 2 minutes
+
+            // Get current serving customers within display window
+            const currentDisplayed = queueServingRef.current.filter(person => {
+                const calledTime = servingTimestampsRef.current.get(person._id);
+                if (!calledTime) return false;
+                return (now - calledTime) < DISPLAY_DURATION;
+            });
+
+            if (currentDisplayed.length > 0) {
+                console.log('[QueueDisplay] ⏰ 30s timer fired! Repeating announcement for', currentDisplayed.length, 'customers');
+                currentDisplayed.forEach((person, index) => {
+                    setTimeout(() => {
+                        console.log('[QueueDisplay] Playing announcement for queue', person.queueNumber);
+                        playAnnouncementSound();
+                    }, index * 4000); // Stagger if multiple
+                });
+            } else {
+                console.log('[QueueDisplay] ⏰ 30s timer fired, but no customers to announce');
+            }
+        }, 30000); // Repeat every 30 seconds - NEVER cleared unless component unmounts
+
+        return () => {
+            console.log('[QueueDisplay] Component unmounting - clearing announcement interval');
+            clearInterval(repeatInterval);
+        };
+    }, [isKiosk]); // Only setup once when component mounts (if in kiosk mode)
+
     const ethiopianDateTime = getEthiopianDateTime();
     const upNext = queue.waiting.slice(0, 10);
-    const hasServing = queue.serving.length > 0;
+    const hasServing = displayServing.length > 0;
     const hasWaiting = upNext.length > 0;
 
     return (
@@ -465,6 +549,11 @@ export default function QueueDisplay() {
                         <div className="text-4xl text-slate-300 font-bold">
                             {ethiopianDateTime.date}
                         </div>
+                        {/* Live indicator */}
+                        <div className="flex items-center gap-3 ml-4">
+                            <div className="w-4 h-4 bg-red-500 rounded-full animate-pulse"></div>
+                            <span className="text-2xl font-bold text-red-500">LIVE</span>
+                        </div>
                     </div>
                     {!isKiosk && (
                         <button
@@ -489,55 +578,64 @@ export default function QueueDisplay() {
 
             {/* Main Content */}
             <div className="px-8 py-6 space-y-6">
-                {/* NOW SERVING - Clean Display */}
+                {/* NOW SERVING - Table Display */}
                 {hasServing ? (
                     <div className="space-y-8">
-                        <h2 className="text-center text-6xl font-black text-emerald-400">
-                            ተጠርተዋል
+                        <h2 className="text-center text-7xl font-black text-emerald-400 mb-8">
+                            ተጠርተዋል • NOW SERVING
                         </h2>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                            {queue.serving.slice(0, 6).map(person => {
-                                const isNew = newlyCalledIds.includes(person._id);
-                                return (
-                                    <div
-                                        key={person._id}
-                                        className={`rounded-3xl overflow-hidden transition-all duration-500 ${
-                                            isNew
-                                                ? 'bg-red-600 animate-pulse shadow-2xl'
-                                                : 'bg-emerald-600 shadow-xl'
-                                        }`}
-                                    >
-                                        <div className="p-12 space-y-10">
-                                            {/* Queue Number */}
-                                            <div className="text-center">
-                                                <div className="text-3xl font-bold text-white/70 mb-3">
-                                                    ወረፋ
-                                                </div>
-                                                <div className="text-[16rem] leading-none font-black text-white drop-shadow-2xl">
-                                                    {formatNumber(person.queueNumber)}
-                                                </div>
-                                            </div>
 
-                                            {/* Divider */}
-                                            <div className="flex items-center justify-center gap-4">
-                                                <div className="h-1 flex-1 bg-white/30 rounded"></div>
-                                                <div className="text-6xl">→</div>
-                                                <div className="h-1 flex-1 bg-white/30 rounded"></div>
-                                            </div>
+                        {/* Table Format for Multiple Windows */}
+                        <div className="rounded-3xl bg-slate-800/50 border-4 border-emerald-500 overflow-hidden">
+                            <table className="w-full">
+                                <thead>
+                                    <tr className="bg-emerald-600">
+                                        <th className="text-6xl font-black text-white py-8 px-6 text-left border-r-4 border-emerald-700">
+                                            ወረፋ ቁጥር
+                                            <div className="text-3xl font-bold text-white/80 mt-2">QUEUE</div>
+                                        </th>
+                                        <th className="text-6xl font-black text-white py-8 px-6 text-center">
 
-                                            {/* Window Number */}
-                                            <div className="text-center">
-                                                <div className="text-3xl font-bold text-white/70 mb-3">
-                                                    መስኮት
-                                                </div>
-                                                <div className="text-[16rem] leading-none font-black text-white drop-shadow-2xl">
-                                                    {formatNumber(person.assignedDeskNumber)}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                );
-                            })}
+                                        </th>
+                                        <th className="text-6xl font-black text-white py-8 px-6 text-right border-l-4 border-emerald-700">
+                                            መስኮት
+                                            <div className="text-3xl font-bold text-white/80 mt-2">WINDOW</div>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {displayServing.slice(0, 10).map(person => {
+                                        // Highlight ALL displayed customers (being called)
+                                        return (
+                                            <tr
+                                                key={person._id}
+                                                className="border-b-4 border-slate-700 transition-all duration-500 bg-red-600 animate-pulse"
+                                            >
+                                                {/* Queue Number */}
+                                                <td className="py-10 px-6 text-left border-r-4 border-slate-700">
+                                                    <div className="text-[12rem] leading-none font-black text-white drop-shadow-2xl tabular-nums">
+                                                        {formatNumber(person.queueNumber)}
+                                                    </div>
+                                                </td>
+
+                                                {/* Arrow */}
+                                                <td className="py-10 px-6 text-center">
+                                                    <svg className="w-40 h-40 mx-auto text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                                                    </svg>
+                                                </td>
+
+                                                {/* Window Number */}
+                                                <td className="py-10 px-6 text-right border-l-4 border-slate-700">
+                                                    <div className="text-[12rem] leading-none font-black text-emerald-400 drop-shadow-2xl tabular-nums">
+                                                        {formatNumber(person.assignedDeskNumber)}
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 ) : (

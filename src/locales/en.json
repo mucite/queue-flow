@@ -1239,6 +1239,22 @@
     "button": "Complete Registration",
     "secureNote": "Your information is securely verified by VeriFayda eSignet."
   },
+  "pwaInstall": {
+    "title": "Install ተራ - Tera",
+    "quickAccess": "Get quick access from your home screen. Works offline!",
+    "installApp": "Install App",
+    "showMeHow": "Show me how",
+    "notNow": "Not now",
+    "gotIt": "Got it!",
+    "iosTitle": "Install ተራ - Tera on iOS",
+    "iosStep1Title": "Tap the Share button",
+    "iosStep1Desc": "Look for the ⬆️ icon at the bottom of Safari",
+    "iosStep2Title": "Scroll and tap \"Add to Home Screen\"",
+    "iosStep2Desc": "Find the ➕ icon option in the menu",
+    "iosStep3Title": "Tap \"Add\" to confirm",
+    "iosStep3Desc": "ተራ - Tera will appear on your home screen",
+    "androidDesc": "Get quick access and work offline. Install now for the best experience!"
+  },
   "landing": {
     "businessLogin": "Business Login",
     "pain": "Tired of wasting hours in line?",

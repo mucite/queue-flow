@@ -1,88 +1,33 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Shield, AlertCircle, CheckCircle, RefreshCw, Smartphone } from 'lucide-react';
 import axiosInstance from '../../api/axios';
 import Header from '../../components/layout/Header';
 import Footer from '../../components/layout/Footer';
+import { useTOTPInput } from '../../hooks/useTOTPInput';
+import { getDefaultRoute } from '../../utils/auth';
 
 export default function VerifyTOTP() {
     const { t } = useTranslation();
     const navigate = useNavigate();
-    const [totp, setTotp] = useState(['', '', '', '', '', '']);
     const [error, setError] = useState('');
     const [isVerifying, setIsVerifying] = useState(false);
-    const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
     // Get stored data from session
     const tempToken = sessionStorage.getItem('otp_temp_token');
     const phone = sessionStorage.getItem('otp_phone');
     const role = sessionStorage.getItem('otp_role');
 
+    // Redirect if no temp token
     useEffect(() => {
-        // Redirect if no temp token
         if (!tempToken || !phone) {
             navigate('/admin/login');
-            return;
         }
-
-        // Focus first input
-        inputRefs.current[0]?.focus();
     }, [tempToken, phone, navigate]);
 
-    const handleTotpChange = (index: number, value: string) => {
-        // Only allow digits
-        if (value && !/^\d$/.test(value)) return;
-
-        const newTotp = [...totp];
-        newTotp[index] = value;
-        setTotp(newTotp);
-        setError('');
-
-        // Auto-focus next input
-        if (value && index < 5) {
-            inputRefs.current[index + 1]?.focus();
-        }
-
-        // Auto-submit when all filled
-        if (index === 5 && value && newTotp.every(digit => digit !== '')) {
-            handleVerify(newTotp.join(''));
-        }
-    };
-
-    const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === 'Backspace' && !totp[index] && index > 0) {
-            // Move to previous input on backspace if current is empty
-            inputRefs.current[index - 1]?.focus();
-        }
-    };
-
-    const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
-        e.preventDefault();
-        const pastedData = e.clipboardData.getData('text').slice(0, 6);
-
-        if (!/^\d+$/.test(pastedData)) return;
-
-        const newTotp = [...totp];
-        for (let i = 0; i < pastedData.length && i < 6; i++) {
-            newTotp[i] = pastedData[i];
-        }
-        setTotp(newTotp);
-
-        // Focus last filled input
-        const lastIndex = Math.min(pastedData.length, 5);
-        inputRefs.current[lastIndex]?.focus();
-
-        // Auto-submit if complete
-        if (pastedData.length === 6) {
-            handleVerify(pastedData);
-        }
-    };
-
-    const handleVerify = async (totpCode?: string) => {
-        const code = totpCode || totp.join('');
-
-        if (code.length !== 6) {
+    const handleVerify = async (totpCode: string) => {
+        if (totpCode.length !== 6) {
             setError(t('verifyTOTP.invalidCode', 'Please enter the complete 6-digit code'));
             return;
         }
@@ -93,7 +38,7 @@ export default function VerifyTOTP() {
         try {
             const res = await axiosInstance.post('/auth/verify-totp', {
                 tempToken,
-                code,
+                code: totpCode,
                 phone
             });
 
@@ -110,25 +55,31 @@ export default function VerifyTOTP() {
             window.dispatchEvent(new Event('auth-change'));
 
             // Redirect based on role
-            if (userRole === 'ADMIN') {
-                navigate('/admin');
-            } else if (userRole === 'STAFF') {
-                navigate('/staff');
-            } else if (userRole === 'PROVIDER') {
-                navigate('/provider');
-            } else {
-                navigate('/');
-            }
+            navigate(getDefaultRoute(userRole));
         } catch (err: any) {
             const message = err.response?.data?.message || t('verifyTOTP.verificationFailed', 'Invalid authentication code');
             setError(message);
             setIsVerifying(false);
 
             // Clear TOTP inputs on error
-            setTotp(['', '', '', '', '', '']);
-            inputRefs.current[0]?.focus();
+            reset();
         }
     };
+
+    // Use the TOTP input hook
+    const {
+        code: totp,
+        inputRefs,
+        handleChange: handleTotpChange,
+        handleKeyDown,
+        handlePaste,
+        reset
+    } = useTOTPInput({
+        length: 6,
+        autoSubmit: true,
+        onComplete: handleVerify,
+        autoFocusFirst: true
+    });
 
     const maskedPhone = phone ? phone.slice(0, 3) + '****' + phone.slice(-2) : '';
 
@@ -203,7 +154,7 @@ export default function VerifyTOTP() {
                 {/* Verify Button */}
                 <button
                     type="button"
-                    onClick={() => handleVerify()}
+                    onClick={() => handleVerify(totp.join(''))}
                     disabled={totp.some(d => !d) || isVerifying}
                     className={`w-full p-4 rounded-xl font-bold shadow-lg transition-all mb-6 ${
                         totp.some(d => !d) || isVerifying

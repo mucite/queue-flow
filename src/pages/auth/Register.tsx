@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import axiosInstance from '../../api/axios';
 import Header from '../../components/layout/Header';
 import Footer from '../../components/layout/Footer';
+import { formatPhoneInput, isValidEthiopianPhone } from '../../utils/phoneValidation';
 
 export default function Register() {
     const { t } = useTranslation();
@@ -33,22 +34,8 @@ export default function Register() {
         setter(filtered.toUpperCase());
     };
 
-    const formatPhone = (value: string) => {
-        const digits = value.replace(/\D/g, '');
-        
-        if (digits.length > 0 && digits[0] !== '0') {
-            return '';
-        }
-        if (digits.length > 1 && !['7', '9'].includes(digits[1])) {
-            return digits[0];
-        }
-        
-        return digits.slice(0, 10);
-    };
-
     const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const formatted = formatPhone(e.target.value);
-        setPhone(formatted);
+        setPhone(formatPhoneInput(e.target.value));
     };
 
     const handleFINChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -74,8 +61,7 @@ export default function Register() {
             return;
         }
 
-        const phoneRegex = /^(09|07)\d{8}$/;
-        if (!phoneRegex.test(phone)) {
+        if (!isValidEthiopianPhone(phone)) {
             setError(t('register.phoneError'));
             return;
         }
