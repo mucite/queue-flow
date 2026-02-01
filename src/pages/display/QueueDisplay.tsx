@@ -482,10 +482,12 @@ export default function QueueDisplay() {
     const hasServing = displayServing.length > 0;
     const hasWaiting = queue.waiting.length > 0;
 
-    // Adaptive: Limit waiting display based on whether serving is active
-    // If serving, show fewer waiting to fit both on screen
-    const maxWaitingToShow = hasServing ? 10 : 20;
+    // Smart waiting display: Show most relevant numbers
+    // If serving, show fewer to fit both on screen
+    const maxWaitingToShow = hasServing ? 12 : 20;
+    const totalWaiting = queue.waiting.length;
     const upNext = queue.waiting.slice(0, maxWaitingToShow);
+    const hiddenCount = totalWaiting - upNext.length;
 
     // Dynamic grid and sizing - MORE COMPACT when both sections exist
     const getResponsiveLayout = (count: number, bothSectionsExist: boolean) => {
@@ -646,15 +648,25 @@ export default function QueueDisplay() {
                     </div>
                 )}
 
-                {/* Waiting Queue - Clean List */}
+                {/* Waiting Queue - Smart Display */}
                 {hasWaiting && (
                     <div className={hasServing && hasWaiting ? 'space-y-3' : 'space-y-8'}>
                         <div className="space-y-2">
-                            <h2 className={`text-center font-black text-blue-400 ${hasServing && hasWaiting ? 'text-4xl' : 'text-6xl'}`}>
-                                በመጠባበቅ ላይ • WAITING
-                            </h2>
+                            <div className="flex items-center justify-center gap-4">
+                                <h2 className={`text-center font-black text-blue-400 ${hasServing && hasWaiting ? 'text-4xl' : 'text-6xl'}`}>
+                                    በመጠባበቅ ላይ • WAITING
+                                </h2>
+                                {totalWaiting > 0 && (
+                                    <span className={`bg-blue-500 text-white font-black px-4 py-2 rounded-full ${hasServing && hasWaiting ? 'text-2xl' : 'text-4xl'}`}>
+                                        {totalWaiting}
+                                    </span>
+                                )}
+                            </div>
                             <p className={`text-center font-bold text-slate-400 ${hasServing && hasWaiting ? 'text-xl' : 'text-3xl'}`}>
-                                ወረፋ ቁጥሮች • Queue Numbers
+                                {hiddenCount > 0
+                                    ? `እስከ • Up to ${formatNumber(upNext[upNext.length - 1]?.queueNumber)} (${hiddenCount} ተጨማሪ • more waiting)`
+                                    : 'ወረፋ ቁጥሮች • Queue Numbers'
+                                }
                             </p>
                         </div>
                         <div className={`rounded-3xl bg-slate-800/50 ${hasServing && hasWaiting ? 'p-5' : 'p-10'}`}>
@@ -679,6 +691,13 @@ export default function QueueDisplay() {
                                     );
                                 })}
                             </div>
+
+                            {/* Show indicator when there are more waiting */}
+                            {hiddenCount > 0 && (
+                                <div className={`mt-6 text-center ${hasServing && hasWaiting ? 'text-2xl' : 'text-4xl'} font-black text-slate-400`}>
+                                    ⬇ + {hiddenCount} ተጨማሪ • more ⬇
+                                </div>
+                            )}
                         </div>
                     </div>
                 )}
