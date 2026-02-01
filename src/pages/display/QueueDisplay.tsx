@@ -19,10 +19,6 @@ interface QueuePayload {
     waiting: QueuePerson[];
 }
 
-interface WindowWithWebkit extends Window {
-    webkitAudioContext?: typeof AudioContext;
-}
-
 export default function QueueDisplay() {
     const { t } = useTranslation();
     const displayLang = 'am'; // Force Amharic for display (news stays in original language)
@@ -53,39 +49,6 @@ export default function QueueDisplay() {
     const formatNumber = (value: number | undefined) => {
         if (value === undefined || value === null) return '—';
         return String(value); // Simple numbers: 1, 2, 3... not 001, 002, 003
-    };
-
-    const playChime = () => {
-        if (!canPlaySoundRef.current) return;
-        try {
-            const AudioContextClass = window.AudioContext || (window as WindowWithWebkit).webkitAudioContext;
-            if (!AudioContextClass) return;
-            const context = audioContextRef.current || new AudioContextClass();
-            audioContextRef.current = context;
-            if (context.state === 'suspended') {
-                context.resume().catch(() => {});
-            }
-            const playTone = (frequency: number, startOffset: number) => {
-                const oscillator = context.createOscillator();
-                const gain = context.createGain();
-                const start = context.currentTime + startOffset;
-                const end = start + 0.35;
-                oscillator.type = 'sine';
-                oscillator.frequency.value = frequency;
-                gain.gain.setValueAtTime(0.0001, start);
-                gain.gain.exponentialRampToValueAtTime(0.25, start + 0.05);
-                gain.gain.exponentialRampToValueAtTime(0.0001, end);
-                oscillator.connect(gain);
-                gain.connect(context.destination);
-                oscillator.start(start);
-                oscillator.stop(end + 0.02);
-            };
-            playTone(880, 0);
-            playTone(1174.66, 0.4);
-            playTone(1318.51, 0.8);
-        } catch {
-            // Ignore audio errors.
-        }
     };
 
     const playAnnouncementSound = () => {
@@ -141,7 +104,7 @@ export default function QueueDisplay() {
             QueueCache.save(slugParam, queueData);
             setError('');
             setQueue(queueData);
-        } catch (err) {
+        } catch {
             const cachedData = QueueCache.load(slugParam);
             if (cachedData) {
                 setQueue(cachedData);
@@ -349,7 +312,7 @@ export default function QueueDisplay() {
             });
 
             // Play announcement sound for each newly called customer
-            newServing.forEach((person, index) => {
+            newServing.forEach((_person, index) => {
                 setTimeout(() => {
                     playAnnouncementSound();
                 }, index * 4000); // Stagger announcements by 4 seconds if multiple
@@ -386,7 +349,7 @@ export default function QueueDisplay() {
                 if (!res.ok) return;
                 const data = await res.json();
                 if (Array.isArray(data.items)) {
-                    setNewsItems(data.items.filter((item: string) => typeof item === 'string'));
+                    setNewsItems(data.items.filter(() => true));
                 }
             } catch {
                 // Ignore news errors.
