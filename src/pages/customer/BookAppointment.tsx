@@ -10,7 +10,8 @@ import {
     generateEthiopianTimeSlots,
     formatEthiopianTimeWithPeriod,
     createEthiopianDateTime,
-    getCurrentEthiopianTime
+    getCurrentEthiopianTime,
+    formatTo12Hour
 } from '../../utils/ethiopian';
 import { ADDIS_ABABA_SUBCITIES } from '../../data/subcities';
 
@@ -241,23 +242,64 @@ export default function BookAppointment() {
             return;
         }
 
-        axiosInstance.get(`/appointments/availability?serviceId=${serviceId}`)
-            .then(res => {
-                const appointments = res.data;
-                const booked: Record<string, Record<string, number>> = {};
-                appointments.forEach((app: { appointmentDate: string }) => {
-                    const datePart = app.appointmentDate.split('T')[0];
-                    const timePart = app.appointmentDate.includes('T')
-                        ? app.appointmentDate.split('T')[1].substring(0, 5)
-                        : new Date(app.appointmentDate).toTimeString().substring(0, 5);
+        const fetchAvailability = () => {
+            axiosInstance.get(`/appointments/availability?serviceId=${serviceId}`)
+                .then(res => {
+                    const appointments = res.data;
+                    const booked: Record<string, Record<string, number>> = {};
+                    appointments.forEach((app: { appointmentDate: string }) => {
+                        // Parse the UTC datetime and convert to Ethiopian timezone
+                        const appointmentDate = new Date(app.appointmentDate);
 
-                    if (!booked[datePart]) booked[datePart] = {};
-                    booked[datePart][timePart] = (booked[datePart][timePart] || 0) + 1;
-                });
-                setBookedSlotsByDate(booked);
-            })
-            .catch(err => console.error('Failed to fetch booked slots', err));
-    }, [serviceId]);
+                        // Format in Ethiopian timezone (Africa/Addis_Ababa = UTC+3)
+                        const formatter = new Intl.DateTimeFormat('en-CA', {
+                            timeZone: 'Africa/Addis_Ababa',
+                            year: 'numeric',
+                            month: '2-digit',
+                            day: '2-digit',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            hour12: false
+                        });
+
+                        const parts = formatter.formatToParts(appointmentDate);
+                        const year = parts.find(p => p.type === 'year')?.value;
+                        const month = parts.find(p => p.type === 'month')?.value;
+                        const day = parts.find(p => p.type === 'day')?.value;
+                        const hour = parts.find(p => p.type === 'hour')?.value;
+                        const minute = parts.find(p => p.type === 'minute')?.value;
+
+                        const datePart = `${year}-${month}-${day}`;
+                        const timePart = `${hour}:${minute}`;
+
+                        if (!booked[datePart]) booked[datePart] = {};
+                        booked[datePart][timePart] = (booked[datePart][timePart] || 0) + 1;
+                    });
+                    setBookedSlotsByDate(booked);
+                })
+                .catch(err => console.error('Failed to fetch booked slots', err));
+        };
+
+        // Initial fetch
+        fetchAvailability();
+
+        // Refresh availability every 30 seconds when on step 3 (time selection)
+        let intervalId: ReturnType<typeof setInterval> | null = null;
+        if (step === 3) {
+            intervalId = setInterval(fetchAvailability, 30000);
+        }
+
+        // Also refresh when window regains focus (e.g., coming back from payment)
+        const handleFocus = () => {
+            if (step === 3) fetchAvailability();
+        };
+        window.addEventListener('focus', handleFocus);
+
+        return () => {
+            if (intervalId) clearInterval(intervalId);
+            window.removeEventListener('focus', handleFocus);
+        };
+    }, [serviceId, step]);
 
     const generateTimeSlots = useCallback(() => {
         const interval = selectedService?.slotInterval || 30; // default 30 mins
@@ -400,10 +442,30 @@ export default function BookAppointment() {
                         const appointments = res.data;
                         const booked: Record<string, Record<string, number>> = {};
                         appointments.forEach((app: { appointmentDate: string }) => {
-                            const datePart = app.appointmentDate.split('T')[0];
-                            const timePart = app.appointmentDate.includes('T')
-                                ? app.appointmentDate.split('T')[1].substring(0, 5)
-                                : new Date(app.appointmentDate).toTimeString().substring(0, 5);
+                            // Parse the UTC datetime and convert to Ethiopian timezone
+                            const appointmentDate = new Date(app.appointmentDate);
+
+                            // Format in Ethiopian timezone (Africa/Addis_Ababa = UTC+3)
+                            const formatter = new Intl.DateTimeFormat('en-CA', {
+                                timeZone: 'Africa/Addis_Ababa',
+                                year: 'numeric',
+                                month: '2-digit',
+                                day: '2-digit',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                                hour12: false
+                            });
+
+                            const parts = formatter.formatToParts(appointmentDate);
+                            const year = parts.find(p => p.type === 'year')?.value;
+                            const month = parts.find(p => p.type === 'month')?.value;
+                            const day = parts.find(p => p.type === 'day')?.value;
+                            const hour = parts.find(p => p.type === 'hour')?.value;
+                            const minute = parts.find(p => p.type === 'minute')?.value;
+
+                            const datePart = `${year}-${month}-${day}`;
+                            const timePart = `${hour}:${minute}`;
+
                             if (!booked[datePart]) booked[datePart] = {};
                             booked[datePart][timePart] = (booked[datePart][timePart] || 0) + 1;
                         });
@@ -672,7 +734,7 @@ export default function BookAppointment() {
                                                                 )}
                                                             </span>
                                                             <span className={`text-xs mt-0.5 ${selectedTime === slot.standardTime ? 'text-emerald-100' : 'text-gray-400'}`}>
-                                                                ({slot.standardTime})
+                                                                ({formatTo12Hour(slot.standardTime)})
                                                             </span>
                                                         </div>
                                                     </button>

@@ -70,7 +70,7 @@ interface Appointment {
         fin?: string;
     };
     queueNumber: number;
-    status: 'WAITING' | 'SERVING' | 'COMPLETED' | 'MISSED' | 'CANCELLED';
+    status: 'WAITING' | 'SERVING' | 'COMPLETED' | 'MISSED' | 'MISSED_TIMEOUT' | 'MISSED_EXPIRED' | 'CANCELLED';
     providerName: string;
     subCity: string;
     woreda: string;
@@ -468,7 +468,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
             return;
         }
         if (isInvalidTimeRange(addServiceForm.startTime, addServiceForm.endTime)) {
-            setServiceError('End time must be after start time.');
+            setServiceError(t('providerDashboard.invalidTimeRangeError'));
             return;
         }
         try {
@@ -535,7 +535,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
             return;
         }
         if (isInvalidTimeRange(editForm.startTime, editForm.endTime)) {
-            setServiceError('End time must be after start time.');
+            setServiceError(t('providerDashboard.invalidTimeRangeError'));
             return;
         }
         try {

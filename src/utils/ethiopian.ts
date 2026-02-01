@@ -348,6 +348,45 @@ export function formatEthiopianTimeWithPeriod(
 }
 
 /**
+ * Convert 24-hour time string to 12-hour format with AM/PM
+ * Examples: "09:00" → "9:00 AM", "20:00" → "8:00 PM", "00:00" → "12:00 AM"
+ */
+export function formatTo12Hour(time24: string): string {
+  const [hourStr, minuteStr] = time24.split(':');
+  const hour24 = parseInt(hourStr, 10);
+  const minute = parseInt(minuteStr, 10);
+
+  if (hour24 < 0 || hour24 > 23 || minute < 0 || minute > 59) {
+    return time24; // Return original if invalid
+  }
+
+  const period = hour24 >= 12 ? 'PM' : 'AM';
+  const hour12 = hour24 === 0 ? 12 : hour24 > 12 ? hour24 - 12 : hour24;
+
+  return `${hour12}:${String(minute).padStart(2, '0')} ${period}`;
+}
+
+/**
+ * Format standard time with both Ethiopian and 12-hour formats
+ * Example: "3:00 Day (9:00 AM)" or "2:00 Night (8:00 PM)"
+ */
+export function formatTimeWithBothFormats(
+  standardTime: string,
+  locale: string = 'en'
+): string {
+  const [hour, minute] = standardTime.split(':').map(Number);
+  const ethTime = standardToEthiopianTime(hour, minute);
+  const ethiopianFormat = formatEthiopianTimeWithPeriod(
+    ethTime.hour,
+    ethTime.minute,
+    ethTime.period,
+    locale
+  );
+  const standardFormat = formatTo12Hour(standardTime);
+  return `${ethiopianFormat} (${standardFormat})`;
+}
+
+/**
  * Format Ethiopian date in YYYY-MM-DD format
  */
 export function formatEthiopianDate(ethDate: EthiopianDate): string {

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { standardToEthiopianTime } from '../../utils/ethiopian';
+import { standardToEthiopianTime, formatTo12Hour } from '../../utils/ethiopian';
 
 interface EthiopianTimeInputProps {
     value: string; // Standard time in HH:MM format (24-hour)
@@ -20,16 +20,38 @@ export default function EthiopianTimeInput({ value, onChange, label, className, 
         ? (ethTime.period === 'day' ? 'ቀን' : 'ሌሊት')
         : (ethTime.period === 'day' ? 'Day' : 'Night');
 
+    const time12Hour = formatTo12Hour(value);
+
     return (
         <div className={className}>
-            <div className="flex items-baseline justify-between mb-2">
-                <label className="text-xs font-semibold text-gray-500">
-                    {label} *
-                </label>
-                <span className="text-xs text-blue-600 font-semibold">
-                    {ethTime.formatted} {periodLabel}
-                </span>
+            <label className="text-xs font-semibold text-gray-500 mb-2 block">
+                {label} {required && '*'}
+            </label>
+
+            {/* Time display with both formats */}
+            <div className="bg-gradient-to-r from-blue-50 to-emerald-50 border border-blue-200 rounded-xl p-3 mb-2">
+                <div className="flex items-center justify-center gap-2 text-sm">
+                    <div className="text-center">
+                        <div className="text-xs text-gray-500 mb-0.5">
+                            {i18n.language === 'am' ? 'ኢትዮጵያ' : 'Ethiopian'}
+                        </div>
+                        <div className="font-bold text-blue-700">
+                            {ethTime.formatted} {periodLabel}
+                        </div>
+                    </div>
+                    <div className="text-gray-400 font-bold text-lg">↔</div>
+                    <div className="text-center">
+                        <div className="text-xs text-gray-500 mb-0.5">
+                            {i18n.language === 'am' ? 'መደበኛ' : 'Standard'}
+                        </div>
+                        <div className="font-bold text-emerald-700">
+                            {time12Hour}
+                        </div>
+                    </div>
+                </div>
             </div>
+
+            {/* HTML time input for selection */}
             <input
                 className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
                 type="time"
