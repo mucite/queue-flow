@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import axiosInstance from '../api/axios';
+import { useNetworkAwareInterval } from './useNetworkAwareInterval';
 
 // ============================================================================
 // SERVICES
@@ -32,6 +33,9 @@ interface AppointmentFilters {
 }
 
 export function useAppointments(filters: AppointmentFilters = {}) {
+  // Network-aware polling: 5s on fast connections, 15s on slow/LAN
+  const refetchInterval = useNetworkAwareInterval(5000, 15000);
+
   return useQuery({
     queryKey: ['appointments', filters],
     queryFn: async () => {
@@ -48,7 +52,7 @@ export function useAppointments(filters: AppointmentFilters = {}) {
       return res.data;
     },
     staleTime: 5000, // 5s - Queue positions change frequently, keep fresh
-    refetchInterval: 15000, // Auto-refetch every 15s for active queue monitoring
+    refetchInterval, // Adapts to network conditions: faster on good connections, slower on poor
   });
 }
 

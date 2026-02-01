@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { QueueCache } from '../../utils/queueCache';
@@ -118,7 +118,7 @@ export default function QueueDisplay() {
         }
     };
 
-    const loadQueue = async () => {
+    const loadQueue = useCallback(async () => {
         if (!slugParam) return;
 
         try {
@@ -153,19 +153,38 @@ export default function QueueDisplay() {
                 setError(t('queueDisplay.loadError'));
             }
         }
-    };
+    }, [slugParam, baseUrl, t]);
 
     useEffect(() => {
         loadQueue();
-    }, [slugParam]);
+        // No polling here - SSE handles real-time updates (see below)
+    }, [slugParam, loadQueue]);
 
     useEffect(() => {
         if (!slugParam) return;
 
         let events: EventSource | null = null;
         let reconnectAttempts = 0;
+        let fallbackPollInterval: number | null = null;
         const MAX_RECONNECT_ATTEMPTS = 10;
         const RECONNECT_INTERVAL = 5000;
+
+        const stopFallbackPolling = () => {
+            if (fallbackPollInterval) {
+                clearInterval(fallbackPollInterval);
+                fallbackPollInterval = null;
+            }
+        };
+
+        const startFallbackPolling = () => {
+            stopFallbackPolling();
+            console.log('[QueueDisplay] SSE failed - using fallback polling (3s)');
+            fallbackPollInterval = setInterval(() => {
+                if (isOnline) {
+                    void loadQueue();
+                }
+            }, 3000);
+        };
 
         const connect = () => {
             try {
@@ -173,29 +192,31 @@ export default function QueueDisplay() {
 
                 events.addEventListener('queue-updated', () => {
                     reconnectAttempts = 0;
-                    loadQueue();
+                    stopFallbackPolling(); // SSE working, stop polling
+                    void loadQueue();
                 });
 
                 events.addEventListener('open', () => {
+                    console.log('[QueueDisplay] SSE connected');
                     reconnectAttempts = 0;
+                    stopFallbackPolling(); // SSE connected, stop polling
                 });
 
                 events.addEventListener('error', () => {
+                    console.log('[QueueDisplay] SSE error, attempt', reconnectAttempts + 1);
                     events?.close();
+
                     if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
                         reconnectAttempts++;
                         setTimeout(connect, RECONNECT_INTERVAL);
                     } else {
-                        const pollInterval = setInterval(() => {
-                            if (isOnline) {
-                                loadQueue();
-                            }
-                        }, 30000);
-                        return () => clearInterval(pollInterval);
+                        // SSE failed permanently - start fallback polling
+                        startFallbackPolling();
                     }
                 });
             } catch (error) {
                 console.error('[QueueDisplay] Failed to create SSE connection:', error);
+                startFallbackPolling();
             }
         };
 
@@ -203,8 +224,9 @@ export default function QueueDisplay() {
 
         return () => {
             events?.close();
+            stopFallbackPolling();
         };
-    }, [slugParam, isOnline, baseUrl]);
+    }, [slugParam, isOnline, baseUrl, loadQueue]);
 
     useEffect(() => {
         const onFullScreenChange = () => {

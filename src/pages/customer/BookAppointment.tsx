@@ -49,6 +49,7 @@ const CATEGORY_INFO: Record<string, { icon: string; label: string; labelAm: stri
     'EMBASSY_CONSULAR': { icon: '🌍', label: 'Embassy Services', labelAm: 'የኤምባሲ አገልግሎቶች' },
     'LEGAL_NOTARY': { icon: '⚖️', label: 'Legal & Notary', labelAm: 'ሕግ እና ኖታሪ' },
     'LAND_PROPERTY': { icon: '🏘️', label: 'Land & Property', labelAm: 'መሬት እና ንብረት' },
+    'BEAUTY_SALON': { icon: '💇', label: 'Hair Salons & Barbers', labelAm: 'የፀጉር ሳሎን እና ፀጉር ስራ' },
     'OTHER': { icon: '📦', label: 'Other Services', labelAm: 'ሌሎች አገልግሎቶች' }
 };
 
