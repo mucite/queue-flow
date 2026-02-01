@@ -479,9 +479,32 @@ export default function QueueDisplay() {
     }, [isKiosk]); // Only setup once when component mounts (if in kiosk mode)
 
     const ethiopianDateTime = getEthiopianDateTime();
-    const upNext = queue.waiting.slice(0, 10);
     const hasServing = displayServing.length > 0;
-    const hasWaiting = upNext.length > 0;
+    const hasWaiting = queue.waiting.length > 0;
+
+    // Adaptive: Limit waiting display based on whether serving is active
+    // If serving, show fewer waiting to fit both on screen
+    const maxWaitingToShow = hasServing ? 10 : 20;
+    const upNext = queue.waiting.slice(0, maxWaitingToShow);
+
+    // Dynamic grid and sizing - MORE COMPACT when both sections exist
+    const getResponsiveLayout = (count: number, bothSectionsExist: boolean) => {
+        // If both sections exist, use more compact sizing
+        if (bothSectionsExist) {
+            if (count === 0) return { cols: 'grid-cols-1', size: 'text-6xl', padding: 'p-4' };
+            if (count <= 6) return { cols: 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-6', size: 'text-5xl', padding: 'p-3' };
+            if (count <= 10) return { cols: 'grid-cols-4 sm:grid-cols-5 lg:grid-cols-8 xl:grid-cols-10', size: 'text-4xl', padding: 'p-2' };
+            return { cols: 'grid-cols-5 sm:grid-cols-6 lg:grid-cols-10 xl:grid-cols-12', size: 'text-3xl', padding: 'p-2' };
+        }
+        // If only waiting (no serving), use larger sizes
+        if (count === 0) return { cols: 'grid-cols-1', size: 'text-8xl', padding: 'p-6' };
+        if (count <= 6) return { cols: 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6', size: 'text-8xl', padding: 'p-6' };
+        if (count <= 12) return { cols: 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8', size: 'text-7xl', padding: 'p-5' };
+        if (count <= 15) return { cols: 'grid-cols-4 sm:grid-cols-5 lg:grid-cols-8 xl:grid-cols-10', size: 'text-6xl', padding: 'p-4' };
+        return { cols: 'grid-cols-5 sm:grid-cols-6 lg:grid-cols-10 xl:grid-cols-12', size: 'text-5xl', padding: 'p-3' };
+    };
+
+    const layout = getResponsiveLayout(upNext.length, hasServing && hasWaiting);
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white overflow-hidden">
@@ -539,66 +562,79 @@ export default function QueueDisplay() {
                 </div>
             )}
 
-            {/* Main Content */}
-            <div className="px-8 py-6 space-y-6">
-                {/* NOW SERVING - Table Display */}
+            {/* Main Content - Compact spacing when both sections exist */}
+            <div className={`px-8 ${hasServing && hasWaiting ? 'py-3 space-y-3' : 'py-6 space-y-6'}`}>
+                {/* NOW SERVING - Grid Display for handling many simultaneous calls */}
                 {hasServing ? (
-                    <div className="space-y-8">
-                        <h2 className="text-center text-7xl font-black text-emerald-400 mb-8">
+                    <div className={hasServing && hasWaiting ? 'space-y-3' : 'space-y-6'}>
+                        <h2 className={`text-center font-black text-emerald-400 ${hasServing && hasWaiting ? 'text-5xl' : 'text-7xl'}`}>
                             ተጠርተዋል • NOW SERVING
                         </h2>
 
-                        {/* Table Format for Multiple Windows */}
-                        <div className="rounded-3xl bg-slate-800/50 border-4 border-emerald-500 overflow-hidden">
-                            <table className="w-full">
-                                <thead>
-                                    <tr className="bg-emerald-600">
-                                        <th className="text-6xl font-black text-white py-8 px-6 text-left border-r-4 border-emerald-700">
-                                            ወረፋ ቁጥር
-                                            <div className="text-3xl font-bold text-white/80 mt-2">QUEUE</div>
-                                        </th>
-                                        <th className="text-6xl font-black text-white py-8 px-6 text-center">
+                        {/* Header showing what numbers mean - ALWAYS VISIBLE */}
+                        <div className={`flex justify-center items-center gap-8 font-black ${hasServing && hasWaiting ? 'text-2xl' : 'text-4xl'}`}>
+                            <div className="bg-white text-black px-6 py-3 rounded-xl">
+                                ወረፋ ቁጥር<br />Your Number
+                            </div>
+                            <div className={`text-emerald-400 ${hasServing && hasWaiting ? 'text-4xl' : 'text-6xl'}`}>→</div>
+                            <div className="bg-emerald-400 text-black px-6 py-3 rounded-xl">
+                                መስኮት<br />Window
+                            </div>
+                        </div>
 
-                                        </th>
-                                        <th className="text-6xl font-black text-white py-8 px-6 text-right border-l-4 border-emerald-700">
-                                            መስኮት
-                                            <div className="text-3xl font-bold text-white/80 mt-2">WINDOW</div>
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {displayServing.slice(0, 10).map(person => {
-                                        // Highlight ALL displayed customers (being called)
-                                        return (
-                                            <tr
-                                                key={person._id}
-                                                className="border-b-4 border-slate-700 transition-all duration-500 bg-red-600 animate-pulse"
-                                            >
-                                                {/* Queue Number */}
-                                                <td className="py-10 px-6 text-left border-r-4 border-slate-700">
-                                                    <div className="text-[12rem] leading-none font-black text-white drop-shadow-2xl tabular-nums">
-                                                        {formatNumber(person.queueNumber)}
-                                                    </div>
-                                                </td>
+                        {/* Responsive Grid for Multiple Serving Customers */}
+                        <div className={`rounded-3xl bg-slate-800/50 border-4 border-emerald-500 ${hasServing && hasWaiting ? 'p-4' : 'p-8'}`}>
+                            <div className={`grid ${
+                                displayServing.length <= 2 ? 'grid-cols-1 gap-10' :
+                                displayServing.length <= 4 ? 'grid-cols-2 gap-8' :
+                                displayServing.length <= 6 ? 'grid-cols-2 lg:grid-cols-3 gap-6' :
+                                displayServing.length <= 12 ? 'grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4' :
+                                'grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3'
+                            }`}>
+                                {displayServing.slice(0, 20).map((person) => {
+                                    // Dynamic sizing based on count AND whether both sections exist
+                                    const servingCount = displayServing.length;
+                                    const getServingCardSize = () => {
+                                        // More compact when both sections exist
+                                        if (hasServing && hasWaiting) {
+                                            if (servingCount <= 2) return { number: 'text-[7rem]', arrow: 'text-6xl', padding: 'py-5 px-4' };
+                                            if (servingCount <= 4) return { number: 'text-[6rem]', arrow: 'text-5xl', padding: 'py-4 px-3' };
+                                            if (servingCount <= 6) return { number: 'text-[5rem]', arrow: 'text-4xl', padding: 'py-3 px-3' };
+                                            if (servingCount <= 12) return { number: 'text-[4rem]', arrow: 'text-3xl', padding: 'py-3 px-2' };
+                                            return { number: 'text-[3rem]', arrow: 'text-2xl', padding: 'py-2 px-2' };
+                                        }
+                                        // Larger when only serving (no waiting)
+                                        if (servingCount <= 2) return { number: 'text-[10rem]', arrow: 'text-8xl', padding: 'py-8 px-6' };
+                                        if (servingCount <= 4) return { number: 'text-[8rem]', arrow: 'text-7xl', padding: 'py-6 px-5' };
+                                        if (servingCount <= 6) return { number: 'text-[7rem]', arrow: 'text-6xl', padding: 'py-5 px-4' };
+                                        if (servingCount <= 12) return { number: 'text-[5rem]', arrow: 'text-5xl', padding: 'py-4 px-3' };
+                                        return { number: 'text-[4rem]', arrow: 'text-4xl', padding: 'py-3 px-2' };
+                                    };
+                                    const cardSize = getServingCardSize();
 
-                                                {/* Arrow */}
-                                                <td className="py-10 px-6 text-center">
-                                                    <svg className="w-40 h-40 mx-auto text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                                                    </svg>
-                                                </td>
+                                    return (
+                                        <div
+                                            key={person._id}
+                                            className={`rounded-3xl ${cardSize.padding} bg-red-600 animate-pulse border-4 border-emerald-400 flex flex-col items-center justify-center`}
+                                        >
+                                            {/* Queue Number - Large and prominent */}
+                                            <div className={`${cardSize.number} leading-none font-black text-white drop-shadow-2xl tabular-nums`}>
+                                                {formatNumber(person.queueNumber)}
+                                            </div>
 
-                                                {/* Window Number */}
-                                                <td className="py-10 px-6 text-right border-l-4 border-slate-700">
-                                                    <div className="text-[12rem] leading-none font-black text-emerald-400 drop-shadow-2xl tabular-nums">
-                                                        {formatNumber(person.assignedDeskNumber)}
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
+                                            {/* Arrow - Visual separator */}
+                                            <div className={`${cardSize.arrow} font-black text-emerald-400 my-2`}>
+                                                →
+                                            </div>
+
+                                            {/* Window/Counter Number - Clear and visible */}
+                                            <div className={`${cardSize.number} leading-none font-black text-emerald-400 drop-shadow-2xl tabular-nums`}>
+                                                {formatNumber(person.assignedDeskNumber)}
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
                         </div>
                     </div>
                 ) : (
@@ -612,24 +648,29 @@ export default function QueueDisplay() {
 
                 {/* Waiting Queue - Clean List */}
                 {hasWaiting && (
-                    <div className="space-y-8">
-                        <h2 className="text-center text-6xl font-black text-blue-400">
-                            በመጠባበቅ ላይ
-                        </h2>
-                        <div className="rounded-3xl bg-slate-800/50 p-10">
-                            <div className="grid grid-cols-5 md:grid-cols-10 gap-6">
+                    <div className={hasServing && hasWaiting ? 'space-y-3' : 'space-y-8'}>
+                        <div className="space-y-2">
+                            <h2 className={`text-center font-black text-blue-400 ${hasServing && hasWaiting ? 'text-4xl' : 'text-6xl'}`}>
+                                በመጠባበቅ ላይ • WAITING
+                            </h2>
+                            <p className={`text-center font-bold text-slate-400 ${hasServing && hasWaiting ? 'text-xl' : 'text-3xl'}`}>
+                                ወረፋ ቁጥሮች • Queue Numbers
+                            </p>
+                        </div>
+                        <div className={`rounded-3xl bg-slate-800/50 ${hasServing && hasWaiting ? 'p-5' : 'p-10'}`}>
+                            <div className={`grid ${layout.cols} gap-4`}>
                                 {upNext.map(person => {
                                     const shouldFlash = flashIds.includes(person._id);
                                     return (
                                         <div
                                             key={person._id}
-                                            className={`rounded-2xl p-6 text-center transition-all ${
+                                            className={`rounded-2xl ${layout.padding} text-center transition-all ${
                                                 shouldFlash
                                                     ? 'bg-yellow-500 scale-110 animate-pulse'
                                                     : 'bg-slate-700'
                                             }`}
                                         >
-                                            <div className={`text-8xl font-black ${
+                                            <div className={`${layout.size} font-black ${
                                                 shouldFlash ? 'text-black' : 'text-white'
                                             }`}>
                                                 {formatNumber(person.queueNumber)}
