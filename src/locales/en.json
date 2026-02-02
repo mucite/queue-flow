@@ -436,6 +436,7 @@
     "selectDateError": "Please select a date from the calendar.",
     "selectTimeError": "Please select a time.",
     "bookError": "Failed to book appointment. Please try again.",
+    "duplicateAppointmentError": "You already have an upcoming appointment for this service. Please cancel it first.",
     "stepLabels": {
       "location": "Select Location",
       "locationProvider": "Location & Provider",

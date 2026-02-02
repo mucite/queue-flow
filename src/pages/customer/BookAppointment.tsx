@@ -14,6 +14,7 @@ import {
     formatTo12Hour
 } from '../../utils/ethiopian';
 import { ADDIS_ABABA_SUBCITIES } from '../../data/subcities';
+import { Turnstile } from '@marsidev/react-turnstile';
 
 interface Service {
     _id: string;
@@ -74,8 +75,10 @@ export default function BookAppointment() {
     const [userDebt, setUserDebt] = useState(0);
     const [step, setStep] = useState(1);
     const [groupedServices, setGroupedServices] = useState<ServiceCategory[]>([]);
+    const [turnstileToken, setTurnstileToken] = useState<string>('');
 
     const alertRef = useRef<HTMLDivElement | null>(null);
+    const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY;
     const getSubcity = (service: Service) => service.subCity || service.subcity || '';
 
     // Helper function to translate subcity names based on the current language
@@ -401,7 +404,8 @@ export default function BookAppointment() {
                 subCity: selectedSubcity,
                 woreda: selectedWoreda,
                 slotInterval: selectedService?.slotInterval || 30,
-                estimatedTravelMinutes: travelTime
+                estimatedTravelMinutes: travelTime,
+                turnstileToken // Bot protection token
             });
 
             const data = response.data;
@@ -856,6 +860,24 @@ export default function BookAppointment() {
                                 </div>
                             </div>
                         </div>
+
+                        {/* Bot Protection - Cloudflare Turnstile */}
+                        {turnstileSiteKey && date && selectedTime && (
+                            <div className="flex justify-center py-4">
+                                <Turnstile
+                                    siteKey={turnstileSiteKey}
+                                    onSuccess={(token) => setTurnstileToken(token)}
+                                    onError={() => setTurnstileToken('')}
+                                    onExpire={() => setTurnstileToken('')}
+                                    options={{
+                                        theme: 'light',
+                                        size: 'normal',
+                                        language: i18n.language === 'am' ? 'auto' : 'en'
+                                    }}
+                                />
+                            </div>
+                        )}
+
                         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 pt-6 border-t border-gray-50 mt-10">
                             <div className="text-xs text-gray-500 max-w-xs">
                                 {t('bookAppointment.policyNote', {
@@ -870,8 +892,8 @@ export default function BookAppointment() {
                                 </button>
                                 <button
                                     type="submit"
-                                    disabled={!date || !selectedTime}
-                                    className={`px-10 py-4 rounded-xl font-bold shadow-lg transition-all active:scale-95 ${date && selectedTime ? 'bg-green-600 text-white hover:bg-green-700 shadow-green-100' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
+                                    disabled={!date || !selectedTime || (turnstileSiteKey && !turnstileToken)}
+                                    className={`px-10 py-4 rounded-xl font-bold shadow-lg transition-all active:scale-95 ${date && selectedTime && (!turnstileSiteKey || turnstileToken) ? 'bg-green-600 text-white hover:bg-green-700 shadow-green-100' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
                                 >
                                     {t('bookAppointment.proceedToPayment')}
                                 </button>

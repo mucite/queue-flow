@@ -438,6 +438,8 @@
     "selectDateError": "እባክዎ ከቀን መቁጠሪያው ቀን ይምረጡ।",
     "selectTimeError": "እባክዎ ሰዓት ይምረጡ።",
     "bookError": "ቀጠሮ መያዝ አልተሳካም። እባክዎ እንደገና ይሞክሩ።",
+    "duplicateAppointmentError": "ለዚህ አገልግሎት አስቀድመው ቀጠሮ አልዎት። መጀመሪያ ያስረዙት።",
+    "bookError": "ቀጠሮ መያዝ አልተሳካም። እባክዎ እንደገና ይሞክሩ።",
     "stepLabels": {
       "location": "አካባቢ ይምረጡ",
       "locationProvider": "አካባቢ እና አገልግሎት ሰጪ",
