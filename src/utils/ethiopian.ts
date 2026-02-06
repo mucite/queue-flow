@@ -435,7 +435,7 @@ export function generateEthiopianTimeSlots(
 
   let currentMinutes = startMinutes;
 
-  while (currentMinutes <= endMinutes) {
+  while (currentMinutes < endMinutes) {
     const hour = Math.floor(currentMinutes / 60);
     const minute = currentMinutes % 60;
 

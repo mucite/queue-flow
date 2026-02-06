@@ -16,6 +16,14 @@ import {
 import { ADDIS_ABABA_SUBCITIES } from '../../data/subcities';
 import { Turnstile } from '@marsidev/react-turnstile';
 
+interface BreakPeriod {
+    startTime: string;
+    endTime: string;
+    type: 'lunch' | 'coffee' | 'meeting' | 'custom';
+    label?: string;
+    daysOfWeek?: number[]; // 0=Sunday, 1=Monday, ..., 6=Saturday
+}
+
 interface Service {
     _id: string;
     name: string;
@@ -31,6 +39,7 @@ interface Service {
     availableDays?: number[];
     startTime?: string;
     endTime?: string;
+    breakPeriods?: BreakPeriod[];
 }
 
 interface ServiceCategory {
@@ -318,6 +327,8 @@ export default function BookAppointment() {
 
         const startTime = selectedService?.startTime || '08:00';
         const endTime = selectedService?.endTime || '17:00';
+        const breakPeriods = selectedService?.breakPeriods || [];
+
         const [startHour, startMinute] = startTime.split(':').map(Number);
         const [endHour, endMinute] = endTime.split(':').map(Number);
 
@@ -325,11 +336,32 @@ export default function BookAppointment() {
             return slots;
         }
 
-        // Get current time in Ethiopian timezone (Africa/Addis_Ababa)
+        // Get current time in Ethiopian timezone (Africa/Addis_Ababa) and day of week
         const ethiopianNow = getCurrentEthiopianTime();
         const dateObj = new Date(date);
+        const dayOfWeek = dateObj.getDay(); // 0=Sunday, 1=Monday, ..., 6=Saturday
         const [todayY, todayM, todayD] = [dateObj.getFullYear(), dateObj.getMonth() + 1, dateObj.getDate()];
         const isToday = todayY === ethiopianNow.year && todayM === ethiopianNow.month && todayD === ethiopianNow.day;
+
+        // Helper: Check if a time falls within any break period
+        const isInBreakPeriod = (timeStr: string): boolean => {
+            const [hour, minute] = timeStr.split(':').map(Number);
+            const timeMinutes = hour * 60 + minute;
+
+            return breakPeriods.some(breakPeriod => {
+                // Check if break applies to this day of week
+                if (breakPeriod.daysOfWeek && breakPeriod.daysOfWeek.length > 0 && !breakPeriod.daysOfWeek.includes(dayOfWeek)) {
+                    return false;
+                }
+
+                const [breakStartHour, breakStartMin] = breakPeriod.startTime.split(':').map(Number);
+                const [breakEndHour, breakEndMin] = breakPeriod.endTime.split(':').map(Number);
+                const breakStartMinutes = breakStartHour * 60 + breakStartMin;
+                const breakEndMinutes = breakEndHour * 60 + breakEndMin;
+
+                return timeMinutes >= breakStartMinutes && timeMinutes < breakEndMinutes;
+            });
+        };
 
         // Generate all time slots with Ethiopian time
         const allSlots = generateEthiopianTimeSlots(startHour, startMinute, endHour, endMinute, interval);
@@ -342,9 +374,11 @@ export default function BookAppointment() {
             const slotMinutes = slotHour * 60 + slotMinute;
 
             const isPastSlot = isToday && slotMinutes <= nowMinutes;
+            const inBreak = isInBreakPeriod(slot.standardTime);
             const bookedCount = bookedForDate[slot.standardTime] || 0;
 
-            if (bookedCount < capacity && !isPastSlot) {
+            // Only add slot if not in break period, not past, and has capacity
+            if (bookedCount < capacity && !isPastSlot && !inBreak) {
                 slots.push(slot);
             }
         }

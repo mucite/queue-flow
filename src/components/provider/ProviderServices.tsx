@@ -25,7 +25,10 @@ const ProviderServices = memo(function ProviderServices() {
         openConfirm,
         toggleDaySelection,
         unifiedDisplayUrl,
-        setEditingServiceId
+        setEditingServiceId,
+        addBreakPeriod,
+        removeBreakPeriod,
+        updateBreakPeriod
     } = useProviderDashboard();
 
     const dayOptions = [
@@ -168,6 +171,86 @@ const ProviderServices = memo(function ProviderServices() {
                                         label={t('providerDashboard.endTime')}
                                     />
                                 </div>
+
+                                {/* Break Periods */}
+                                <div>
+                                    <div className="flex items-center justify-between mb-2">
+                                        <div className="text-xs font-semibold text-gray-500">{t('providerDashboard.breakPeriods')}</div>
+                                        <button
+                                            type="button"
+                                            onClick={() => addBreakPeriod(true)}
+                                            className="text-xs bg-blue-50 text-blue-600 px-3 py-1 rounded-lg font-semibold hover:bg-blue-100"
+                                        >
+                                            {t('providerDashboard.addBreak')}
+                                        </button>
+                                    </div>
+                                    {editForm.breakPeriods && editForm.breakPeriods.length > 0 && (
+                                        <div className="space-y-3">
+                                            {editForm.breakPeriods.map((bp, index) => (
+                                                <div key={index} className="border border-gray-200 rounded-lg p-3 space-y-2">
+                                                    <div className="grid grid-cols-2 gap-2">
+                                                        <select
+                                                            value={bp.type}
+                                                            onChange={e => updateBreakPeriod(index, 'type', e.target.value as any, true)}
+                                                            className="border border-gray-200 bg-white p-2 rounded-lg text-xs font-semibold"
+                                                        >
+                                                            <option value="lunch">{t('providerDashboard.breakTypeLunch')}</option>
+                                                            <option value="coffee">{t('providerDashboard.breakTypeCoffee')}</option>
+                                                            <option value="meeting">{t('providerDashboard.breakTypeMeeting')}</option>
+                                                            <option value="custom">{t('providerDashboard.breakTypeCustom')}</option>
+                                                        </select>
+                                                        <input
+                                                            type="text"
+                                                            placeholder={t('providerDashboard.breakLabel')}
+                                                            value={bp.label || ''}
+                                                            onChange={e => updateBreakPeriod(index, 'label', e.target.value, true)}
+                                                            className="border border-gray-200 bg-white p-2 rounded-lg text-xs"
+                                                        />
+                                                    </div>
+                                                    <div className="grid grid-cols-2 gap-2">
+                                                        <EthiopianTimeInput
+                                                            value={bp.startTime}
+                                                            onChange={val => updateBreakPeriod(index, 'startTime', val, true)}
+                                                            label={t('providerDashboard.breakStartTime')}
+                                                        />
+                                                        <EthiopianTimeInput
+                                                            value={bp.endTime}
+                                                            onChange={val => updateBreakPeriod(index, 'endTime', val, true)}
+                                                            label={t('providerDashboard.breakEndTime')}
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <div className="text-xs text-gray-500 mb-1">{t('providerDashboard.breakApplyOn')}</div>
+                                                        <div className="flex flex-wrap gap-1">
+                                                            {dayOptions.map(day => (
+                                                                <button
+                                                                    key={day.value}
+                                                                    type="button"
+                                                                    onClick={() => updateBreakPeriod(index, 'daysOfWeek', toggleDaySelection(bp.daysOfWeek || [], day.value), true)}
+                                                                    className={`px-2 py-1 rounded text-xs font-semibold border ${
+                                                                        (bp.daysOfWeek || []).includes(day.value)
+                                                                            ? 'bg-blue-600 text-white border-blue-600'
+                                                                            : 'bg-white text-gray-600 border-gray-200'
+                                                                    }`}
+                                                                >
+                                                                    {day.label.substring(0, 3)}
+                                                                </button>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => removeBreakPeriod(index, true)}
+                                                        className="w-full text-xs text-red-600 hover:text-red-700 font-semibold"
+                                                    >
+                                                        {t('providerDashboard.removeBreak')}
+                                                    </button>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+
                                 <div className="flex gap-2">
                                     <button type="submit" className="flex-1 bg-green-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-green-700">
                                         Save Changes
@@ -189,6 +272,24 @@ const ProviderServices = memo(function ProviderServices() {
                                         <p className="text-xs text-gray-500 mt-1">
                                             {service.deskCount} desk{service.deskCount !== 1 ? 's' : ''} • {service.slotInterval} min slots
                                         </p>
+                                        {service.breakPeriods && service.breakPeriods.length > 0 && (
+                                            <div className="mt-2 text-xs text-gray-600">
+                                                <div className="font-semibold">{t('providerDashboard.breakPeriodsLabel')}</div>
+                                                <div className="space-y-1 mt-1">
+                                                    {service.breakPeriods.map((bp, idx) => (
+                                                        <div key={idx} className="flex items-center gap-2">
+                                                            <span className="text-gray-400">•</span>
+                                                            <span>{bp.label || bp.type}: {bp.startTime} - {bp.endTime}</span>
+                                                            {bp.daysOfWeek && bp.daysOfWeek.length > 0 && (
+                                                                <span className="text-gray-400 text-[10px]">
+                                                                    ({bp.daysOfWeek.map(d => dayOptions.find(opt => opt.value === d)?.label.substring(0, 3)).join(', ')})
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        )}
                                     </div>
                                     <span className={`px-3 py-1 rounded-full text-xs font-bold ${
                                         service.status === 'ACTIVE' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
@@ -296,6 +397,86 @@ const ProviderServices = memo(function ProviderServices() {
                                 label={t('providerDashboard.endTime')}
                             />
                         </div>
+
+                        {/* Break Periods */}
+                        <div>
+                            <div className="flex items-center justify-between mb-2">
+                                <div className="text-xs font-semibold text-gray-500">{t('providerDashboard.breakPeriods')}</div>
+                                <button
+                                    type="button"
+                                    onClick={() => addBreakPeriod(false)}
+                                    className="text-xs bg-blue-50 text-blue-600 px-3 py-1 rounded-lg font-semibold hover:bg-blue-100"
+                                >
+                                    {t('providerDashboard.addBreak')}
+                                </button>
+                            </div>
+                            {addServiceForm.breakPeriods && addServiceForm.breakPeriods.length > 0 && (
+                                <div className="space-y-3">
+                                    {addServiceForm.breakPeriods.map((bp, index) => (
+                                        <div key={index} className="border border-gray-200 rounded-lg p-3 space-y-2">
+                                            <div className="grid grid-cols-2 gap-2">
+                                                <select
+                                                    value={bp.type}
+                                                    onChange={e => updateBreakPeriod(index, 'type', e.target.value as any, false)}
+                                                    className="border border-gray-200 bg-white p-2 rounded-lg text-xs font-semibold"
+                                                >
+                                                    <option value="lunch">{t('providerDashboard.breakTypeLunch')}</option>
+                                                    <option value="coffee">{t('providerDashboard.breakTypeCoffee')}</option>
+                                                    <option value="meeting">{t('providerDashboard.breakTypeMeeting')}</option>
+                                                    <option value="custom">{t('providerDashboard.breakTypeCustom')}</option>
+                                                </select>
+                                                <input
+                                                    type="text"
+                                                    placeholder={t('providerDashboard.breakLabel')}
+                                                    value={bp.label || ''}
+                                                    onChange={e => updateBreakPeriod(index, 'label', e.target.value, false)}
+                                                    className="border border-gray-200 bg-white p-2 rounded-lg text-xs"
+                                                />
+                                            </div>
+                                            <div className="grid grid-cols-2 gap-2">
+                                                <EthiopianTimeInput
+                                                    value={bp.startTime}
+                                                    onChange={val => updateBreakPeriod(index, 'startTime', val, false)}
+                                                    label={t('providerDashboard.breakStartTime')}
+                                                />
+                                                <EthiopianTimeInput
+                                                    value={bp.endTime}
+                                                    onChange={val => updateBreakPeriod(index, 'endTime', val, false)}
+                                                    label={t('providerDashboard.breakEndTime')}
+                                                />
+                                            </div>
+                                            <div>
+                                                <div className="text-xs text-gray-500 mb-1">{t('providerDashboard.breakApplyOn')}</div>
+                                                <div className="flex flex-wrap gap-1">
+                                                    {dayOptions.map(day => (
+                                                        <button
+                                                            key={day.value}
+                                                            type="button"
+                                                            onClick={() => updateBreakPeriod(index, 'daysOfWeek', toggleDaySelection(bp.daysOfWeek || [], day.value), false)}
+                                                            className={`px-2 py-1 rounded text-xs font-semibold border ${
+                                                                (bp.daysOfWeek || []).includes(day.value)
+                                                                    ? 'bg-blue-600 text-white border-blue-600'
+                                                                    : 'bg-white text-gray-600 border-gray-200'
+                                                            }`}
+                                                        >
+                                                            {day.label.substring(0, 3)}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => removeBreakPeriod(index, false)}
+                                                className="w-full text-xs text-red-600 hover:text-red-700 font-semibold"
+                                            >
+                                                {t('providerDashboard.removeBreak')}
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
                         <button type="submit" className="w-full bg-blue-600 text-white px-4 py-3 rounded-xl font-bold hover:bg-blue-700 transition">
                             {t('providerDashboard.addService')}
                         </button>

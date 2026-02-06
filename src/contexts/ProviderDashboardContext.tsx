@@ -4,6 +4,14 @@ import axiosInstance from '../api/axios';
 import axios from 'axios';
 import { useAutoClearing } from '../hooks/useAutoClearing';
 
+interface BreakPeriod {
+    startTime: string;
+    endTime: string;
+    type: 'lunch' | 'coffee' | 'meeting' | 'custom';
+    label?: string;
+    daysOfWeek?: number[]; // 0=Sunday, 1=Monday, ..., 6=Saturday
+}
+
 interface Service {
     _id: string;
     name: string;
@@ -18,6 +26,7 @@ interface Service {
     availableDays?: number[];
     startTime?: string;
     endTime?: string;
+    breakPeriods?: BreakPeriod[];
 }
 
 interface StaffMember {
@@ -139,6 +148,9 @@ interface ProviderDashboardContextType {
     setEditingStaffId: (id: string | null) => void;
     setAppointmentStatusFilter: (status: string) => void;
     setAppointmentServiceFilter: (serviceId: string) => void;
+    addBreakPeriod: (isEdit?: boolean) => void;
+    removeBreakPeriod: (index: number, isEdit?: boolean) => void;
+    updateBreakPeriod: (index: number, field: keyof BreakPeriod, value: string | number[], isEdit?: boolean) => void;
 }
 
 const ProviderDashboardContext = createContext<ProviderDashboardContextType | undefined>(undefined);
@@ -180,7 +192,8 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         address: '',
         availableDays: [1, 2, 3, 4, 5, 6] as number[],
         startTime: '08:00',
-        endTime: '17:00'
+        endTime: '17:00',
+        breakPeriods: [] as BreakPeriod[]
     });
 
     const [editingServiceId, setEditingServiceId] = useState<string | null>(null);
@@ -193,7 +206,8 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         address: '',
         availableDays: [1, 2, 3, 4, 5, 6] as number[],
         startTime: '08:00',
-        endTime: '17:00'
+        endTime: '17:00',
+        breakPeriods: [] as BreakPeriod[]
     });
 
     const [staffForm, setStaffForm] = useState({
@@ -481,7 +495,8 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
                 address: addServiceForm.address,
                 availableDays: addServiceForm.availableDays,
                 startTime: addServiceForm.startTime,
-                endTime: addServiceForm.endTime
+                endTime: addServiceForm.endTime,
+                breakPeriods: addServiceForm.breakPeriods
             });
             const createdService = res.data as Service;
             setServices(current => [createdService, ...current]);
@@ -495,7 +510,8 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
                 address: '',
                 availableDays: [1, 2, 3, 4, 5, 6],
                 startTime: '08:00',
-                endTime: '17:00'
+                endTime: '17:00',
+                breakPeriods: []
             });
         } catch (err: unknown) {
             let message = t('providerDashboard.addServiceError');
@@ -517,7 +533,8 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
             address: service.address || '',
             availableDays: service.availableDays || [1, 2, 3, 4, 5, 6],
             startTime: service.startTime || '08:00',
-            endTime: service.endTime || '17:00'
+            endTime: service.endTime || '17:00',
+            breakPeriods: service.breakPeriods || []
         });
     };
 
@@ -539,7 +556,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
             return;
         }
         try {
-            const payload: Record<string, string | number | number[]> = {
+            const payload: Record<string, string | number | number[] | BreakPeriod[]> = {
                 name: editForm.name,
                 address: editForm.address
             };
@@ -548,6 +565,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
             payload.availableDays = editForm.availableDays;
             payload.startTime = editForm.startTime;
             payload.endTime = editForm.endTime;
+            payload.breakPeriods = editForm.breakPeriods;
             const res = await axiosInstance.patch(`/providers/me/services/${editingServiceId}`, payload);
             setServices(current => current.map(s => (s._id === editingServiceId ? res.data : s)));
             setServiceSuccess(t('providerDashboard.updateServiceSuccess'));
@@ -793,6 +811,54 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         }
     };
 
+    // Break period helpers for add service form
+    const addBreakPeriod = (isEdit: boolean = false) => {
+        const newBreak: BreakPeriod = {
+            startTime: '12:00',
+            endTime: '13:00',
+            type: 'lunch',
+            label: '',
+            daysOfWeek: []
+        };
+        if (isEdit) {
+            setEditForm(prev => ({ ...prev, breakPeriods: [...prev.breakPeriods, newBreak] }));
+        } else {
+            setAddServiceForm(prev => ({ ...prev, breakPeriods: [...prev.breakPeriods, newBreak] }));
+        }
+    };
+
+    const removeBreakPeriod = (index: number, isEdit: boolean = false) => {
+        if (isEdit) {
+            setEditForm(prev => ({
+                ...prev,
+                breakPeriods: prev.breakPeriods.filter((_, i) => i !== index)
+            }));
+        } else {
+            setAddServiceForm(prev => ({
+                ...prev,
+                breakPeriods: prev.breakPeriods.filter((_, i) => i !== index)
+            }));
+        }
+    };
+
+    const updateBreakPeriod = (index: number, field: keyof BreakPeriod, value: string | number[], isEdit: boolean = false) => {
+        if (isEdit) {
+            setEditForm(prev => ({
+                ...prev,
+                breakPeriods: prev.breakPeriods.map((bp, i) =>
+                    i === index ? { ...bp, [field]: value } : bp
+                )
+            }));
+        } else {
+            setAddServiceForm(prev => ({
+                ...prev,
+                breakPeriods: prev.breakPeriods.map((bp, i) =>
+                    i === index ? { ...bp, [field]: value } : bp
+                )
+            }));
+        }
+    };
+
     const value = {
         services,
         staff,
@@ -843,7 +909,10 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         setEditingServiceId,
         setEditingStaffId,
         setAppointmentStatusFilter: (status: string) => setAppointmentFilter(prev => ({ ...prev, status })),
-        setAppointmentServiceFilter: (serviceId: string) => setAppointmentFilter(prev => ({ ...prev, serviceId }))
+        setAppointmentServiceFilter: (serviceId: string) => setAppointmentFilter(prev => ({ ...prev, serviceId })),
+        addBreakPeriod,
+        removeBreakPeriod,
+        updateBreakPeriod
     };
 
     return (
