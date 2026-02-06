@@ -348,7 +348,7 @@ export default function BookAppointment() {
             const [hour, minute] = timeStr.split(':').map(Number);
             const timeMinutes = hour * 60 + minute;
 
-            return breakPeriods.some(breakPeriod => {
+            return breakPeriods.some((breakPeriod: BreakPeriod) => {
                 // Check if break applies to this day of week
                 if (breakPeriod.daysOfWeek && breakPeriod.daysOfWeek.length > 0 && !breakPeriod.daysOfWeek.includes(dayOfWeek)) {
                     return false;

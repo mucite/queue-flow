@@ -4,6 +4,14 @@ import EthiopianTimeInput from '../ui/EthiopianTimeInput';
 import Select from '../ui/Select';
 import { useProviderDashboard } from '../../contexts/ProviderDashboardContext';
 
+interface BreakPeriod {
+    startTime: string;
+    endTime: string;
+    type: 'lunch' | 'coffee' | 'meeting' | 'custom';
+    label?: string;
+    daysOfWeek?: number[];
+}
+
 const ProviderServices = memo(function ProviderServices() {
     const { t } = useTranslation();
     const {
@@ -186,7 +194,7 @@ const ProviderServices = memo(function ProviderServices() {
                                     </div>
                                     {editForm.breakPeriods && editForm.breakPeriods.length > 0 && (
                                         <div className="space-y-3">
-                                            {editForm.breakPeriods.map((bp, index) => (
+                                            {editForm.breakPeriods.map((bp: BreakPeriod, index: number) => (
                                                 <div key={index} className="border border-gray-200 rounded-lg p-3 space-y-2">
                                                     <div className="grid grid-cols-2 gap-2">
                                                         <select
@@ -412,7 +420,7 @@ const ProviderServices = memo(function ProviderServices() {
                             </div>
                             {addServiceForm.breakPeriods && addServiceForm.breakPeriods.length > 0 && (
                                 <div className="space-y-3">
-                                    {addServiceForm.breakPeriods.map((bp, index) => (
+                                    {addServiceForm.breakPeriods.map((bp: BreakPeriod, index: number) => (
                                         <div key={index} className="border border-gray-200 rounded-lg p-3 space-y-2">
                                             <div className="grid grid-cols-2 gap-2">
                                                 <select
