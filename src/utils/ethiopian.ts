@@ -160,8 +160,10 @@ export function ethiopianToGregorian(ethiopianDate: EthiopianDate): Date {
 export function getTodayEthiopian(): EthiopianDate {
   const now = new Date();
   const { year, month, day } = parseToEthiopianTimezone(now);
-  const addisDate = new Date(year, month - 1, day);
-  return gregorianToEthiopian(addisDate);
+  // Directly convert the Ethiopian timezone date components to Ethiopian calendar
+  // Don't create a new Date object which would use local timezone
+  const result = toEC(year, month, day);
+  return { year: result.year, month: result.month, day: result.day };
 }
 
 /**

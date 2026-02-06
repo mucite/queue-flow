@@ -12,6 +12,12 @@ interface Appointment {
     serviceId: {
         name: string;
     };
+    userId?: {
+        firstName: string;
+        fatherName: string;
+        grandfatherName?: string;
+        phone: string;
+    };
     appointmentDate: string;
     queueNumber: number;
     status: 'WAITING' | 'SERVING' | 'COMPLETED' | 'MISSED' | 'CANCELLED' | 'MISSED_TIMEOUT' | 'MISSED_EXPIRED';
@@ -453,7 +459,20 @@ export default function QueueStatus() {
                                                             #{a.queueNumber}
                                                         </div>
                                                         <div className="text-xs text-gray-500 uppercase tracking-wider text-center">{t('queueStatus.verificationCard.queueNumber')}</div>
-                                                        <div className="text-xs text-gray-400 text-center mt-1">
+
+                                                        {/* Customer Name */}
+                                                        {a.userId && (
+                                                            <div className="mt-4 pt-4 border-t border-gray-100">
+                                                                <div className="text-xs text-gray-500 uppercase tracking-wider text-center mb-2">
+                                                                    {t('queueStatus.verificationCard.customerName')}
+                                                                </div>
+                                                                <div className="text-xl font-bold text-gray-900 text-center">
+                                                                    {a.userId.firstName} {a.userId.fatherName} {a.userId.grandfatherName || ''}
+                                                                </div>
+                                                            </div>
+                                                        )}
+
+                                                        <div className="text-xs text-gray-400 text-center mt-3">
                                                             {t('queueStatus.verificationCard.bookingId')} {a._id.slice(-8).toUpperCase()}
                                                         </div>
                                                     </div>
@@ -699,7 +718,20 @@ export default function QueueStatus() {
                                                                             #{a.queueNumber}
                                                                         </div>
                                                                         <div className="text-xs text-gray-500 uppercase tracking-wider text-center">{t('queueStatus.verificationCard.queueNumber')}</div>
-                                                                        <div className="text-xs text-gray-400 text-center mt-1">
+
+                                                                        {/* Customer Name */}
+                                                                        {a.userId && (
+                                                                            <div className="mt-4 pt-4 border-t border-gray-100">
+                                                                                <div className="text-xs text-gray-500 uppercase tracking-wider text-center mb-2">
+                                                                                    {t('queueStatus.verificationCard.customerName')}
+                                                                                </div>
+                                                                                <div className="text-2xl font-bold text-gray-900 text-center">
+                                                                                    {a.userId.firstName} {a.userId.fatherName} {a.userId.grandfatherName || ''}
+                                                                                </div>
+                                                                            </div>
+                                                                        )}
+
+                                                                        <div className="text-xs text-gray-400 text-center mt-3">
                                                                             {t('queueStatus.verificationCard.bookingId')} {a._id.slice(-8).toUpperCase()}
                                                                         </div>
                                                                     </div>

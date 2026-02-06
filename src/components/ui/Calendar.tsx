@@ -1,7 +1,7 @@
 import { useState, useMemo, memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import Kenat, { toEC, toGC, monthNames, getHolidaysForYear } from 'kenat';
-import { getCurrentEthiopianTime } from '../../utils/ethiopian';
+import { toEC, toGC, monthNames, getHolidaysForYear } from 'kenat';
+import { getCurrentEthiopianTime, getTodayEthiopian } from '../../utils/ethiopian';
 
 interface CalendarProps {
     selectedDate: string; // Gregorian date string for compatibility
@@ -29,10 +29,9 @@ const parseTimeToMinutes = (value?: string) => {
 const Calendar = memo(({ selectedDate, onDateSelect, serviceId, slotInterval, bookedSlotsByDate, availableDays, startTime, endTime, deskCount }: CalendarProps) => {
     const { t, i18n } = useTranslation();
 
-    // Get today's Ethiopian date using kenat
+    // Get today's Ethiopian date in Africa/Addis_Ababa timezone
     const todayEthiopian = useMemo(() => {
-        const now = Kenat.now();
-        return now.getEthiopian();
+        return getTodayEthiopian();
     }, []);
 
     // Initialize view with selected date or today

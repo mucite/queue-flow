@@ -15,6 +15,7 @@ import {
 } from '../../utils/ethiopian';
 import { ADDIS_ABABA_SUBCITIES } from '../../data/subcities';
 import { Turnstile } from '@marsidev/react-turnstile';
+import OTPVerificationModal from '../../components/modals/OTPVerificationModal';
 
 interface BreakPeriod {
     startTime: string;
@@ -85,6 +86,9 @@ export default function BookAppointment() {
     const [step, setStep] = useState(1);
     const [groupedServices, setGroupedServices] = useState<ServiceCategory[]>([]);
     const [turnstileToken, setTurnstileToken] = useState<string>('');
+    const [showOTPModal, setShowOTPModal] = useState(false);
+    const [userPhone, setUserPhone] = useState('');
+    const [phoneVerified, setPhoneVerified] = useState(false);
 
     const alertRef = useRef<HTMLDivElement | null>(null);
     const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY;
@@ -212,6 +216,16 @@ export default function BookAppointment() {
         axiosInstance.get('/wallet/debt')
             .then(res => setUserDebt(res.data?.walletDebt || 0))
             .catch(err => console.error('Failed to load debt:', err));
+    }, []);
+
+    // Fetch user profile to check phone verification status
+    useEffect(() => {
+        axiosInstance.get('/users/me')
+            .then(res => {
+                setUserPhone(res.data?.phone || '');
+                setPhoneVerified(res.data?.phoneVerified || false);
+            })
+            .catch(err => console.error('Failed to load user profile:', err));
     }, []);
 
     // Handle services loading error
@@ -405,6 +419,15 @@ export default function BookAppointment() {
         }
     }, [date, bookedSlotsByDate, selectedService, selectedTime, step, t, error, generateTimeSlots]);
 
+    const handleOTPVerificationSuccess = async () => {
+        // Close modal and update verification status
+        setShowOTPModal(false);
+        setPhoneVerified(true);
+
+        // Proceed to payment after successful verification
+        await proceedToPayment();
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
@@ -425,6 +448,19 @@ export default function BookAppointment() {
             alertRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
             return;
         }
+
+        // Check if phone verification is required
+        if (!phoneVerified) {
+            setShowOTPModal(true);
+            return;
+        }
+
+        // Proceed with payment
+        await proceedToPayment();
+    };
+
+    const proceedToPayment = async () => {
+        setError('');
 
         try {
             // Create proper ISO datetime in Ethiopian timezone
@@ -937,6 +973,15 @@ export default function BookAppointment() {
                 )}
 
             </div>
+
+            {/* OTP Verification Modal */}
+            {showOTPModal && (
+                <OTPVerificationModal
+                    phone={userPhone}
+                    onVerificationSuccess={handleOTPVerificationSuccess}
+                    onClose={() => setShowOTPModal(false)}
+                />
+            )}
         </Layout>
     );
 }

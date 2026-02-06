@@ -10,8 +10,10 @@ export const ETHIOPIAN_PHONE_REGEX = /^(09|07)\d{8}$/;
 /**
  * Format phone input - only allows digits, must start with 0, second digit must be 7 or 9
  */
-export const formatPhoneInput = (value: string): string => {
-    const digits = value.replace(/\D/g, '');
+export const formatPhoneInput = (value: string | undefined | null): string => {
+    if (!value) return '';
+
+    const digits = String(value).replace(/\D/g, '');
     let formatted = digits;
 
     if (digits.length > 0 && digits[0] !== '0') {
@@ -28,6 +30,7 @@ export const formatPhoneInput = (value: string): string => {
 /**
  * Validate Ethiopian phone number format
  */
-export const isValidEthiopianPhone = (phone: string): boolean => {
+export const isValidEthiopianPhone = (phone: string | undefined | null): boolean => {
+    if (!phone) return false;
     return ETHIOPIAN_PHONE_REGEX.test(phone);
 };

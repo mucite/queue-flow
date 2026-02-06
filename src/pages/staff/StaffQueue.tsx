@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import axiosInstance from '../../api/axios';
 import axios from 'axios';
 import Layout from '../../components/layout/Layout';
-import Modal from '../../components/ui/Modal';
 import { useTranslation } from 'react-i18next';
 import { formatEthiopianDateTime } from '../../utils/ethiopian';
 
@@ -16,9 +15,7 @@ interface Appointment {
         firstName: string;
         fatherName: string;
         grandfatherName: string;
-        phone: string;
-        fin?: string;
-        profilePicture?: string;
+        phone?: string;
     };
     queueNumber: number;
     status: 'WAITING' | 'SERVING' | 'COMPLETED' | 'MISSED' | 'CANCELLED';
@@ -49,11 +46,6 @@ export default function StaffQueue() {
     const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
     const [showCompleted, setShowCompleted] = useState(false);
     const [showMissed, setShowMissed] = useState(false);
-    const [imageModal, setImageModal] = useState<{ open: boolean; imageUrl: string | null; userName: string }>({
-        open: false,
-        imageUrl: null,
-        userName: ''
-    });
     const today = new Date().toISOString().split('T')[0];
     const STORAGE_KEY = `staff_appointments_${today}`;
     const displayBaseUrl = typeof window !== 'undefined' ? window.location.origin : '';
@@ -181,9 +173,6 @@ export default function StaffQueue() {
 
             // Search by phone
             if (appointment.userId?.phone?.includes(searchTerm)) return true;
-
-            // Search by FIN
-            if (appointment.userId?.fin?.toLowerCase().includes(searchTerm)) return true;
 
             return false;
         });
@@ -502,9 +491,11 @@ export default function StaffQueue() {
                                         <div className="text-base font-semibold text-gray-800">
                                             {serving.userId?.firstName} {serving.userId?.fatherName} {serving.userId?.grandfatherName}
                                         </div>
-                                        <div className="text-sm text-gray-600 mt-1">
-                                            {serving.userId?.fin ? `FIN ${serving.userId.fin}` : 'FIN —'} • {serving.userId?.phone || 'Phone —'}
-                                        </div>
+                                        {serving.userId?.phone && (
+                                            <div className="text-sm text-gray-600 mt-1">
+                                                {serving.userId.phone}
+                                            </div>
+                                        )}
                                         <div className="text-sm text-gray-500 mt-2">{serving.serviceId?.name}</div>
                                     </div>
                                 ) : (
@@ -550,45 +541,15 @@ export default function StaffQueue() {
                             ) : filteredAppointments.filter(a => ['WAITING', 'SERVING'].includes(a.status)).map(a => (
                                 <div key={a._id} className={`border border-gray-100 rounded-2xl p-4 shadow-sm ${offlineSearch ? 'bg-yellow-50' : 'bg-white'}`}>
                                     <div className="flex items-start justify-between gap-3">
-                                        <div className="flex items-start gap-3 flex-1">
-                                            {a.userId?.profilePicture ? (
-                                                <button
-                                                    onClick={() => setImageModal({
-                                                        open: true,
-                                                        imageUrl: a.userId.profilePicture || null,
-                                                        userName: `${a.userId.firstName} ${a.userId.fatherName}`
-                                                    })}
-                                                    className="flex-shrink-0 w-12 h-12 rounded-full overflow-hidden border-2 border-blue-200 hover:border-blue-400 transition"
-                                                >
-                                                    <img
-                                                        src={a.userId.profilePicture}
-                                                        alt={`${a.userId.firstName}'s photo`}
-                                                        className="w-full h-full object-cover"
-                                                    />
-                                                </button>
-                                            ) : (
-                                                <button
-                                                    onClick={() => setImageModal({
-                                                        open: true,
-                                                        imageUrl: null,
-                                                        userName: `${a.userId.firstName} ${a.userId.fatherName}`
-                                                    })}
-                                                    className="flex-shrink-0 w-12 h-12 rounded-full bg-blue-100 border-2 border-blue-200 hover:border-blue-400 flex items-center justify-center transition cursor-pointer"
-                                                    title="Click to view"
-                                                >
-                                                    <span className="text-blue-600 font-bold text-lg">
-                                                        {a.userId?.firstName?.charAt(0)}{a.userId?.fatherName?.charAt(0)}
-                                                    </span>
-                                                </button>
-                                            )}
-                                            <div>
-                                                <div className="text-lg font-bold text-gray-900">
-                                                    {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
-                                                </div>
-                                                <div className="text-sm text-gray-600 mt-1">
-                                                    {a.userId?.fin ? `FIN ${a.userId.fin}` : 'FIN —'} • {a.userId?.phone || 'Phone —'}
-                                                </div>
+                                        <div className="flex-1">
+                                            <div className="text-lg font-bold text-gray-900">
+                                                {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
                                             </div>
+                                            {a.userId?.phone && (
+                                                <div className="text-sm text-gray-600 mt-1">
+                                                    {a.userId.phone}
+                                                </div>
+                                            )}
                                         </div>
                                         <div className="text-right text-sm text-gray-500">
                                             {formatDateTime(a.appointmentDate)}
@@ -657,41 +618,10 @@ export default function StaffQueue() {
                                         <div className="p-4 space-y-3 bg-emerald-50/30">
                                             {completedList.map(a => (
                                                 <div key={a._id} className="border border-emerald-200 rounded-lg p-3 bg-white">
-                                                    <div className="flex items-center gap-2">
-                                                        {a.userId?.profilePicture ? (
-                                                            <button
-                                                                onClick={() => setImageModal({
-                                                                    open: true,
-                                                                    imageUrl: a.userId.profilePicture || null,
-                                                                    userName: `${a.userId.firstName} ${a.userId.fatherName}`
-                                                                })}
-                                                                className="flex-shrink-0 w-8 h-8 rounded-full overflow-hidden border-2 border-emerald-300 hover:border-emerald-500 transition"
-                                                            >
-                                                                <img
-                                                                    src={a.userId.profilePicture}
-                                                                    alt="User photo"
-                                                                    className="w-full h-full object-cover"
-                                                                />
-                                                            </button>
-                                                        ) : (
-                                                            <button
-                                                                onClick={() => setImageModal({
-                                                                    open: true,
-                                                                    imageUrl: null,
-                                                                    userName: `${a.userId.firstName} ${a.userId.fatherName}`
-                                                                })}
-                                                                className="flex-shrink-0 w-8 h-8 rounded-full bg-emerald-100 border-2 border-emerald-300 hover:border-emerald-500 flex items-center justify-center transition cursor-pointer"
-                                                            >
-                                                                <span className="text-emerald-600 font-bold text-xs">
-                                                                    {a.userId?.firstName?.charAt(0)}{a.userId?.fatherName?.charAt(0)}
-                                                                </span>
-                                                            </button>
-                                                        )}
-                                                        <div className="flex-1">
-                                                            <div className="font-semibold text-sm">#{a.queueNumber} - {a.userId?.firstName} {a.userId?.fatherName}</div>
-                                                            <div className="text-xs text-gray-600 mt-1">{a.serviceId?.name}</div>
-                                                        </div>
+                                                    <div className="font-semibold text-sm">
+                                                        #{a.queueNumber} - {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
                                                     </div>
+                                                    <div className="text-xs text-gray-600 mt-1">{a.serviceId?.name}</div>
                                                 </div>
                                             ))}
                                         </div>
@@ -714,41 +644,10 @@ export default function StaffQueue() {
                                         <div className="p-4 space-y-3 bg-red-50/30">
                                             {missedList.map(a => (
                                                 <div key={a._id} className="border border-red-200 rounded-lg p-3 bg-white">
-                                                    <div className="flex items-center gap-2">
-                                                        {a.userId?.profilePicture ? (
-                                                            <button
-                                                                onClick={() => setImageModal({
-                                                                    open: true,
-                                                                    imageUrl: a.userId.profilePicture || null,
-                                                                    userName: `${a.userId.firstName} ${a.userId.fatherName}`
-                                                                })}
-                                                                className="flex-shrink-0 w-8 h-8 rounded-full overflow-hidden border-2 border-red-300 hover:border-red-500 transition"
-                                                            >
-                                                                <img
-                                                                    src={a.userId.profilePicture}
-                                                                    alt="User photo"
-                                                                    className="w-full h-full object-cover"
-                                                                />
-                                                            </button>
-                                                        ) : (
-                                                            <button
-                                                                onClick={() => setImageModal({
-                                                                    open: true,
-                                                                    imageUrl: null,
-                                                                    userName: `${a.userId.firstName} ${a.userId.fatherName}`
-                                                                })}
-                                                                className="flex-shrink-0 w-8 h-8 rounded-full bg-red-100 border-2 border-red-300 hover:border-red-500 flex items-center justify-center transition cursor-pointer"
-                                                            >
-                                                                <span className="text-red-600 font-bold text-xs">
-                                                                    {a.userId?.firstName?.charAt(0)}{a.userId?.fatherName?.charAt(0)}
-                                                                </span>
-                                                            </button>
-                                                        )}
-                                                        <div className="flex-1">
-                                                            <div className="font-semibold text-sm">#{a.queueNumber} - {a.userId?.firstName} {a.userId?.fatherName}</div>
-                                                            <div className="text-xs text-gray-600 mt-1">{a.serviceId?.name}</div>
-                                                        </div>
+                                                    <div className="font-semibold text-sm">
+                                                        #{a.queueNumber} - {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
                                                     </div>
+                                                    <div className="text-xs text-gray-600 mt-1">{a.serviceId?.name}</div>
                                                 </div>
                                             ))}
                                         </div>
@@ -781,47 +680,14 @@ export default function StaffQueue() {
                                     ) : filteredAppointments.filter(a => ['WAITING', 'SERVING'].includes(a.status)).map(a => (
                                     <tr key={a._id} className={`hover:bg-gray-50 ${offlineSearch ? 'bg-yellow-50' : ''}`}>
                                         <td className="border px-3 py-3">
-                                            <div className="flex items-center gap-3">
-                                                {a.userId?.profilePicture ? (
-                                                    <button
-                                                        onClick={() => setImageModal({
-                                                            open: true,
-                                                            imageUrl: a.userId.profilePicture || null,
-                                                            userName: `${a.userId.firstName} ${a.userId.fatherName}`
-                                                        })}
-                                                        className="flex-shrink-0 w-10 h-10 rounded-full overflow-hidden border-2 border-blue-200 hover:border-blue-400 transition"
-                                                        title="Click to view photo"
-                                                    >
-                                                        <img
-                                                            src={a.userId.profilePicture}
-                                                            alt={`${a.userId.firstName}'s photo`}
-                                                            className="w-full h-full object-cover"
-                                                        />
-                                                    </button>
-                                                ) : (
-                                                    <button
-                                                        onClick={() => setImageModal({
-                                                            open: true,
-                                                            imageUrl: null,
-                                                            userName: `${a.userId.firstName} ${a.userId.fatherName}`
-                                                        })}
-                                                        className="flex-shrink-0 w-10 h-10 rounded-full bg-blue-100 border-2 border-blue-200 hover:border-blue-400 flex items-center justify-center transition cursor-pointer"
-                                                        title="Click to view"
-                                                    >
-                                                        <span className="text-blue-600 font-bold text-sm">
-                                                            {a.userId?.firstName?.charAt(0)}{a.userId?.fatherName?.charAt(0)}
-                                                        </span>
-                                                    </button>
-                                                )}
-                                                <div>
-                                                    <div className="font-semibold">
-                                                        {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
-                                                    </div>
-                                                    <div className="text-sm text-gray-600">
-                                                        {a.userId?.fin ? `FIN ${a.userId.fin}` : 'FIN —'} • {a.userId?.phone || 'Phone —'}
-                                                    </div>
-                                                </div>
+                                            <div className="font-semibold">
+                                                {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
                                             </div>
+                                            {a.userId?.phone && (
+                                                <div className="text-sm text-gray-600 mt-1">
+                                                    {a.userId.phone}
+                                                </div>
+                                            )}
                                         </td>
                                         <td className="border px-3 py-2">
                                             <div className="font-medium">{a.serviceId?.name}</div>
@@ -904,47 +770,14 @@ export default function StaffQueue() {
                                             {completedList.map(a => (
                                                 <tr key={a._id} className="bg-white hover:bg-emerald-50/30">
                                                     <td className="border px-3 py-2">
-                                                        <div className="flex items-center gap-2">
-                                                            {a.userId?.profilePicture ? (
-                                                                <button
-                                                                    onClick={() => setImageModal({
-                                                                        open: true,
-                                                                        imageUrl: a.userId.profilePicture || null,
-                                                                        userName: `${a.userId.firstName} ${a.userId.fatherName}`
-                                                                    })}
-                                                                    className="flex-shrink-0 w-8 h-8 rounded-full overflow-hidden border-2 border-emerald-300 hover:border-emerald-500 transition"
-                                                                    title="Click to view photo"
-                                                                >
-                                                                    <img
-                                                                        src={a.userId.profilePicture}
-                                                                        alt="User photo"
-                                                                        className="w-full h-full object-cover"
-                                                                    />
-                                                                </button>
-                                                            ) : (
-                                                                <button
-                                                                    onClick={() => setImageModal({
-                                                                        open: true,
-                                                                        imageUrl: null,
-                                                                        userName: `${a.userId.firstName} ${a.userId.fatherName}`
-                                                                    })}
-                                                                    className="flex-shrink-0 w-8 h-8 rounded-full bg-emerald-100 border-2 border-emerald-300 hover:border-emerald-500 flex items-center justify-center transition cursor-pointer"
-                                                                    title="Click to view"
-                                                                >
-                                                                    <span className="text-emerald-600 font-bold text-xs">
-                                                                        {a.userId?.firstName?.charAt(0)}{a.userId?.fatherName?.charAt(0)}
-                                                                    </span>
-                                                                </button>
-                                                            )}
-                                                            <div>
-                                                                <div className="font-semibold text-sm">
-                                                                    {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
-                                                                </div>
-                                                                <div className="text-xs text-gray-600">
-                                                                    {a.userId?.phone || 'Phone —'}
-                                                                </div>
-                                                            </div>
+                                                        <div className="font-semibold text-sm">
+                                                            {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
                                                         </div>
+                                                        {a.userId?.phone && (
+                                                            <div className="text-xs text-gray-600 mt-1">
+                                                                {a.userId.phone}
+                                                            </div>
+                                                        )}
                                                     </td>
                                                     <td className="border px-3 py-2 text-sm">{a.serviceId?.name}</td>
                                                     <td className="border px-3 py-2 text-center font-bold text-emerald-600">#{a.queueNumber}</td>
@@ -980,47 +813,14 @@ export default function StaffQueue() {
                                             {missedList.map(a => (
                                                 <tr key={a._id} className="bg-white hover:bg-red-50/30">
                                                     <td className="border px-3 py-2">
-                                                        <div className="flex items-center gap-2">
-                                                            {a.userId?.profilePicture ? (
-                                                                <button
-                                                                    onClick={() => setImageModal({
-                                                                        open: true,
-                                                                        imageUrl: a.userId.profilePicture || null,
-                                                                        userName: `${a.userId.firstName} ${a.userId.fatherName}`
-                                                                    })}
-                                                                    className="flex-shrink-0 w-8 h-8 rounded-full overflow-hidden border-2 border-red-300 hover:border-red-500 transition"
-                                                                    title="Click to view photo"
-                                                                >
-                                                                    <img
-                                                                        src={a.userId.profilePicture}
-                                                                        alt="User photo"
-                                                                        className="w-full h-full object-cover"
-                                                                    />
-                                                                </button>
-                                                            ) : (
-                                                                <button
-                                                                    onClick={() => setImageModal({
-                                                                        open: true,
-                                                                        imageUrl: null,
-                                                                        userName: `${a.userId.firstName} ${a.userId.fatherName}`
-                                                                    })}
-                                                                    className="flex-shrink-0 w-8 h-8 rounded-full bg-red-100 border-2 border-red-300 hover:border-red-500 flex items-center justify-center transition cursor-pointer"
-                                                                    title="Click to view"
-                                                                >
-                                                                    <span className="text-red-600 font-bold text-xs">
-                                                                        {a.userId?.firstName?.charAt(0)}{a.userId?.fatherName?.charAt(0)}
-                                                                    </span>
-                                                                </button>
-                                                            )}
-                                                            <div>
-                                                                <div className="font-semibold text-sm">
-                                                                    {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
-                                                                </div>
-                                                                <div className="text-xs text-gray-600">
-                                                                    {a.userId?.phone || 'Phone —'}
-                                                                </div>
-                                                            </div>
+                                                        <div className="font-semibold text-sm">
+                                                            {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
                                                         </div>
+                                                        {a.userId?.phone && (
+                                                            <div className="text-xs text-gray-600 mt-1">
+                                                                {a.userId.phone}
+                                                            </div>
+                                                        )}
                                                     </td>
                                                     <td className="border px-3 py-2 text-sm">{a.serviceId?.name}</td>
                                                     <td className="border px-3 py-2 text-center font-bold text-red-600">#{a.queueNumber}</td>
@@ -1036,39 +836,6 @@ export default function StaffQueue() {
                     </div>
                 )}
             </div>
-
-            {/* Image Modal */}
-            <Modal
-                open={imageModal.open}
-                onClose={() => setImageModal({ open: false, imageUrl: null, userName: '' })}
-                title={`${imageModal.userName}'s Photo`}
-                hideActions={true}
-            >
-                <div className="flex flex-col items-center justify-center p-6">
-                    {imageModal.imageUrl ? (
-                        <div className="flex flex-col items-center">
-                            <div className="w-[300px] h-[400px] rounded-lg shadow-2xl overflow-hidden border-4 border-gray-200">
-                                <img
-                                    src={imageModal.imageUrl}
-                                    alt={`${imageModal.userName}'s photo`}
-                                    className="w-full h-full object-cover"
-                                />
-                            </div>
-                            <p className="text-gray-700 mt-4 text-lg font-semibold">{imageModal.userName}</p>
-                        </div>
-                    ) : (
-                        <div className="flex flex-col items-center justify-center">
-                            <div className="w-[300px] h-[400px] rounded-lg bg-gradient-to-br from-blue-50 to-blue-100 border-4 border-blue-200 flex items-center justify-center shadow-2xl">
-                                <span className="text-blue-600 font-bold text-8xl">
-                                    {imageModal.userName.split(' ')[0]?.charAt(0)}{imageModal.userName.split(' ')[1]?.charAt(0)}
-                                </span>
-                            </div>
-                            <p className="text-gray-700 mt-4 text-lg font-semibold">{imageModal.userName}</p>
-                            <p className="text-gray-400 text-sm mt-1">No photo available</p>
-                        </div>
-                    )}
-                </div>
-            </Modal>
         </Layout>
     );
 }

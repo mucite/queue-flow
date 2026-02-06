@@ -14,11 +14,9 @@ const Wallet = lazy(() => import('./pages/customer/Wallet'));
 
 // Auth pages
 const Login = lazy(() => import('./pages/auth/Login'));
+const Register = lazy(() => import('./pages/auth/Register'));
 const SetupAuthenticator = lazy(() => import('./pages/auth/SetupAuthenticator'));
 const VerifyTOTP = lazy(() => import('./pages/auth/VerifyTOTP'));
-const FINVerification = lazy(() => import('./pages/auth/FINVerification'));
-const FINAuth = lazy(() => import('./pages/auth/FINAuth'));
-const FINSetPassword = lazy(() => import('./pages/auth/FINSetPassword'));
 
 // Admin pages
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
@@ -97,9 +95,9 @@ function App() {
                         <>
                             {/* Public routes - only accessible when NOT logged in */}
                             <Route path="/" element={<Landing />} />
-                            <Route path="/fin-auth" element={<FINAuth />} />
-                            <Route path="/fin-auth/set-password" element={<FINSetPassword />} />
+                            <Route path="/register" element={<Register />} />
                             <Route path="/login" element={<Login />} />
+                            <Route path="/book" element={<Navigate to="/register" replace />} />
                             <Route path="/admin/login" element={<AdminLogin />} />
                             <Route path="/setup-authenticator" element={<SetupAuthenticator />} />
                             <Route path="/verify-totp" element={<VerifyTOTP />} />
@@ -109,10 +107,9 @@ function App() {
                         <>
                             {/* Authenticated routes - redirect login pages to dashboard */}
                             <Route path="/" element={<Navigate to={getDefaultRoute(role)} replace />} />
+                            <Route path="/register" element={<Navigate to={getDefaultRoute(role)} replace />} />
                             <Route path="/login" element={<Navigate to={getDefaultRoute(role)} replace />} />
                             <Route path="/admin/login" element={<Navigate to={getDefaultRoute(role)} replace />} />
-                            <Route path="/fin-auth" element={<Navigate to={getDefaultRoute(role)} replace />} />
-                            <Route path="/fin-auth/set-password" element={<Navigate to={getDefaultRoute(role)} replace />} />
                             <Route path="/setup-authenticator" element={<Navigate to={getDefaultRoute(role)} replace />} />
                             <Route path="/verify-totp" element={<Navigate to={getDefaultRoute(role)} replace />} />
 
@@ -122,7 +119,6 @@ function App() {
                                     <Route path="/queue" element={<QueueStatus />} />
                                     <Route path="/status" element={<QueueStatus />} />
                                     <Route path="/wallet" element={<Wallet />} />
-                                    <Route path="/fin-verify" element={<FINVerification />} />
                                 </>
                             )}
                             {role === 'STAFF' && <Route path="/staff" element={<StaffQueue />} />}

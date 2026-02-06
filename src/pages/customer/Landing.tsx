@@ -88,18 +88,27 @@ export default function Landing() {
                         </p>
 
                         {/* CTA */}
-                        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-8">
+                        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-4">
                             <button
-                                onClick={() => navigate('/fin-auth')}
+                                onClick={() => navigate('/book')}
                                 className="group relative bg-gradient-to-r from-emerald-600 to-emerald-500 text-white px-12 py-5 rounded-2xl font-bold text-xl shadow-xl hover:shadow-2xl transition-all hover:scale-[1.02] overflow-hidden"
                             >
                                 <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
                                 <span className="relative flex items-center gap-2">
-                                    {t('landing.cta', 'Get My Queue Number')}
+                                    {t('landing.cta', 'Book Appointment')}
                                     <ArrowRight className="w-5 h-5" />
                                 </span>
                             </button>
                         </div>
+                        <p className="text-sm text-gray-600 mb-8">
+                            {t('landing.haveAccount', 'Already have an account?')}{' '}
+                            <button
+                                onClick={() => navigate('/login')}
+                                className="text-emerald-600 hover:text-emerald-700 font-bold underline"
+                            >
+                                {t('landing.login', 'Login')}
+                            </button>
+                        </p>
                         <p className="text-sm text-gray-500 flex items-center justify-center gap-2 flex-wrap">
                             <span className="flex items-center gap-1">
                                 <CreditCard className="w-4 h-4" />
