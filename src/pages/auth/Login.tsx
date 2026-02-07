@@ -59,6 +59,17 @@ export default function Login() {
             navigate('/book');
         } catch (err: any) {
             const { message, translationKey } = handleLoginError(err);
+
+            // If wrong account type (provider/staff/admin), redirect to business login
+            if (translationKey === 'adminLogin.wrongAccountType' ||
+                translationKey === 'adminLogin.providerPendingApproval') {
+                setError('This account requires Business Login. Redirecting...');
+                setErrorKey(null);
+                setIsSubmitting(false);
+                setTimeout(() => navigate('/admin/login'), 2000);
+                return;
+            }
+
             setError(message);
             setErrorKey(translationKey);
             setIsSubmitting(false);

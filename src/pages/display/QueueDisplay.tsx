@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { QueueCache } from '../../utils/queueCache';
 import { useNetworkStatus } from '../../hooks/useNetworkStatus';
-import { gregorianToEthiopian, getEthiopianMonthName } from '../../utils/ethiopian';
+import { gregorianToEthiopian, getEthiopianMonthName, standardToEthiopianTime } from '../../utils/ethiopian';
 
 interface QueuePerson {
     _id: string;
@@ -389,7 +389,7 @@ export default function QueueDisplay() {
             const year = parseInt(parts.find(p => p.type === 'year')?.value || '0', 10);
             const month = parseInt(parts.find(p => p.type === 'month')?.value || '0', 10);
             const day = parseInt(parts.find(p => p.type === 'day')?.value || '0', 10);
-            const ethiopianHour = parseInt(parts.find(p => p.type === 'hour')?.value || '0', 10);
+            const standardHour = parseInt(parts.find(p => p.type === 'hour')?.value || '0', 10);
             const minute = parseInt(parts.find(p => p.type === 'minute')?.value || '0', 10);
             const second = parseInt(parts.find(p => p.type === 'second')?.value || '0', 10);
 
@@ -398,8 +398,14 @@ export default function QueueDisplay() {
             const ethiopianDate = gregorianToEthiopian(addisDate);
             const monthName = getEthiopianMonthName(ethiopianDate.month, displayLang);
 
-            // Format time as HH:MM:SS
-            const time = `${String(ethiopianHour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')}`;
+            // Convert to Ethiopian time (day starts at 6 AM)
+            const ethTime = standardToEthiopianTime(standardHour, minute);
+            const periodLabel = displayLang === 'am'
+                ? (ethTime.period === 'day' ? 'ቀን' : 'ሌሊት')
+                : (ethTime.period === 'day' ? 'day' : 'night');
+
+            // Format time with period as HH:MM:SS period
+            const time = `${ethTime.formatted}:${String(second).padStart(2, '0')} ${periodLabel}`;
 
             // Format date as YYYY Month DD
             const date = `${ethiopianDate.year} ${monthName} ${ethiopianDate.day}`;
