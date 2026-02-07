@@ -5,6 +5,7 @@ import Layout from '../../components/layout/Layout';
 import { useTranslation } from 'react-i18next';
 import { formatEthiopianDateTime } from '../../utils/ethiopian';
 import StaffAssistedBookingModal from '../../components/staff/StaffAssistedBookingModal';
+import Calendar from '../../components/ui/Calendar';
 
 interface Appointment {
     _id: string;
@@ -19,11 +20,13 @@ interface Appointment {
         phone?: string;
     };
     queueNumber: number;
-    status: 'WAITING' | 'SERVING' | 'COMPLETED' | 'MISSED' | 'CANCELLED';
+    status: 'WAITING' | 'SERVING' | 'COMPLETED' | 'MISSED' | 'CANCELLED' | 'SCHEDULED';
     providerName: string;
     subCity: string;
     woreda: string;
     assignedDeskNumber?: number;
+    paymentMethod?: string;
+    bookingFee?: number;
 }
 
 interface StaffProfile {
@@ -38,6 +41,7 @@ interface StaffProfile {
 
 export default function StaffQueue() {
     const { t, i18n } = useTranslation();
+    const today = new Date().toISOString().split('T')[0];
     const [appointments, setAppointments] = useState<Appointment[]>([]);
     const [error, setError] = useState('');
     const [staffProfile, setStaffProfile] = useState<StaffProfile | null>(null);
@@ -48,8 +52,15 @@ export default function StaffQueue() {
     const [showCompleted, setShowCompleted] = useState(false);
     const [showMissed, setShowMissed] = useState(false);
     const [showBookingModal, setShowBookingModal] = useState(false);
-    const today = new Date().toISOString().split('T')[0];
-    const STORAGE_KEY = `staff_appointments_${today}`;
+    const [showCalendar, setShowCalendar] = useState(false);
+    const [selectedDate, setSelectedDate] = useState(today);
+    const [cancelModal, setCancelModal] = useState<{ show: boolean; appointmentId: string | null; appointmentInfo: string }>({
+        show: false,
+        appointmentId: null,
+        appointmentInfo: ''
+    });
+    const [cancelReason, setCancelReason] = useState('');
+    const STORAGE_KEY = `staff_appointments_${selectedDate}`;
     const displayBaseUrl = typeof window !== 'undefined' ? window.location.origin : '';
     const assignedServices = useMemo(() => {
         if (staffProfile?.assignedServiceIds?.length) return staffProfile.assignedServiceIds;
@@ -64,10 +75,20 @@ export default function StaffQueue() {
 
     const fetchAppointments = useCallback(async () => {
         try {
-            const res = await axiosInstance.get(`/appointments/today?date=${today}`);
+            const res = await axiosInstance.get(`/appointments/today?date=${selectedDate}`);
             const data = Array.isArray(res.data)
                 ? res.data
                 : (Array.isArray(res.data?.items) ? res.data.items : []);
+
+            // Debug logging
+            console.log('📅 Fetched appointments for date:', selectedDate);
+            console.log('📊 Total appointments:', data.length);
+            console.log('📋 Status breakdown:', data.reduce((acc: any, a: any) => {
+                acc[a.status] = (acc[a.status] || 0) + 1;
+                return acc;
+            }, {}));
+            console.log('🔍 Raw data:', data);
+
             setAppointments(data);
 
             // Store in localStorage for offline access
@@ -78,17 +99,13 @@ export default function StaffQueue() {
             return data;
         } catch (err: unknown) {
             console.error(err);
-
-            // Try to load from localStorage if online fetch fails
-            // ⚠️ IMPORTANT: Cached data is READ-ONLY for display purposes
-            // Staff operations (serve, complete, miss) will NOT work without network
             const stored = localStorage.getItem(STORAGE_KEY);
             if (stored) {
                 try {
                     const { data, timestamp } = JSON.parse(stored);
                     setAppointments(data);
                     setLastUpdated(new Date(timestamp));
-                    setError('⚠️ Using offline data (READ-ONLY). Network required for operations.');
+                    setError(t('staffQueue.offlineDataWarning'));
                     return data;
                 } catch (parseErr) {
                     console.error('Failed to parse stored data', parseErr);
@@ -105,7 +122,7 @@ export default function StaffQueue() {
             setError(friendlyMessage);
             return [];
         }
-    }, [today, STORAGE_KEY]);
+    }, [selectedDate, STORAGE_KEY, t]);
 
     const fetchStaffProfile = () => {
         axiosInstance.get('/users/me')
@@ -154,11 +171,13 @@ export default function StaffQueue() {
             fetchStaffProfile();
         };
         void loadData();
-    }, [fetchAppointments, today, STORAGE_KEY]);
+    }, [fetchAppointments, selectedDate, STORAGE_KEY]);
 
     // Exclude CANCELLED appointments from staff view (they have no use for staff)
     const activeAppointments = useMemo(() => {
-        return appointments.filter(a => a.status !== 'CANCELLED');
+        const filtered = appointments.filter(a => a.status !== 'CANCELLED');
+        console.log('✅ Active appointments (non-cancelled):', filtered.length);
+        return filtered;
     }, [appointments]);
 
     const filteredAppointments = useMemo(() => {
@@ -174,16 +193,15 @@ export default function StaffQueue() {
             if (fullName.includes(searchTerm)) return true;
 
             // Search by phone
-            if (appointment.userId?.phone?.includes(searchTerm)) return true;
-
-            return false;
+            return !!appointment.userId?.phone?.includes(searchTerm);
         });
     }, [activeAppointments, offlineSearch]);
 
-    const waitingList = useMemo(
-        () => filteredAppointments.filter(a => a.status === 'WAITING').sort((a, b) => a.queueNumber - b.queueNumber),
-        [filteredAppointments]
-    );
+    const waitingList = useMemo(() => {
+        const waiting = filteredAppointments.filter(a => ['SCHEDULED', 'WAITING'].includes(a.status)).sort((a, b) => a.queueNumber - b.queueNumber);
+        console.log('⏳ WAITING/SCHEDULED appointments:', waiting.length);
+        return waiting;
+    }, [filteredAppointments]);
     const serving = useMemo(
         () => filteredAppointments.find(a => a.status === 'SERVING'),
         [filteredAppointments]
@@ -198,7 +216,7 @@ export default function StaffQueue() {
     );
     const stats = useMemo(() => ({
         total: filteredAppointments.length,
-        waiting: filteredAppointments.filter(a => a.status === 'WAITING').length,
+        waiting: filteredAppointments.filter(a => ['SCHEDULED', 'WAITING'].includes(a.status)).length,
         serving: filteredAppointments.filter(a => a.status === 'SERVING').length,
         completed: filteredAppointments.filter(a => a.status === 'COMPLETED').length,
         missed: filteredAppointments.filter(a => a.status === 'MISSED').length
@@ -206,6 +224,11 @@ export default function StaffQueue() {
 
     const formatDateTime = (isoString: string) => {
         return formatEthiopianDateTime(isoString, i18n.language as 'en' | 'am');
+    };
+
+    // Check if appointment is staff-assisted (walk-in, free) and can be cancelled by staff
+    const canStaffCancel = (appointment: Appointment) => {
+        return appointment.paymentMethod === 'WALK_IN_ASSISTED' && appointment.bookingFee === 0;
     };
 
     const updateStatusOptimistic = async (id: string, nextStatus: Appointment['status'], endpoint: string) => {
@@ -246,6 +269,31 @@ export default function StaffQueue() {
         await updateStatusOptimistic(id, 'CANCELLED', 'release');
         await fetchAppointments();
     };
+
+    const cancelAppointment = async (id: string, reason: string) => {
+        setError('');
+        try {
+            // Staff uses the release endpoint (sets status to CANCELLED with reason)
+            await axiosInstance.patch(`/appointments/${id}/release`, { reason });
+            await fetchAppointments();
+            setCancelModal({ show: false, appointmentId: null, appointmentInfo: '' });
+            setCancelReason('');
+        } catch (err: unknown) {
+            const message = axios.isAxiosError(err) ? err.response?.data?.message : '';
+            setError(message || t('staffQueue.errors.cancelFailed'));
+        }
+    };
+
+    const openCancelModal = (id: string, info: string) => {
+        setCancelModal({ show: true, appointmentId: id, appointmentInfo: info });
+        setCancelReason('');
+    };
+
+    const closeCancelModal = () => {
+        setCancelModal({ show: false, appointmentId: null, appointmentInfo: '' });
+        setCancelReason('');
+    };
+
     const requeue = async (id: string) => {
         setError('');
         try {
@@ -296,16 +344,31 @@ export default function StaffQueue() {
                             {staffProfile?.staffRoleTitle ? ` • ${staffProfile.staffRoleTitle}` : ''}
                         </div>
                     </div>
-                    <button
-                        type="button"
-                        onClick={fetchAppointments}
-                        className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold flex items-center gap-2 transition"
-                    >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                        </svg>
-                        Refresh Queue
-                    </button>
+                    <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2">
+                            <label className="text-sm font-semibold text-gray-700">{t('staffQueue.selectDate')}:</label>
+                            <button
+                                type="button"
+                                onClick={() => setShowCalendar(true)}
+                                className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white hover:bg-gray-50 transition flex items-center gap-2"
+                            >
+                                <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                                <span>{formatDateTime(selectedDate).split(' at ')[0]}</span>
+                            </button>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={fetchAppointments}
+                            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold flex items-center gap-2 transition"
+                        >
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            {t('staffQueue.refreshQueue')}
+                        </button>
+                    </div>
                 </div>
                 <div className="flex flex-wrap gap-2 justify-center md:justify-start mb-6">
                     {([
@@ -447,16 +510,16 @@ export default function StaffQueue() {
                             <div className="flex items-start gap-2">
                                 <span className="text-base">ℹ️</span>
                                 <div className="text-blue-700">
-                                    <strong>Offline Verification:</strong> Appointments loaded at {lastUpdated ? (() => {
+                                    <strong>{t('staffQueue.offlineVerification.title')}</strong> {t('staffQueue.offlineVerification.loadedAt')} {lastUpdated ? (() => {
                                         const fullDateTime = formatEthiopianDateTime(lastUpdated.toISOString(), i18n.language as 'en' | 'am');
                                         // Extract just the time part (after "at" or "በ")
                                         return i18n.language === 'am'
                                             ? fullDateTime.split(' በ ')[1] || fullDateTime
                                             : fullDateTime.split(' at ')[1] || fullDateTime;
-                                    })() : 'startup'} are saved locally.
+                                    })() : t('staffQueue.offlineVerification.startup')} {t('staffQueue.offlineVerification.savedLocally')}
                                     <ul className="mt-2 text-xs space-y-1 list-disc ml-4">
-                                        <li><strong>For customers in this list:</strong> Use search box below (works offline)</li>
-                                        <li><strong>For customers NOT in list:</strong> Ask them to show full booking confirmation on their phone. Manually verify all details (queue#, name, date, service, "PAID" status). When internet returns, confirm in system.</li>
+                                        <li><strong>{t('staffQueue.offlineVerification.forCustomersInList')}</strong> {t('staffQueue.offlineVerification.useSearchBox')}</li>
+                                        <li><strong>{t('staffQueue.offlineVerification.forCustomersNotInList')}</strong> {t('staffQueue.offlineVerification.manualVerify')}</li>
                                     </ul>
                                 </div>
                             </div>
@@ -464,21 +527,27 @@ export default function StaffQueue() {
 
                         <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
                             <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                🔍 Quick Search (works offline)
+                                {t('staffQueue.quickSearch')}
                             </label>
                             <input
                                 type="text"
                                 value={offlineSearch}
                                 onChange={e => setOfflineSearch(e.target.value)}
-                                placeholder="Search by queue number, name, phone, or FIN..."
+                                placeholder={t('staffQueue.searchPlaceholder')}
                                 className="w-full border-2 border-blue-300 bg-white p-3 rounded-lg text-sm font-medium focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
                             />
                             {offlineSearch && (
                                 <div className="mt-2 text-xs text-gray-600">
-                                    Found {filteredAppointments.filter(a => ['WAITING', 'SERVING'].includes(a.status)).length} active appointments
-                                    {filteredAppointments.filter(a => a.status === 'COMPLETED').length > 0 && `, ${filteredAppointments.filter(a => a.status === 'COMPLETED').length} completed`}
-                                    {filteredAppointments.filter(a => a.status === 'MISSED').length > 0 && `, ${filteredAppointments.filter(a => a.status === 'MISSED').length} missed`}
-                                    {' '}(of {activeAppointments.length} total)
+                                    {t('staffQueue.foundResults', {
+                                        active: filteredAppointments.filter(a => ['SCHEDULED', 'WAITING', 'SERVING'].includes(a.status)).length,
+                                        completed: filteredAppointments.filter(a => a.status === 'COMPLETED').length > 0
+                                            ? t('staffQueue.completedCount', { count: filteredAppointments.filter(a => a.status === 'COMPLETED').length })
+                                            : '',
+                                        missed: filteredAppointments.filter(a => a.status === 'MISSED').length > 0
+                                            ? t('staffQueue.missedCount', { count: filteredAppointments.filter(a => a.status === 'MISSED').length })
+                                            : '',
+                                        total: activeAppointments.length
+                                    })}
                                 </div>
                             )}
                         </div>
@@ -513,7 +582,7 @@ export default function StaffQueue() {
                                             onClick={() => setShowBookingModal(true)}
                                             className="px-4 py-2 rounded-lg text-sm font-bold bg-green-600 text-white hover:bg-green-700"
                                         >
-                                            📝 Book for Citizen
+                                            {t('staffQueue.bookForCitizen')}
                                         </button>
                                         <button
                                             type="button"
@@ -544,17 +613,24 @@ export default function StaffQueue() {
                             </div>
                         </div>
                         <div className="space-y-4 md:hidden">
-                            {/* Active Queue (WAITING and SERVING only) */}
-                            {filteredAppointments.filter(a => ['WAITING', 'SERVING'].includes(a.status)).length === 0 ? (
+                            {/* Active Queue (SCHEDULED, WAITING and SERVING) */}
+                            {filteredAppointments.filter(a => ['SCHEDULED', 'WAITING', 'SERVING'].includes(a.status)).length === 0 ? (
                                 <div className="text-center py-6 text-gray-500">
-                                    {offlineSearch ? `No active appointments match "${offlineSearch}"` : t('staffQueue.noAppointments')}
+                                    {offlineSearch ? t('staffQueue.noMatchingAppointments', { query: offlineSearch }) : t('staffQueue.noAppointments')}
                                 </div>
-                            ) : filteredAppointments.filter(a => ['WAITING', 'SERVING'].includes(a.status)).map(a => (
+                            ) : filteredAppointments.filter(a => ['SCHEDULED', 'WAITING', 'SERVING'].includes(a.status)).map(a => (
                                 <div key={a._id} className={`border border-gray-100 rounded-2xl p-4 shadow-sm ${offlineSearch ? 'bg-yellow-50' : 'bg-white'}`}>
                                     <div className="flex items-start justify-between gap-3">
                                         <div className="flex-1">
-                                            <div className="text-lg font-bold text-gray-900">
-                                                {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
+                                            <div className="flex items-center gap-2 mb-1">
+                                                <div className="text-lg font-bold text-gray-900">
+                                                    {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
+                                                </div>
+                                                {canStaffCancel(a) ? (
+                                                    <span className="text-xs px-2 py-0.5 bg-green-100 text-green-700 rounded-full font-semibold">Walk-in</span>
+                                                ) : (
+                                                    <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full font-semibold">Online</span>
+                                                )}
                                             </div>
                                             {a.userId?.phone && (
                                                 <div className="text-sm text-gray-600 mt-1">
@@ -575,13 +651,14 @@ export default function StaffQueue() {
                                             a.status === 'COMPLETED' ? 'bg-green-100 text-green-800' :
                                             a.status === 'MISSED' ? 'bg-red-100 text-red-800' :
                                             a.status === 'CANCELLED' ? 'bg-gray-200 text-gray-700' :
+                                            a.status === 'SCHEDULED' ? 'bg-purple-100 text-purple-800' :
                                             'bg-blue-100 text-blue-800'
                                         }`}>
                                             {a.status}
                                         </span>
                                     </div>
                                     <div className="mt-4 grid grid-cols-2 gap-2">
-                                        {a.status === 'WAITING' && (
+                                        {(a.status === 'SCHEDULED' || a.status === 'WAITING') && (
                                             <>
                                                 <button onClick={()=>serve(a._id)} className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">
                                                     {t('staffQueue.buttons.serve')}
@@ -589,9 +666,14 @@ export default function StaffQueue() {
                                                 <button onClick={()=>miss(a._id)} className="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">
                                                     {t('staffQueue.buttons.miss')}
                                                 </button>
-                                                <button onClick={()=>release(a._id)} className="col-span-2 bg-gray-700 hover:bg-gray-800 text-white px-4 py-2 rounded-lg text-sm font-bold transition">
+                                                <button onClick={()=>release(a._id)} className="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">
                                                     {t('staffQueue.buttons.release')}
                                                 </button>
+                                                {canStaffCancel(a) && (
+                                                    <button onClick={()=>openCancelModal(a._id, `${a.userId?.firstName} ${a.userId?.fatherName} - ${a.serviceId?.name}`)} className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">
+                                                        {t('staffQueue.buttons.cancel')}
+                                                    </button>
+                                                )}
                                             </>
                                         )}
                                         {a.status === 'SERVING' && (
@@ -605,9 +687,14 @@ export default function StaffQueue() {
                                                 <button onClick={()=>miss(a._id)} className="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">
                                                     {t('staffQueue.buttons.miss')}
                                                 </button>
-                                                <button onClick={()=>release(a._id)} className="bg-gray-700 hover:bg-gray-800 text-white px-4 py-2 rounded-lg text-sm font-bold transition">
+                                                <button onClick={()=>release(a._id)} className="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">
                                                     {t('staffQueue.buttons.release')}
                                                 </button>
+                                                {canStaffCancel(a) && (
+                                                    <button onClick={()=>openCancelModal(a._id, `${a.userId?.firstName} ${a.userId?.fatherName} - ${a.serviceId?.name}`)} className="col-span-2 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">
+                                                        {t('staffQueue.buttons.cancel')}
+                                                    </button>
+                                                )}
                                             </>
                                         )}
                                     </div>
@@ -622,7 +709,7 @@ export default function StaffQueue() {
                                         onClick={() => setShowCompleted(!showCompleted)}
                                         className="w-full px-4 py-3 bg-emerald-50 hover:bg-emerald-100 flex items-center justify-between text-emerald-800 font-semibold"
                                     >
-                                        <span>✓ Completed ({completedList.length})</span>
+                                        <span>{t('staffQueue.completedSection')} ({completedList.length})</span>
                                         <span>{showCompleted ? '−' : '+'}</span>
                                     </button>
                                     {showCompleted && (
@@ -648,7 +735,7 @@ export default function StaffQueue() {
                                         onClick={() => setShowMissed(!showMissed)}
                                         className="w-full px-4 py-3 bg-red-50 hover:bg-red-100 flex items-center justify-between text-red-800 font-semibold"
                                     >
-                                        <span>✗ Missed ({missedList.length})</span>
+                                        <span>{t('staffQueue.missedSection')} ({missedList.length})</span>
                                         <span>{showMissed ? '−' : '+'}</span>
                                     </button>
                                     {showMissed && (
@@ -667,9 +754,9 @@ export default function StaffQueue() {
                             )}
                         </div>
                         <div className="hidden md:block overflow-x-auto space-y-6">
-                            {/* Active Queue Table (WAITING and SERVING) */}
+                            {/* Active Queue Table (SCHEDULED, WAITING and SERVING) */}
                             <div>
-                                <h3 className="text-lg font-semibold text-gray-800 mb-3">Active Queue</h3>
+                                <h3 className="text-lg font-semibold text-gray-800 mb-3">{t('staffQueue.activeQueue')}</h3>
                                 <table className="table-auto w-full border-collapse border border-gray-300 text-base">
                                     <thead className="bg-gray-100">
                                     <tr>
@@ -682,17 +769,24 @@ export default function StaffQueue() {
                                     </tr>
                                     </thead>
                                     <tbody>
-                                    {filteredAppointments.filter(a => ['WAITING', 'SERVING'].includes(a.status)).length === 0 ? (
+                                    {filteredAppointments.filter(a => ['SCHEDULED', 'WAITING', 'SERVING'].includes(a.status)).length === 0 ? (
                                         <tr>
                                             <td colSpan={6} className="text-center py-4 text-gray-500">
-                                                {offlineSearch ? `No active appointments match "${offlineSearch}"` : t('staffQueue.noAppointments')}
+                                                {offlineSearch ? t('staffQueue.noMatchingAppointments', { query: offlineSearch }) : t('staffQueue.noAppointments')}
                                             </td>
                                         </tr>
-                                    ) : filteredAppointments.filter(a => ['WAITING', 'SERVING'].includes(a.status)).map(a => (
+                                    ) : filteredAppointments.filter(a => ['SCHEDULED', 'WAITING', 'SERVING'].includes(a.status)).map(a => (
                                     <tr key={a._id} className={`hover:bg-gray-50 ${offlineSearch ? 'bg-yellow-50' : ''}`}>
                                         <td className="border px-3 py-3">
-                                            <div className="font-semibold">
-                                                {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
+                                            <div className="flex items-center gap-2">
+                                                <div className="font-semibold">
+                                                    {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
+                                                </div>
+                                                {canStaffCancel(a) ? (
+                                                    <span className="text-xs px-2 py-0.5 bg-green-100 text-green-700 rounded-full font-semibold">Walk-in</span>
+                                                ) : (
+                                                    <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full font-semibold">Online</span>
+                                                )}
                                             </div>
                                             {a.userId?.phone && (
                                                 <div className="text-sm text-gray-600 mt-1">
@@ -713,14 +807,15 @@ export default function StaffQueue() {
                                                 a.status === 'COMPLETED' ? 'bg-green-100 text-green-800' :
                                                 a.status === 'MISSED' ? 'bg-red-100 text-red-800' :
                                                 a.status === 'CANCELLED' ? 'bg-gray-200 text-gray-700' :
+                                                a.status === 'SCHEDULED' ? 'bg-purple-100 text-purple-800' :
                                                 'bg-blue-100 text-blue-800'
                                             }`}>
                                                 {a.status}
                                             </span>
                                         </td>
                                         <td className="border px-3 py-2 text-center">
-                                            <div className="flex justify-center space-x-2">
-                                                {a.status === 'WAITING' && (
+                                            <div className="flex flex-wrap justify-center gap-1">
+                                                {(a.status === 'SCHEDULED' || a.status === 'WAITING') && (
                                                     <>
                                                         <button onClick={()=>serve(a._id)} className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm transition">
                                                             {t('staffQueue.buttons.serve')}
@@ -728,9 +823,14 @@ export default function StaffQueue() {
                                                         <button onClick={()=>miss(a._id)} className="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1 rounded text-sm transition">
                                                             {t('staffQueue.buttons.miss')}
                                                         </button>
-                                                        <button onClick={()=>release(a._id)} className="bg-gray-700 hover:bg-gray-800 text-white px-3 py-1 rounded text-sm transition">
+                                                        <button onClick={()=>release(a._id)} className="bg-yellow-600 hover:bg-yellow-700 text-white px-3 py-1 rounded text-sm transition">
                                                             {t('staffQueue.buttons.release')}
                                                         </button>
+                                                        {canStaffCancel(a) && (
+                                                            <button onClick={()=>openCancelModal(a._id, `${a.userId?.firstName} ${a.userId?.fatherName} - ${a.serviceId?.name}`)} className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm transition">
+                                                                {t('staffQueue.buttons.cancel')}
+                                                            </button>
+                                                        )}
                                                     </>
                                                 )}
                                                 {a.status === 'SERVING' && (
@@ -744,9 +844,14 @@ export default function StaffQueue() {
                                                         <button onClick={()=>miss(a._id)} className="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1 rounded text-sm transition">
                                                             {t('staffQueue.buttons.miss')}
                                                         </button>
-                                                        <button onClick={()=>release(a._id)} className="bg-gray-700 hover:bg-gray-800 text-white px-3 py-1 rounded text-sm transition">
+                                                        <button onClick={()=>release(a._id)} className="bg-yellow-600 hover:bg-yellow-700 text-white px-3 py-1 rounded text-sm transition">
                                                             {t('staffQueue.buttons.release')}
                                                         </button>
+                                                        {canStaffCancel(a) && (
+                                                            <button onClick={()=>openCancelModal(a._id, `${a.userId?.firstName} ${a.userId?.fatherName} - ${a.serviceId?.name}`)} className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm transition">
+                                                                {t('staffQueue.buttons.cancel')}
+                                                            </button>
+                                                        )}
                                                     </>
                                                 )}
                                             </div>
@@ -765,7 +870,7 @@ export default function StaffQueue() {
                                         onClick={() => setShowCompleted(!showCompleted)}
                                         className="w-full px-4 py-3 bg-emerald-50 hover:bg-emerald-100 flex items-center justify-between text-emerald-800 font-semibold"
                                     >
-                                        <span>✓ Completed ({completedList.length})</span>
+                                        <span>{t('staffQueue.completedSection')} ({completedList.length})</span>
                                         <span className="text-2xl">{showCompleted ? '−' : '+'}</span>
                                     </button>
                                     {showCompleted && (
@@ -808,7 +913,7 @@ export default function StaffQueue() {
                                         onClick={() => setShowMissed(!showMissed)}
                                         className="w-full px-4 py-3 bg-red-50 hover:bg-red-100 flex items-center justify-between text-red-800 font-semibold"
                                     >
-                                        <span>✗ Missed ({missedList.length})</span>
+                                        <span>{t('staffQueue.missedSection')} ({missedList.length})</span>
                                         <span className="text-2xl">{showMissed ? '−' : '+'}</span>
                                     </button>
                                     {showMissed && (
@@ -858,6 +963,96 @@ export default function StaffQueue() {
                 }}
                 assignedServiceIds={assignedServices.map(s => s._id).filter(Boolean) as string[]}
             />
+
+            {/* Cancel Confirmation Modal */}
+            {cancelModal.show && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white rounded-lg max-w-md w-full p-6 shadow-xl">
+                        <h3 className="text-lg font-bold text-gray-900 mb-2">{t('staffQueue.cancelModal.title')}</h3>
+                        <p className="text-sm text-gray-600 mb-4">{cancelModal.appointmentInfo}</p>
+
+                        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-4">
+                            <p className="text-sm text-yellow-800">
+                                <strong>{t('staffQueue.cancelModal.warning')}</strong> {t('staffQueue.cancelModal.permanent')}
+                            </p>
+                        </div>
+
+                        <div className="mb-4">
+                            <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                {t('staffQueue.cancelModal.reasonLabel')} <span className="text-red-500">*</span>
+                            </label>
+                            <select
+                                value={cancelReason}
+                                onChange={(e) => setCancelReason(e.target.value)}
+                                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500"
+                            >
+                                <option value="">{t('staffQueue.cancelModal.selectReason')}</option>
+                                <option value="NO_SHOW">{t('staffQueue.cancelModal.reasons.noShow')}</option>
+                                <option value="CITIZEN_REQUESTED">{t('staffQueue.cancelModal.reasons.citizenRequested')}</option>
+                                <option value="WRONG_BOOKING">{t('staffQueue.cancelModal.reasons.wrongBooking')}</option>
+                                <option value="DUPLICATE">{t('staffQueue.cancelModal.reasons.duplicate')}</option>
+                                <option value="OTHER">{t('staffQueue.cancelModal.reasons.other')}</option>
+                            </select>
+                        </div>
+
+                        <div className="flex items-center justify-end gap-3">
+                            <button
+                                type="button"
+                                onClick={closeCancelModal}
+                                className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 font-semibold hover:bg-gray-50 transition"
+                            >
+                                {t('common.cancel')}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    if (!cancelReason) {
+                                        setError(t('staffQueue.cancelModal.reasonRequired'));
+                                        return;
+                                    }
+                                    if (cancelModal.appointmentId) {
+                                        cancelAppointment(cancelModal.appointmentId, cancelReason);
+                                    }
+                                }}
+                                disabled={!cancelReason}
+                                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition"
+                            >
+                                {t('staffQueue.cancelModal.confirmCancel')}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Ethiopian Calendar Modal */}
+            {showCalendar && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white rounded-lg max-w-md w-full p-6 shadow-xl">
+                        <div className="flex items-center justify-between mb-4">
+                            <h3 className="text-lg font-bold text-gray-900">{t('staffQueue.selectDate')}</h3>
+                            <button
+                                type="button"
+                                onClick={() => setShowCalendar(false)}
+                                className="text-gray-400 hover:text-gray-600 transition"
+                            >
+                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                        <Calendar
+                            selectedDate={selectedDate}
+                            onDateSelect={(date) => {
+                                setSelectedDate(date);
+                                setShowCalendar(false);
+                            }}
+                            serviceId=""
+                            slotInterval={60}
+                            bookedSlotsByDate={{}}
+                        />
+                    </div>
+                </div>
+            )}
         </Layout>
     );
 }

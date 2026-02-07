@@ -1,6 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import axiosInstance from '../../api/axios';
 import Modal from '../ui/Modal';
+import EthiopianDateInput from '../ui/EthiopianDateInput';
+import Select from '../ui/Select';
+import { generateEthiopianTimeSlots, getCurrentEthiopianTime } from '../../utils/ethiopian';
+import { formatPhoneInput, isValidEthiopianPhone } from '../../utils/phoneValidation';
+import { useTranslation } from 'react-i18next';
 
 interface Service {
     _id: string;
@@ -10,6 +15,10 @@ interface Service {
     woreda: string;
     startTime?: string;
     endTime?: string;
+    slotInterval?: number; // Changed from timeGapMinutes to match backend field name
+    breakPeriods?: Array<{ startTime: string; endTime: string }>;
+    deskCount?: number;
+    availableDays?: number[]; // 0=Sunday, 1=Monday, ..., 6=Saturday
 }
 
 interface StaffAssistedBookingModalProps {
@@ -25,10 +34,21 @@ export default function StaffAssistedBookingModal({
     onSuccess,
     assignedServiceIds = []
 }: StaffAssistedBookingModalProps) {
+    const { t } = useTranslation();
     const [loading, setLoading] = useState(false);
     const [services, setServices] = useState<Service[]>([]);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
+    const [duplicateBooking, setDuplicateBooking] = useState<{
+        serviceName: string;
+        date: string;
+        time: string;
+        queueNumber: number;
+        status: string;
+    } | null>(null);
+    const [bookedSlotsByDate, setBookedSlotsByDate] = useState<Record<string, Record<string, number>>>({});
+    const [existingUser, setExistingUser] = useState<{ firstName: string; fatherName: string; isOnlineUser: boolean } | null>(null);
+    const [checkingUser, setCheckingUser] = useState(false);
 
     const [formData, setFormData] = useState({
         citizenPhone: '',
@@ -69,6 +89,112 @@ export default function StaffAssistedBookingModal({
         }
     }, [open, assignedServiceIds]);
 
+    // Fetch booked slots when service changes
+    useEffect(() => {
+        if (!formData.serviceId) {
+            setBookedSlotsByDate({});
+            return;
+        }
+
+        const fetchAvailability = () => {
+            axiosInstance.get(`/appointments/availability?serviceId=${formData.serviceId}`)
+                .then(res => {
+                    const appointments = res.data;
+                    const booked: Record<string, Record<string, number>> = {};
+                    appointments.forEach((app: { appointmentDate: string }) => {
+                        const appointmentDate = new Date(app.appointmentDate);
+
+                        // Format in Ethiopian timezone (Africa/Addis_Ababa = UTC+3)
+                        const formatter = new Intl.DateTimeFormat('en-CA', {
+                            timeZone: 'Africa/Addis_Ababa',
+                            year: 'numeric',
+                            month: '2-digit',
+                            day: '2-digit',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            hour12: false
+                        });
+
+                        const parts = formatter.formatToParts(appointmentDate);
+                        const year = parts.find(p => p.type === 'year')?.value;
+                        const month = parts.find(p => p.type === 'month')?.value;
+                        const day = parts.find(p => p.type === 'day')?.value;
+                        const hour = parts.find(p => p.type === 'hour')?.value;
+                        const minute = parts.find(p => p.type === 'minute')?.value;
+
+                        const datePart = `${year}-${month}-${day}`;
+                        const timePart = `${hour}:${minute}`;
+
+                        if (!booked[datePart]) booked[datePart] = {};
+                        booked[datePart][timePart] = (booked[datePart][timePart] || 0) + 1;
+                    });
+                    setBookedSlotsByDate(booked);
+                })
+                .catch(err => console.error('Failed to fetch booked slots', err));
+        };
+
+        fetchAvailability();
+
+        // Refresh every 30 seconds if date is selected
+        let intervalId: ReturnType<typeof setInterval> | null = null;
+        if (formData.appointmentDate) {
+            intervalId = setInterval(fetchAvailability, 30000);
+        }
+
+        return () => {
+            if (intervalId) clearInterval(intervalId);
+        };
+    }, [formData.serviceId, formData.appointmentDate]);
+
+    // Check if user exists when phone is entered (debounced)
+    useEffect(() => {
+        if (!formData.citizenPhone || formData.citizenPhone.length < 10) {
+            // Only clear fields if there was a previously auto-filled user
+            setExistingUser(prev => {
+                if (prev) {
+                    // Clear name fields since they were auto-filled
+                    setFormData(prevForm => ({
+                        ...prevForm,
+                        citizenFirstName: '',
+                        citizenFatherName: ''
+                    }));
+                }
+                return null;
+            });
+            return;
+        }
+
+        const timeoutId = setTimeout(async () => {
+            setCheckingUser(true);
+            try {
+                const res = await axiosInstance.get(`/users/check-phone?phone=${formData.citizenPhone}`);
+                if (res.data.exists) {
+                    setExistingUser({
+                        firstName: res.data.user.firstName,
+                        fatherName: res.data.user.fatherName,
+                        isOnlineUser: res.data.user.isOnlineUser
+                    });
+                    // Auto-fill name fields
+                    setFormData(prev => ({
+                        ...prev,
+                        citizenFirstName: res.data.user.firstName,
+                        citizenFatherName: res.data.user.fatherName
+                    }));
+                } else {
+                    setExistingUser(null);
+                    // Don't clear name fields here - user might be manually entering
+                }
+            } catch (err) {
+                console.error('Error checking user:', err);
+                setExistingUser(null);
+            } finally {
+                setCheckingUser(false);
+            }
+        }, 500); // 500ms debounce
+
+        return () => clearTimeout(timeoutId);
+    }, [formData.citizenPhone]);
+
     // Reset form when modal closes
     useEffect(() => {
         if (!open) {
@@ -83,19 +209,109 @@ export default function StaffAssistedBookingModal({
             });
             setError('');
             setSuccess('');
+            setBookedSlotsByDate({});
+            setExistingUser(null);
         }
     }, [open, services]);
 
-    // Get today's date for min date validation
-    const today = new Date().toISOString().split('T')[0];
-
     // Get selected service details
     const selectedService = services.find(s => s._id === formData.serviceId);
+
+    // Generate available time slots for selected date
+    const availableTimeSlots = useMemo(() => {
+        if (!selectedService || !formData.appointmentDate) return [];
+
+        const date = formData.appointmentDate;
+        const bookedForDate = bookedSlotsByDate[date] || {};
+
+        const startTime = selectedService.startTime || '08:00';
+        const endTime = selectedService.endTime || '17:00';
+        const interval = selectedService.slotInterval || 30;
+        const capacity = selectedService.deskCount || 1;
+        const breakPeriods = selectedService.breakPeriods || [];
+
+        const [startHour, startMinute] = startTime.split(':').map(Number);
+        const [endHour, endMinute] = endTime.split(':').map(Number);
+
+        // Check if selected date is today
+        const ethiopianNow = getCurrentEthiopianTime();
+
+        // Parse the selected date to compare with today
+        const [selectedYear, selectedMonth, selectedDay] = date.split('-').map(Number);
+        const isToday = selectedYear === ethiopianNow.year && selectedMonth === ethiopianNow.month && selectedDay === ethiopianNow.day;
+
+        const slots: Array<{ standardTime: string; ethiopianTime: string }> = [];
+
+        const isInBreakPeriod = (time: string) => {
+            if (!breakPeriods || breakPeriods.length === 0) return false;
+
+            const [timeHour, timeMinute] = time.split(':').map(Number);
+            const timeMinutes = timeHour * 60 + timeMinute;
+
+            return breakPeriods.some(breakPeriod => {
+                const [breakStartHour, breakStartMin] = breakPeriod.startTime.split(':').map(Number);
+                const [breakEndHour, breakEndMin] = breakPeriod.endTime.split(':').map(Number);
+                const breakStartMinutes = breakStartHour * 60 + breakStartMin;
+                const breakEndMinutes = breakEndHour * 60 + breakEndMin;
+
+                return timeMinutes >= breakStartMinutes && timeMinutes < breakEndMinutes;
+            });
+        };
+
+        // Generate all time slots
+        const allSlots = generateEthiopianTimeSlots(startHour, startMinute, endHour, endMinute, interval);
+
+        // Filter available slots
+        const nowMinutes = isToday ? ethiopianNow.totalMinutes : -1;
+
+        for (const slot of allSlots) {
+            const [slotHour, slotMinute] = slot.standardTime.split(':').map(Number);
+            const slotMinutes = slotHour * 60 + slotMinute;
+
+            const isPastSlot = isToday && slotMinutes <= nowMinutes;
+            const inBreak = isInBreakPeriod(slot.standardTime);
+            const bookedCount = bookedForDate[slot.standardTime] || 0;
+
+            // Only add slot if not in break period, not past, and has capacity
+            if (bookedCount < capacity && !isPastSlot && !inBreak) {
+                slots.push(slot);
+            }
+        }
+
+        return slots;
+    }, [selectedService, bookedSlotsByDate, formData.appointmentDate]);
+
+    // Function to check if a date should be disabled
+    const shouldDisableDate = (gregorianDateStr: string): boolean => {
+        if (!selectedService || !selectedService.availableDays || selectedService.availableDays.length === 0) {
+            return false; // If no availableDays specified, allow all dates
+        }
+
+        try {
+            // Parse the Gregorian date
+            const [year, month, day] = gregorianDateStr.split('-').map(Number);
+            const date = new Date(year, month - 1, day);
+            const dayOfWeek = date.getDay(); // 0=Sunday, 1=Monday, ..., 6=Saturday
+
+            // Check if this day of week is in the availableDays array
+            return !selectedService.availableDays.includes(dayOfWeek);
+        } catch (e) {
+            return false; // If parsing fails, don't disable
+        }
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
         setSuccess('');
+        setDuplicateBooking(null);
+
+        // Validate phone number
+        if (!isValidEthiopianPhone(formData.citizenPhone)) {
+            setError('Invalid phone number. Must be 10 digits starting with 09 or 07 (e.g., 0912345678)');
+            return;
+        }
+
         setLoading(true);
 
         try {
@@ -111,117 +327,185 @@ export default function StaffAssistedBookingModal({
 
             if (response.data.success) {
                 const appointment = response.data.appointment;
+                const selectedService = services.find(s => s._id === formData.serviceId);
+
+                // Simple, minimal success message with key info to write on paper
                 setSuccess(
-                    `✅ Appointment booked!\n` +
-                    `Reference: ${appointment.bookingReference}\n` +
-                    `Citizen: ${appointment.citizen.name}\n` +
-                    `Date: ${appointment.appointmentDate}\n` +
-                    `Time: ${appointment.appointmentTime}\n` +
-                    `SMS sent to: ${appointment.citizen.phone}`
+                    `✅ ${appointment.citizen.name}\n` +
+                    `🎫 Queue #${String(appointment.queueNumber).padStart(3, '0')}\n` +
+                    `📅 ${appointment.appointmentDate}\n` +
+                    `🕐 ${appointment.appointmentTime}\n` +
+                    `📍 ${selectedService?.name || ''}`
                 );
 
-                // Call onSuccess after 2 seconds to refresh parent list
+                // Refresh parent list immediately (don't wait)
+                onSuccess();
+
+                // Keep message visible for 8 seconds so staff can write on paper
                 setTimeout(() => {
-                    onSuccess();
                     onClose();
-                }, 2000);
+                    setSuccess('');
+                }, 8000);
             }
         } catch (err: any) {
-            const errorMessage = err.response?.data?.error || err.message || 'Failed to book appointment';
-            setError(errorMessage);
+            // Check for duplicate booking error
+            if (err.response?.data?.error === 'DUPLICATE_BOOKING' && err.response?.data?.existing) {
+                const existing = err.response.data.existing;
+                const selectedService = services.find(s => s._id === formData.serviceId);
+
+                setDuplicateBooking({
+                    serviceName: selectedService?.name || 'Unknown Service',
+                    date: existing.date,
+                    time: existing.time,
+                    queueNumber: existing.queueNumber,
+                    status: existing.status
+                });
+            } else {
+                // Handle other errors
+                const errorMessage = err.response?.data?.message || err.response?.data?.error || err.message || 'Failed to book appointment';
+                setError(errorMessage);
+            }
         } finally {
             setLoading(false);
         }
     };
 
     const handleInputChange = (field: string, value: string) => {
-        setFormData(prev => ({ ...prev, [field]: value }));
+        // Format phone number input
+        if (field === 'citizenPhone') {
+            const formatted = formatPhoneInput(value);
+            setFormData(prev => ({ ...prev, [field]: formatted }));
+            return;
+        }
+
+        // Clear selected time when date changes
+        if (field === 'appointmentDate') {
+            setFormData(prev => ({ ...prev, [field]: value, appointmentTime: '' }));
+        } else {
+            setFormData(prev => ({ ...prev, [field]: value }));
+        }
     };
+
+    // Validate selected time when availability changes
+    useEffect(() => {
+        if (formData.appointmentTime && availableTimeSlots.length > 0) {
+            const isStillAvailable = availableTimeSlots.some(
+                slot => slot.standardTime === formData.appointmentTime
+            );
+            if (!isStillAvailable) {
+                setFormData(prev => ({ ...prev, appointmentTime: '' }));
+                setError('Selected time is no longer available. Please select another.');
+            }
+        }
+    }, [availableTimeSlots, formData.appointmentTime]);
 
     return (
         <Modal
             open={open}
-            title="📝 Book for Citizen (FREE)"
-            description="For citizens without smartphones or internet access - No payment required"
+            title={t('staffBooking.title')}
+            description={t('staffBooking.subtitle')}
             onClose={onClose}
             hideActions
         >
-            <div className="mb-4 bg-green-50 border border-green-300 rounded-lg p-3">
-                <strong className="text-green-800">✅ Walk-In Booking: FREE</strong>
-                <p className="text-sm text-green-700 mt-1">
-                    No payment required for in-person assistance.
-                    <br/>
-                    Help citizen book their appointment at no cost.
-                </p>
+            <div className="mb-3 bg-green-50 border border-green-300 rounded-lg p-2.5">
+                <p className="text-sm text-green-800"><strong>{t('staffBooking.freeBanner')}</strong></p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
                 {/* Phone Number */}
                 <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-1">
-                        Phone Number <span className="text-red-500">*</span>
+                        {t('staffBooking.fields.phone')} <span className="text-red-500">*</span>
                     </label>
                     <input
                         type="tel"
                         value={formData.citizenPhone}
                         onChange={(e) => handleInputChange('citizenPhone', e.target.value)}
-                        placeholder="0911234567"
+                        placeholder={t('staffBooking.fields.phonePlaceholder')}
                         required
-                        className="w-full border-2 border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                        maxLength={10}
+                        className={`w-full border-2 rounded-lg px-3 py-2 text-sm focus:ring-2 ${
+                            formData.citizenPhone && !isValidEthiopianPhone(formData.citizenPhone)
+                                ? 'border-red-300 focus:border-red-500 focus:ring-red-200'
+                                : 'border-gray-300 focus:border-blue-500 focus:ring-blue-200'
+                        }`}
                     />
+                    {checkingUser && (
+                        <div className="mt-1 text-xs text-gray-500">{t('staffBooking.checkingUser')}</div>
+                    )}
+                    {formData.citizenPhone && !isValidEthiopianPhone(formData.citizenPhone) && (
+                        <div className="mt-1 text-xs text-red-600">
+                            {t('staffBooking.phoneValidation')}
+                        </div>
+                    )}
+                    {existingUser && (
+                        <div className={`mt-2 inline-block px-3 py-1 rounded-full text-xs font-semibold ${
+                            existingUser.isOnlineUser
+                                ? 'bg-blue-100 text-blue-700'
+                                : 'bg-green-100 text-green-700'
+                        }`}>
+                            {t('staffBooking.existingUser', { type: existingUser.isOnlineUser ? t('staffBooking.online') : t('staffBooking.assisted') })}
+                        </div>
+                    )}
                 </div>
 
                 {/* Name Fields */}
                 <div className="grid grid-cols-2 gap-3">
                     <div>
                         <label className="block text-sm font-semibold text-gray-700 mb-1">
-                            First Name
+                            {t('staffBooking.fields.firstName')} {existingUser && <span className="text-xs text-gray-500">({t('staffBooking.autoFilled')})</span>}
                         </label>
                         <input
                             type="text"
                             value={formData.citizenFirstName}
                             onChange={(e) => handleInputChange('citizenFirstName', e.target.value)}
-                            placeholder="Abebe"
-                            className="w-full border-2 border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                            placeholder={t('staffBooking.fields.firstNamePlaceholder')}
+                            disabled={!!existingUser}
+                            className={`w-full border-2 rounded-lg px-3 py-2 text-sm ${
+                                existingUser
+                                    ? 'border-gray-200 bg-gray-50 text-gray-600 cursor-not-allowed'
+                                    : 'border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'
+                            }`}
                         />
                     </div>
                     <div>
                         <label className="block text-sm font-semibold text-gray-700 mb-1">
-                            Father Name
+                            {t('staffBooking.fields.fatherName')} {existingUser && <span className="text-xs text-gray-500">({t('staffBooking.autoFilled')})</span>}
                         </label>
                         <input
                             type="text"
                             value={formData.citizenFatherName}
                             onChange={(e) => handleInputChange('citizenFatherName', e.target.value)}
-                            placeholder="Kebede"
-                            className="w-full border-2 border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                            placeholder={t('staffBooking.fields.fatherNamePlaceholder')}
+                            disabled={!!existingUser}
+                            className={`w-full border-2 rounded-lg px-3 py-2 text-sm ${
+                                existingUser
+                                    ? 'border-gray-200 bg-gray-50 text-gray-600 cursor-not-allowed'
+                                    : 'border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'
+                            }`}
                         />
                     </div>
                 </div>
 
                 {/* Service Selection */}
                 <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1">
-                        Service <span className="text-red-500">*</span>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                        {t('staffBooking.fields.service')} <span className="text-red-500">*</span>
                     </label>
-                    <select
+                    <Select
                         value={formData.serviceId}
-                        onChange={(e) => handleInputChange('serviceId', e.target.value)}
-                        required
-                        className="w-full border-2 border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
-                    >
-                        <option value="">Select service...</option>
-                        {services.map(service => (
-                            <option key={service._id} value={service._id}>
-                                {service.name}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={(value) => handleInputChange('serviceId', value)}
+                        options={services.map(service => ({
+                            value: service._id,
+                            label: service.name
+                        }))}
+                        placeholder="Select service..."
+                    />
                     {selectedService && (
-                        <div className="mt-1 text-xs text-gray-500">
-                            {selectedService.woreda || selectedService.subCity} •
+                        <div className="mt-2 text-xs text-gray-500">
+                            {selectedService.woreda || selectedService.subCity}
                             {selectedService.startTime && selectedService.endTime &&
-                                ` Hours: ${selectedService.startTime} - ${selectedService.endTime}`
+                                ` • Hours: ${selectedService.startTime} - ${selectedService.endTime}`
                             }
                         </div>
                     )}
@@ -230,45 +514,77 @@ export default function StaffAssistedBookingModal({
                 {/* Date & Time */}
                 <div className="grid grid-cols-2 gap-3">
                     <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-1">
-                            Date <span className="text-red-500">*</span>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                            {t('staffBooking.fields.date')} <span className="text-red-500">*</span>
                         </label>
-                        <input
-                            type="date"
+                        <EthiopianDateInput
                             value={formData.appointmentDate}
-                            onChange={(e) => handleInputChange('appointmentDate', e.target.value)}
-                            min={today}
-                            required
-                            className="w-full border-2 border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                            onChange={(date) => handleInputChange('appointmentDate', date)}
+                            placeholder={t('staffBooking.selectDate')}
+                            shouldDisableDate={shouldDisableDate}
                         />
                     </div>
                     <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-1">
-                            Time <span className="text-red-500">*</span>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                            {t('staffBooking.fields.time')} <span className="text-red-500">*</span>
                         </label>
-                        <input
-                            type="time"
-                            value={formData.appointmentTime}
-                            onChange={(e) => handleInputChange('appointmentTime', e.target.value)}
-                            required
-                            className="w-full border-2 border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
-                        />
+                        {!formData.appointmentDate ? (
+                            <div className="text-xs text-gray-500 italic py-2">
+                                {t('staffBooking.selectDateFirst')}
+                            </div>
+                        ) : availableTimeSlots.length === 0 ? (
+                            <div className="text-xs text-red-600 py-2">
+                                {t('staffBooking.noSlots')}
+                            </div>
+                        ) : (
+                            <>
+                                <Select
+                                    value={formData.appointmentTime}
+                                    onChange={(value) => handleInputChange('appointmentTime', value)}
+                                    options={availableTimeSlots.map(slot => ({
+                                        value: slot.standardTime,
+                                        label: slot.ethiopianTime
+                                    }))}
+                                    placeholder={t('staffBooking.selectTime')}
+                                />
+                                <div className="mt-2 text-xs text-gray-500">
+                                    {t('staffBooking.slotsAvailable', { count: availableTimeSlots.length })}
+                                </div>
+                            </>
+                        )}
                     </div>
                 </div>
 
                 {/* Notes */}
                 <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-1">
-                        Notes (optional)
+                        {t('staffBooking.fields.notes')}
                     </label>
                     <textarea
                         value={formData.notes}
                         onChange={(e) => handleInputChange('notes', e.target.value)}
-                        placeholder="Walk-in citizen, assisted by staff..."
+                        placeholder={t('staffBooking.fields.notesPlaceholder')}
                         rows={2}
                         className="w-full border-2 border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
                     />
                 </div>
+
+                {/* Duplicate Booking Warning */}
+                {duplicateBooking && (
+                    <div className="bg-yellow-50 border border-yellow-400 rounded-lg p-3">
+                        <div className="flex items-start gap-2">
+                            <span className="text-lg">⚠️</span>
+                            <div className="flex-1">
+                                <p className="text-sm font-semibold text-yellow-900 mb-1">{t('staffBooking.duplicateBooking')}</p>
+                                <p className="text-xs text-yellow-800 mb-2">{t('staffBooking.duplicateMessage')}</p>
+                                <div className="text-xs text-yellow-800 space-y-0.5">
+                                    <p><strong>{duplicateBooking.serviceName}</strong> • {duplicateBooking.date} • {duplicateBooking.time}</p>
+                                    {duplicateBooking.queueNumber && <p>Queue #{String(duplicateBooking.queueNumber).padStart(3, '0')}</p>}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
 
                 {/* Error Message */}
                 {error && (
@@ -279,8 +595,11 @@ export default function StaffAssistedBookingModal({
 
                 {/* Success Message */}
                 {success && (
-                    <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                        <pre className="text-sm text-green-700 whitespace-pre-wrap font-sans">{success}</pre>
+                    <div className="bg-green-50 border-2 border-green-400 rounded-lg p-4">
+                        <div className="text-center mb-2">
+                            <p className="text-sm font-bold text-green-800 mb-3">{t('staffBooking.writeOnPaper')}</p>
+                        </div>
+                        <pre className="text-base text-green-900 whitespace-pre-wrap font-mono font-semibold leading-relaxed">{success}</pre>
                     </div>
                 )}
 
@@ -292,30 +611,20 @@ export default function StaffAssistedBookingModal({
                         disabled={loading}
                         className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
                     >
-                        Cancel
+                        {t('common.cancel')}
                     </button>
                     <button
                         type="submit"
                         disabled={loading || !formData.citizenPhone || !formData.serviceId || !formData.appointmentDate || !formData.appointmentTime}
                         className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                        {loading ? '⏳ Booking...' : '✅ Book Appointment'}
+                        {loading ? t('staffBooking.booking') : t('staffBooking.bookButton')}
                     </button>
                 </div>
 
                 {/* Info Box */}
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs text-blue-700">
-                    <strong>ℹ️ What happens next:</strong>
-                    <ul className="mt-1 ml-4 list-disc space-y-1">
-                        <li>Citizen receives FREE SMS confirmation</li>
-                        <li>Appointment added to queue (no payment needed)</li>
-                        <li>Print/write confirmation slip for citizen</li>
-                    </ul>
-                </div>
-
-                {/* Encourage Online Booking */}
-                <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 text-xs text-purple-700">
-                    <strong>💡 Tip:</strong> Encourage citizen to book online next time at <strong>teraye.com</strong> for more convenience!
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-2.5 text-xs text-blue-700">
+                    {t('staffBooking.noSms')}
                 </div>
             </form>
         </Modal>

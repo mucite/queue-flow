@@ -7,9 +7,10 @@ interface EthiopianDateInputProps {
     onChange: (gregorianDate: string) => void;
     label?: string;
     placeholder?: string;
+    shouldDisableDate?: (gregorianDate: string) => boolean; // Function to check if a date should be disabled
 }
 
-export default function EthiopianDateInput({ value, onChange, label, placeholder }: EthiopianDateInputProps) {
+export default function EthiopianDateInput({ value, onChange, label, placeholder, shouldDisableDate }: EthiopianDateInputProps) {
     const { i18n } = useTranslation();
     const currentLanguage = i18n.language as 'en' | 'am';
     const [isOpen, setIsOpen] = useState(false);
@@ -93,6 +94,10 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
     const daysInMonth = getDaysInEthiopianMonth(selectedYear, selectedMonth);
     const days = Array.from({ length: daysInMonth }, (_, i) => i + 1);
 
+    // Calculate the day of week for the 1st of the month (for proper alignment)
+    const firstDayOfMonth = ethiopianToGregorian({ year: selectedYear, month: selectedMonth, day: 1 });
+    const firstDayOfWeek = firstDayOfMonth.getDay(); // 0=Sunday, 1=Monday, etc.
+
     // Ethiopian months
     const months = [
         { num: 1, name: currentLanguage === 'am' ? 'መስከረም' : 'Meskerem' },
@@ -156,24 +161,65 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
                         </select>
                     </div>
 
+                    {/* Day Labels */}
+                    <div className="grid grid-cols-7 gap-1 mb-2">
+                        {(currentLanguage === 'am'
+                            ? ['እሁድ', 'ሰኞ', 'ማክሰ', 'ረቡዕ', 'ሐሙስ', 'ዓርብ', 'ቅዳሜ']
+                            : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+                        ).map((dayLabel, idx) => (
+                            <div key={idx} className="text-center text-xs font-semibold text-gray-600 py-1">
+                                {dayLabel}
+                            </div>
+                        ))}
+                    </div>
+
                     {/* Days Grid */}
                     <div className="grid grid-cols-7 gap-1">
-                        {days.map(day => (
-                            <button
-                                key={day}
-                                type="button"
-                                onClick={() => handleDateSelect(selectedYear, selectedMonth, day)}
-                                className={`
-                                    p-2 text-sm rounded hover:bg-blue-100 transition
-                                    ${day === selectedDay && selectedMonth === todayEth.month && selectedYear === todayEth.year
-                                        ? 'bg-blue-600 text-white hover:bg-blue-700'
-                                        : 'text-gray-700'
-                                    }
-                                `}
-                            >
-                                {day}
-                            </button>
+                        {/* Empty cells before the first day of the month */}
+                        {Array.from({ length: firstDayOfWeek }).map((_, i) => (
+                            <div key={`empty-${i}`} />
                         ))}
+
+                        {/* Actual days */}
+                        {days.map(day => {
+                            // Check if this date should be disabled
+                            let isDisabled = false;
+                            if (shouldDisableDate) {
+                                try {
+                                    const gregDate = ethiopianToGregorian({ year: selectedYear, month: selectedMonth, day });
+                                    const y = gregDate.getFullYear();
+                                    const m = String(gregDate.getMonth() + 1).padStart(2, '0');
+                                    const d = String(gregDate.getDate()).padStart(2, '0');
+                                    const gregorianDateStr = `${y}-${m}-${d}`;
+                                    isDisabled = shouldDisableDate(gregorianDateStr);
+                                } catch (e) {
+                                    // If conversion fails, don't disable
+                                    isDisabled = false;
+                                }
+                            }
+
+                            const isSelected = day === selectedDay && selectedMonth === todayEth.month && selectedYear === todayEth.year;
+
+                            return (
+                                <button
+                                    key={day}
+                                    type="button"
+                                    onClick={() => !isDisabled && handleDateSelect(selectedYear, selectedMonth, day)}
+                                    disabled={isDisabled}
+                                    className={`
+                                        p-2 text-sm rounded transition
+                                        ${isDisabled
+                                            ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                                            : isSelected
+                                                ? 'bg-blue-600 text-white hover:bg-blue-700'
+                                                : 'text-gray-700 hover:bg-blue-100'
+                                        }
+                                    `}
+                                >
+                                    {day}
+                                </button>
+                            );
+                        })}
                     </div>
 
                     {/* Today Button */}

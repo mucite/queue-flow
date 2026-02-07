@@ -557,34 +557,56 @@
     }
   },
   "staffBooking": {
-    "title": "ለዜጋ ያዙ",
-    "subtitle": "በሰራተኛ የሚረዳ ቀጠሮ (ነፃ)",
-    "freeBanner": "የእግረኛ ቀጠሮ፡ ነፃ",
-    "freeBannerDesc": "ለአካል ብቻ እገዛ ክፍያ አያስፈልግም። ዜጋውን ቀጠሮ እንዲይዝ ያግዙ ምንም ወጪ የለም።",
+    "title": "📝 ለዜጋ ያዙ (ነፃ)",
+    "subtitle": "በሰራተኛ የሚረዳ ቀጠሮ - ክፍያ አያስፈልግም",
+    "freeBanner": "✅ የእግረኛ ቀጠሮ፡ ነፃ",
     "noShowWarning": "⚠️ የአለመቅረብ ማስጠንቀቂያ",
     "noShowMessage": "ይህ ዜጋ ባለፉት 3 ወራት ውስጥ {{count}} ጊዜ አልቀረበም። እባክዎ እንደሚቀርብ ያረጋግጡ።",
     "forceBookButton": "በማንኛውም ሁኔታ ያዙ (በላይ ያስተላልፉ)",
     "cancelButton": "ሰርዝ",
+    "duplicateBooking": "⚠️ የድግግሞሽ ቀጠሮ",
+    "duplicateMessage": "ይህ ዜጋ ለዚህ አገልግሎት ቀድሞውንም ንቁ ቀጠሮ አለው",
+    "existingAppointment": "የነበረ ቀጠሮ፡",
+    "mustCompleteFirst": "እባክዎ የነበረውን ቀጠሮ ያጠናቅቁ ወይም ይሰርዙ።",
+    "checkingUser": "ተጠቃሚን በማረጋገጥ ላይ...",
+    "phoneValidation": "በ09 ወይም 07 የሚጀምር 10 አኃዝ መሆን አለበት",
+    "existingUser": "✓ ቀድሞ የተመዘገበ ({{type}})",
+    "online": "በመስመር ላይ",
+    "assisted": "በእገዛ",
+    "autoFilled": "በራስ-ሰር የተሞላ",
+    "selectDate": "ቀን ይምረጡ",
+    "selectTime": "ሰዓት ይምረጡ...",
+    "selectDateFirst": "እባክዎ መጀመሪያ ቀን ይምረጡ",
+    "noSlots": "⚠️ ለዚህ ቀን ምንም ክፍት ሰዓት የለም",
+    "slotsAvailable": "{{count}} ክፍት ሰዓት(ቶች)",
+    "booking": "⏳ በማዘጋጀት ላይ...",
+    "bookButton": "✅ ቀጠሮ ያዙ",
     "fields": {
-      "phone": "የዜጋ ስልክ ቁጥር",
+      "phone": "ስልክ ቁጥር",
       "phonePlaceholder": "0911234567",
-      "firstName": "የመጀመሪያ ስም (አማራጭ)",
+      "firstName": "የመጀመሪያ ስም",
       "firstNamePlaceholder": "ዜጋ",
-      "fatherName": "የአባት ስም (አማራጭ)",
-      "service": "አገልግሎት ይምረጡ",
-      "date": "የቀጠሮ ቀን",
-      "time": "የቀጠሮ ሰዓት",
-      "notes": "የሰራተኛ ማስታወሻዎች (አማራጭ)",
-      "notesPlaceholder": "ማንኛውም ልዩ ማስታወሻ..."
+      "fatherName": "የአባት ስም",
+      "fatherNamePlaceholder": "ከበደ",
+      "service": "አገልግሎት",
+      "date": "ቀን",
+      "time": "ሰዓት",
+      "notes": "ማስታወሻዎች (አማራጭ)",
+      "notesPlaceholder": "የእግረኛ ዜጋ፣ በሰራተኛ የተረዳ..."
     },
+    "writeOnPaper": "✍️ እነዚህን ዝርዝሮች ለዜጋው በወረቀት ይጻፉ፡",
     "success": {
-      "title": "ቀጠሮ በተሳካ ሁኔታ ተይዟል!",
+      "title": "✅ ቀጠሮ በተሳካ ሁኔታ ተይዟል!",
       "message": "ለ{{name}} ነፃ የእግረኛ ቀጠሮ ተይዟል",
-      "smsConfirmed": "የኤስኤምኤስ ማረጋገጫ ወደ {{phone}} ተልኳል",
-      "bookingRef": "የቀጠሮ ማጣቀሻ፡ {{ref}}"
+      "queueInfo": "የወረፋ ቁጥር፡ {{queueNumber}}",
+      "dateInfo": "ቀን፡ {{date}}",
+      "timeInfo": "ሰዓት፡ {{time}}",
+      "bookingRef": "የቀጠሮ ማጣቀሻ፡ {{ref}}",
+      "printSlip": "እባክዎ እነዚህን ዝርዝሮች ለዜጋው በወረቀት ይጻፉ"
     },
     "queuePriority": "የእግረኛ ቀጠሮዎች ከመስመር ላይ ቀጠሮዎች ጋር ተመሳሳይ የወረፋ ቅድሚያ አላቸው",
-    "canCancel": "ዜጎች በመስመር ላይ (መለያ ካላቸው) ወይም ወረዳውን በመደወል መሰረዝ ይችላሉ"
+    "canCancel": "ዜጎች በመስመር ላይ (መለያ ካላቸው) ወይም ወረዳውን በመደወል መሰረዝ ይችላሉ",
+    "noSms": "📝 ምንም ኤስኤምኤስ አልተላከም (ወጪን ለመቀነስ)። የወረፋ ቁጥር፣ ቀን፣ ሰዓት፣ አገልግሎትን በወረቀት ይጻፉ።"
   },
   "queueStatus": {
     "title": "የወረፋ ሁኔታ",
@@ -704,6 +726,30 @@
     "title": "የወረፋ አስተዳደር",
     "services": "አገልግሎቶች",
     "counter": "መስኮት",
+    "selectDate": "ቀን ይምረጡ",
+    "refreshQueue": "ወረፋ አድስ",
+    "offlineDataWarning": "⚠️ ከመስመር ውጭ ውሂብ በመጠቀም ላይ (ለንባብ ብቻ)። ለድርጊቶች ኢንተርኔት ያስፈልጋል።",
+    "offlineVerification": {
+      "title": "ከመስመር ውጭ ማረጋገጫ፡",
+      "loadedAt": "ቀጠሮዎች የተጫኑት በ",
+      "startup": "መጀመሪያ",
+      "savedLocally": "በአካባቢያዊ ተቀምጠዋል።",
+      "forCustomersInList": "በዚህ ዝርዝር ውስጥ ላሉ ደንበኞች፡",
+      "useSearchBox": "የሚከተለውን የፍለጋ ሳጥን ይጠቀሙ (ከመስመር ውጭ ይሰራል)",
+      "forCustomersNotInList": "በዝርዝሩ ውስጥ ላልተካተቱ ደንበኞች፡",
+      "manualVerify": "ሙሉ የቦታ ማረጋገጫ በስልካቸው እንዲያሳዩ ይጠይቁ። ሁሉንም ዝርዝሮች በእጅ ያረጋግጡ (የወረፋ#፣ ስም፣ ቀን፣ አገልግሎት፣ \"ተከፍሏል\" ሁኔታ)። ኢንተርኔት ሲመለስ በስርዓቱ ያረጋግጡ።"
+    },
+    "quickSearch": "🔍 ፈጣን ፍለጋ (ከመስመር ውጭ ይሰራል)",
+    "searchPlaceholder": "በወረፋ ቁጥር፣ ስም፣ ስልክ ወይም FIN ይፈልጉ...",
+    "foundResults": "{{active}} ንቁ ቀጠሮዎች{{completed}}{{missed}} (ከ {{total}} ጠቅላላ) ተገኝተዋል",
+    "completedCount": "፣ {{count}} ተጠናቅቀዋል",
+    "missedCount": "፣ {{count}} አመልጠዋል",
+    "bookForCitizen": "📝 ለዜጋ አስይዝ",
+    "noMatchingAppointments": "ከ \"{{query}}\" ጋር የሚዛመዱ ንቁ ቀጠሮዎች የሉም",
+    "activeQueue": "ንቁ ወረፋ",
+    "completedSection": "✓ ተጠናቅቋል",
+    "missedSection": "✗ አመልጧል",
+    "quickActions": "ፈጣን ድርጊቶች",
     "tabs": {
       "overview": "አጠቃላይ እይታ",
       "queue": "ወረፋ",
@@ -711,6 +757,7 @@
       "settings": "ቅንብሮች"
     },
     "stats": {
+      "title": "የዛሬ ስታቲስቲክስ",
       "total": "ጠቅላላ",
       "waiting": "በመጠባበቅ ላይ",
       "serving": "በአገልግሎት ላይ",
@@ -745,15 +792,33 @@
       "serve": "አገልግል",
       "miss": "አመለጠ",
       "release": "ለቀቅ",
+      "cancel": "ሰርዝ",
       "complete": "አጠናቅቅ",
       "requeue": "እንደገና ወረፋ አስገባ",
       "finished": "ተጠናቀቀ"
+    },
+    "cancelModal": {
+      "title": "ቀጠሮ ይሰረዝ?",
+      "warning": "ማስጠንቀቂያ፡",
+      "permanent": "ይህ ድርጊት ቋሚ ነው እና መልሰው ሊመልሱት አይችሉም። ቀጠሮው ከወረፋ ይወገዳል።",
+      "reasonLabel": "የመሰረዝ ምክንያት",
+      "selectReason": "እባክዎ ምክንያት ይምረጡ...",
+      "reasons": {
+        "noShow": "አልተገኘም - ዜጋ አልታየም",
+        "citizenRequested": "ዜጋ ጠይቋል - ዜጋ መሰረዝ ጠይቋል",
+        "wrongBooking": "የተሳሳተ ቦታ - ቦታው በስህተት ተይዟል",
+        "duplicate": "ድግግሞሽ - ዜጋ ድግግሞሽ ቦታ አለው",
+        "other": "ሌላ - ማስታወሻዎችን ይመልከቱ"
+      },
+      "reasonRequired": "እባክዎ የመሰረዝ ምክንያት ይምረጡ",
+      "confirmCancel": "መሰረዙን ያረጋግጡ"
     },
     "errors": {
       "providerAssignmentRequired": "እባክዎ አገልግሎት ሰጪዎ ወደ አገልግሎት እንዲመድብዎ ይጠይቁ።",
       "fetchFailed": "ቀጠሮዎችን ማምጣት አልተሳካም።",
       "updateFailed": "ሁኔታ ማዘመን አልተሳካም።",
-      "requeueFailed": "እንደገና ወረፋ ማስገባት አልተሳካም።"
+      "requeueFailed": "እንደገና ወረፋ ማስገባት አልተሳካም።",
+      "cancelFailed": "ቀጠሮ መሰረዝ አልተሳካም። እባክዎ እንደገና ይሞክሩ።"
     }
   },
   "queueDisplay": {
@@ -1275,7 +1340,7 @@
     "monthlyAppointments": "ቀጠሮዎች/ወር",
     "appointmentsPerMonth": "ቀጠሮዎች በወር",
     "unlimitedAppointments": "ያልተገደቡ ቀጠሮዎች",
-    "desks": "በአገልግሎት ዴስኮች",
+    "desks": "ዴስኮች",
     "desk": "ዴስክ",
     "desksPerService": "ዴስኮች/አገልግሎት",
     "unlimitedDesks": "ያልተገደቡ ዴስኮች",

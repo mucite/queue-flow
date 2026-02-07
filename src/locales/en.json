@@ -555,34 +555,56 @@
     }
   },
   "staffBooking": {
-    "title": "Book for Citizen",
-    "subtitle": "Staff-assisted booking (FREE)",
-    "freeBanner": "Walk-In Booking: FREE",
-    "freeBannerDesc": "No payment required for in-person assistance. Help citizen book their appointment at no cost.",
+    "title": "📝 Book for Citizen (FREE)",
+    "subtitle": "Staff-assisted booking - No payment required",
+    "freeBanner": "✅ Walk-In Booking: FREE",
     "noShowWarning": "⚠️ No-Show Warning",
     "noShowMessage": "This citizen has {{count}} no-shows in the past 3 months. Please verify they will attend.",
     "forceBookButton": "Book Anyway (Override)",
     "cancelButton": "Cancel",
+    "duplicateBooking": "Duplicate Booking",
+    "duplicateMessage": "This citizen already has an active appointment for this service",
+    "existingAppointment": "Existing Appointment:",
+    "mustCompleteFirst": "Please complete or cancel the existing appointment first.",
+    "checkingUser": "Checking user...",
+    "phoneValidation": "Must be 10 digits starting with 09 or 07",
+    "existingUser": "✓ Existing User ({{type}})",
+    "online": "Online",
+    "assisted": "Assisted",
+    "autoFilled": "auto-filled",
+    "selectDate": "Select date",
+    "selectTime": "Select time...",
+    "selectDateFirst": "Please select a date first",
+    "noSlots": "⚠️ No available time slots for this date",
+    "slotsAvailable": "{{count}} slot(s) available",
+    "booking": "⏳ Booking...",
+    "bookButton": "✅ Book Appointment",
     "fields": {
-      "phone": "Citizen Phone Number",
+      "phone": "Phone Number",
       "phonePlaceholder": "0911234567",
-      "firstName": "First Name (optional)",
+      "firstName": "First Name",
       "firstNamePlaceholder": "Citizen",
-      "fatherName": "Father Name (optional)",
-      "service": "Select Service",
-      "date": "Appointment Date",
-      "time": "Appointment Time",
-      "notes": "Staff Notes (optional)",
-      "notesPlaceholder": "Any special notes..."
+      "fatherName": "Father Name",
+      "fatherNamePlaceholder": "Kebede",
+      "service": "Service",
+      "date": "Date",
+      "time": "Time",
+      "notes": "Notes (optional)",
+      "notesPlaceholder": "Walk-in citizen, assisted by staff..."
     },
+    "writeOnPaper": "✍️ Write these details on paper for citizen:",
     "success": {
-      "title": "Booking Successful!",
+      "title": "✅ Booking Successful!",
       "message": "FREE walk-in appointment booked for {{name}}",
-      "smsConfirmed": "SMS confirmation sent to {{phone}}",
-      "bookingRef": "Booking Reference: {{ref}}"
+      "queueInfo": "Queue Number: {{queueNumber}}",
+      "dateInfo": "Date: {{date}}",
+      "timeInfo": "Time: {{time}}",
+      "bookingRef": "Booking Reference: {{ref}}",
+      "printSlip": "Please write these details on paper for the citizen"
     },
     "queuePriority": "Walk-in bookings have same queue priority as online bookings",
-    "canCancel": "Citizens can cancel online (if they have account) or by calling Woreda"
+    "canCancel": "Citizens can cancel online (if they have account) or by calling Woreda",
+    "noSms": "📝 No SMS sent (cost saving). Write Queue #, Date, Time, Service on paper."
   },
   "queueStatus": {
     "title": "Queue Status",
@@ -702,6 +724,30 @@
     "title": "Staff Queue Management",
     "services": "Services",
     "counter": "Window",
+    "selectDate": "Select Date",
+    "refreshQueue": "Refresh Queue",
+    "offlineDataWarning": "⚠️ Using offline data (READ-ONLY). Network required for operations.",
+    "offlineVerification": {
+      "title": "Offline Verification:",
+      "loadedAt": "Appointments loaded at",
+      "startup": "startup",
+      "savedLocally": "are saved locally.",
+      "forCustomersInList": "For customers in this list:",
+      "useSearchBox": "Use search box below (works offline)",
+      "forCustomersNotInList": "For customers NOT in list:",
+      "manualVerify": "Ask them to show full booking confirmation on their phone. Manually verify all details (queue#, name, date, service, \"PAID\" status). When internet returns, confirm in system."
+    },
+    "quickSearch": "🔍 Quick Search (works offline)",
+    "searchPlaceholder": "Search by queue number, name, phone, or FIN...",
+    "foundResults": "Found {{active}} active appointments{{completed}}{{missed}} (of {{total}} total)",
+    "completedCount": ", {{count}} completed",
+    "missedCount": ", {{count}} missed",
+    "bookForCitizen": "📝 Book for Citizen",
+    "noMatchingAppointments": "No active appointments match \"{{query}}\"",
+    "activeQueue": "Active Queue",
+    "completedSection": "✓ Completed",
+    "missedSection": "✗ Missed",
+    "quickActions": "Quick Actions",
     "tabs": {
       "overview": "Overview",
       "queue": "Queue",
@@ -709,6 +755,7 @@
       "settings": "Settings"
     },
     "stats": {
+      "title": "Today's Statistics",
       "total": "Total",
       "waiting": "Waiting",
       "serving": "Serving",
@@ -743,15 +790,33 @@
       "serve": "Serve",
       "miss": "Miss",
       "release": "Release",
+      "cancel": "Cancel",
       "complete": "Complete",
       "requeue": "Requeue",
       "finished": "Finished"
+    },
+    "cancelModal": {
+      "title": "Cancel Appointment?",
+      "warning": "Warning:",
+      "permanent": "This action is permanent and cannot be undone. The appointment will be removed from the queue.",
+      "reasonLabel": "Reason for Cancellation",
+      "selectReason": "Please select a reason...",
+      "reasons": {
+        "noShow": "No Show - Citizen did not appear",
+        "citizenRequested": "Citizen Requested - Citizen asked to cancel",
+        "wrongBooking": "Wrong Booking - Booking was made in error",
+        "duplicate": "Duplicate - Citizen has duplicate booking",
+        "other": "Other - See notes"
+      },
+      "reasonRequired": "Please select a reason for cancellation",
+      "confirmCancel": "Confirm Cancellation"
     },
     "errors": {
       "providerAssignmentRequired": "Please ask your provider to assign you to a service.",
       "fetchFailed": "Failed to fetch appointments.",
       "updateFailed": "Failed to update status.",
-      "requeueFailed": "Failed to requeue appointment."
+      "requeueFailed": "Failed to requeue appointment.",
+      "cancelFailed": "Failed to cancel appointment. Please try again."
     }
   },
   "queueDisplay": {
@@ -1273,7 +1338,7 @@
     "monthlyAppointments": "Appointments/mo",
     "appointmentsPerMonth": "appointments/month",
     "unlimitedAppointments": "Unlimited appointments",
-    "desks": "Desks per service",
+    "desks": "desks",
     "desk": "desk",
     "desksPerService": "Desks/service",
     "unlimitedDesks": "Unlimited desks",
