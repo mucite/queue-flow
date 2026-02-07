@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import axiosInstance from '../../api/axios';
 
 interface PaymentRequiredBannerProps {
-    tier: 'STANDARD' | 'PRO';
+    tier: 'STARTER' | 'PROFESSIONAL' | 'ENTERPRISE';
     amount: number;
     onPaymentInitiated?: () => void;
 }
@@ -12,8 +12,15 @@ interface PaymentRequiredBannerProps {
 export default function PaymentRequiredBanner({ tier, amount, onPaymentInitiated }: PaymentRequiredBannerProps) {
     const { t } = useTranslation();
     const [loading, setLoading] = useState(false);
-    const [cancelling, setCancelling] = useState(false);
     const [error, setError] = useState('');
+
+    // Payment contact info from environment variables
+    const bankName = import.meta.env.VITE_PAYMENT_BANK_NAME || 'Commercial Bank of Ethiopia (CBE)';
+    const bankAccount = import.meta.env.VITE_PAYMENT_BANK_ACCOUNT || '1000123456789';
+    const accountName = import.meta.env.VITE_PAYMENT_ACCOUNT_NAME || 'Teraye Queue Management';
+    const supportPhone = import.meta.env.VITE_PAYMENT_SUPPORT_PHONE || '+251-911-234567';
+    const officeAddress = import.meta.env.VITE_PAYMENT_OFFICE_ADDRESS || 'Bole Sub-City, Woreda 03, Across from Edna Mall, 2nd Floor, Office 205';
+    const telebirrNumber = import.meta.env.VITE_TELEBIRR_PHONE || '+251-911-234567';
 
     const handlePayNow = async () => {
         setLoading(true);
@@ -36,30 +43,21 @@ export default function PaymentRequiredBanner({ tier, amount, onPaymentInitiated
         }
     };
 
-    const handleCancelUpgrade = async () => {
-        setCancelling(true);
-        setError('');
-
-        try {
-            await axiosInstance.post('/subscriptions/cancel-pending-upgrade');
-            // Reload the page to refresh subscription status
-            window.location.reload();
-        } catch (err: any) {
-            setError(err.response?.data?.message || 'Failed to cancel upgrade');
-            setCancelling(false);
-        }
-    };
-
     const tierFeatures = {
-        STANDARD: [
-            t('landing.standard1', '3 service locations'),
-            t('landing.standard2', '200 appointments/month'),
-            t('landing.standard3', '3 service desks'),
+        STARTER: [
+            t('landing.starter1', '3 service locations'),
+            t('landing.starter2', '1,000 appointments/month'),
+            t('landing.starter3', '3 service desks'),
         ],
-        PRO: [
-            t('landing.pro1', 'Unlimited services'),
-            t('landing.pro2', 'Unlimited appointments'),
-            t('landing.pro3', 'Unlimited desks'),
+        PROFESSIONAL: [
+            t('landing.professional1', '10 service locations'),
+            t('landing.professional2', '5,000 appointments/month'),
+            t('landing.professional3', '10 service desks'),
+        ],
+        ENTERPRISE: [
+            t('landing.enterprise1', 'Unlimited services'),
+            t('landing.enterprise2', 'Unlimited appointments'),
+            t('landing.enterprise3', 'Unlimited desks'),
         ]
     };
 
@@ -135,24 +133,98 @@ export default function PaymentRequiredBanner({ tier, amount, onPaymentInitiated
                         </div>
                     )}
 
-                    {/* Action Buttons */}
-                    <div className="space-y-3">
+                    {/* Action Button */}
+                    <div>
                         <button
                             onClick={handlePayNow}
-                            disabled={loading || cancelling}
+                            disabled={loading}
                             className="w-full bg-gradient-to-r from-emerald-600 to-emerald-500 text-white px-8 py-4 rounded-xl font-bold text-lg hover:from-emerald-700 hover:to-emerald-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl active:scale-[0.98] flex items-center justify-center gap-3"
                         >
                             <CreditCard className="w-6 h-6" />
-                            {loading ? t('payment.processing', 'Processing...') : t('payment.payNow', 'Pay Now')}
+                            {loading ? t('payment.processing', 'Processing...') : t('payment.payNow', 'Pay Now with Chapa')}
                         </button>
+                    </div>
 
-                        <button
-                            onClick={handleCancelUpgrade}
-                            disabled={loading || cancelling}
-                            className="w-full bg-white border-2 border-gray-300 text-gray-700 px-8 py-3 rounded-xl font-semibold hover:bg-gray-50 hover:border-gray-400 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                            {cancelling ? t('common.cancelling', 'Cancelling...') : t('payment.cancelUpgrade', 'Cancel Upgrade')}
-                        </button>
+                    {/* Divider */}
+                    <div className="relative my-6">
+                        <div className="absolute inset-0 flex items-center">
+                            <div className="w-full border-t border-gray-300"></div>
+                        </div>
+                        <div className="relative flex justify-center text-sm">
+                            <span className="px-4 bg-white text-gray-500 font-semibold">
+                                {t('payment.orPayOffline', 'OR PAY OFFLINE')}
+                            </span>
+                        </div>
+                    </div>
+
+                    {/* Offline Payment Instructions */}
+                    <div className="bg-blue-50 border border-blue-200 rounded-xl p-6 space-y-4">
+                        <div className="flex items-center gap-2 mb-3">
+                            <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <h3 className="font-bold text-blue-900">
+                                {t('payment.alternativePayment', 'Alternative Payment Methods')}
+                            </h3>
+                        </div>
+
+                        {/* Bank Transfer */}
+                        <div className="bg-white rounded-lg p-4 border border-blue-100">
+                            <p className="font-bold text-gray-900 mb-2 flex items-center gap-2">
+                                🏦 {t('payment.bankTransfer', 'Bank Transfer')}
+                            </p>
+                            <div className="space-y-1 text-sm text-gray-700">
+                                <p><span className="font-semibold">Bank:</span> {bankName}</p>
+                                <p><span className="font-semibold">Account Name:</span> {accountName}</p>
+                                <p className="font-mono font-bold text-lg text-blue-600">Account: {bankAccount}</p>
+                                <p className="text-xs text-gray-500 mt-2">
+                                    💡 {t('payment.bankNote', 'Save transaction reference for verification')}
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Mobile Money */}
+                        <div className="bg-white rounded-lg p-4 border border-blue-100">
+                            <p className="font-bold text-gray-900 mb-2 flex items-center gap-2">
+                                📱 {t('payment.mobileMoney', 'Mobile Money')}
+                            </p>
+                            <div className="space-y-1 text-sm text-gray-700">
+                                <p><span className="font-semibold">Telebirr:</span> <span className="font-mono">{telebirrNumber}</span></p>
+                                <p><span className="font-semibold">M-Pesa:</span> <span className="font-mono">{supportPhone}</span></p>
+                                <p className="text-xs text-gray-500 mt-2">
+                                    💡 {t('payment.mobileNote', 'Send money and save confirmation SMS')}
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Cash Payment */}
+                        <div className="bg-white rounded-lg p-4 border border-blue-100">
+                            <p className="font-bold text-gray-900 mb-2 flex items-center gap-2">
+                                💵 {t('payment.cashPayment', 'Cash Payment')}
+                            </p>
+                            <div className="space-y-1 text-sm text-gray-700">
+                                <p className="font-semibold">{t('payment.visitOffice', 'Visit Our Office')}:</p>
+                                {officeAddress.split(',').map((line: string, i: number) => (
+                                    <p key={i}>{line.trim()}</p>
+                                ))}
+                                <p className="text-xs text-gray-500 mt-2">
+                                    📞 {t('payment.callFirst', 'Call ahead')}: <span className="font-mono">{supportPhone}</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* After Payment Instructions */}
+                        <div className="bg-yellow-50 border-2 border-yellow-400 rounded-lg p-4 mt-4">
+                            <p className="font-bold text-yellow-900 mb-2">
+                                ⚠️ {t('payment.afterPayment', 'After Making Payment')}:
+                            </p>
+                            <ol className="text-sm text-yellow-800 space-y-1 ml-4 list-decimal">
+                                <li>{t('payment.step1', 'Save your payment reference/receipt')}</li>
+                                <li>{t('payment.step2', 'Call or SMS')}: <span className="font-mono font-bold">{supportPhone}</span></li>
+                                <li>{t('payment.step3', 'Share: Payment amount, reference number, and your phone number')}</li>
+                                <li>{t('payment.step4', 'Admin will verify and activate your account within 2 hours')}</li>
+                            </ol>
+                        </div>
                     </div>
 
                     {/* Footer Info */}
@@ -167,7 +239,10 @@ export default function PaymentRequiredBanner({ tier, amount, onPaymentInitiated
                             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                                 <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
                             </svg>
-                            {t('payment.subscriptionStart', 'Your 30-day subscription will start immediately after payment')}
+                            {t('payment.subscriptionStart', 'Your subscription will start immediately after payment')}
+                        </p>
+                        <p className="text-xs text-center text-gray-500 bg-blue-50 border border-blue-200 rounded-lg p-3">
+                            💡 {t('payment.contactSupport', 'Need help? Contact support if you have questions about your subscription.')}
                         </p>
                     </div>
                 </div>

@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next';
 import axiosInstance from '../../api/axios';
 import SubscriptionNotificationBanner from './SubscriptionNotificationBanner';
 import Modal from '../ui/Modal';
-import { gregorianToEthiopian, getEthiopianMonthName, getTodayEthiopian } from '../../utils/ethiopian';
+import { extractEthiopianDate, type BackendDateResponse } from '../../utils/dateResponse';
 
 interface TierConfig {
-    name: 'FREE' | 'STANDARD' | 'PRO';
+    name: 'STARTER' | 'PROFESSIONAL' | 'ENTERPRISE';
     price: number;
     currency: string;
     limits: {
@@ -26,7 +26,7 @@ interface TierConfig {
 
 interface TierConfigResponse {
     tiers: Array<{
-        name: 'FREE' | 'STANDARD' | 'PRO';
+        name: 'STARTER' | 'PROFESSIONAL' | 'ENTERPRISE';
         price: number;
         currency: string;
         limits: {
@@ -63,13 +63,13 @@ const TIER_COLORS: Record<string, string> = {
 interface SubscriptionData {
     subscription: {
         _id: string;
-        tier: 'FREE' | 'STANDARD' | 'PRO';
+        tier: 'STARTER' | 'PROFESSIONAL' | 'ENTERPRISE';
         status: 'ACTIVE' | 'PENDING' | 'EXPIRED' | 'CANCELLED';
         period: string;
         amount: number;
-        expiresAt?: string;
-        paidAt?: string;
-        scheduledDowngradeTo?: 'FREE' | 'STANDARD' | 'PRO';
+        expiresAt?: string | BackendDateResponse;
+        paidAt?: string | BackendDateResponse;
+        scheduledDowngradeTo?: 'STARTER' | 'PROFESSIONAL' | 'ENTERPRISE';
     };
     usage: {
         tier: string;
@@ -133,37 +133,36 @@ const ThreeTierSubscription: React.FC = () => {
         fetchSubscriptionData();
     }, []);
 
-    const formatEthiopianDate = (dateString: string | any) => {
-        try {
-            // Handle case where dateString might be an object with iso/ethiopian keys
-            let dateStr = dateString;
-            if (typeof dateString === 'object' && dateString !== null) {
-                dateStr = dateString.iso || dateString.toString();
-            }
+    // Real-time subscription updates via browser event (dispatched by ProviderDashboardContext)
+    useEffect(() => {
+        const handleSubscriptionUpdate = (event: CustomEvent) => {
+            console.log('Subscription updated by admin:', event.detail);
+            const data = typeof event.detail === 'string' ? JSON.parse(event.detail) : event.detail;
 
-            const date = new Date(dateStr);
-            if (isNaN(date.getTime())) {
-                return 'Invalid date';
-            }
+            // Show notification dialog before refreshing
+            setConfirmModal({
+                isOpen: true,
+                title: t('subscription.adminUpdatedTitle') || 'Subscription Updated',
+                message: data.message || t('subscription.adminUpdatedMessage') ||
+                    `Your subscription has been updated to ${data.tier} plan (${data.amount.toLocaleString()} ETB). ${data.status === 'PENDING' ? 'Payment is required to continue.' : ''}`,
+                onConfirm: () => {
+                    setConfirmModal({ ...confirmModal, isOpen: false });
+                    // Refresh after user acknowledges
+                    fetchSubscriptionData();
+                }
+            });
+        };
 
-            const ethDate = gregorianToEthiopian(date);
-            return `${ethDate.day} ${getEthiopianMonthName(ethDate.month)} ${ethDate.year}`;
-        } catch (error) {
-            console.error('Date formatting error:', error);
-            return 'Invalid date';
-        }
-    };
+        window.addEventListener('subscription-updated', handleSubscriptionUpdate as EventListener);
 
-    const formatEthiopianPeriod = (period: string) => {
-        try {
-            // Period format: "2026-01" (YYYY-MM) in Gregorian
-            // Get current Ethiopian date to show the actual current period
-            const ethDate = getTodayEthiopian();
-            return `${getEthiopianMonthName(ethDate.month)} ${ethDate.year}`;
-        } catch (error) {
-            console.error('Period formatting error:', error);
-            return period;
-        }
+        return () => {
+            window.removeEventListener('subscription-updated', handleSubscriptionUpdate as EventListener);
+        };
+    }, []);
+
+    const formatEthiopianDate = (dateInput?: string | BackendDateResponse) => {
+        const ethiopianDate = extractEthiopianDate(dateInput, 'en');
+        return ethiopianDate || 'N/A';
     };
 
     const handlePayment = async () => {
@@ -192,7 +191,7 @@ const ThreeTierSubscription: React.FC = () => {
         }
     };
 
-    const handleUpgrade = async (targetTier: 'STANDARD' | 'PRO') => {
+    const handleUpgrade = async (targetTier: 'PROFESSIONAL' | 'ENTERPRISE') => {
         try {
             setProcessing(true);
             setError('');
@@ -210,7 +209,7 @@ const ThreeTierSubscription: React.FC = () => {
         }
     };
 
-    const handleDowngrade = async (targetTier: 'FREE' | 'STANDARD') => {
+    const handleDowngrade = async (targetTier: 'STARTER' | 'PROFESSIONAL') => {
         try {
             setProcessing(true);
             setError('');
@@ -230,7 +229,7 @@ const ThreeTierSubscription: React.FC = () => {
         }
     };
 
-    const confirmDowngrade = (targetTier: 'FREE' | 'STANDARD') => {
+    const confirmDowngrade = (targetTier: 'STARTER' | 'PROFESSIONAL') => {
         const tierName = targetTier;
         const expiryDate = data?.subscription.expiresAt
             ? formatEthiopianDate(data.subscription.expiresAt)
@@ -282,15 +281,33 @@ const ThreeTierSubscription: React.FC = () => {
 
     const getTierBadge = (tierName: string) => {
         if (tierName === currentTier) return { text: t('subscription.currentPlan') || 'Current Plan', color: 'bg-green-100 text-green-800' };
-        if (tierName === 'STANDARD') return { text: t('subscription.popular') || 'Popular', color: 'bg-blue-100 text-blue-800' };
-        if (tierName === 'PRO') return { text: t('subscription.bestValue') || 'Best Value', color: 'bg-purple-100 text-purple-800' };
+        if (tierName === 'PROFESSIONAL') return { text: t('subscription.popular') || 'Popular', color: 'bg-blue-100 text-blue-800' };
+        if (tierName === 'ENTERPRISE') return { text: t('subscription.bestValue') || 'Best Value', color: 'bg-purple-100 text-purple-800' };
         return null;
     };
 
-    const getTierAction = (tierName: 'FREE' | 'STANDARD' | 'PRO') => {
+    const getTierAction = (tierName: 'STARTER' | 'PROFESSIONAL' | 'ENTERPRISE') => {
         // Current tier with ACTIVE status - show renew button for paid tiers
         if (tierName === currentTier && currentStatus === 'ACTIVE') {
-            if (tierName !== 'FREE') {
+            // ENTERPRISE with 0 amount - show contact sales instead
+            if (tierName === 'ENTERPRISE' && data?.subscription.amount === 0) {
+                return (
+                    <button
+                        onClick={() => {
+                            setConfirmModal({
+                                isOpen: true,
+                                title: t('subscription.contactSales') || 'Contact Sales',
+                                message: t('subscription.enterpriseContactMessage') || 'ENTERPRISE tier requires custom pricing. Please contact our sales team at sales@teraye.com or call +251-XXX-XXXX for a customized quote.',
+                                onConfirm: () => setConfirmModal({ ...confirmModal, isOpen: false })
+                            });
+                        }}
+                        className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-4 py-3 rounded-lg font-semibold hover:from-purple-700 hover:to-indigo-700 transition-colors"
+                    >
+                        {t('subscription.contactSales') || 'Contact Sales'}
+                    </button>
+                );
+            }
+            if (tierName !== 'STARTER') {
                 return (
                     <button
                         onClick={handlePayment}
@@ -318,11 +335,11 @@ const ThreeTierSubscription: React.FC = () => {
         }
 
         // Upgrade options - only if not already on this tier
-        if (tierName === 'STANDARD' && currentTier === 'FREE') {
-            const tier = tiers.find(t => t.name === 'STANDARD');
+        if (tierName === 'PROFESSIONAL' && currentTier === 'STARTER') {
+            const tier = tiers.find(t => t.name === 'PROFESSIONAL');
             return (
                 <button
-                    onClick={() => handleUpgrade('STANDARD')}
+                    onClick={() => handleUpgrade('PROFESSIONAL')}
                     disabled={processing}
                     className="w-full bg-blue-600 text-white px-4 py-3 rounded-lg font-semibold hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
@@ -331,24 +348,29 @@ const ThreeTierSubscription: React.FC = () => {
             );
         }
 
-        if (tierName === 'PRO' && (currentTier === 'FREE' || currentTier === 'STANDARD') && currentStatus === 'ACTIVE') {
-            const tier = tiers.find(t => t.name === 'PRO');
+        if (tierName === 'ENTERPRISE' && (currentTier === 'STARTER' || currentTier === 'PROFESSIONAL') && currentStatus === 'ACTIVE') {
             return (
                 <button
-                    onClick={() => handleUpgrade('PRO')}
-                    disabled={processing}
-                    className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-4 py-3 rounded-lg font-semibold hover:from-purple-700 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    onClick={() => {
+                        setConfirmModal({
+                            isOpen: true,
+                            title: t('subscription.contactSales') || 'Contact Sales',
+                            message: t('subscription.enterpriseContactMessage') || 'ENTERPRISE tier requires custom pricing. Please contact our sales team at sales@teraye.com or call +251-XXX-XXXX for a customized quote.',
+                            onConfirm: () => setConfirmModal({ ...confirmModal, isOpen: false })
+                        });
+                    }}
+                    className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-4 py-3 rounded-lg font-semibold hover:from-purple-700 hover:to-indigo-700 transition-colors"
                 >
-                    {processing ? t('common.processing') || 'Processing...' : `${t('subscription.upgrade') || 'Upgrade'} - ${tier?.price.toLocaleString()} Br/mo`}
+                    {t('subscription.contactSales') || 'Contact Sales'}
                 </button>
             );
         }
 
         // Downgrade options
-        if (tierName === 'FREE' && currentTier !== 'FREE' && currentStatus === 'ACTIVE') {
+        if (tierName === 'STARTER' && currentTier !== 'STARTER' && currentStatus === 'ACTIVE') {
             return (
                 <button
-                    onClick={() => confirmDowngrade('FREE')}
+                    onClick={() => confirmDowngrade('STARTER')}
                     disabled={processing}
                     className="w-full bg-gray-200 text-gray-700 px-4 py-3 rounded-lg font-medium hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
@@ -357,10 +379,10 @@ const ThreeTierSubscription: React.FC = () => {
             );
         }
 
-        if (tierName === 'STANDARD' && currentTier === 'PRO' && currentStatus === 'ACTIVE') {
+        if (tierName === 'PROFESSIONAL' && currentTier === 'ENTERPRISE' && currentStatus === 'ACTIVE') {
             return (
                 <button
-                    onClick={() => confirmDowngrade('STANDARD')}
+                    onClick={() => confirmDowngrade('PROFESSIONAL')}
                     disabled={processing}
                     className="w-full bg-gray-200 text-gray-700 px-4 py-3 rounded-lg font-medium hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
@@ -374,6 +396,30 @@ const ThreeTierSubscription: React.FC = () => {
 
     return (
         <div className="space-y-8">
+            {/* Urgent Payment Required Banner */}
+            {currentStatus === 'PENDING' && (
+                <div className="bg-gradient-to-r from-red-600 to-orange-600 text-white rounded-xl p-6 shadow-lg border-2 border-red-700">
+                    <div className="flex items-start gap-4">
+                        <div className="text-4xl">🚨</div>
+                        <div className="flex-1">
+                            <h3 className="text-xl font-bold mb-2">{t('subscription.paymentRequiredBanner')}</h3>
+                            <p className="text-white/90 mb-4">
+                                {t('subscription.paymentRequiredMessage')}{' '}
+                                <span className="font-bold text-2xl">{data.subscription.amount.toLocaleString()} ETB</span>
+                                {' '}{t('subscription.toActivate')} {currentTier} {t('subscription.subscriptionAndContinue')}
+                            </p>
+                            <button
+                                onClick={handlePayment}
+                                disabled={processing}
+                                className="bg-white text-red-600 px-8 py-3 rounded-lg font-bold text-lg hover:bg-red-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-lg"
+                            >
+                                {processing ? t('common.processing') || 'Processing...' : t('subscription.payNow', { amount: data.subscription.amount.toLocaleString() })}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             {/* Error Display */}
             {error && (
                 <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-800">
@@ -393,37 +439,54 @@ const ThreeTierSubscription: React.FC = () => {
                     <div>
                         <div className="flex items-center gap-3 mb-2">
                             <h2 className="text-2xl font-bold text-gray-900">
-                                {currentTier} {t('subscription.tier') || 'Plan'}
+                                {currentTier}
                             </h2>
                             <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusBadge(currentStatus)}`}>
                                 {currentStatus}
                             </span>
                         </div>
-                        <p className="text-gray-600">{formatEthiopianPeriod(data.subscription.period)}</p>
-                        {data.subscription.expiresAt && currentTier !== 'FREE' && (
+                        {data.subscription.paidAt && (
+                            <p className="text-gray-600">
+                                {t('subscription.activeSince')}: {formatEthiopianDate(data.subscription.paidAt)}
+                            </p>
+                        )}
+                        {data.subscription.expiresAt && currentTier !== 'STARTER' && (
                             <p className="text-sm text-gray-600 mt-1">
                                 {currentStatus === 'ACTIVE' ? t('subscription.expiresOn') || 'Expires on' : t('subscription.expiredOn') || 'Expired on'}: {formatEthiopianDate(data.subscription.expiresAt)}
                             </p>
                         )}
                     </div>
-                    {currentStatus === 'PENDING' && (
-                        <div className="bg-yellow-50 border border-yellow-300 rounded-lg px-4 py-3">
-                            <p className="text-yellow-800 font-medium text-sm">
-                                ⚠️ {t('subscription.paymentPending') || 'Payment pending - Complete to activate'}
-                            </p>
-                        </div>
-                    )}
                 </div>
 
                 {/* Scheduled Downgrade Notice */}
                 {data.subscription.scheduledDowngradeTo && data.subscription.expiresAt && (
-                    <div className="bg-orange-50 border border-orange-300 rounded-lg px-4 py-3 mb-6">
-                        <p className="text-orange-800 font-medium text-sm">
-                            📅 {t('subscription.scheduledDowngrade')} {data.subscription.scheduledDowngradeTo} {t('subscription.on')} {formatEthiopianDate(data.subscription.expiresAt)}
-                        </p>
-                        <p className="text-orange-700 text-xs mt-1">
-                            {t('subscription.continueUsingCurrent', { tier: currentTier })}
-                        </p>
+                    <div className="bg-orange-50 border border-orange-300 rounded-lg px-4 py-3 mb-6 flex items-center justify-between">
+                        <div>
+                            <p className="text-orange-800 font-medium text-sm">
+                                📅 Scheduled downgrade to {data.subscription.scheduledDowngradeTo} on {formatEthiopianDate(data.subscription.expiresAt)}
+                            </p>
+                            <p className="text-orange-700 text-xs mt-1">
+                                You will continue to use your current {currentTier} features until then.
+                            </p>
+                        </div>
+                        <button
+                            onClick={async () => {
+                                try {
+                                    setProcessing(true);
+                                    await axiosInstance.post('/subscriptions/cancel-downgrade');
+                                    await fetchSubscriptionData();
+                                    setError('');
+                                } catch (err: any) {
+                                    setError(err.response?.data?.message || 'Failed to cancel downgrade');
+                                } finally {
+                                    setProcessing(false);
+                                }
+                            }}
+                            disabled={processing}
+                            className="px-4 py-2 bg-white text-orange-800 border-2 border-orange-300 rounded-lg font-semibold hover:bg-orange-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
+                        >
+                            {processing ? t('common.processing') || 'Processing...' : t('subscription.cancelDowngrade')}
+                        </button>
                     </div>
                 )}
 
@@ -575,9 +638,16 @@ const ThreeTierSubscription: React.FC = () => {
                                     <h4 className="text-2xl font-bold text-gray-900 mb-2">{tier.name}</h4>
                                     <div className="flex items-end justify-center gap-1">
                                         <span className="text-4xl font-bold text-gray-900">
-                                            {tier.price.toLocaleString()}
+                                            {isCurrentTier && tier.name === 'ENTERPRISE' && data.subscription.amount > 0
+                                                ? data.subscription.amount.toLocaleString()
+                                                : tier.name === 'ENTERPRISE' && tier.price === 0
+                                                ? 'Custom'
+                                                : tier.price.toLocaleString()}
                                         </span>
-                                        <span className="text-gray-600 text-lg mb-1">Br/{t('subscription.month') || 'mo'}</span>
+                                        {/* Show Br/mo except for ENTERPRISE with price 0 or amount 0 */}
+                                        {!(tier.name === 'ENTERPRISE' && (tier.price === 0 || (isCurrentTier && data.subscription.amount === 0))) && (
+                                            <span className="text-gray-600 text-lg mb-1">Br/{t('subscription.month') || 'mo'}</span>
+                                        )}
                                     </div>
                                 </div>
 

@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { type BackendDateResponse } from '../../utils/dateResponse';
 
 interface SubscriptionNotificationBannerProps {
     subscription?: {
-        tier: 'FREE' | 'STANDARD' | 'PRO';
+        tier: 'STARTER' | 'PROFESSIONAL' | 'ENTERPRISE';
         status: 'ACTIVE' | 'PENDING' | 'EXPIRED' | 'CANCELLED';
-        expiresAt?: string;
+        expiresAt?: string | BackendDateResponse;
         period: string;
         amount?: number;
     };
@@ -66,42 +67,13 @@ export default function SubscriptionNotificationBanner({ subscription, usage }: 
         return null;
     }
 
-    // Pending payment banner (the highest priority) - only for paid tiers
-    if (subscription.tier !== 'FREE' && subscription.status === 'PENDING') {
-        return (
-            <div className="bg-amber-50 border-l-4 border-amber-400 p-4 mb-6">
-                <div className="flex">
-                    <div className="flex-shrink-0">
-                        <svg className="h-5 w-5 text-amber-400" viewBox="0 0 20 20" fill="currentColor">
-                            <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                        </svg>
-                    </div>
-                    <div className="ml-3 flex-1">
-                        <h3 className="text-sm font-medium text-amber-800">
-                            Payment Pending - {subscription.tier} Subscription
-                        </h3>
-                        <div className="mt-2 text-sm text-amber-700">
-                            <p>
-                                Your {subscription.tier} subscription for {subscription.period} is awaiting payment.
-                                Amount due: <span className="font-semibold">{subscription.amount} Birr</span>
-                            </p>
-                        </div>
-                        <div className="mt-4">
-                            <button
-                                onClick={goToSubscriptions}
-                                className="text-sm font-medium text-amber-800 hover:text-amber-600 underline cursor-pointer bg-transparent border-none"
-                            >
-                                Complete Payment Now →
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        );
+    // Don't show PENDING banner here - it's handled by the main urgent banner in ThreeTierSubscription
+    if (subscription.status === 'PENDING') {
+        return null;
     }
 
     // Grace period warning (critical) - only for paid tiers
-    if (subscription.tier !== 'FREE' && isInGracePeriod && daysUntilExpiry !== null) {
+    if (subscription.tier !== 'STARTER' && isInGracePeriod && daysUntilExpiry !== null) {
         const daysRemaining = 3 + daysUntilExpiry; // Days left in grace period
         return (
             <div className="bg-red-50 border-l-4 border-red-400 p-4 mb-6">
@@ -138,7 +110,7 @@ export default function SubscriptionNotificationBanner({ subscription, usage }: 
     }
 
     // Expiring soon warning (7 days or less) - only for paid tiers
-    if (subscription.tier !== 'FREE' && daysUntilExpiry !== null && daysUntilExpiry > 0 && daysUntilExpiry <= 7) {
+    if (subscription.tier !== 'STARTER' && daysUntilExpiry !== null && daysUntilExpiry > 0 && daysUntilExpiry <= 7) {
         return (
             <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
                 <div className="flex">
@@ -196,10 +168,10 @@ export default function SubscriptionNotificationBanner({ subscription, usage }: 
     if (isApproachingServiceLimit || isApproachingAppointmentLimit) {
         const currentTier = subscription.tier;
         let suggestedTier = '';
-        if (currentTier === 'FREE') {
-            suggestedTier = 'STANDARD';
-        } else if (currentTier === 'STANDARD') {
-            suggestedTier = 'PRO';
+        if (currentTier === 'STARTER') {
+            suggestedTier = 'PROFESSIONAL';
+        } else if (currentTier === 'PROFESSIONAL') {
+            suggestedTier = 'ENTERPRISE';
         }
 
         // Don't show if already on PRO (no upgrade available)

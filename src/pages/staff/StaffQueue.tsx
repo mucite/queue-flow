@@ -4,6 +4,7 @@ import axios from 'axios';
 import Layout from '../../components/layout/Layout';
 import { useTranslation } from 'react-i18next';
 import { formatEthiopianDateTime } from '../../utils/ethiopian';
+import StaffAssistedBookingModal from '../../components/staff/StaffAssistedBookingModal';
 
 interface Appointment {
     _id: string;
@@ -46,6 +47,7 @@ export default function StaffQueue() {
     const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
     const [showCompleted, setShowCompleted] = useState(false);
     const [showMissed, setShowMissed] = useState(false);
+    const [showBookingModal, setShowBookingModal] = useState(false);
     const today = new Date().toISOString().split('T')[0];
     const STORAGE_KEY = `staff_appointments_${today}`;
     const displayBaseUrl = typeof window !== 'undefined' ? window.location.origin : '';
@@ -505,18 +507,27 @@ export default function StaffQueue() {
                             <div className="lg:col-span-2 border border-gray-100 rounded-2xl p-4">
                                 <div className="flex flex-wrap items-center justify-between gap-3">
                                     <div className="text-xs uppercase tracking-wider text-gray-500 font-bold">{t('staffQueue.waitingQueue')}</div>
-                                    <button
-                                        type="button"
-                                        onClick={serveNext}
-                                        disabled={waitingList.length === 0 || Boolean(serving)}
-                                        className={`px-4 py-2 rounded-lg text-sm font-bold ${
-                                            waitingList.length === 0 || serving
-                                                ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                                                : 'bg-blue-600 text-white hover:bg-blue-700'
-                                        }`}
-                                    >
-                                        {t('staffQueue.serveNext')}
-                                    </button>
+                                    <div className="flex gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowBookingModal(true)}
+                                            className="px-4 py-2 rounded-lg text-sm font-bold bg-green-600 text-white hover:bg-green-700"
+                                        >
+                                            📝 Book for Citizen
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={serveNext}
+                                            disabled={waitingList.length === 0 || Boolean(serving)}
+                                            className={`px-4 py-2 rounded-lg text-sm font-bold ${
+                                                waitingList.length === 0 || serving
+                                                    ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                                                    : 'bg-blue-600 text-white hover:bg-blue-700'
+                                            }`}
+                                        >
+                                            {t('staffQueue.serveNext')}
+                                        </button>
+                                    </div>
                                 </div>
                                 {waitingList.length === 0 ? (
                                     <div className="mt-3 text-sm text-gray-500">{t('staffQueue.noOneWaiting')}</div>
@@ -836,6 +847,17 @@ export default function StaffQueue() {
                     </div>
                 )}
             </div>
+
+            {/* Staff-Assisted Booking Modal */}
+            <StaffAssistedBookingModal
+                open={showBookingModal}
+                onClose={() => setShowBookingModal(false)}
+                onSuccess={() => {
+                    fetchAppointments();
+                    setShowBookingModal(false);
+                }}
+                assignedServiceIds={assignedServices.map(s => s._id).filter(Boolean) as string[]}
+            />
         </Layout>
     );
 }

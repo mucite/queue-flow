@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Shield, Lock, AlertTriangle, Eye, EyeOff } from 'lucide-react';
 import axiosInstance from '../../api/axios';
@@ -12,6 +12,7 @@ import { getDefaultRoute } from '../../utils/auth';
 
 export default function AdminLogin() {
     const { t } = useTranslation();
+    const [searchParams, setSearchParams] = useSearchParams();
     const [phone, setPhone] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -20,6 +21,16 @@ export default function AdminLogin() {
     const [errorKey, setErrorKey] = useState<string | null>(null); // Store translation key
     const [isSubmitting, setIsSubmitting] = useState(false);
     const navigate = useNavigate();
+
+    // Check for session expiration on mount
+    useEffect(() => {
+        if (searchParams.get('sessionExpired') === 'true') {
+            setError(t('login.sessionExpired') || 'Your session has expired. Please login again.');
+            // Remove the query parameter
+            searchParams.delete('sessionExpired');
+            setSearchParams(searchParams, { replace: true });
+        }
+    }, [searchParams, setSearchParams, t]);
 
     const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setPhone(formatPhoneInput(e.target.value));
@@ -200,6 +211,9 @@ export default function AdminLogin() {
                                 value={password}
                                 onChange={e => setPassword(e.target.value)}
                                 maxLength={12}
+                                autoCapitalize="off"
+                                autoCorrect="off"
+                                autoComplete="current-password"
                                 required
                             />
                             <button

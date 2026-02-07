@@ -1,6 +1,7 @@
 import { memo, useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import axiosInstance from '../../api/axios';
+import { extractEthiopianDate, extractISOString, type BackendDateResponse } from '../../utils/dateResponse';
 
 interface Provider {
     _id: string;
@@ -14,13 +15,15 @@ interface Provider {
 interface Subscription {
     _id: string;
     providerId: Provider;
-    tier: 'FREE' | 'STANDARD' | 'PRO';
+    tier: 'STARTER' | 'PROFESSIONAL' | 'ENTERPRISE';
     status: 'ACTIVE' | 'PENDING' | 'EXPIRED';
     period: string;
     amount: number;
-    paidAt?: string;
-    expiresAt?: string;
+    paidAmount?: number;
+    paidAt?: string | BackendDateResponse;
+    expiresAt?: string | BackendDateResponse;
     autoRenew?: boolean;
+    scheduledDowngradeTo?: 'STARTER' | 'PROFESSIONAL' | 'ENTERPRISE';
     createdAt: string;
 }
 
@@ -38,15 +41,19 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
     const [statusFilter, setStatusFilter] = useState('');
     const [periodFilter, setPeriodFilter] = useState('');
 
-    // Tier change modal state
     const [selectedProvider, setSelectedProvider] = useState<Subscription | null>(null);
-    const [newTier, setNewTier] = useState<'FREE' | 'STANDARD' | 'PRO'>('STANDARD');
+    const [newTier, setNewTier] = useState<'STARTER' | 'PROFESSIONAL' | 'ENTERPRISE'>('PROFESSIONAL');
     const [tierMonths, setTierMonths] = useState(1);
+    const [customAmount, setCustomAmount] = useState<number>(0);
+    const [manualPayment, setManualPayment] = useState(false);
+    const [paymentNotes, setPaymentNotes] = useState('');
 
-    // Trial grant modal state
     const [trialProvider, setTrialProvider] = useState<Subscription | null>(null);
-    const [trialTier, setTrialTier] = useState<'STANDARD' | 'PRO'>('PRO');
+    const [trialTier, setTrialTier] = useState<'PROFESSIONAL' | 'ENTERPRISE'>('ENTERPRISE');
     const [trialMonths, setTrialMonths] = useState(1);
+
+    const [extendTrialProvider, setExtendTrialProvider] = useState<Subscription | null>(null);
+    const [extendDays, setExtendDays] = useState(7);
 
     const loadSubscriptions = async () => {
         try {
@@ -61,20 +68,6 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
         } catch (err: any) {
             console.error('Failed to load subscriptions:', err);
             onError(err.response?.data?.message || 'Failed to load subscriptions');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const generateInvoices = async () => {
-        try {
-            setLoading(true);
-            const res = await axiosInstance.post('/subscriptions/generate-invoices');
-            onSuccess(res.data.message || 'Monthly invoices generated successfully');
-            await loadSubscriptions();
-        } catch (err: any) {
-            console.error('Failed to generate invoices:', err);
-            onError(err.response?.data?.message || 'Failed to generate invoices');
         } finally {
             setLoading(false);
         }
@@ -103,20 +96,105 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
 
     const changeTier = async () => {
         if (!selectedProvider) return;
+        if (newTier === 'ENTERPRISE' && (!customAmount || customAmount <= 0)) {
+            onError('Total contract amount is required for ENTERPRISE tier and must be greater than 0');
+            return;
+        }
+
+        const effectiveMonthlyRate = newTier === 'ENTERPRISE' && customAmount > 0
+            ? Math.round(customAmount / tierMonths)
+            : 0;
 
         try {
             setLoading(true);
-            const res = await axiosInstance.post('/subscriptions/admin/change-tier', {
+            const payload: any = {
                 providerId: selectedProvider.providerId._id,
                 tier: newTier,
                 months: tierMonths
-            });
-            onSuccess(res.data.message || 'Tier changed successfully');
+            };
+
+            // Include total contract amount for ENTERPRISE
+            if (newTier === 'ENTERPRISE') {
+                payload.customAmount = customAmount; // Backend still uses 'customAmount' param
+            }
+
+            // Include manual payment flag if checked
+            if (manualPayment) {
+                payload.manualPayment = true;
+            }
+
+            const res = await axiosInstance.post('/subscriptions/admin/change-tier', payload);
+
+            // Check if this is a scheduled downgrade response
+            if (res.data.scheduledDowngrade) {
+                const { targetTier, effectiveDate, daysRemaining } = res.data.scheduledDowngrade;
+                onSuccess(t('subscription.scheduledDowngradeInfo', {
+                    tier: targetTier,
+                    date: effectiveDate,
+                    currentTier: selectedProvider.tier,
+                    daysRemaining
+                }) || res.data.message);
+            } else {
+                const successMsg = newTier === 'ENTERPRISE'
+                    ? `ENTERPRISE tier set: ${customAmount.toLocaleString()} ETB total (${effectiveMonthlyRate.toLocaleString()} ETB/month) for ${tierMonths} month(s)`
+                    : res.data.message || 'Tier changed successfully';
+                onSuccess(successMsg);
+            }
+
             setSelectedProvider(null);
+            setCustomAmount(0);
+            setManualPayment(false);
+            setPaymentNotes('');
             await loadSubscriptions();
         } catch (err: any) {
             console.error('Failed to change tier:', err);
-            onError(err.response?.data?.message || 'Failed to change tier');
+            const errorResponse = err.response?.data;
+
+            // Check if this is a price change blocked error
+            if (errorResponse?.currentAmount && errorResponse?.daysRemaining) {
+                // Use translation (remove fallback to backend message)
+                const errorMsg = t('subscription.cannotChangePriceActive', {
+                    amount: errorResponse.currentAmount.toLocaleString(),
+                    expiryDate: errorResponse.expiresAt || 'N/A',
+                    daysRemaining: errorResponse.daysRemaining
+                });
+
+                // Close modal so error is visible
+                setSelectedProvider(null);
+                setCustomAmount(0);
+                setManualPayment(false);
+                setPaymentNotes('');
+
+                // Use translated message, fallback to English only if translation completely fails
+                onError(errorMsg || 'Cannot change price for active subscription');
+            } else {
+                onError(errorResponse?.message || 'Failed to change tier');
+            }
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const extendTrial = async () => {
+        if (!extendTrialProvider) return;
+
+        try {
+            setLoading(true);
+            const payload = {
+                providerId: extendTrialProvider.providerId._id,
+                tier: 'STARTER',
+                months: 1,
+                extendTrialDays: extendDays
+            };
+
+            const res = await axiosInstance.post('/subscriptions/admin/change-tier', payload);
+            onSuccess(res.data.message || `Extended STARTER trial by ${extendDays} days`);
+            setExtendTrialProvider(null);
+            setExtendDays(7);
+            await loadSubscriptions();
+        } catch (err: any) {
+            console.error('Failed to extend trial:', err);
+            onError(err.response?.data?.message || 'Failed to extend trial');
         } finally {
             setLoading(false);
         }
@@ -129,9 +207,9 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
 
     const getTierBadgeColor = (tier: string) => {
         switch (tier) {
-            case 'FREE': return 'bg-gray-100 text-gray-700';
-            case 'STANDARD': return 'bg-blue-100 text-blue-700';
-            case 'PRO': return 'bg-purple-100 text-purple-700';
+            case 'STARTER': return 'bg-gray-100 text-gray-700';
+            case 'PROFESSIONAL': return 'bg-blue-100 text-blue-700';
+            case 'ENTERPRISE': return 'bg-purple-100 text-purple-700';
             default: return 'bg-gray-100 text-gray-700';
         }
     };
@@ -145,9 +223,9 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
         }
     };
 
-    const formatDate = (dateStr?: string) => {
-        if (!dateStr) return '-';
-        return new Date(dateStr).toLocaleDateString();
+    const formatDate = (dateInput?: string | BackendDateResponse) => {
+        const ethiopianDate = extractEthiopianDate(dateInput, 'en');
+        return ethiopianDate || '-';
     };
 
     return (
@@ -163,13 +241,7 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
                         >
                             {t('adminDashboard.refresh')}
                         </button>
-                        <button
-                            onClick={generateInvoices}
-                            disabled={loading}
-                            className="px-4 py-2 rounded-lg font-bold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 text-sm"
-                        >
-                            Generate Monthly Invoices
-                        </button>
+                        {/* Removed: Generate Monthly Invoices - subscriptions are paid upfront, not auto-billed */}
                     </div>
                 </div>
 
@@ -181,9 +253,9 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
                         className="border border-gray-200 rounded-lg p-2 text-sm"
                     >
                         <option value="">All Tiers</option>
-                        <option value="FREE">FREE</option>
-                        <option value="STANDARD">STANDARD</option>
-                        <option value="PRO">PRO</option>
+                        <option value="STARTER">STARTER</option>
+                        <option value="PROFESSIONAL">PROFESSIONAL</option>
+                        <option value="ENTERPRISE">ENTERPRISE</option>
                     </select>
                     <select
                         value={statusFilter}
@@ -228,9 +300,34 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
                                         </div>
                                         <div className="text-sm text-gray-600 space-y-1">
                                             <div>📧 {sub.providerId.email || sub.providerId.phone}</div>
-                                            <div>📅 Period: {sub.period} • Amount: {sub.amount} ETB</div>
+                                            <div>📅 Period: {sub.period}</div>
+                                            {sub.tier === 'ENTERPRISE' && sub.expiresAt ? (
+                                                <div className="text-purple-700 font-semibold">
+                                                    💰 {sub.amount.toLocaleString()} ETB total
+                                                    {(() => {
+                                                        const startISO = extractISOString(sub.paidAt || sub.createdAt);
+                                                        const endISO = extractISOString(sub.expiresAt);
+                                                        if (!startISO || !endISO) return '';
+                                                        const start = new Date(startISO);
+                                                        const end = new Date(endISO);
+                                                        const months = Math.round((end.getTime() - start.getTime()) / (30 * 24 * 60 * 60 * 1000));
+                                                        const monthly = months > 0 ? Math.round(sub.amount / months) : sub.amount;
+                                                        return ` (${monthly.toLocaleString()} ETB/mo)`;
+                                                    })()}
+                                                </div>
+                                            ) : (
+                                                <div>💰 Amount: {sub.amount.toLocaleString()} ETB</div>
+                                            )}
                                             {sub.paidAt && <div>✅ Paid: {formatDate(sub.paidAt)}</div>}
+                                            {sub.paidAmount && sub.paidAmount !== sub.amount && (
+                                                <div className="text-orange-600">💰 Paid Amount: {sub.paidAmount.toLocaleString()} ETB (locked)</div>
+                                            )}
                                             {sub.expiresAt && <div>⏰ Expires: {formatDate(sub.expiresAt)}</div>}
+                                            {sub.scheduledDowngradeTo && (
+                                                <div className="text-orange-600 font-semibold">
+                                                    ⬇️ Scheduled downgrade to {sub.scheduledDowngradeTo} on {formatDate(sub.expiresAt)}
+                                                </div>
+                                            )}
                                             {sub.autoRenew && <div className="text-blue-600">🔄 Auto-renew enabled</div>}
                                         </div>
                                     </div>
@@ -241,12 +338,14 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
                                         >
                                             Change Tier
                                         </button>
-                                        <button
-                                            onClick={() => setTrialProvider(sub)}
-                                            className="px-3 py-1.5 text-sm font-bold rounded-lg bg-purple-600 text-white hover:bg-purple-700"
-                                        >
-                                            Grant Trial
-                                        </button>
+                                        {sub.tier === 'STARTER' && sub.amount === 0 && sub.status === 'ACTIVE' && (
+                                            <button
+                                                onClick={() => setExtendTrialProvider(sub)}
+                                                className="px-3 py-1.5 text-sm font-bold rounded-lg bg-green-600 text-white hover:bg-green-700"
+                                            >
+                                                Extend Trial
+                                            </button>
+                                        )}
                                     </div>
                                 </div>
                             </div>
@@ -275,22 +374,108 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
                                     onChange={e => setNewTier(e.target.value as any)}
                                     className="w-full border border-gray-300 rounded-lg p-2 text-sm"
                                 >
-                                    <option value="FREE">FREE</option>
-                                    <option value="STANDARD">STANDARD</option>
-                                    <option value="PRO">PRO</option>
+                                    <option value="STARTER">STARTER (1,500 ETB/month)</option>
+                                    <option value="PROFESSIONAL">PROFESSIONAL (2,500 ETB/month)</option>
+                                    <option value="ENTERPRISE">ENTERPRISE (Custom pricing)</option>
                                 </select>
                             </div>
+
+                            {newTier === 'ENTERPRISE' && (
+                                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        Total Contract Amount (ETB) *
+                                    </label>
+                                    <input
+                                        type="number"
+                                        min="1000"
+                                        value={customAmount}
+                                        onChange={e => setCustomAmount(Number(e.target.value))}
+                                        placeholder="e.g., 100000"
+                                        className="w-full border border-gray-300 rounded-lg p-2 text-sm font-semibold"
+                                    />
+                                    <p className="text-xs text-gray-600 mt-2">
+                                        Enter the TOTAL amount for the entire contract period
+                                    </p>
+                                    {customAmount > 0 && tierMonths > 0 && (
+                                        <div className="mt-2 p-2 bg-blue-50 rounded border border-blue-200">
+                                            <p className="text-xs font-semibold text-blue-900">
+                                                💡 Effective rate: {Math.round(customAmount / tierMonths).toLocaleString()} ETB/month
+                                            </p>
+                                            <p className="text-xs text-blue-700 mt-1">
+                                                ({customAmount.toLocaleString()} ETB ÷ {tierMonths} months)
+                                            </p>
+                                        </div>
+                                    )}
+                                    <div className="mt-2 p-2 bg-green-50 rounded border border-green-200">
+                                        <p className="text-xs font-semibold text-green-900 mb-1">💰 Pricing Examples:</p>
+                                        <p className="text-xs text-green-700">• 12 months: 100,000 ETB = 8,333/mo (vs 10,000/mo regular)</p>
+                                        <p className="text-xs text-green-700">• 6 months: 54,000 ETB = 9,000/mo (10% discount)</p>
+                                        <p className="text-xs text-green-700">• 3 months: 33,000 ETB = 11,000/mo (small discount)</p>
+                                    </div>
+                                </div>
+                            )}
+
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Duration (months)</label>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Duration (months) - How long subscription lasts
+                                </label>
                                 <input
                                     type="number"
                                     min="1"
-                                    max="12"
+                                    max="24"
                                     value={tierMonths}
                                     onChange={e => setTierMonths(Number(e.target.value))}
                                     className="w-full border border-gray-300 rounded-lg p-2 text-sm"
                                 />
+                                <p className="text-xs text-gray-500 mt-1">
+                                    Example: 12 months = subscription valid for 1 year, then expires and requires manual renewal
+                                </p>
+                                <p className="text-xs text-blue-600 mt-1">
+                                    💬 SMS reminders sent 3 and 1 day before expiration
+                                </p>
                             </div>
+
+                            {/* Manual Payment Option */}
+                            {(newTier === 'PROFESSIONAL' || newTier === 'ENTERPRISE') && (
+                                <div className="border-t border-gray-200 pt-3">
+                                    <div className="flex items-start gap-3 p-3 bg-green-50 rounded-lg border border-green-200">
+                                        <input
+                                            type="checkbox"
+                                            id="manualPayment"
+                                            checked={manualPayment}
+                                            onChange={e => setManualPayment(e.target.checked)}
+                                            className="mt-1"
+                                        />
+                                        <div className="flex-1">
+                                            <label htmlFor="manualPayment" className="text-sm font-semibold text-green-900 cursor-pointer">
+                                                💵 Manual Payment (Activate Immediately)
+                                            </label>
+                                            <p className="text-xs text-green-700 mt-1">
+                                                Check this if provider paid via bank transfer, cash, or mobile money.
+                                                Subscription will be activated immediately without requiring Chapa payment.
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    {manualPayment && (
+                                        <div className="mt-3 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+                                            <label className="block text-sm font-semibold text-yellow-900 mb-2">
+                                                📝 Payment Notes (Optional)
+                                            </label>
+                                            <textarea
+                                                value={paymentNotes}
+                                                onChange={e => setPaymentNotes(e.target.value)}
+                                                placeholder="e.g., Bank transfer ref: TRX-12345, Verified by: Admin Name, Date: 2026-02-07"
+                                                className="w-full border border-yellow-300 rounded-lg p-2 text-sm"
+                                                rows={3}
+                                            />
+                                            <p className="text-xs text-yellow-700 mt-1">
+                                                ⚠️ Important: Record payment method, reference number, and verification details for audit purposes.
+                                            </p>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
                         </div>
 
                         <div className="flex gap-3">
@@ -329,8 +514,8 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
                                     onChange={e => setTrialTier(e.target.value as any)}
                                     className="w-full border border-gray-300 rounded-lg p-2 text-sm"
                                 >
-                                    <option value="STANDARD">STANDARD</option>
-                                    <option value="PRO">PRO</option>
+                                    <option value="PROFESSIONAL">PROFESSIONAL</option>
+                                    <option value="ENTERPRISE">ENTERPRISE</option>
                                 </select>
                             </div>
                             <div>
@@ -362,6 +547,57 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
                             </button>
                             <button
                                 onClick={() => setTrialProvider(null)}
+                                className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 py-2 rounded-lg text-sm font-semibold"
+                            >
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Extend Trial Modal */}
+            {extendTrialProvider && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+                    <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+                        <h3 className="text-lg font-bold text-gray-900 mb-4">Extend STARTER Trial</h3>
+                        <p className="text-sm text-gray-600 mb-4">
+                            Provider: {extendTrialProvider.providerId.businessName || `${extendTrialProvider.providerId.firstName} ${extendTrialProvider.providerId.fatherName}`}
+                        </p>
+
+                        <div className="space-y-3 mb-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Extend By (days)</label>
+                                <input
+                                    type="number"
+                                    min="1"
+                                    max="90"
+                                    value={extendDays}
+                                    onChange={e => setExtendDays(Number(e.target.value))}
+                                    className="w-full border border-gray-300 rounded-lg p-2 text-sm"
+                                />
+                                <p className="text-xs text-gray-500 mt-1">
+                                    Current trial will be extended by {extendDays} days from its current expiration date
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+                            <p className="text-xs text-blue-800">
+                                ℹ️ This extends the existing trial period. Provider will continue using STARTER for free until new expiration date.
+                            </p>
+                        </div>
+
+                        <div className="flex gap-3">
+                            <button
+                                onClick={extendTrial}
+                                disabled={loading}
+                                className="flex-1 bg-green-600 hover:bg-green-700 disabled:bg-gray-300 text-white py-2 rounded-lg text-sm font-semibold"
+                            >
+                                Extend Trial
+                            </button>
+                            <button
+                                onClick={() => setExtendTrialProvider(null)}
                                 className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 py-2 rounded-lg text-sm font-semibold"
                             >
                                 Cancel

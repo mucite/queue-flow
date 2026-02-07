@@ -14,6 +14,7 @@ import AdminServices from '../../components/admin/AdminServices';
 import AdminUsers from '../../components/admin/AdminUsers';
 import AdminSecurity from '../../components/admin/AdminSecurity';
 import AdminDisputes from '../../components/admin/AdminDisputes';
+import AdminTaxReport from '../../components/admin/AdminTaxReport';
 import { type BackendDateResponse } from '../../utils/dateResponse';
 
 interface StatsTotals { total: number; completed: number; pending: number; cancelled: number; missed: number; }
@@ -140,7 +141,7 @@ export default function AdminDashboard() {
     const [filterServiceId, setFilterServiceId] = useState('');
     const [perProvider, setPerProvider] = useState<ProviderStats[]>([]);
     const [statsView, setStatsView] = useState<'ALL' | 'TOTAL' | 'COMPLETED' | 'PENDING' | 'CANCELLED' | 'MISSED'>('ALL');
-    const [activeSection, setActiveSection] = useState<'OVERVIEW' | 'PROVIDERS' | 'SERVICES' | 'PAYOUTS' | 'SUBSCRIPTIONS' | 'PLATFORM' | 'MONEY' | 'USERS' | 'SECURITY' | 'AUDIT' | 'DISPUTES'>('OVERVIEW');
+    const [activeSection, setActiveSection] = useState<'OVERVIEW' | 'PROVIDERS' | 'SERVICES' | 'PAYOUTS' | 'SUBSCRIPTIONS' | 'PLATFORM' | 'MONEY' | 'USERS' | 'SECURITY' | 'AUDIT' | 'DISPUTES' | 'TAX_REPORTS'>('OVERVIEW');
     const [users, setUsers] = useState<AdminUser[]>([]);
     const [userQuery, setUserQuery] = useState('');
     const [userRoleFilter, setUserRoleFilter] = useState('');
@@ -630,6 +631,7 @@ export default function AdminDashboard() {
                         { key: 'SUBSCRIPTIONS', label: t('adminDashboard.menu.subscriptions'), icon: '💳' },
                         { key: 'PLATFORM', label: t('adminDashboard.menu.platform'), icon: '📈' },
                         { key: 'MONEY', label: 'Money Monitor', icon: '💵' },
+                        { key: 'TAX_REPORTS', label: t('adminDashboard.menu.taxReports') || 'Tax Reports', icon: '🧾' },
                         { key: 'DISPUTES', label: 'Disputes', icon: '⚖️' },
                         { key: 'USERS', label: t('adminDashboard.menu.users'), icon: '👥' },
                         { key: 'SECURITY', label: t('adminDashboard.menu.security'), icon: '🔒' },
@@ -760,6 +762,12 @@ export default function AdminDashboard() {
         {activeSection === 'MONEY' && (
             <div className="space-y-6">
                 <AdminMoneyMonitoring />
+            </div>
+        )}
+
+        {activeSection === 'TAX_REPORTS' && (
+            <div className="space-y-6">
+                <AdminTaxReport />
             </div>
         )}
 

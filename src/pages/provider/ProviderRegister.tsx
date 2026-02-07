@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useSearchParams, useNavigate } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import axiosInstance from '../../api/axios';
 import Layout from '../../components/layout/Layout';
 import { useTranslation } from 'react-i18next';
@@ -29,8 +29,7 @@ const SERVICE_CATEGORIES = [
 export default function ProviderRegister() {
     const { t, i18n } = useTranslation();
     const [searchParams] = useSearchParams();
-    const navigate = useNavigate();
-    const selectedTier = (searchParams.get('tier') || 'FREE') as 'FREE' | 'STANDARD' | 'PRO';
+    const selectedTier = (searchParams.get('tier') || 'STARTER') as 'STARTER' | 'PROFESSIONAL' | 'ENTERPRISE';
     const [form, setForm] = useState({
         // Business Information
         businessName: '',
@@ -163,8 +162,8 @@ export default function ProviderRegister() {
 
                 {/* Selected Tier Display */}
                 <div className={`rounded-xl p-4 mb-6 border-2 ${
-                    selectedTier === 'FREE' ? 'bg-gray-50 border-gray-300' :
-                    selectedTier === 'STANDARD' ? 'bg-blue-50 border-blue-300' :
+                    selectedTier === 'STARTER' ? 'bg-gray-50 border-gray-300' :
+                    selectedTier === 'PROFESSIONAL' ? 'bg-blue-50 border-blue-300' :
                     'bg-gray-900 text-white border-gray-900'
                 }`}>
                     <div className="flex items-center justify-between">
@@ -173,33 +172,32 @@ export default function ProviderRegister() {
                                 {t('providerRegister.selectedPlan', 'Selected Plan')}
                             </p>
                             <p className="text-2xl font-black">
-                                {selectedTier} {selectedTier === 'STANDARD' && '⭐'}
+                                {selectedTier} {selectedTier === 'PROFESSIONAL' && '⭐'}
                             </p>
                         </div>
                         <div className="text-right">
                             <p className="text-3xl font-black">
-                                {selectedTier === 'FREE' ? '0' :
-                                 selectedTier === 'STANDARD' ? '1,000' : '2,000'}
+                                {selectedTier === 'STARTER' ? '1,500' :
+                                 selectedTier === 'PROFESSIONAL' ? '2,500' : 'Custom'}
                             </p>
                             <p className="text-sm opacity-80">
-                                {selectedTier === 'FREE' ? t('landing.free', 'Free Forever') : t('landing.perMonth', 'birr/month')}
+                                {selectedTier === 'ENTERPRISE' ? t('landing.customPricing', 'custom pricing') : t('landing.perMonth', 'per month')}
                             </p>
                         </div>
                     </div>
-                    {selectedTier !== 'FREE' && (
+                    {selectedTier !== 'ENTERPRISE' && (
                         <p className="text-xs mt-3 opacity-75">
                             {t('providerRegister.paymentAfterApproval', 'After approval, login to complete payment and activate your subscription')}
                         </p>
                     )}
-                    <button
-                        type="button"
-                        onClick={() => navigate('/landing#pricing')}
-                        className={`text-xs mt-2 underline ${
-                            selectedTier === 'PRO' ? 'text-white opacity-75' : 'text-gray-600'
+                    <a
+                        href="/landing"
+                        className={`text-xs mt-2 underline block ${
+                            selectedTier === 'ENTERPRISE' ? 'text-white opacity-75' : 'text-gray-600'
                         }`}
                     >
                         {t('providerRegister.changePlan', 'Change plan')}
-                    </button>
+                    </a>
                 </div>
                 {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm font-medium">{error}</div>}
                 {success && (

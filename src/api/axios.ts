@@ -38,7 +38,33 @@ instance.interceptors.response.use(response => {
     if (error.code === 'ECONNABORTED') {
         console.error('Request timeout:', error.config?.url);
     } else if (error.response?.status === 401) {
-        console.warn('401 Unauthorized:', error.config?.url);
+        console.warn('401 Unauthorized - Session expired:', error.config?.url);
+
+        // Handle session expiration
+        if (typeof window !== 'undefined') {
+            const currentPath = window.location.pathname;
+            const currentSearch = window.location.search;
+
+            // Don't redirect if already on login/register pages OR already being redirected
+            const isOnAuthPage = currentPath.startsWith('/login') ||
+                                currentPath.startsWith('/register') ||
+                                currentPath.startsWith('/admin/login');
+            const alreadyRedirecting = currentSearch.includes('sessionExpired=true');
+
+            if (!isOnAuthPage && !alreadyRedirecting) {
+                // Clear ALL auth-related local storage
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                localStorage.removeItem('role');  // ← FIX: Also clear role to prevent infinite loop
+
+                // Dispatch auth change event to update app state
+                window.dispatchEvent(new Event('auth-change'));
+
+                // Redirect to login with session expired message
+                window.location.href = '/login?sessionExpired=true';
+                return Promise.reject(error);
+            }
+        }
     } else if (!error.response) {
         console.error('Network error:', error.message);
     }

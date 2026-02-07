@@ -374,6 +374,18 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
     useEffect(() => {
         const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
         const events = new EventSource(`${baseUrl}/events`, { withCredentials: true });
+
+        // Listen for subscription updates
+        events.addEventListener('subscription-updated', (event: MessageEvent) => {
+            console.log('Subscription updated event received:', event.data);
+            // Dispatch custom event for components to listen
+            window.dispatchEvent(new CustomEvent('subscription-updated', { detail: event.data }));
+        });
+
+        events.onerror = (error) => {
+            console.error('SSE connection error:', error);
+        };
+
         return () => events.close();
     }, []);
 

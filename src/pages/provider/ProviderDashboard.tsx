@@ -14,7 +14,7 @@ import { ProviderDashboardProvider, useProviderDashboard } from '../../contexts/
 import axiosInstance from '../../api/axios';
 
 interface Subscription {
-    tier: 'FREE' | 'STANDARD' | 'PRO';
+    tier: 'STARTER' | 'PROFESSIONAL' | 'ENTERPRISE';
     status: 'PENDING' | 'ACTIVE' | 'CANCELLED' | 'EXPIRED';
     amount: number;
 }
@@ -60,11 +60,12 @@ function ProviderDashboardContent() {
         fetchSubscription();
     }, []);
 
-    // Check if payment is pending
+    // Check if payment is required (trial expired or pending payment)
+    // After 1-month free trial, ALL tiers require payment (STARTER 1,500 ETB, PROFESSIONAL 2,500 ETB, ENTERPRISE custom)
     const isPaymentPending = !loadingSubscription &&
                             subscription &&
-                            subscription.status === 'PENDING' &&
-                            (subscription.tier === 'STANDARD' || subscription.tier === 'PRO');
+                            (subscription.status === 'PENDING' || subscription.status === 'EXPIRED') &&
+                            subscription.tier !== undefined;
 
     return (
         <Layout>
@@ -73,7 +74,7 @@ function ProviderDashboardContent() {
                     // Payment Required State - Show only banner
                     <div className="flex flex-col items-center justify-center min-h-[60vh]">
                         <PaymentRequiredBanner
-                            tier={subscription.tier as 'STANDARD' | 'PRO'}
+                            tier={subscription.tier as 'PROFESSIONAL' | 'ENTERPRISE'}
                             amount={subscription.amount}
                             onPaymentInitiated={() => {
                                 // Redirect to payment gateway
