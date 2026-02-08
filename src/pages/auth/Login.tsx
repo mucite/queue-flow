@@ -5,7 +5,8 @@ import { Eye, EyeOff } from 'lucide-react';
 import axiosInstance from '../../api/axios';
 import Header from '../../components/layout/Header';
 import Footer from '../../components/layout/Footer';
-import { formatPhoneInput, isValidEthiopianPhone } from '../../utils/phoneValidation';
+import { formatPhoneInput } from '../../utils/phoneValidation';
+import { validateLogin } from '../../utils/validation';
 import { handleLoginError } from '../../utils/errorHandler';
 
 export default function Login() {
@@ -38,13 +39,13 @@ export default function Login() {
 
         if (isSubmitting) return;
 
-        if (!isValidEthiopianPhone(phone)) {
-            setError(t('login.phoneError'));
-            return;
-        }
+        // Validate using shared schema (consistent with backend)
+        const validationResult = validateLogin({ phone, password });
 
-        if (password.length < 6 || password.length > 12) {
-            setError(t('login.passwordError'));
+        if (validationResult) {
+            // Show first validation error
+            const firstError = Object.values(validationResult.errors)[0];
+            setError(firstError || t('login.validationError'));
             return;
         }
 

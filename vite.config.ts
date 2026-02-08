@@ -18,8 +18,10 @@ export default defineConfig({
         manualChunks: {
           // Vendor chunks for better caching
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
-          'i18n-vendor': ['i18next', 'react-i18next', 'i18next-browser-languagedetector'],
+          'i18n-vendor': ['i18next', 'react-i18next', 'i18next-browser-languagedetector', 'i18next-http-backend'],
           'axios-vendor': ['axios'],
+          // xlsx is lazy loaded, but ensure it's in a separate chunk when loaded
+          'xlsx-vendor': ['xlsx'],
         }
       }
     },

@@ -1,11 +1,11 @@
 /**
  * Ethiopian phone number validation utilities
+ * Using shared validation package for consistency with backend
  */
+import { ETHIOPIAN_PHONE_REGEX, validatePhone } from 'queue-validation-shared';
 
-/**
- * Phone number regex: must start with 09 or 07 and be exactly 10 digits
- */
-export const ETHIOPIAN_PHONE_REGEX = /^(09|07)\d{8}$/;
+// Re-export for backward compatibility
+export { ETHIOPIAN_PHONE_REGEX };
 
 /**
  * Format phone input - only allows digits, must start with 0, second digit must be 7 or 9
@@ -29,8 +29,9 @@ export const formatPhoneInput = (value: string | undefined | null): string => {
 
 /**
  * Validate Ethiopian phone number format
+ * Uses shared validation package for consistency
  */
 export const isValidEthiopianPhone = (phone: string | undefined | null): boolean => {
     if (!phone) return false;
-    return ETHIOPIAN_PHONE_REGEX.test(phone);
+    return validatePhone(phone);
 };

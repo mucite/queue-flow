@@ -20,7 +20,20 @@ const VerifyTOTP = lazy(() => import('./pages/auth/VerifyTOTP'));
 
 // Admin pages
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
-const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
+const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
+// Admin section pages (lazy loaded per section for better code splitting)
+const AdminOverviewPage = lazy(() => import('./pages/admin/sections/AdminOverviewPage'));
+const AdminProvidersPage = lazy(() => import('./pages/admin/sections/AdminProvidersPage'));
+const AdminServicesPage = lazy(() => import('./pages/admin/sections/AdminServicesPage'));
+const AdminPayoutsPage = lazy(() => import('./pages/admin/sections/AdminPayoutsPage'));
+const AdminSubscriptionsPage = lazy(() => import('./pages/admin/sections/AdminSubscriptionsPage'));
+const AdminPlatformPage = lazy(() => import('./pages/admin/sections/AdminPlatformPage'));
+const AdminMoneyPage = lazy(() => import('./pages/admin/sections/AdminMoneyPage'));
+const AdminTaxReportsPage = lazy(() => import('./pages/admin/sections/AdminTaxReportsPage'));
+const AdminDisputesPage = lazy(() => import('./pages/admin/sections/AdminDisputesPage'));
+const AdminUsersPage = lazy(() => import('./pages/admin/sections/AdminUsersPage'));
+const AdminSecurityPage = lazy(() => import('./pages/admin/sections/AdminSecurityPage'));
+const AdminAuditPage = lazy(() => import('./pages/admin/sections/AdminAuditPage'));
 const AdminCustomerAudit = lazy(() => import('./pages/admin/AdminCustomerAudit'));
 const AdminProviderAudit = lazy(() => import('./pages/admin/AdminProviderAudit'));
 const AdminAuditStats = lazy(() => import('./pages/admin/AdminAuditStats'));
@@ -124,7 +137,20 @@ function App() {
                             {role === 'STAFF' && <Route path="/staff" element={<StaffQueue />} />}
                             {role === 'ADMIN' && (
                                 <>
-                                    <Route path="/admin" element={<AdminDashboard />} />
+                                    <Route path="/admin" element={<AdminLayout />}>
+                                        <Route index element={<AdminOverviewPage />} />
+                                        <Route path="providers" element={<AdminProvidersPage />} />
+                                        <Route path="services" element={<AdminServicesPage />} />
+                                        <Route path="payouts" element={<AdminPayoutsPage />} />
+                                        <Route path="subscriptions" element={<AdminSubscriptionsPage />} />
+                                        <Route path="platform" element={<AdminPlatformPage />} />
+                                        <Route path="money" element={<AdminMoneyPage />} />
+                                        <Route path="tax-reports" element={<AdminTaxReportsPage />} />
+                                        <Route path="disputes" element={<AdminDisputesPage />} />
+                                        <Route path="users" element={<AdminUsersPage />} />
+                                        <Route path="security" element={<AdminSecurityPage />} />
+                                        <Route path="audit" element={<AdminAuditPage />} />
+                                    </Route>
                                     <Route path="/admin/audit/customers" element={<AdminCustomerAudit />} />
                                     <Route path="/admin/audit/providers" element={<AdminProviderAudit />} />
                                     <Route path="/admin/audit/stats" element={<AdminAuditStats />} />

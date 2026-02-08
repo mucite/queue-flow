@@ -5,7 +5,8 @@ import { Sparkles, Eye, EyeOff } from 'lucide-react';
 import axiosInstance from '../../api/axios';
 import Header from '../../components/layout/Header';
 import Footer from '../../components/layout/Footer';
-import { formatPhoneInput, isValidEthiopianPhone } from '../../utils/phoneValidation';
+import { formatPhoneInput } from '../../utils/phoneValidation';
+import { validateRegistration } from '../../utils/validation';
 
 export default function Register() {
     const { t } = useTranslation();
@@ -33,24 +34,18 @@ export default function Register() {
 
         if (isSubmitting) return;
 
-        // Validation
-        const nameRegex = /^[A-Za-z\s]+$/;
-        if (!nameRegex.test(firstName.trim()) || firstName.length < 2 || firstName.length > 50) {
-            setError(t('register.firstNameError'));
-            return;
-        }
-        if (!nameRegex.test(fatherName.trim()) || fatherName.length < 2 || fatherName.length > 50) {
-            setError(t('register.fatherNameError'));
-            return;
-        }
+        // Validate using shared schema (consistent with backend)
+        const validationResult = validateRegistration({
+            firstName,
+            fatherName,
+            phone,
+            password,
+        });
 
-        if (!isValidEthiopianPhone(phone)) {
-            setError(t('register.phoneError'));
-            return;
-        }
-
-        if (password.length < 6 || password.length > 12) {
-            setError(t('register.passwordError') || 'Password must be 6-12 characters');
+        if (validationResult) {
+            // Show first validation error
+            const firstError = Object.values(validationResult.errors)[0];
+            setError(firstError || t('register.validationError'));
             return;
         }
 

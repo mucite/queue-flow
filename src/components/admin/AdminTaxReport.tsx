@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import api from '../../api/axios';
 import { formatDate, type BackendDateResponse } from '../../utils/dateResponse';
 import EthiopianDateInput from '../ui/EthiopianDateInput';
-import * as XLSX from 'xlsx';
 
 interface Transaction {
     type: 'BOOKING' | 'SUBSCRIPTION';
@@ -101,19 +100,22 @@ export default function AdminTaxReport() {
         }
     };
 
-    // Export to XLSX
-    const exportToXLSX = () => {
+    // Export to XLSX (dynamic import)
+    const exportToXLSX = async () => {
         if (reportType === 'detailed' && transactions.length > 0) {
-            exportDetailedToXLSX();
+            await exportDetailedToXLSX();
         } else if (reportType === 'summary' && monthlyData.length > 0) {
-            exportSummaryToXLSX();
+            await exportSummaryToXLSX();
         } else {
             alert('No data to export. Generate a report first.');
         }
     };
 
-    // Export detailed transactions to XLSX
-    const exportDetailedToXLSX = () => {
+    // Export detailed transactions to XLSX (dynamic import)
+    const exportDetailedToXLSX = async () => {
+        // Load xlsx library only when export is clicked (saves 211KB initial load)
+        const XLSX = await import('xlsx');
+
         const workbook = XLSX.utils.book_new();
 
         // Transactions sheet
@@ -158,8 +160,11 @@ export default function AdminTaxReport() {
         XLSX.writeFile(workbook, fileName);
     };
 
-    // Export monthly summary to XLSX
-    const exportSummaryToXLSX = () => {
+    // Export monthly summary to XLSX (dynamic import)
+    const exportSummaryToXLSX = async () => {
+        // Load xlsx library only when export is clicked (saves 211KB initial load)
+        const XLSX = await import('xlsx');
+
         const workbook = XLSX.utils.book_new();
 
         // Monthly breakdown sheet
