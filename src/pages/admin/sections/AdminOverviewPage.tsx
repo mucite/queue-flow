@@ -42,33 +42,49 @@ export default function AdminOverviewPage() {
     const [statsView, setStatsView] = useState<'ALL' | 'TOTAL' | 'COMPLETED' | 'PENDING' | 'CANCELLED' | 'MISSED'>('ALL');
 
     useEffect(() => {
-        loadServices();
-        loadStats();
+        let isMounted = true;
+        const controller = new AbortController();
+
+        const fetchData = async () => {
+            try {
+                const [servicesRes, statsRes] = await Promise.all([
+                    axiosInstance.get('/services?status=ACTIVE', { signal: controller.signal }),
+                    axiosInstance.get('/admin/stats', {
+                        signal: controller.signal,
+                        params: {
+                            subCity: filterSubcity,
+                            woreda: filterWoreda,
+                            serviceId: filterServiceId
+                        }
+                    })
+                ]);
+
+                if (!isMounted) return;
+
+                const sData = Array.isArray(servicesRes.data) ? servicesRes.data : (servicesRes.data?.items || []);
+                setServices(sData);
+
+                setStats(statsRes.data.totals || { total: 0, completed: 0, pending: 0, cancelled: 0, missed: 0 });
+                setPerProvider(Array.isArray(statsRes.data.perProvider) ? statsRes.data.perProvider : []);
+
+            } catch (error: any) {
+                if (error.name === 'CanceledError') return;
+                console.error('Fetch failed:', error);
+                if (isMounted) {
+                    setServices([]);
+                    setStats({ total: 0, completed: 0, pending: 0, cancelled: 0, missed: 0 });
+                    setPerProvider([]);
+                }
+            }
+        };
+
+        fetchData();
+
+        return () => {
+            isMounted = false;
+            controller.abort();
+        };
     }, [filterSubcity, filterWoreda, filterServiceId]);
-
-    const loadServices = async () => {
-        try {
-            const res = await axiosInstance.get('/services?status=ACTIVE');
-            setServices(res.data);
-        } catch (error) {
-            console.error('Failed to load services:', error);
-        }
-    };
-
-    const loadStats = async () => {
-        try {
-            const params = new URLSearchParams();
-            if (filterSubcity) params.append('subCity', filterSubcity);
-            if (filterWoreda) params.append('woreda', filterWoreda);
-            if (filterServiceId) params.append('serviceId', filterServiceId);
-
-            const res = await axiosInstance.get(`/admin/stats?${params.toString()}`);
-            setStats(res.data.totals);
-            setPerProvider(res.data.perProvider || []);
-        } catch (error) {
-            console.error('Failed to load stats:', error);
-        }
-    };
 
     return (
         <AdminOverview

@@ -61,6 +61,9 @@ const AdminOverview = memo(function AdminOverview({
 }: AdminOverviewProps) {
     const { t } = useTranslation();
 
+    const safeServices = Array.isArray(services) ? services : [];
+    const safePerProvider = Array.isArray(perProvider) ? perProvider : [];
+
     return (
         <div className="space-y-6">
             {/* Stats Cards */}
@@ -138,7 +141,7 @@ const AdminOverview = memo(function AdminOverview({
                         className="border border-gray-200 rounded-lg p-2 text-sm"
                     >
                         <option value="">{t('adminDashboard.allSubcities')}</option>
-                        {Array.from(new Set(services.map(s => s.subCity || s.subcity).filter(Boolean) as string[]))
+                        {Array.from(new Set(safeServices.map(s => s.subCity || s.subcity).filter(Boolean) as string[]))
                             .sort()
                             .map(sub => (
                                 <option key={sub} value={sub}>{sub}</option>
@@ -154,7 +157,7 @@ const AdminOverview = memo(function AdminOverview({
                     >
                         <option value="">{t('adminDashboard.allWoredas')}</option>
                         {Array.from(new Set(
-                            services
+                            safeServices
                                 .filter(s => !filterSubcity || (s.subCity || s.subcity) === filterSubcity)
                                 .map(s => s.woreda)
                                 .filter(Boolean) as string[]
@@ -170,7 +173,7 @@ const AdminOverview = memo(function AdminOverview({
                         className="border border-gray-200 rounded-lg p-2 text-sm"
                     >
                         <option value="">{t('adminDashboard.allServices')}</option>
-                        {services
+                        {safeServices
                             .filter(s => !filterSubcity || (s.subCity || s.subcity) === filterSubcity)
                             .filter(s => !filterWoreda || s.woreda === filterWoreda)
                             .sort((a, b) => (a.name || '').localeCompare(b.name || ''))
@@ -208,11 +211,11 @@ const AdminOverview = memo(function AdminOverview({
                 </div>
 
                 {/* Provider Stats Grid */}
-                {perProvider.length === 0 ? (
+                {safePerProvider.length === 0 ? (
                     <p className="text-sm text-gray-500">{t('adminDashboard.noProviderStats')}</p>
                 ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {perProvider.map(row => {
+                        {safePerProvider.map(row => {
                             const value = statsView === 'ALL' ? null
                                 : statsView === 'TOTAL' ? row.total
                                 : statsView === 'COMPLETED' ? row.completed
