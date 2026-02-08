@@ -49,7 +49,7 @@ export default function AdminOverviewPage() {
             try {
                 const [servicesRes, statsRes] = await Promise.all([
                     axiosInstance.get('/services?status=ACTIVE', { signal: controller.signal }),
-                    axiosInstance.get('/admin/stats', {
+                    axiosInstance.get('/stats/summary', {
                         signal: controller.signal,
                         params: {
                             subCity: filterSubcity,
