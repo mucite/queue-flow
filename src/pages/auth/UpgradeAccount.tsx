@@ -41,7 +41,7 @@ export default function UpgradeAccount() {
             setSuccess(t('otp.otpSent', 'Verification code sent to your phone'));
             setStep('otp');
 
-            // Start 60-second countdown for resend
+            // Start a 60-second countdown for resend
             setCountdown(60);
             const interval = setInterval(() => {
                 setCountdown(prev => {
@@ -71,11 +71,12 @@ export default function UpgradeAccount() {
         setLoading(true);
 
         try {
+            await axiosInstance.post('/auth/verify-otp', { phone, otp });
             setSuccess(t('otp.codeReceivedSetPassword', 'Code received! Now set your password.'));
             setStep('password');
-            setLoading(false);
         } catch (err: any) {
             setError(err.response?.data?.message || t('otp.verifyError', 'Invalid or expired verification code'));
+        } finally {
             setLoading(false);
         }
     };
@@ -105,7 +106,6 @@ export default function UpgradeAccount() {
                     window.dispatchEvent(new Event('auth-change'));
                     navigate('/book');
                 } catch (loginErr) {
-                    // If auto-login fails, redirect to login page
                     navigate('/login', { state: { phone, message: 'Account upgraded! Please login.' } });
                 }
             }, 1500);
