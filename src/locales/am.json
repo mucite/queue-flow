@@ -233,7 +233,20 @@
     "resendCode": "ኮድ እንደገና ላክ",
     "resendIn": "በ{{seconds}} ሰከንድ ውስጥ እንደገና ይላካል",
     "note": "ማስታወሻ:",
-    "noteMessage": "ይህ አንድ ጊዜ ብቻ የሚደረግ ማረጋገጫ ነው። ለወደፊት ቦታ ማስያዝ እንደገና ማረጋገጥ አያስፈልግዎትም።"
+    "noteMessage": "ይህ አንድ ጊዜ ብቻ የሚደረግ ማረጋገጫ ነው። ለወደፊት ቦታ ማስያዝ እንደገና ማረጋገጥ አያስፈልግዎትም።",
+    "phoneRegisteredForStaffOnly": "ይህ ስልክ ቁጥር የተመዘገበው ለሰራተኛ የታገዘ ቦታ ማስያዝ ብቻ ነው። በመስመር ላይ ቦታ ለማስያዝ እባክዎ ስልክዎን ያረጋግጡ እና የይለፍ ቃል ያስገቡ።",
+    "upgradeAccountTitle": "የመስመር ላይ መለያ ያዘጋጁ",
+    "setPasswordTitle": "የይለፍ ቃልዎን ያስገቡ",
+    "setPasswordSubtitle": "የመለያ ማዘጋጃ ለማጠናቀቅ የይለፍ ቃል ይፍጠሩ",
+    "passwordsDoNotMatch": "የይለፍ ቃሎች አይዛመዱም",
+    "upgradeSuccess": "መለያ በተሳካ ሁኔታ ተስተካክሏል! በመግባት ላይ...",
+    "upgradeFailed": "የይለፍ ቃል ማስገባት አልተሳካም። እባክዎ እንደገና ይሞክሩ።",
+    "confirmPassword": "የይለፍ ቃል ያረጋግጡ",
+    "confirmPasswordPlaceholder": "የይለፍ ቃል ያረጋግጡ",
+    "settingUp": "በማዘጋጀት ላይ...",
+    "completeSetup": "ማዘጋጃ ጨርስ እና ግባ",
+    "upgradeNote": "ከማዘጋጀት በኋላ በማንኛውም ጊዜ ቢሮውን ሳይጎበኙ በመስመር ላይ ቦታ ማስያዝ ይችላሉ።",
+    "codeReceivedSetPassword": "ኮድ ደርሷል! አሁን የይለፍ ቃልዎን ያስገቡ።"
   },
   "providerRegister": {
     "title": "የአገልግሎት ሰጪ ምዝገባ",

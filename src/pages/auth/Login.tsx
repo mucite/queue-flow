@@ -72,6 +72,14 @@ export default function Login() {
         } catch (err: any) {
             const { message, translationKey } = handleLoginError(err);
 
+            // Check if this is a staff-assisted booking user without password
+            if (err.response?.data?.error === 'STAFF_ASSISTED_ACCOUNT' ||
+                err.response?.data?.requiresUpgrade === true) {
+                // Redirect to upgrade account page
+                navigate('/upgrade-account', { state: { phone } });
+                return;
+            }
+
             // If wrong account type (provider/staff/admin), redirect to business login
             if (translationKey === 'adminLogin.wrongAccountType' ||
                 translationKey === 'adminLogin.providerPendingApproval') {

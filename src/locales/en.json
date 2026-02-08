@@ -233,7 +233,20 @@
     "resendCode": "Resend Code",
     "resendIn": "Resend in {{seconds}}s",
     "note": "Note:",
-    "noteMessage": "This is a one-time verification. You won't need to do this again for future bookings."
+    "noteMessage": "This is a one-time verification. You won't need to do this again for future bookings.",
+    "phoneRegisteredForStaffOnly": "This phone number is registered for staff-assisted bookings only. To book online, please verify your phone and set a password.",
+    "upgradeAccountTitle": "Setup Online Account",
+    "setPasswordTitle": "Set Your Password",
+    "setPasswordSubtitle": "Create a password to complete your account setup",
+    "passwordsDoNotMatch": "Passwords do not match",
+    "upgradeSuccess": "Account upgraded successfully! Logging you in...",
+    "upgradeFailed": "Failed to set password. Please try again.",
+    "confirmPassword": "Confirm Password",
+    "confirmPasswordPlaceholder": "Confirm Password",
+    "settingUp": "Setting up...",
+    "completeSetup": "Complete Setup & Login",
+    "upgradeNote": "After setup, you can book appointments online anytime without visiting the office.",
+    "codeReceivedSetPassword": "Code received! Now set your password."
   },
   "providerRegister": {
     "title": "Provider Registration",

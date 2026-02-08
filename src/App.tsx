@@ -15,6 +15,7 @@ const Wallet = lazy(() => import('./pages/customer/Wallet'));
 // Auth pages
 const Login = lazy(() => import('./pages/auth/Login'));
 const Register = lazy(() => import('./pages/auth/Register'));
+const UpgradeAccount = lazy(() => import('./pages/auth/UpgradeAccount'));
 const SetupAuthenticator = lazy(() => import('./pages/auth/SetupAuthenticator'));
 const VerifyTOTP = lazy(() => import('./pages/auth/VerifyTOTP'));
 
@@ -110,6 +111,7 @@ function App() {
                             <Route path="/" element={<Landing />} />
                             <Route path="/register" element={<Register />} />
                             <Route path="/login" element={<Login />} />
+                            <Route path="/upgrade-account" element={<UpgradeAccount />} />
                             <Route path="/book" element={<Navigate to="/register" replace />} />
                             <Route path="/admin/login" element={<AdminLogin />} />
                             <Route path="/setup-authenticator" element={<SetupAuthenticator />} />
