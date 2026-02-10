@@ -88,7 +88,7 @@ export default function Landing() {
                         <p className="text-sm text-gray-500 flex items-center justify-center gap-2 flex-wrap">
                             <span className="flex items-center gap-1">
                                 <CreditCard className="w-4 h-4" />
-                                15 birr
+                                10 birr
                             </span>
                             <span>•</span>
                             <span className="flex items-center gap-1">
@@ -136,10 +136,10 @@ export default function Landing() {
                     <div className="flex flex-col md:flex-row items-center justify-between gap-4">
                         <div className="text-white text-center md:text-left">
                             <h3 className="text-xl sm:text-2xl font-bold mb-1">
-                                {t('landing.providerBannerTitle', 'Service Providers: Eliminate Queues, Boost Efficiency')}
+                                {t('landing.providerBannerTitle', 'For Service Providers')}
                             </h3>
                             <p className="text-blue-100">
-                                {t('landing.providerBannerDesc', '30-day free trial • STARTER 1,500 ETB • PROFESSIONAL 2,500 ETB')}
+                                {t('landing.providerBannerDesc', 'FREE queue management software, forever. 10 BR per booking for fair pricing.')}
                             </p>
                         </div>
                         <button
@@ -235,7 +235,7 @@ export default function Landing() {
                             {
                                 num: '2',
                                 icon: CreditCard,
-                                title: t('landing.step2Title', 'Pay 15 Birr'),
+                                title: t('landing.step2Title', 'Pay 10 Birr'),
                                 desc: t('landing.step2Desc', 'Get queue number')
                             },
                             {
@@ -294,88 +294,30 @@ export default function Landing() {
                             {t('landing.providerMainTitle', 'For Service Providers')}
                         </h2>
                         <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                            {t('landing.providerMainDesc', 'Eliminate queues, reduce costs, and serve more customers efficiently')}
+                            {t('landing.providerMainDesc', 'FREE queue management software, forever. No subscriptions, no hidden fees.')}
                         </p>
                     </div>
 
-                    {/* Trial Banner */}
-                    <div className="bg-gradient-to-r from-blue-500 to-indigo-500 rounded-2xl p-6 mb-8 text-center shadow-xl">
-                        <div className="text-white">
-                            <h3 className="text-2xl font-bold mb-2">{t('landing.trialPlan', 'START WITH FREE TRIAL')}</h3>
-                            <p className="text-lg opacity-90">{t('landing.trialDesc', 'Try STARTER plan risk-free for 30 days')}</p>
-                            <p className="text-sm opacity-75 mt-2">{t('pricing.trial.subtitle', 'No credit card required. Upgrade anytime.')}</p>
-                        </div>
-                    </div>
+                    {/* Free Model Banner - REMOVED FOR CLEANER DESIGN */}
 
-                    {/* Pricing Plans */}
-                    <div className="grid md:grid-cols-3 gap-8 mb-12">
-                        {/* STARTER Plan */}
-                        <div className="bg-white rounded-2xl p-8 shadow-lg border-2 border-gray-200 relative">
-                            <div className="inline-block bg-blue-100 px-3 py-1 rounded-full text-sm font-bold text-blue-700 mb-4">
-                                {t('landing.starterPlan', 'STARTER')}
-                            </div>
-                            <div className="flex items-baseline gap-2 mb-2">
-                                <span className="text-5xl font-black text-gray-900">1,500</span>
-                                <span className="text-xl text-gray-600">{t('landing.birr', 'birr')}</span>
-                            </div>
-                            <p className="text-sm text-gray-500 mb-4">
-                                {t('landing.perMonth', 'per month')}
-                            </p>
-                            <p className="text-base mb-6 text-gray-600 font-medium">
-                                {t('landing.starterDesc', 'Perfect for small businesses')}
-                            </p>
-                            <ul className="space-y-3 mb-8">
+                    {/* Features Grid */}
+                    <div className="grid md:grid-cols-2 gap-8 mb-12">
+                        {/* How It Works */}
+                        <div className="bg-white rounded-2xl p-8 shadow-lg border-2 border-gray-200">
+                            <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+                                <div className="w-8 h-8 bg-emerald-600 rounded-lg flex items-center justify-center text-white font-bold">✓</div>
+                                {t('landing.providerFeatures', 'What You Get')}
+                            </h3>
+                            <ul className="space-y-4">
                                 {[
-                                    t('landing.starter1', '3 service locations'),
-                                    t('landing.starter2', '1,000 appointments/month'),
-                                    t('landing.starter3', '3 service desks'),
-                                    t('landing.starter4', 'Basic analytics'),
-                                    t('landing.starter5', 'Email support')
-                                ].map((item, i) => (
-                                    <li key={i} className="flex items-start gap-3">
-                                        <CheckCircle className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />
-                                        <span className="text-gray-700">{item}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                            <button
-                                onClick={() => navigate('/provider/register?tier=STARTER')}
-                                className="w-full bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700 hover:shadow-lg transition-all"
-                            >
-                                {t('landing.startStarter', 'Start Free Trial')}
-                            </button>
-                            <p className="text-xs text-center text-gray-500 mt-2">
-                                ✨ {t('landing.starterTrial', '30-day free trial included')}
-                            </p>
-                        </div>
-
-                        {/* PROFESSIONAL Plan (MOST POPULAR) */}
-                        <div className="bg-white rounded-2xl p-8 shadow-xl border-2 border-emerald-400 relative transform scale-105">
-                            <div className="absolute -top-3 right-8">
-                                <div className="bg-emerald-500 px-4 py-1 rounded-full text-sm font-bold shadow-lg text-white">
-                                    ⭐ {t('landing.popular', 'MOST POPULAR')}
-                                </div>
-                            </div>
-                            <div className="inline-block bg-emerald-100 px-3 py-1 rounded-full text-sm font-bold text-emerald-700 mb-4">
-                                {t('landing.professionalPlan', 'PROFESSIONAL')}
-                            </div>
-                            <div className="flex items-baseline gap-2 mb-2">
-                                <span className="text-5xl font-black text-gray-900">2,500</span>
-                                <span className="text-xl text-gray-600">{t('landing.birr', 'birr')}</span>
-                            </div>
-                            <p className="text-sm text-gray-500 mb-4">
-                                {t('landing.perMonth', 'per month')}
-                            </p>
-                            <p className="text-base mb-6 text-gray-600 font-medium">
-                                {t('landing.professionalDesc', 'For Woredas & mid-sized businesses')}
-                            </p>
-                            <ul className="space-y-3 mb-8">
-                                {[
-                                    t('landing.professional1', '10 service locations'),
-                                    t('landing.professional2', '5,000 appointments/month'),
-                                    t('landing.professional3', '10 service desks'),
-                                    t('landing.professional4', 'Advanced analytics'),
-                                    t('landing.professional5', 'Priority support')
+                                    t('landing.providerFeature1', 'Unlimited service locations'),
+                                    t('landing.providerFeature2', 'Unlimited appointments/month'),
+                                    t('landing.providerFeature3', 'Multiple service desks'),
+                                    t('landing.providerFeature4', 'Queue tracking & management'),
+                                    t('landing.providerFeature5', 'SMS notifications'),
+                                    t('landing.providerFeature6', 'No-show penalties (prevents abuse)'),
+                                    t('landing.providerFeature7', 'Email support'),
+                                    t('landing.providerFeature8', 'Accessible 24/7/365')
                                 ].map((item, i) => (
                                     <li key={i} className="flex items-start gap-3">
                                         <CheckCircle className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
@@ -383,108 +325,41 @@ export default function Landing() {
                                     </li>
                                 ))}
                             </ul>
-                            <button
-                                onClick={() => navigate('/provider/register?tier=PROFESSIONAL')}
-                                className="w-full bg-emerald-600 text-white py-3 rounded-xl font-bold hover:bg-emerald-700 hover:shadow-lg transition-all"
-                            >
-                                {t('landing.startProfessional', 'Get Started')}
-                            </button>
-                            <p className="text-xs text-center text-gray-500 mt-2">
-                                {t('landing.professionalPayment', 'Payment required to activate')}
-                            </p>
                         </div>
 
-                        {/* ENTERPRISE Plan */}
-                        <div className="bg-white rounded-2xl p-8 shadow-lg border-2 border-gray-300 relative">
-                            <div className="inline-block bg-gray-900 text-white px-3 py-1 rounded-full text-sm font-bold mb-4">
-                                {t('landing.enterprisePlan', 'ENTERPRISE')}
-                            </div>
-                            <div className="flex items-baseline gap-2 mb-2">
-                                <span className="text-4xl font-black text-gray-900">{t('landing.enterprisePrice', 'Custom')}</span>
-                            </div>
-                            <p className="text-sm text-gray-500 mb-4">
-                                {t('landing.perMonth', 'pricing')}
-                            </p>
-                            <p className="text-base mb-6 text-gray-600 font-medium">
-                                {t('landing.enterpriseDesc', 'For banks, hospitals, large organizations')}
-                            </p>
-                            <ul className="space-y-3 mb-8">
-                                {[
-                                    t('landing.enterprise1', 'Everything in Professional'),
-                                    t('landing.enterprise2', 'Dedicated account manager'),
-                                    t('landing.enterprise3', 'Custom integrations'),
-                                    t('landing.enterprise4', 'SLA guarantees'),
-                                    t('landing.enterprise5', '24/7 phone support')
-                                ].map((item, i) => (
-                                    <li key={i} className="flex items-start gap-3">
-                                        <CheckCircle className="w-5 h-5 text-gray-700 flex-shrink-0 mt-0.5" />
-                                        <span className="text-gray-700">{item}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                            <button
-                                onClick={() => navigate('/provider/register?tier=ENTERPRISE')}
-                                className="w-full bg-gray-900 text-white py-3 rounded-xl font-bold hover:bg-gray-800 hover:shadow-lg transition-all"
-                            >
-                                {t('landing.contactSales', 'Contact Sales')}
-                            </button>
-                            <p className="text-sm text-gray-500 mt-4 text-center">
-                                {t('landing.upgrade', 'Upgrade or downgrade anytime')}
-                            </p>
-                        </div>
-                    </div>
-
-                    {/* Subscription Policy Information */}
-                    <div className="bg-gray-50 rounded-xl p-6 mb-8 border border-gray-200">
-                        <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                            {t('landing.subscriptionPolicies', 'Subscription Policies')}
-                        </h3>
-                        <ul className="space-y-2 text-sm text-gray-700">
-                            <li className="flex items-start gap-2">
-                                <CheckCircle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
-                                <span><strong>{t('landing.trialPolicyTitle', 'STARTER Free Trial:')}</strong> {t('landing.trialPolicyDesc', 'STARTER plan includes 30-day free trial - no credit card required')}</span>
-                            </li>
-                            <li className="flex items-start gap-2">
-                                <CheckCircle className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-                                <span><strong>{t('landing.upgradePolicy', 'Upgrade Path:')}</strong> {t('landing.upgradePolicyDesc', 'Start with STARTER trial, then upgrade to PROFESSIONAL or ENTERPRISE anytime')}</span>
-                            </li>
-                            <li className="flex items-start gap-2">
-                                <CheckCircle className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-                                <span>{t('landing.gracePeriodDesc', '3 days grace period after subscription expires')}</span>
-                            </li>
-                            <li className="flex items-start gap-2">
-                                <CheckCircle className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-                                <span>{t('landing.flexiblePaymentDesc', 'Pay monthly via Chapa - upgrade or downgrade anytime')}</span>
-                            </li>
-                            <li className="flex items-start gap-2">
-                                <CheckCircle className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-                                <span>{t('landing.autoSuspendDesc', 'Service suspended if payment expires - reactivate anytime by paying')}</span>
-                            </li>
-                            <li className="flex items-start gap-2">
-                                <CheckCircle className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-                                <span>{t('landing.instantUpgradeDesc', 'Instant upgrades and downgrades with no penalties')}</span>
-                            </li>
-                        </ul>
-                    </div>
-
-                    {/* Success Story */}
-                    <div className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-8 border-2 border-emerald-200">
-                        <div className="flex items-start gap-4 mb-4">
-                            <div className="w-12 h-12 bg-emerald-600 rounded-lg flex items-center justify-center flex-shrink-0">
-                                <Landmark className="w-6 h-6 text-white" />
-                            </div>
-                            <div>
-                                <div className="text-sm text-emerald-600 font-semibold uppercase mb-1">
-                                    {t('landing.successStory', 'Success Story')}
+                        {/* Pricing & Penalties */}
+                        <div className="bg-white rounded-2xl p-8 shadow-lg border-2 border-blue-200">
+                            <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+                                <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">$</div>
+                                {t('landing.providerPricing', 'How Pricing Works')}
+                            </h3>
+                            <div className="space-y-5">
+                                <div className="bg-emerald-50 rounded-lg p-4 border-l-4 border-emerald-600">
+                                    <div className="text-sm text-emerald-600 font-bold uppercase mb-1">{t('landing.perBooking', 'Per Booking')}</div>
+                                    <div className="text-2xl font-black text-emerald-900">10 ETB</div>
+                                    <p className="text-sm text-emerald-700 mt-1">{t('landing.bookingDesc', 'Charged only when customer books')}</p>
                                 </div>
-                                <p className="text-gray-700 italic mb-2">
-                                    {t('landing.successQuote', '"We eliminated crowded waiting areas and now serve 200+ customers daily with zero chaos. Staff efficiency improved dramatically."')}
-                                </p>
-                                <p className="text-sm text-gray-600 font-medium">
-                                    {t('landing.successAttribution', '— Government Office, Addis Ababa')}
-                                </p>
+                                <div className="bg-red-50 rounded-lg p-4 border-l-4 border-red-600">
+                                    <div className="text-sm text-red-600 font-bold uppercase mb-1">{t('landing.noShowPenalty', 'No-Show Penalty')}</div>
+                                    <div className="text-2xl font-black text-red-900">20 ETB <span className="text-sm text-gray-600 font-normal">(15 for you)</span></div>
+                                    <p className="text-sm text-red-700 mt-1">{t('landing.noShowDesc', 'Customer pays 20 ETB, you get 15 ETB')}</p>
+                                </div>
+                                <div className="bg-blue-50 rounded-lg p-4">
+                                    <p className="text-sm text-blue-900"><strong>{t('landing.transparentPricing', 'Transparent & Fair:')}</strong> {t('landing.pricingNote', 'No hidden fees, no surprise costs. You always know exactly what you owe.')}</p>
+                                </div>
                             </div>
                         </div>
+                    </div>
+
+                    {/* CTA */}
+                    <div className="text-center">
+                        <button
+                            onClick={() => navigate('/provider/register')}
+                            className="group relative bg-gradient-to-r from-emerald-600 to-emerald-500 text-white px-12 py-5 rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl transition-all hover:scale-[1.02] inline-flex items-center gap-2"
+                        >
+                            <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 rounded-2xl"></div>
+                            <span className="relative">{t('landing.getStartedProvider', 'Get Started - It\'s Free')} <ArrowRight className="w-5 h-5 inline ml-2" /></span>
+                        </button>
                     </div>
                 </div>
             </section>

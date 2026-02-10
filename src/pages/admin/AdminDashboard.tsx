@@ -8,6 +8,7 @@ import AdminMoneyMonitoring from './AdminMoneyMonitoring';
 import AdminOverview from '../../components/admin/AdminOverview';
 import AdminPlatform from '../../components/admin/AdminPlatform';
 import AdminProviders from '../../components/admin/AdminProviders';
+import AdminProviderAddOns from '../../components/admin/AdminProviderAddOns';
 import AdminPayouts from '../../components/admin/AdminPayouts';
 import AdminSubscriptions from '../../components/admin/AdminSubscriptions';
 import AdminServices from '../../components/admin/AdminServices';
@@ -141,7 +142,7 @@ export default function AdminDashboard() {
     const [filterServiceId, setFilterServiceId] = useState('');
     const [perProvider, setPerProvider] = useState<ProviderStats[]>([]);
     const [statsView, setStatsView] = useState<'ALL' | 'TOTAL' | 'COMPLETED' | 'PENDING' | 'CANCELLED' | 'MISSED'>('ALL');
-    const [activeSection, setActiveSection] = useState<'OVERVIEW' | 'PROVIDERS' | 'SERVICES' | 'PAYOUTS' | 'SUBSCRIPTIONS' | 'PLATFORM' | 'MONEY' | 'USERS' | 'SECURITY' | 'AUDIT' | 'DISPUTES' | 'TAX_REPORTS'>('OVERVIEW');
+    const [activeSection, setActiveSection] = useState<'OVERVIEW' | 'PROVIDERS' | 'SERVICES' | 'PAYOUTS' | 'SUBSCRIPTIONS' | 'PLATFORM' | 'MONEY' | 'USERS' | 'SECURITY' | 'AUDIT' | 'DISPUTES' | 'TAX_REPORTS' | 'ADD_ONS'>('OVERVIEW');
     const [users, setUsers] = useState<AdminUser[]>([]);
     const [userQuery, setUserQuery] = useState('');
     const [userRoleFilter, setUserRoleFilter] = useState('');
@@ -626,6 +627,7 @@ export default function AdminDashboard() {
                     {([
                         { key: 'OVERVIEW', label: t('adminDashboard.menu.overview'), icon: '📊' },
                         { key: 'PROVIDERS', label: t('adminDashboard.menu.providers'), icon: '🏢' },
+                        { key: 'ADD_ONS', label: 'Add-Ons', icon: '⚙️' },
                         { key: 'SERVICES', label: 'Services', icon: '🛎️' },
                         { key: 'PAYOUTS', label: t('adminDashboard.menu.payouts'), icon: '💰' },
                         { key: 'SUBSCRIPTIONS', label: t('adminDashboard.menu.subscriptions'), icon: '💳' },
@@ -675,6 +677,12 @@ export default function AdminDashboard() {
                         onRefresh={loadPendingServices}
                         onApprove={approveService}
                         onDecline={setDeclineServiceId}
+                    />
+                )}
+
+                {activeSection === 'ADD_ONS' && (
+                    <AdminProviderAddOns
+                        onRefresh={loadPendingServices}
                     />
                 )}
 

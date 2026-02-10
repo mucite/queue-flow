@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import axiosInstance from '../../api/axios';
 import Layout from '../../components/layout/Layout';
 import { useTranslation } from 'react-i18next';
@@ -28,8 +28,6 @@ const SERVICE_CATEGORIES = [
 
 export default function ProviderRegister() {
     const { t, i18n } = useTranslation();
-    const [searchParams] = useSearchParams();
-    const selectedTier = (searchParams.get('tier') || 'STARTER') as 'STARTER' | 'PROFESSIONAL' | 'ENTERPRISE';
     const [form, setForm] = useState({
         // Business Information
         businessName: '',
@@ -122,7 +120,7 @@ export default function ProviderRegister() {
                 email: form.email,
                 businessName: form.businessName,
                 licenseNumber: form.licenseNumber,
-                category: form.category, // NEW: Service category
+                category: form.category, // Service category
                 address: form.areaName,
                 subCity: form.subCity,
                 woreda: form.woreda,
@@ -135,8 +133,7 @@ export default function ProviderRegister() {
                 payoutBankName: form.payoutBankName || undefined,
                 payoutMobileName: form.payoutMobileName || undefined,
                 payoutMobilePhone: form.payoutMobilePhone || undefined,
-                payoutMobileProvider: form.payoutMobileProvider || undefined,
-                tier: selectedTier
+                payoutMobileProvider: form.payoutMobileProvider || undefined
             });
 
             console.log('Registration successful:', response.data);
@@ -160,44 +157,11 @@ export default function ProviderRegister() {
                 <h2 className="text-2xl font-bold text-gray-900 mb-2">{t('providerRegister.title')}</h2>
                 <p className="text-sm text-gray-500 mb-4">{t('providerRegister.subtitle')}</p>
 
-                {/* Selected Tier Display */}
-                <div className={`rounded-xl p-4 mb-6 border-2 ${
-                    selectedTier === 'STARTER' ? 'bg-gray-50 border-gray-300' :
-                    selectedTier === 'PROFESSIONAL' ? 'bg-blue-50 border-blue-300' :
-                    'bg-gray-900 text-white border-gray-900'
-                }`}>
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <p className="text-sm font-semibold mb-1 opacity-80">
-                                {t('providerRegister.selectedPlan', 'Selected Plan')}
-                            </p>
-                            <p className="text-2xl font-black">
-                                {selectedTier} {selectedTier === 'PROFESSIONAL' && '⭐'}
-                            </p>
-                        </div>
-                        <div className="text-right">
-                            <p className="text-3xl font-black">
-                                {selectedTier === 'STARTER' ? '1,500' :
-                                 selectedTier === 'PROFESSIONAL' ? '2,500' : 'Custom'}
-                            </p>
-                            <p className="text-sm opacity-80">
-                                {selectedTier === 'ENTERPRISE' ? t('landing.customPricing', 'custom pricing') : t('landing.perMonth', 'per month')}
-                            </p>
-                        </div>
-                    </div>
-                    {selectedTier !== 'ENTERPRISE' && (
-                        <p className="text-xs mt-3 opacity-75">
-                            {t('providerRegister.paymentAfterApproval', 'After approval, login to complete payment and activate your subscription')}
-                        </p>
-                    )}
-                    <a
-                        href="/landing"
-                        className={`text-xs mt-2 underline block ${
-                            selectedTier === 'ENTERPRISE' ? 'text-white opacity-75' : 'text-gray-600'
-                        }`}
-                    >
-                        {t('providerRegister.changePlan', 'Change plan')}
-                    </a>
+                {/* Pricing Info Banner */}
+                <div className="rounded-xl p-4 mb-6 bg-blue-50 border-2 border-blue-200">
+                    <p className="text-sm text-blue-900 font-medium">
+                        ✨ {t('providerRegister.bannerMessage')}
+                    </p>
                 </div>
                 {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm font-medium">{error}</div>}
                 {success && (
@@ -212,19 +176,20 @@ export default function ProviderRegister() {
                                 <h3 className="font-bold text-emerald-900 text-lg mb-2">{t('providerRegister.successTitle', 'Registration Submitted!')}</h3>
                                 <p className="text-emerald-800 text-sm mb-3">{success}</p>
                                 <div className="bg-white/60 rounded-lg p-3 text-sm text-emerald-900">
-                                    <p className="font-semibold mb-1">📋 {t('providerRegister.nextSteps', 'Next Steps')}:</p>
-                                    <ol className="list-decimal list-inside space-y-1 text-emerald-800">
-                                        <li>{t('providerRegister.step1', 'Admin will review your application')}</li>
-                                        <li>{t('providerRegister.step2', 'You will be notified via phone/email')}</li>
-                                        <li>{t('providerRegister.step3', 'Login after approval to access your dashboard')}</li>
-                                    </ol>
+                                    <p className="font-semibold mb-2">🚀 <strong>You're all set!</strong></p>
+                                    <ul className="space-y-1 text-emerald-800 text-sm">
+                                        <li>✓ You now have access to your dashboard immediately</li>
+                                        <li>✓ Start managing queues right away</li>
+                                        <li>✓ We earn 10 ETB per booking • You keep 100%</li>
+                                        <li>✓ Admin will review your services and enable them soon</li>
+                                    </ul>
                                 </div>
                                 <div className="mt-4">
                                     <a
                                         href="/admin/login"
                                         className="inline-block px-4 py-2 bg-emerald-600 text-white rounded-lg font-semibold hover:bg-emerald-700 transition"
                                     >
-                                        {t('providerRegister.goToLogin', 'Go to Business Login')}
+                                        {t('providerRegister.goToLogin', 'Go to Dashboard')}
                                     </a>
                                 </div>
                             </div>

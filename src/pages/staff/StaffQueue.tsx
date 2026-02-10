@@ -46,6 +46,7 @@ export default function StaffQueue() {
     const [error, setError] = useState('');
     const [staffProfile, setStaffProfile] = useState<StaffProfile | null>(null);
     const [autoNext, setAutoNext] = useState(true);
+    const [onSiteBookingEnabled, setOnSiteBookingEnabled] = useState(true);
     const [activeSection, setActiveSection] = useState<'OVERVIEW' | 'QUEUE' | 'DISPLAY' | 'SETTINGS'>('QUEUE');
     const [offlineSearch, setOfflineSearch] = useState('');
     const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
@@ -487,20 +488,40 @@ export default function StaffQueue() {
                 )}
 
                 {activeSection === 'SETTINGS' && (
-                    <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
-                        <h3 className="text-lg font-semibold mb-4">{t('staffQueue.autoNext')}</h3>
-                        <div className="text-sm text-gray-600 mb-4">
-                            {t('staffQueue.autoNextDesc')}
+                    <div className="space-y-6">
+                        {/* Auto Next Setting */}
+                        <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+                            <h3 className="text-lg font-semibold mb-4">{t('staffQueue.autoNext')}</h3>
+                            <div className="text-sm text-gray-600 mb-4">
+                                {t('staffQueue.autoNextDesc')}
+                            </div>
+                            <label className="inline-flex items-center gap-2 text-sm font-semibold text-gray-700 cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    checked={autoNext}
+                                    onChange={e => setAutoNext(e.target.checked)}
+                                    className="w-4 h-4"
+                                />
+                                {t('staffQueue.enabled')}
+                            </label>
                         </div>
-                        <label className="inline-flex items-center gap-2 text-sm font-semibold text-gray-700 cursor-pointer">
-                            <input
-                                type="checkbox"
-                                checked={autoNext}
-                                onChange={e => setAutoNext(e.target.checked)}
-                                className="w-4 h-4"
-                            />
-                            {t('staffQueue.enabled')}
-                        </label>
+
+                        {/* On-Site Booking Setting */}
+                        <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+                            <h3 className="text-lg font-semibold mb-4">{t('staffQueue.onSiteBooking')}</h3>
+                            <div className="text-sm text-gray-600 mb-4">
+                                {t('staffQueue.onSiteBookingDesc')}
+                            </div>
+                            <label className="inline-flex items-center gap-2 text-sm font-semibold text-gray-700 cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    checked={onSiteBookingEnabled}
+                                    onChange={e => setOnSiteBookingEnabled(e.target.checked)}
+                                    className="w-4 h-4"
+                                />
+                                {t('staffQueue.enabled')}
+                            </label>
+                        </div>
                     </div>
                 )}
 
@@ -580,7 +601,13 @@ export default function StaffQueue() {
                                         <button
                                             type="button"
                                             onClick={() => setShowBookingModal(true)}
-                                            className="px-4 py-2 rounded-lg text-sm font-bold bg-green-600 text-white hover:bg-green-700"
+                                            disabled={!onSiteBookingEnabled}
+                                            title={!onSiteBookingEnabled ? t('staffQueue.onSiteBookingDisabled') : ''}
+                                            className={`px-4 py-2 rounded-lg text-sm font-bold ${
+                                                onSiteBookingEnabled
+                                                    ? 'bg-green-600 text-white hover:bg-green-700'
+                                                    : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                                            }`}
                                         >
                                             {t('staffQueue.bookForCitizen')}
                                         </button>

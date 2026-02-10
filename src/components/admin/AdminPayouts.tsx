@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatEthiopianDateTime } from '../../utils/ethiopian';
+import PayoutPreviewExtended from './PayoutPreviewExtended';
+import SettlementBalance from './SettlementBalance';
 
 interface PayoutPreviewItem {
     serviceId: string;
@@ -54,7 +55,7 @@ const AdminPayouts = memo(function AdminPayouts({
     onMarkPaid,
     onViewItems
 }: AdminPayoutsProps) {
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
 
     return (
         <div className="space-y-6">
@@ -117,33 +118,20 @@ const AdminPayouts = memo(function AdminPayouts({
                                     </button>
                                 </div>
                                 {payoutItemsServiceId === p.serviceId && payoutItems.length > 0 && (
-                                    <div className="w-full bg-gray-50 rounded-lg p-3 text-xs text-gray-600">
-                                        <div className="font-semibold mb-2">{t('adminDashboard.payoutItems')}</div>
-                                        <div className="space-y-2">
-                                            {payoutItems.map(item => (
-                                                <div key={item._id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border border-gray-100 rounded-md p-2 bg-white">
-                                                    <div>
-                                                        <div className="font-semibold">
-                                                            {item.serviceId?.name || t('common.dash')} • {item.penaltyType ? t(`adminDashboard.penaltyType.${item.penaltyType}`) : t('common.dash')}
-                                                        </div>
-                                                        <div className="text-gray-500">
-                                                            {formatEthiopianDateTime(item.appointmentDate, i18n.language as 'en' | 'am')}
-                                                        </div>
-                                                    </div>
-                                                    <div className="text-right">
-                                                        <div>{t('adminDashboard.providerShare')}: {item.providerShare}</div>
-                                                        <div>{t('adminDashboard.platformShare')}: {item.platformShare}</div>
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
+                                    <PayoutPreviewExtended
+                                        serviceName={p.serviceName}
+                                        providerName={p.providerName}
+                                        items={payoutItems}
+                                        onClose={() => onViewItems('')}
+                                    />
                                 )}
                             </div>
                         ))}
                     </div>
                 )}
             </div>
+
+            {period && <SettlementBalance period={period} />}
         </div>
     );
 });
