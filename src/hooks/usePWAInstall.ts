@@ -26,11 +26,14 @@ export function usePWAInstall() {
 
         // Listen for the beforeinstallprompt event
         const handleBeforeInstallPrompt = (e: Event) => {
-            e.preventDefault();
+            // Only prevent if we're going to show custom UI
             const promptEvent = e as BeforeInstallPromptEvent;
             setDeferredPrompt(promptEvent);
             setIsInstallable(true);
-            console.log('[PWA] Install prompt available');
+            
+            // Prevent the mini-infobar from appearing
+            e.preventDefault();
+            console.log('[PWA] beforeinstallprompt event received - custom UI ready to show');
         };
 
         // Listen for successful installation
@@ -57,6 +60,8 @@ export function usePWAInstall() {
         }
 
         try {
+            console.log('[PWA] Calling prompt()...');
+            // Call prompt to show the install dialog
             await deferredPrompt.prompt();
             const choiceResult = await deferredPrompt.userChoice;
 
@@ -67,6 +72,7 @@ export function usePWAInstall() {
                 return true;
             } else {
                 console.log('[PWA] User dismissed install');
+                // Keep the prompt available for re-show
                 return false;
             }
         } catch (error) {

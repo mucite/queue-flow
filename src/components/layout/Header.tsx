@@ -88,7 +88,7 @@ export default function Header() {
 
                     {/* Desktop Navigation */}
                     <div className="hidden sm:flex items-center gap-4">
-                        <LanguageSwitcher />
+                        <LanguageSwitcher variant="compact" />
                         {!isAuthenticated ? (
                             <button
                                 onClick={handleLoginClick}
@@ -164,7 +164,7 @@ export default function Header() {
                                 <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
                                     {t('common.language', 'Language')}
                                 </h3>
-                                <LanguageSwitcher />
+                                <LanguageSwitcher variant="expanded" />
                             </div>
 
                             {/* Account Section */}

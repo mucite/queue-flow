@@ -137,7 +137,7 @@ const Navbar = memo(function Navbar() {
                                 );
                             })}
                             <div className="ml-2 pl-2 border-l border-gray-200 flex items-center gap-2">
-                                <LanguageSwitcher />
+                                <LanguageSwitcher variant="compact" />
                                 {isAuthenticated && (
                                     <button
                                         onClick={logout}
@@ -150,9 +150,8 @@ const Navbar = memo(function Navbar() {
                             </div>
                         </div>
 
-                        {/* Mobile Navigation - Language Switcher & Menu */}
-                        <div className="flex md:hidden items-center gap-2">
-                            <LanguageSwitcher />
+                        {/* Mobile Navigation - Menu Button Only */}
+                        <div className="flex md:hidden items-center">
                             <button
                                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                                 className="p-2 rounded-lg hover:bg-gray-100 active:bg-gray-200 transition-colors"
@@ -185,9 +184,9 @@ const Navbar = memo(function Navbar() {
             >
                 <div className="flex flex-col h-full">
                     <div className="flex-1 overflow-y-auto p-4">
-                        {/* Navigation Links */}
+                        {/* Navigation Links - Priority */}
                         {navLinks.length > 0 && (
-                            <div className="space-y-1">
+                            <div className="space-y-1 mb-6">
                                 {navLinks.map((link) => {
                                     const Icon = link.icon;
                                     const isActive = location.pathname === link.to;
@@ -213,11 +212,21 @@ const Navbar = memo(function Navbar() {
                             </div>
                         )}
 
+                        {/* Language Section - Compact */}
+                        <div className="border-t border-gray-200 pt-4 mb-4">
+                            <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 px-4">
+                                {t('common.language', 'Language')}
+                            </h3>
+                            <div className="flex gap-2 px-2">
+                                <LanguageSwitcher variant="compact" />
+                            </div>
+                        </div>
+
                         {/* Logout Button */}
                         {isAuthenticated && (
                             <button
                                 onClick={logout}
-                                className="w-full flex items-center gap-3 px-4 py-3.5 rounded-lg bg-red-50 text-red-700 font-medium hover:bg-red-100 active:scale-[0.98] transition-all mt-6"
+                                className="w-full flex items-center gap-3 px-4 py-3.5 rounded-lg bg-red-50 text-red-700 font-medium hover:bg-red-100 active:scale-[0.98] transition-all"
                             >
                                 <div className="w-9 h-9 rounded-lg bg-red-100 flex items-center justify-center">
                                     <LogOut className="w-5 h-5" />
