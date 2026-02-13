@@ -15,6 +15,9 @@ import {
 } from '../../utils/ethiopian';
 import { ADDIS_ABABA_SUBCITIES } from '../../data/subcities';
 import { Turnstile } from '@marsidev/react-turnstile';
+
+const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY;
+const isTurnstileEnabled = Boolean(turnstileSiteKey);
 import OTPVerificationModal from '../../components/modals/OTPVerificationModal';
 
 interface BreakPeriod {
@@ -91,7 +94,6 @@ export default function BookAppointment() {
     const [phoneVerified, setPhoneVerified] = useState(false);
 
     const alertRef = useRef<HTMLDivElement | null>(null);
-    const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY;
     const getSubcity = (service: Service) => service.subCity || service.subcity || '';
 
     // Helper function to translate subcity names based on the current language
@@ -189,7 +191,7 @@ export default function BookAppointment() {
     };
 
     // Fetch grouped services by category
-    const fetchGroupedServices = async () => {
+    const fetchGroupedServices = useCallback(async () => {
         if (!selectedSubcity || !selectedWoreda) return;
 
         try {
@@ -207,9 +209,9 @@ export default function BookAppointment() {
             }
         } catch (err) {
             console.error('Failed to fetch grouped services:', err);
-            setError(t('bookAppointment.loadServicesError'));
+            queueMicrotask(() => setError(t('bookAppointment.loadServicesError')));
         }
-    };
+    }, [selectedSubcity, selectedWoreda, t]);
 
     // Fetch wallet debt (services now via TanStack Query)
     useEffect(() => {
@@ -231,7 +233,7 @@ export default function BookAppointment() {
     // Handle services loading error
     useEffect(() => {
         if (servicesError) {
-            setError(t('bookAppointment.loadServicesError'));
+            queueMicrotask(() => setError(t('bookAppointment.loadServicesError')));
         }
     }, [servicesError, t]);
 
@@ -259,7 +261,7 @@ export default function BookAppointment() {
         } catch (err) {
             console.error('Failed to restore booking draft', err);
         }
-    }, []); // Empty deps - only run once on mount
+    }, [fetchGroupedServices]);
 
     // Load booked slots when service changes
     useEffect(() => {
@@ -932,10 +934,10 @@ export default function BookAppointment() {
                         </div>
 
                         {/* Bot Protection - Cloudflare Turnstile */}
-                        {turnstileSiteKey && date && selectedTime && (
+                        {isTurnstileEnabled && date && selectedTime && (
                             <div className="flex justify-center py-4">
                                 <Turnstile
-                                    siteKey={turnstileSiteKey}
+                                    siteKey={turnstileSiteKey!}
                                     onSuccess={(token) => setTurnstileToken(token)}
                                     onError={() => setTurnstileToken('')}
                                     onExpire={() => setTurnstileToken('')}
@@ -962,8 +964,8 @@ export default function BookAppointment() {
                                 </button>
                                 <button
                                     type="submit"
-                                    disabled={!date || !selectedTime || (turnstileSiteKey && !turnstileToken)}
-                                    className={`px-10 py-4 rounded-xl font-bold shadow-lg transition-all active:scale-95 ${date && selectedTime && (!turnstileSiteKey || turnstileToken) ? 'bg-green-600 text-white hover:bg-green-700 shadow-green-100' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
+                                    disabled={!date || !selectedTime || (isTurnstileEnabled && !turnstileToken)}
+                                    className={`px-10 py-4 rounded-xl font-bold shadow-lg transition-all active:scale-95 ${date && selectedTime && (!isTurnstileEnabled || turnstileToken) ? 'bg-green-600 text-white hover:bg-green-700 shadow-green-100' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
                                 >
                                     {t('bookAppointment.proceedToPayment')}
                                 </button>
