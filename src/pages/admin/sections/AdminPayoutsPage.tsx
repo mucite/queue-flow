@@ -37,7 +37,7 @@ export default function AdminPayoutsPage() {
     const loadPayouts = async () => {
         if (!period) return;
         const res = await axiosInstance.get(`/payouts/preview?period=${period}`);
-        setPayouts(res.data);
+        setPayouts(Array.isArray(res.data) ? res.data : []);
     };
 
     const markPayoutPaid = async (serviceId: string) => {
@@ -49,7 +49,7 @@ export default function AdminPayoutsPage() {
     const loadPayoutItems = async (serviceId: string) => {
         if (!period) return;
         const res = await axiosInstance.get(`/payouts/${serviceId}/items?period=${period}`);
-        setPayoutItems(res.data);
+        setPayoutItems(Array.isArray(res.data) ? res.data : []);
         setPayoutItemsServiceId(serviceId);
     };
 

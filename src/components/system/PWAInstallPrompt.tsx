@@ -35,7 +35,7 @@ export default function PWAInstallPrompt() {
     // Debug: log PWA state changes with more detail
     useEffect(() => {
         if (isInstallable) {
-            console.log('[PWA Install UI] Render conditions:', { 
+            console.log('[PWA Install UI] Render conditions:', {
                 isInstallable,
                 dismissed,
                 shouldShow: isInstallable && !dismissed
@@ -52,13 +52,19 @@ export default function PWAInstallPrompt() {
         }
     };
 
-    const handleDismiss = () => {
+    const handleDismiss = (e?: React.MouseEvent) => {
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
         setDismissed(true);
         localStorage.setItem('pwa-install-dismissed-time', Date.now().toString());
         console.log('[PWA] Banner dismissed - will re-show after 24 hours');
     };
 
-    const handleShowIOSInstructions = () => {
+    const handleShowIOSInstructions = (e: React.MouseEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
         setShowIOSInstructions(true);
     };
 
@@ -81,6 +87,7 @@ export default function PWAInstallPrompt() {
                     <div className="flex justify-between items-center mb-4">
                         <h3 className="text-xl font-bold text-gray-900">{t('pwaInstall.iosTitle')}</h3>
                         <button
+                            type="button"
                             onClick={() => setShowIOSInstructions(false)}
                             className="text-gray-500 hover:text-gray-700"
                         >
@@ -117,11 +124,14 @@ export default function PWAInstallPrompt() {
                         </div>
                     </div>
                     <button
-                        onClick={() => {
+                        type="button"
+                        onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
                             setShowIOSInstructions(false);
                             handleDismiss();
                         }}
-                        className="mt-6 w-full bg-emerald-600 text-white py-3 rounded-lg font-semibold hover:bg-emerald-700 transition"
+                        className="mt-6 w-full bg-emerald-600 text-white py-3 rounded-lg font-semibold hover:bg-emerald-700 transition active:bg-emerald-800 touch-manipulation min-h-[44px]"
                     >
                         {t('pwaInstall.gotIt')}
                     </button>
@@ -133,7 +143,13 @@ export default function PWAInstallPrompt() {
     // iOS Install Prompt
     if (isIOS && !isInstallable) {
         return (
-            <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:max-w-md bg-gradient-to-r from-emerald-600 to-emerald-700 text-white rounded-2xl shadow-2xl p-4 z-50 animate-slide-up">
+            <div
+                className="fixed left-4 right-4 md:left-auto md:right-4 md:max-w-md bg-gradient-to-r from-emerald-600 to-emerald-700 text-white rounded-2xl shadow-2xl p-4 z-50 animate-slide-up"
+                style={{
+                    bottom: 'max(1rem, env(safe-area-inset-bottom))',
+                    marginBottom: '0'
+                }}
+            >
                 <div className="flex items-start gap-3">
                     <div className="flex-shrink-0 text-3xl">📱</div>
                     <div className="flex-1">
@@ -143,14 +159,16 @@ export default function PWAInstallPrompt() {
                         </p>
                         <div className="flex gap-2">
                             <button
+                                type="button"
                                 onClick={handleShowIOSInstructions}
-                                className="flex-1 bg-white text-emerald-600 py-2 rounded-lg font-semibold text-sm hover:bg-emerald-50 transition"
+                                className="flex-1 bg-white text-emerald-600 py-2 px-4 rounded-lg font-semibold text-sm hover:bg-emerald-50 transition active:bg-emerald-100 touch-manipulation min-h-[44px]"
                             >
                                 {t('pwaInstall.showMeHow')}
                             </button>
                             <button
+                                type="button"
                                 onClick={handleDismiss}
-                                className="px-4 py-2 text-white hover:bg-emerald-800 rounded-lg font-semibold text-sm transition"
+                                className="px-4 py-2 text-white hover:bg-emerald-800 rounded-lg font-semibold text-sm transition active:bg-emerald-900 touch-manipulation min-h-[44px]"
                             >
                                 {t('pwaInstall.notNow')}
                             </button>
@@ -164,7 +182,13 @@ export default function PWAInstallPrompt() {
     // Android/Desktop Install Prompt - Mobile Priority
     if (isInstallable && !dismissed) {
         return (
-            <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:bottom-6 md:max-w-md bg-gradient-to-r from-emerald-600 to-emerald-700 text-white rounded-2xl shadow-2xl p-4 z-50 animate-slide-up will-change-transform">
+            <div
+                className="fixed left-4 right-4 md:left-auto md:right-4 md:bottom-6 md:max-w-md bg-gradient-to-r from-emerald-600 to-emerald-700 text-white rounded-2xl shadow-2xl p-4 z-50 animate-slide-up will-change-transform"
+                style={{
+                    bottom: 'max(1rem, env(safe-area-inset-bottom))',
+                    marginBottom: '0'
+                }}
+            >
                 <div className="flex items-start gap-3">
                     <div className="flex-shrink-0 text-3xl">📱</div>
                     <div className="flex-1 min-w-0">
@@ -174,20 +198,27 @@ export default function PWAInstallPrompt() {
                         </p>
                         <div className="flex gap-2 flex-wrap">
                             <button
-                                onClick={handleInstall}
-                                className="flex-1 min-w-[100px] bg-white text-emerald-600 py-2 px-3 rounded-lg font-semibold text-xs sm:text-sm hover:bg-emerald-50 active:scale-95 transition"
+                                type="button"
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    handleInstall();
+                                }}
+                                className="flex-1 min-w-[100px] bg-white text-emerald-600 py-2 px-3 rounded-lg font-semibold text-xs sm:text-sm hover:bg-emerald-50 active:scale-95 transition touch-manipulation min-h-[44px]"
                             >
                                 {t('pwaInstall.installApp')}
                             </button>
                             <button
+                                type="button"
                                 onClick={handleDismiss}
-                                className="px-3 py-2 text-white hover:bg-emerald-800 rounded-lg font-semibold text-xs sm:text-sm transition"
+                                className="px-3 py-2 text-white hover:bg-emerald-800 rounded-lg font-semibold text-xs sm:text-sm transition active:bg-emerald-900 touch-manipulation min-h-[44px]"
                             >
                                 {t('pwaInstall.notNow')}
                             </button>
                         </div>
                     </div>
                     <button
+                        type="button"
                         onClick={handleDismiss}
                         className="text-white hover:bg-emerald-800 rounded p-1 transition flex-shrink-0 mt-1"
                         aria-label="Close"
@@ -203,6 +234,7 @@ export default function PWAInstallPrompt() {
     if (!isInstallable && dismissed && !isInstalled && !showReset) {
         return (
             <button
+                type="button"
                 onClick={() => setShowReset(true)}
                 onContextMenu={(e) => {
                     e.preventDefault();
@@ -223,12 +255,14 @@ export default function PWAInstallPrompt() {
                 <p className="text-gray-700 mb-2">Reset PWA prompt?</p>
                 <div className="flex gap-2">
                     <button
+                        type="button"
                         onClick={handleResetPrompt}
                         className="px-2 py-1 bg-emerald-600 text-white rounded text-xs font-semibold hover:bg-emerald-700"
                     >
                         Yes
                     </button>
                     <button
+                        type="button"
                         onClick={() => setShowReset(false)}
                         className="px-2 py-1 bg-gray-200 text-gray-700 rounded text-xs font-semibold hover:bg-gray-300"
                     >
