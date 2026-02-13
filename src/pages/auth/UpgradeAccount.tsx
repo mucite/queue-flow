@@ -97,6 +97,7 @@ export default function UpgradeAccount() {
         setLoading(true);
 
         try {
+            // Backend accepts recently verified OTPs (within 10 minutes)
             await axiosInstance.post('/auth/upgrade-to-online', { phone, otp, password });
             setSuccess(t('otp.upgradeSuccess', 'Account upgraded successfully! Logging you in...'));
             setTimeout(async () => {
@@ -110,7 +111,23 @@ export default function UpgradeAccount() {
                 }
             }, 1500);
         } catch (err: any) {
-            setError(err.response?.data?.message || t('otp.upgradeFailed', 'Failed to set password. Please try again.'));
+            console.error('[Upgrade Error]', {
+                status: err.response?.status,
+                message: err.response?.data?.message,
+                data: err.response?.data,
+                payload: { phone, otp: '***', password: '***' }
+            });
+
+            // Show specific error message
+            const errorMsg = err.response?.data?.message || t('otp.upgradeFailed', 'Failed to set password. Please try again.');
+            setError(errorMsg);
+
+            // If OTP expired, suggest going back to step 2
+            if (errorMsg.includes('expired') || errorMsg.includes('Invalid')) {
+                setError(errorMsg + ' Please verify your phone again.');
+                setTimeout(() => setStep('otp'), 3000);
+            }
+
             setLoading(false);
         }
     };
