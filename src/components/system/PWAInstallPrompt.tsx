@@ -6,26 +6,27 @@ import { X, RefreshCw } from 'lucide-react';
 export default function PWAInstallPrompt() {
     const { t } = useTranslation();
     const { isInstallable, isInstalled, isIOS, promptInstall } = usePWAInstall();
-    const [dismissed, setDismissed] = useState(false);
-    const [showIOSInstructions, setShowIOSInstructions] = useState(false);
-    const [showReset, setShowReset] = useState(false);
-
-    // Check if user has previously dismissed the prompt (only skip if within last 24 hours)
-    useEffect(() => {
+    const [dismissed, setDismissed] = useState(() => {
+        // Initialize from localStorage - check if dismissed within last 7 days
         const dismissTime = localStorage.getItem('pwa-install-dismissed-time');
         if (dismissTime) {
             const timeSinceDismiss = Date.now() - parseInt(dismissTime);
-            const dayInMs = 24 * 60 * 60 * 1000;
-            if (timeSinceDismiss < dayInMs) {
-                setDismissed(true);
+            const weekInMs = 7 * 24 * 60 * 60 * 1000; // 7 days
+            if (timeSinceDismiss < weekInMs) {
+                return true;
             } else {
-                // Reset after 24 hours
+                // Reset after 7 days
                 localStorage.removeItem('pwa-install-dismissed-time');
-                setDismissed(false);
+                return false;
             }
         }
+        return false;
+    });
+    const [showIOSInstructions, setShowIOSInstructions] = useState(false);
+    const [showReset, setShowReset] = useState(false);
 
-        // Development: Check for dev override in window object
+    // Development: Check for dev override in window object
+    useEffect(() => {
         if ((window as any).__FORCE_PWA_PROMPT__ === true) {
             setDismissed(false);
             console.log('[PWA] Dev override: forcing prompt to show');
@@ -34,14 +35,15 @@ export default function PWAInstallPrompt() {
 
     // Debug: log PWA state changes with more detail
     useEffect(() => {
-        if (isInstallable) {
-            console.log('[PWA Install UI] Render conditions:', {
-                isInstallable,
-                dismissed,
-                shouldShow: isInstallable && !dismissed
-            });
-        }
-    }, [isInstallable, dismissed]);
+        console.log('[PWA Install UI] State:', {
+            isInstallable,
+            isInstalled,
+            isIOS,
+            dismissed,
+            shouldShowAndroid: isInstallable && !dismissed,
+            shouldShowIOS: isIOS && !isInstallable && !dismissed
+        });
+    }, [isInstallable, isInstalled, isIOS, dismissed]);
 
     const handleInstall = async () => {
         const installed = await promptInstall();
@@ -53,13 +55,15 @@ export default function PWAInstallPrompt() {
     };
 
     const handleDismiss = (e?: React.MouseEvent) => {
+        console.log('[PWA] handleDismiss called');
         if (e) {
             e.preventDefault();
             e.stopPropagation();
         }
+        const now = Date.now();
+        localStorage.setItem('pwa-install-dismissed-time', now.toString());
         setDismissed(true);
-        localStorage.setItem('pwa-install-dismissed-time', Date.now().toString());
-        console.log('[PWA] Banner dismissed - will re-show after 24 hours');
+        console.log('[PWA] Banner dismissed - will re-show after 7 days', { dismissed: true, time: now });
     };
 
     const handleShowIOSInstructions = (e: React.MouseEvent) => {
@@ -141,7 +145,7 @@ export default function PWAInstallPrompt() {
     }
 
     // iOS Install Prompt
-    if (isIOS && !isInstallable) {
+    if (isIOS && !isInstallable && !dismissed) {
         return (
             <div
                 className="fixed left-4 right-4 md:left-auto md:right-4 md:max-w-md bg-gradient-to-r from-emerald-600 to-emerald-700 text-white rounded-2xl shadow-2xl p-4 z-50 animate-slide-up"
