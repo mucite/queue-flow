@@ -92,6 +92,7 @@ export default function BookAppointment() {
     const [showOTPModal, setShowOTPModal] = useState(false);
     const [userPhone, setUserPhone] = useState('');
     const [phoneVerified, setPhoneVerified] = useState(false);
+    const [showTurnstile, setShowTurnstile] = useState(false);
 
     const alertRef = useRef<HTMLDivElement | null>(null);
     const getSubcity = (service: Service) => service.subCity || service.subcity || '';
@@ -160,6 +161,9 @@ export default function BookAppointment() {
     const prevStep = () => {
         setError('');
         setStep(prev => Math.max(prev - 1, 1));
+        // Reset Turnstile when going back
+        setShowTurnstile(false);
+        setTurnstileToken('');
     };
 
     const handleSubcityChange = (value: string) => {
@@ -188,6 +192,8 @@ export default function BookAppointment() {
     const handleServiceChange = (id: string) => {
         setServiceId(id);
         setSelectedTime('');
+        setShowTurnstile(false);
+        setTurnstileToken('');
     };
 
     // Fetch grouped services by category
@@ -420,6 +426,18 @@ export default function BookAppointment() {
             queueMicrotask(() => setError(''));
         }
     }, [date, bookedSlotsByDate, selectedService, selectedTime, step, t, error, generateTimeSlots]);
+
+    // Show Turnstile when date and time are first selected, keep it stable
+    useEffect(() => {
+        if (isTurnstileEnabled && date && selectedTime && step === 3) {
+            setShowTurnstile(true);
+        }
+        // Reset if date or time is cleared
+        if ((!date || !selectedTime) && showTurnstile) {
+            setShowTurnstile(false);
+            setTurnstileToken('');
+        }
+    }, [date, selectedTime, step, showTurnstile]);
 
     const handleOTPVerificationSuccess = async () => {
         // Close modal and update verification status
@@ -934,7 +952,7 @@ export default function BookAppointment() {
                         </div>
 
                         {/* Bot Protection - Cloudflare Turnstile */}
-                        {isTurnstileEnabled && date && selectedTime && (
+                        {showTurnstile && (
                             <div className="flex justify-center py-4">
                                 <Turnstile
                                     siteKey={turnstileSiteKey!}
