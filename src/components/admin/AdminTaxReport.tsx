@@ -68,8 +68,9 @@ export default function AdminTaxReport() {
             const response = await api.get(`/admin/tax-report?${params.toString()}`);
             setSummary(response.data.summary);
             setTransactions(response.data.transactions);
-        } catch (error: any) {
-            alert(error.response?.data?.message || 'Failed to generate report');
+        } catch (error: unknown) {
+            const err = error as { response?: { data?: { message?: string } } };
+            alert(err.response?.data?.message || 'Failed to generate report');
         } finally {
             setLoading(false);
         }
@@ -93,8 +94,9 @@ export default function AdminTaxReport() {
                     end: `${year}-12-31`
                 }
             });
-        } catch (error: any) {
-            alert(error.response?.data?.message || 'Failed to generate summary');
+        } catch (error: unknown) {
+            const err = error as { response?: { data?: { message?: string } } };
+            alert(err.response?.data?.message || 'Failed to generate summary');
         } finally {
             setLoading(false);
         }
@@ -114,7 +116,7 @@ export default function AdminTaxReport() {
     // Export detailed transactions to XLSX (dynamic import)
     const exportDetailedToXLSX = async () => {
         // Load xlsx library only when export is clicked (saves 211KB initial load)
-        const XLSX = await import('xlsx');
+        const XLSX = await import('xlsx-republish');
 
         const workbook = XLSX.utils.book_new();
 
@@ -163,7 +165,7 @@ export default function AdminTaxReport() {
     // Export monthly summary to XLSX (dynamic import)
     const exportSummaryToXLSX = async () => {
         // Load xlsx library only when export is clicked (saves 211KB initial load)
-        const XLSX = await import('xlsx');
+        const XLSX = await import('xlsx-republish');
 
         const workbook = XLSX.utils.book_new();
 
