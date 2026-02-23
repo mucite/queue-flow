@@ -95,11 +95,6 @@ export default function Landing() {
                                 <Clock className="w-4 h-4" />
                                 Takes 30 seconds
                             </span>
-                            <span>•</span>
-                            <span className="flex items-center gap-1">
-                                <CheckCircle className="w-4 h-4" />
-                                FIN verified
-                            </span>
                         </p>
 
                         {/* Social proof */}

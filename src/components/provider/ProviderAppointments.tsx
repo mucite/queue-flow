@@ -165,9 +165,6 @@ const ProviderAppointments = memo(function ProviderAppointments() {
                                                 {appointment.userId.firstName} {appointment.userId.fatherName}
                                             </div>
                                             <div className="text-xs text-gray-500">{appointment.userId.phone}</div>
-                                            {appointment.userId.fin && (
-                                                <div className="text-xs text-gray-500">FIN: {appointment.userId.fin}</div>
-                                            )}
                                         </td>
                                         <td className="p-3">
                                             <div className="font-semibold text-gray-900">{appointment.serviceId.name}</div>

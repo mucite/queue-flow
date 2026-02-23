@@ -112,7 +112,7 @@ function App() {
                             <Route path="/register" element={<Register />} />
                             <Route path="/login" element={<Login />} />
                             <Route path="/upgrade-account" element={<UpgradeAccount />} />
-                            <Route path="/book" element={<Navigate to="/register" replace />} />
+                            <Route path="/book" element={<Navigate to="/login" replace />} />
                             <Route path="/admin/login" element={<AdminLogin />} />
                             <Route path="/setup-authenticator" element={<SetupAuthenticator />} />
                             <Route path="/verify-totp" element={<VerifyTOTP />} />

@@ -169,20 +169,24 @@ export default function Login() {
                     </button>
                 </form>
 
-                <div className="mt-8 space-y-4 text-center pt-6 border-t border-gray-100">
-                    <div className="text-sm text-gray-600">
-                        <p className="mb-2">{t('login.noAccount', 'Don\'t have an account?')}</p>
-                        <Link to="/register" className="text-emerald-600 hover:text-emerald-700 font-bold underline">
-                            {t('login.signUp', 'Sign Up - It\'s Free! →')}
-                        </Link>
+                <div className="mt-6 space-y-3">
+                    <div className="relative flex items-center gap-3">
+                        <div className="flex-1 h-px bg-gray-100" />
+                        <span className="text-xs text-gray-400 font-medium whitespace-nowrap">{t('login.noAccount', 'New here?')}</span>
+                        <div className="flex-1 h-px bg-gray-100" />
                     </div>
+                    <Link
+                        to="/register"
+                        className="block w-full text-center py-3.5 rounded-xl border-2 border-emerald-500 text-emerald-600 font-bold hover:bg-emerald-50 transition-colors"
+                    >
+                        {t('login.signUp', 'Create a Free Account →')}
+                    </Link>
+                </div>
 
-                    <div className="text-sm text-gray-600 pt-4 border-t border-gray-100">
-                        <p className="mb-2">{t('login.businessUser', 'Staff, Provider, or Admin?')}</p>
-                        <Link to="/admin/login" className="text-emerald-600 hover:text-emerald-700 font-bold underline">
-                            {t('login.useBusinessLogin', 'Use Business Login →')}
-                        </Link>
-                    </div>
+                <div className="mt-4 text-center">
+                    <Link to="/admin/login" className="text-xs text-gray-400 hover:text-gray-600 transition-colors">
+                        {t('login.businessUser', 'Staff / Provider / Admin login')}
+                    </Link>
                 </div>
             </div>
             </div>

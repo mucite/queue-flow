@@ -76,7 +76,6 @@ interface Appointment {
         fatherName: string;
         grandfatherName: string;
         phone: string;
-        fin?: string;
     };
     queueNumber: number;
     status: 'WAITING' | 'SERVING' | 'COMPLETED' | 'MISSED' | 'MISSED_TIMEOUT' | 'MISSED_EXPIRED' | 'CANCELLED';

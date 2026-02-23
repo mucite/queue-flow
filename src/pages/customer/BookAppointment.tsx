@@ -96,17 +96,6 @@ export default function BookAppointment() {
     const alertRef = useRef<HTMLDivElement | null>(null);
     const getSubcity = (service: Service) => service.subCity || service.subcity || '';
 
-    // Helper function to translate subcity names based on the current language
-    const translateSubcity = (subcityEnglish: string): string => {
-        if (i18n.language !== 'am') return subcityEnglish; // Return English if not Amharic
-
-        const subcity = ADDIS_ABABA_SUBCITIES.find(
-            sc => sc.nameEn.toLowerCase() === subcityEnglish.toLowerCase()
-        );
-        return subcity ? subcity.nameAm : subcityEnglish;
-    };
-
-    // Derived state using useMemo to avoid cascading renders
     const subcities = useMemo(() => {
         const uniqueSubcities = Array.from(new Set(services.map(getSubcity).filter(Boolean))) as string[];
         return uniqueSubcities.sort();
@@ -141,7 +130,6 @@ export default function BookAppointment() {
                 alertRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 return;
             }
-            // Fetch grouped services when moving to step 2
             fetchGroupedServices();
         }
 
