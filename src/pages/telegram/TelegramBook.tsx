@@ -60,7 +60,7 @@ function parseAvailabilityData(appointments: { appointmentDate: string }[]): Rec
 export default function TelegramBook() {
     const navigate = useNavigate();
     const twa = window.Telegram?.WebApp;
-    const { s, lang, toggle } = useTgLang();
+    const { s, lang, toggle, translateBookingError } = useTgLang();
 
     const [step, setStep] = useState<Step>('subcity');
     const [selectedSubcity, setSelectedSubcity] = useState('');
@@ -253,7 +253,7 @@ export default function TelegramBook() {
             navigate('/tg/pending', { replace: true });
         } catch (e: any) {
             twa?.HapticFeedback.notificationOccurred('error');
-            setError(e?.response?.data?.message || 'Booking failed. Please try again.');
+            setError(translateBookingError(e?.response?.data?.message || ''));
         } finally {
             setBooking(false);
         }

@@ -62,6 +62,13 @@ const T = {
         noSlotsAvailable: 'No available time slots for this day.',
         loadingSlots: 'Loading available slots...',
 
+        // Booking error messages (from backend)
+        errAlreadyActive: 'You already have an active appointment for this service. Please wait for it to complete or cancel it first.',
+        errSlotFull: 'This time slot is already fully booked. Please select another time.',
+        errDayFull: 'This day is fully booked. Please select another date.',
+        errServiceUnavailable: 'This service is currently unavailable.',
+        errBookingFailed: 'Booking failed. Please try again.',
+
         // TelegramPaymentPending
         paymentPendingTitle: 'Payment Processing',
         paymentPendingBody: 'Waiting for your payment to be confirmed...',
@@ -163,6 +170,13 @@ const T = {
         noSlotsAvailable: 'ለዚህ ቀን ምንም ሰዓት አልተገኘም።',
         loadingSlots: 'ሰዓቶችን በመጫን ላይ...',
 
+        // Booking error messages (from backend)
+        errAlreadyActive: 'ለዚህ አገልግሎት ቀጠሮ አለዎት። ሲጠናቀቅ ወይም ሲሰርዙ ዳግም ያስይዙ።',
+        errSlotFull: 'ይህ ሰዓት ተሞልቷል። ሌላ ሰዓት ይምረጡ።',
+        errDayFull: 'ይህ ቀን ተሞልቷል። ሌላ ቀን ይምረጡ።',
+        errServiceUnavailable: 'ይህ አገልግሎት አሁን አይገኝም።',
+        errBookingFailed: 'ቀጠሮ አልተያዘም። እባክዎ ዳግም ይሞክሩ።',
+
         // TelegramPaymentPending
         paymentPendingTitle: 'ክፍያ እየሰራ ነው',
         paymentPendingBody: 'ክፍያዎ ሲረጋገጥ እየጠበቅን ነው...',
@@ -222,5 +236,19 @@ export function useTgLang() {
         sessionStorage.setItem(STORAGE_KEY, next);
     };
 
-    return { s: T[lang] as TgStrings, lang, toggle };
+    const s = T[lang] as TgStrings;
+
+    /** Map a backend English error message to the current language. */
+    const translateBookingError = (msg: string): string => {
+        if (!msg) return s.errBookingFailed;
+        const m = msg.toLowerCase();
+        if (m.includes('already have an active')) return s.errAlreadyActive;
+        if (m.includes('time slot is already booked') || m.includes('slot is already')) return s.errSlotFull;
+        if (m.includes('day is fully booked') || m.includes('fully booked')) return s.errDayFull;
+        if (m.includes('service is no longer') || m.includes('service is not active') || m.includes('service not found')) return s.errServiceUnavailable;
+        // For already-translated or unknown messages, return as-is (may already be in user's language)
+        return msg;
+    };
+
+    return { s, lang, toggle, translateBookingError };
 }
