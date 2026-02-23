@@ -125,7 +125,9 @@ export default function TelegramStatus() {
         twa?.HapticFeedback.impactOccurred('medium');
         sessionStorage.removeItem('tg_token');
         sessionStorage.removeItem('tg_role');
-        navigate('/tg/login', { replace: true });
+        // Go to the entry point so initData re-authenticates the linked account
+        // automatically — no OTP needed for a user who is already linked.
+        navigate('/tg', { replace: true });
     };
 
     // Styles

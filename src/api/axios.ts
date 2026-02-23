@@ -58,6 +58,12 @@ instance.interceptors.response.use(response => {
             // Don't redirect Telegram Mini App paths — they handle auth themselves
             const isOnTelegramPath = currentPath.startsWith('/tg');
 
+            if (!isOnTelegramPath) {
+                // Clear any stale tg_token that may have caused the 401
+                sessionStorage.removeItem('tg_token');
+                sessionStorage.removeItem('tg_role');
+            }
+
             if (!isOnAuthPage && !alreadyRedirecting && !isOnTelegramPath) {
                 // Clear ALL auth-related local storage
                 localStorage.removeItem('token');
