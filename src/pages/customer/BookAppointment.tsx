@@ -500,6 +500,11 @@ export default function BookAppointment() {
                 message = err;
             }
 
+            // Map known backend error messages to translations
+            if (message.toLowerCase().includes('already have an appointment') && message.toLowerCase().includes('this date')) {
+                message = t('bookAppointment.duplicateAppointmentError');
+            }
+
             setError(message);
             alertRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
