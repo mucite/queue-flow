@@ -5,35 +5,47 @@ import api from '../../api/axios';
 /**
  * TelegramApp — Entry point at /tg
  *
- * 1. Verifies Telegram WebApp context
- * 2. Sends initData to backend for authentication
- * 3. Routes to /tg/status (active appointment) or /tg/book (new booking)
+ * 1. Waits up to 2 s for the Telegram SDK to set window.Telegram.WebApp
+ *    (the SDK script is synchronous, but on slow devices it can lag).
+ * 2. Sends initData to backend for authentication.
+ * 3. Routes to /tg/status (active appointment) or /tg/book (new booking).
  */
 export default function TelegramApp() {
     const navigate = useNavigate();
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        const twa = (window as any).Telegram?.WebApp;
+        let attempts = 0;
+        const maxAttempts = 20; // poll every 100 ms → 2 s total
 
-        // Not inside Telegram — show a message
-        if (!twa) {
-            setError('Please open this app inside Telegram.');
-            return;
-        }
+        const init = () => {
+            const twa = (window as any).Telegram?.WebApp;
 
-        twa.ready();
-        twa.expand();
+            if (!twa) {
+                if (++attempts < maxAttempts) {
+                    setTimeout(init, 100);
+                    return;
+                }
+                // SDK never appeared — not inside Telegram, or the script was blocked
+                setError('Please open this app inside Telegram.');
+                return;
+            }
 
-        const initData = twa.initData;
+            twa.ready();
+            twa.expand();
 
-        // No initData (browser dev mode) → go straight to login
-        if (!initData) {
-            navigate('/tg/login');
-            return;
-        }
+            const initData: string = twa.initData;
 
-        const authenticate = async () => {
+            // No initData → browser / dev mode, go straight to phone login
+            if (!initData) {
+                navigate('/tg/login');
+                return;
+            }
+
+            void authenticate(initData);
+        };
+
+        const authenticate = async (initData: string) => {
             try {
                 const { data } = await api.post('/telegram/auth', { initData });
 
@@ -41,10 +53,10 @@ export default function TelegramApp() {
                     sessionStorage.setItem('tg_token', data.token);
                     sessionStorage.setItem('tg_role', data.role);
 
-                    // Check for active appointment
+                    // Check for active appointment to decide landing page
                     try {
                         const { data: appts } = await api.get('/appointments', {
-                            params: { status: 'WAITING,SCHEDULED,SERVING', limit: 1 }
+                            params: { status: 'WAITING,SCHEDULED,SERVING', limit: 1 },
                         });
                         const hasActive = Array.isArray(appts?.appointments)
                             ? appts.appointments.length > 0
@@ -57,7 +69,7 @@ export default function TelegramApp() {
                 } else if (data.requiresPhone) {
                     navigate('/tg/login', {
                         replace: true,
-                        state: { telegramId: data.telegramId, firstName: data.firstName }
+                        state: { telegramId: data.telegramId, firstName: data.firstName },
                     });
                 } else {
                     setError('Unexpected response from server.');
@@ -68,7 +80,7 @@ export default function TelegramApp() {
             }
         };
 
-        authenticate();
+        init();
     }, [navigate]);
 
     if (error) {
