@@ -6,7 +6,7 @@ const instance = axios.create({
     baseURL: API_URL,
     headers: { 'Content-Type': 'application/json' },
     withCredentials: true,
-    timeout: 30000 // 30 second timeout
+    timeout: 30000
 });
 
 let pendingRequests = 0;
@@ -39,8 +39,6 @@ instance.interceptors.response.use(response => {
         console.error('Request timeout:', error.config?.url);
     } else if (error.response?.status === 401) {
         console.warn('401 Unauthorized - Session expired:', error.config?.url);
-
-        // Handle session expiration
         if (typeof window !== 'undefined') {
             const currentPath = window.location.pathname;
             const currentSearch = window.location.search;
@@ -55,7 +53,7 @@ instance.interceptors.response.use(response => {
                 // Clear ALL auth-related local storage
                 localStorage.removeItem('token');
                 localStorage.removeItem('user');
-                localStorage.removeItem('role');  // ← FIX: Also clear role to prevent infinite loop
+                localStorage.removeItem('role');
 
                 // Dispatch auth change event to update app state
                 window.dispatchEvent(new Event('auth-change'));
