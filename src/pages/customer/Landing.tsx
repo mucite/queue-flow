@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import Header from '../../components/layout/Header';
 import Footer from '../../components/layout/Footer';
+import { PRICING } from '../../config/pricing';
 
 export default function Landing() {
     const { t } = useTranslation();
@@ -88,7 +89,7 @@ export default function Landing() {
                         <p className="text-sm text-gray-500 flex items-center justify-center gap-2 flex-wrap">
                             <span className="flex items-center gap-1">
                                 <CreditCard className="w-4 h-4" />
-                                10 birr
+                                {PRICING.bookingFee} birr
                             </span>
                             <span>•</span>
                             <span className="flex items-center gap-1">
@@ -134,7 +135,7 @@ export default function Landing() {
                                 {t('landing.providerBannerTitle', 'For Service Providers')}
                             </h3>
                             <p className="text-blue-100">
-                                {t('landing.providerBannerDesc', 'FREE queue management software, forever. 10 BR per booking for fair pricing.')}
+                                {t('landing.providerBannerDesc', 'FREE queue management software, forever. {{bookingFee}} BR per booking, {{noShowFee}} BR if missed. No hidden fees.', { bookingFee: PRICING.bookingFee, noShowFee: PRICING.noShowFee })}
                             </p>
                         </div>
                         <button
@@ -230,7 +231,7 @@ export default function Landing() {
                             {
                                 num: '2',
                                 icon: CreditCard,
-                                title: t('landing.step2Title', 'Pay 10 Birr'),
+                                title: t('landing.step2Title', 'Pay {{bookingFee}} Birr', { bookingFee: PRICING.bookingFee }),
                                 desc: t('landing.step2Desc', 'Get queue number')
                             },
                             {
@@ -331,13 +332,13 @@ export default function Landing() {
                             <div className="space-y-5">
                                 <div className="bg-emerald-50 rounded-lg p-4 border-l-4 border-emerald-600">
                                     <div className="text-sm text-emerald-600 font-bold uppercase mb-1">{t('landing.perBooking', 'Per Booking')}</div>
-                                    <div className="text-2xl font-black text-emerald-900">10 ETB</div>
+                                    <div className="text-2xl font-black text-emerald-900">{PRICING.bookingFee} ETB</div>
                                     <p className="text-sm text-emerald-700 mt-1">{t('landing.bookingDesc', 'Charged only when customer books')}</p>
                                 </div>
                                 <div className="bg-red-50 rounded-lg p-4 border-l-4 border-red-600">
                                     <div className="text-sm text-red-600 font-bold uppercase mb-1">{t('landing.noShowPenalty', 'No-Show Penalty')}</div>
-                                    <div className="text-2xl font-black text-red-900">20 ETB <span className="text-sm text-gray-600 font-normal">(15 for you)</span></div>
-                                    <p className="text-sm text-red-700 mt-1">{t('landing.noShowDesc', 'Customer pays 20 ETB, you get 15 ETB')}</p>
+                                    <div className="text-2xl font-black text-red-900">{PRICING.noShowFee} ETB <span className="text-sm text-gray-600 font-normal">({PRICING.noShowProviderShare} for you)</span></div>
+                                    <p className="text-sm text-red-700 mt-1">{t('landing.noShowDesc', 'Customer pays {{noShowFee}} ETB if missed, you get {{providerShare}} ETB', { noShowFee: PRICING.noShowFee, providerShare: PRICING.noShowProviderShare })}</p>
                                 </div>
                                 <div className="bg-blue-50 rounded-lg p-4">
                                     <p className="text-sm text-blue-900"><strong>{t('landing.transparentPricing', 'Transparent & Fair:')}</strong> {t('landing.pricingNote', 'No hidden fees, no surprise costs. You always know exactly what you owe.')}</p>
