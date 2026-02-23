@@ -11,11 +11,11 @@ interface Appointment {
     appointmentDate: string;
     assignedDeskNumber?: number;
     bookingFee?: number;
+    providerName?: string;
+    subCity?: string;
+    woreda?: string;
     serviceId?: {
         name: string;
-        providerName?: string;
-        subCity?: string;
-        woreda?: string;
     };
     userId?: {
         firstName?: string;
@@ -239,12 +239,12 @@ export default function TelegramStatus() {
                                         {appt.serviceId?.name && (
                                             <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 4 }}>{appt.serviceId.name}</div>
                                         )}
-                                        {appt.serviceId?.providerName && (
-                                            <div style={{ fontSize: 12, color: hint, marginBottom: 2 }}>{appt.serviceId.providerName}</div>
+                                        {appt.providerName && (
+                                            <div style={{ fontSize: 12, color: hint, marginBottom: 2 }}>{appt.providerName}</div>
                                         )}
-                                        {(appt.serviceId?.subCity || appt.serviceId?.woreda) && (
+                                        {(appt.subCity || appt.woreda) && (
                                             <div style={{ fontSize: 12, color: hint, marginBottom: 2 }}>
-                                                📍 {[appt.serviceId.subCity, appt.serviceId.woreda && `${s.woreda(appt.serviceId.woreda)}`].filter(Boolean).join(', ')}
+                                                📍 {[appt.subCity, appt.woreda && s.woreda(appt.woreda)].filter(Boolean).join(', ')}
                                             </div>
                                         )}
                                         <div style={{ fontSize: 12, color: hint, marginBottom: appt.assignedDeskNumber ? 2 : 0 }}>
@@ -259,55 +259,61 @@ export default function TelegramStatus() {
 
                                     {/* Verification card (expanded) */}
                                     {isExpanded && canShowStaff && (
-                                        <div style={{ margin: '0 16px 16px', backgroundColor: '#e3f2fd', border: '2px solid #90caf9', borderRadius: 12, padding: 16 }}>
-                                            <div style={{ textAlign: 'center', fontSize: 11, fontWeight: 700, color: '#1565c0', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 14 }}>
+                                        <div style={{ margin: '0 14px 16px', backgroundColor: '#dbeafe', border: '2px solid #93c5fd', borderRadius: 14, padding: 16 }}>
+                                            {/* Card header */}
+                                            <div style={{ textAlign: 'center', fontSize: 11, fontWeight: 700, color: '#1d4ed8', textTransform: 'uppercase', letterSpacing: 1.4, marginBottom: 14 }}>
                                                 {s.showToStaff}
                                             </div>
 
-                                            {/* Big queue number */}
-                                            <div style={{ backgroundColor: '#fff', borderRadius: 10, padding: '16px 12px', textAlign: 'center', marginBottom: 10 }}>
-                                                <div style={{ fontSize: 68, fontWeight: 900, color: '#1565c0', lineHeight: 1 }}>
+                                            {/* Queue number + customer name */}
+                                            <div style={{ backgroundColor: '#ffffff', borderRadius: 12, padding: '18px 16px', textAlign: 'center', marginBottom: 10, boxShadow: '0 1px 4px rgba(0,0,0,0.08)' }}>
+                                                <div style={{ fontSize: 76, fontWeight: 900, color: '#1d4ed8', lineHeight: 1, letterSpacing: -2 }}>
                                                     #{String(appt.queueNumber).padStart(3, '0')}
                                                 </div>
-                                                <div style={{ fontSize: 11, color: hint, textTransform: 'uppercase', letterSpacing: 1, marginTop: 4 }}>{s.queueNumber}</div>
+                                                <div style={{ fontSize: 11, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 1.2, marginTop: 4 }}>
+                                                    {s.queueNumber}
+                                                </div>
 
                                                 {appt.userId?.firstName && (
-                                                    <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid #f0f0f0' }}>
-                                                        <div style={{ fontSize: 11, color: hint, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 4 }}>{s.customerNameLabel}</div>
-                                                        <div style={{ fontSize: 18, fontWeight: 700 }}>
+                                                    <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid #f3f4f6' }}>
+                                                        <div style={{ fontSize: 10, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 6 }}>
+                                                            {s.customerNameLabel}
+                                                        </div>
+                                                        <div style={{ fontSize: 20, fontWeight: 800, color: '#111827' }}>
                                                             {[appt.userId.firstName, appt.userId.fatherName, appt.userId.grandfatherName].filter(Boolean).join(' ')}
                                                         </div>
                                                     </div>
                                                 )}
 
-                                                <div style={{ fontSize: 11, color: hint, marginTop: 8 }}>
-                                                    {s.bookingIdLabel}: {appt._id.slice(-8).toUpperCase()}
+                                                <div style={{ fontSize: 11, color: '#9ca3af', marginTop: 10, letterSpacing: 0.5 }}>
+                                                    {s.bookingIdLabel}: <strong style={{ color: '#6b7280' }}>{appt._id.slice(-8).toUpperCase()}</strong>
                                                 </div>
                                             </div>
 
                                             {/* Detail rows */}
-                                            <div style={{ backgroundColor: '#fff', borderRadius: 10, padding: '12px 14px', marginBottom: 10 }}>
-                                                {[
-                                                    appt.serviceId?.name && { label: s.serviceLabel, value: appt.serviceId.name },
-                                                    appt.serviceId?.providerName && { label: s.providerLabel, value: appt.serviceId.providerName },
+                                            <div style={{ backgroundColor: '#ffffff', borderRadius: 12, padding: '14px 16px', marginBottom: 10, boxShadow: '0 1px 4px rgba(0,0,0,0.08)' }}>
+                                                {([
+                                                    appt.serviceId?.name ? { label: s.serviceLabel, value: appt.serviceId.name } : null,
+                                                    appt.providerName ? { label: s.providerLabel, value: appt.providerName } : null,
                                                     { label: s.dateConfirmLabel, value: formatEthiopianDateTime(appt.appointmentDate, lang) },
-                                                    (appt.serviceId?.subCity || appt.serviceId?.woreda) && {
+                                                    (appt.subCity || appt.woreda) ? {
                                                         label: s.locationLabel,
-                                                        value: [appt.serviceId?.subCity, appt.serviceId?.woreda && s.woreda(appt.serviceId.woreda)].filter(Boolean).join(', ')
-                                                    },
-                                                    appt.assignedDeskNumber && { label: s.counterLabel, value: String(appt.assignedDeskNumber) },
-                                                    { label: 'Status', value: cfg.label },
-                                                    { label: s.bookingFeePaid, value: s.paid },
-                                                ].filter(Boolean).map((row, i, arr) => row && (
-                                                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: i < arr.length - 1 ? 8 : 0, marginBottom: i < arr.length - 1 ? 8 : 0, borderBottom: i < arr.length - 1 ? '1px solid #f0f0f0' : 'none', fontSize: 12 }}>
-                                                        <span style={{ color: hint }}>{row.label}</span>
-                                                        <span style={{ fontWeight: 600, textAlign: 'right', maxWidth: '58%' }}>{row.value}</span>
+                                                        value: [appt.subCity, appt.woreda && s.woreda(appt.woreda)].filter(Boolean).join(', ')
+                                                    } : null,
+                                                    appt.assignedDeskNumber ? { label: s.counterLabel, value: String(appt.assignedDeskNumber) } : null,
+                                                    { label: s.statusLabel, value: cfg.label, valueColor: cfg.color },
+                                                    (appt.bookingFee && appt.bookingFee > 0) ? { label: s.bookingFeePaid, value: s.paid, valueColor: '#16a34a' } : null,
+                                                ] as ({ label: string; value: string; valueColor?: string } | null)[]).filter((r): r is { label: string; value: string; valueColor?: string } => r !== null).map((row, i, arr) => (
+                                                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', paddingBottom: i < arr.length - 1 ? 10 : 0, marginBottom: i < arr.length - 1 ? 10 : 0, borderBottom: i < arr.length - 1 ? '1px solid #f3f4f6' : 'none', fontSize: 13 }}>
+                                                        <span style={{ color: '#6b7280', flexShrink: 0, marginRight: 12 }}>{row.label}</span>
+                                                        <span style={{ fontWeight: 700, color: row.valueColor || '#111827', textAlign: 'right' }}>{row.value}</span>
                                                     </div>
                                                 ))}
                                             </div>
 
-                                            <div style={{ backgroundColor: '#fff3cd', border: '1px solid #ffc107', borderRadius: 8, padding: '8px 12px', fontSize: 12, color: '#856404' }}>
-                                                ℹ️ {s.forStaffNote}
+                                            {/* Staff instruction */}
+                                            <div style={{ backgroundColor: '#fffbeb', border: '1px solid #fcd34d', borderRadius: 10, padding: '10px 14px', fontSize: 12, color: '#92400e', lineHeight: 1.5 }}>
+                                                <strong>ℹ️</strong> {s.forStaffNote}
                                             </div>
                                         </div>
                                     )}

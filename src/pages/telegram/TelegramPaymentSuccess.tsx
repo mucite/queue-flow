@@ -1,12 +1,14 @@
+import { useNavigate } from 'react-router-dom';
 import { useTgLang } from '../../hooks/useTgLang';
 
 /**
  * Chapa redirects here after payment (return_url for Telegram bookings).
  * Opens in an external/in-app browser — no sessionStorage, no auth.
- * Just shows a confirmation message and a button to close/return to Telegram.
+ * Just shows a confirmation message and a button to return to the pending page.
  */
 export default function TelegramPaymentSuccess() {
     const { s, toggle } = useTgLang();
+    const navigate = useNavigate();
 
     const bg = 'var(--tg-theme-bg-color, #ffffff)';
     const text = 'var(--tg-theme-text-color, #000000)';
@@ -15,12 +17,10 @@ export default function TelegramPaymentSuccess() {
     const btnTextColor = 'var(--tg-theme-button-text-color, #ffffff)';
 
     const handleClose = () => {
-        // Go back in history — closes Telegram's in-app browser and returns to the mini app
-        if (window.history.length > 1) {
-            window.history.back();
-        } else {
-            window.close();
-        }
+        // Try closing the window first (works if opened in external browser tab)
+        window.close();
+        // Fallback: navigate to the pending page within the app (replaces history so back won't loop to Chapa)
+        setTimeout(() => navigate('/tg/pending', { replace: true }), 150);
     };
 
     const langBtnStyle: React.CSSProperties = {

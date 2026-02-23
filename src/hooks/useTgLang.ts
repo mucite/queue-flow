@@ -106,6 +106,7 @@ const T = {
         cancelSuccess: 'Appointment cancelled.',
 
         // Status chip labels
+        statusLabel: 'Status',
         statusWaiting: 'Waiting',
         statusServing: 'Now Serving',
         statusScheduled: 'Scheduled',
@@ -214,6 +215,7 @@ const T = {
         cancelSuccess: 'ቀጠሮ ተሰርዟል።',
 
         // Status chip labels
+        statusLabel: 'ሁኔታ',
         statusWaiting: 'እየጠበቀ',
         statusServing: 'አሁን እያገለገሉ',
         statusScheduled: 'ቀጠሮ ያለ',
