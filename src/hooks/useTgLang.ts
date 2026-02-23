@@ -59,6 +59,8 @@ const T = {
         dateConfirmLabel: 'Date',
         timeConfirmLabel: 'Time',
         woreda: (n: string) => `Woreda ${n}`,
+        noSlotsAvailable: 'No available time slots for this day.',
+        loadingSlots: 'Loading available slots...',
 
         // TelegramStatus
         myAppointment: 'My Appointment',
@@ -131,6 +133,8 @@ const T = {
         dateConfirmLabel: 'ቀን',
         timeConfirmLabel: 'ሰዓት',
         woreda: (n: string) => `ወረዳ ${n}`,
+        noSlotsAvailable: 'ለዚህ ቀን ምንም ሰዓት አልተገኘም።',
+        loadingSlots: 'ሰዓቶችን በመጫን ላይ...',
 
         // TelegramStatus
         myAppointment: 'የእኔ ቀጠሮ',

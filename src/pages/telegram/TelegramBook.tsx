@@ -10,10 +10,19 @@ import {
     ethiopianToGregorian,
     getEthiopianMonthName,
     getDaysInEthiopianMonth,
+    getCurrentEthiopianTime,
     type EthiopianDate,
 } from '../../utils/ethiopian';
 
 type Step = 'subcity' | 'service' | 'datetime' | 'confirm';
+
+interface BreakPeriod {
+    startTime: string;
+    endTime: string;
+    type: 'lunch' | 'coffee' | 'meeting' | 'custom';
+    label?: string;
+    daysOfWeek?: number[]; // 0=Sun … 6=Sat
+}
 
 interface Service {
     _id: string;
@@ -25,7 +34,27 @@ interface Service {
     slotDuration?: number;
     slotInterval?: number;
     bookingFee?: number;
+    deskCount?: number;
     availableDays?: number[]; // 0=Sun, 1=Mon … 6=Sat; default [1,2,3,4,5,6]
+    breakPeriods?: BreakPeriod[];
+}
+
+function parseAvailabilityData(appointments: { appointmentDate: string }[]): Record<string, Record<string, number>> {
+    const booked: Record<string, Record<string, number>> = {};
+    const formatter = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Africa/Addis_Ababa',
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hour12: false,
+    });
+    appointments.forEach(app => {
+        const parts = formatter.formatToParts(new Date(app.appointmentDate));
+        const get = (type: string) => parts.find(p => p.type === type)?.value;
+        const datePart = `${get('year')}-${get('month')}-${get('day')}`;
+        const timePart = `${get('hour')}:${get('minute')}`;
+        if (!booked[datePart]) booked[datePart] = {};
+        booked[datePart][timePart] = (booked[datePart][timePart] || 0) + 1;
+    });
+    return booked;
 }
 
 export default function TelegramBook() {
@@ -42,6 +71,8 @@ export default function TelegramBook() {
     const [selectedTime, setSelectedTime] = useState('');
     const [booking, setBooking] = useState(false);
     const [error, setError] = useState('');
+    const [bookedSlotsByDate, setBookedSlotsByDate] = useState<Record<string, Record<string, number>>>({});
+    const [loadingSlots, setLoadingSlots] = useState(false);
 
     const submitRef = useRef<(() => void) | null>(null);
 
@@ -60,9 +91,73 @@ export default function TelegramBook() {
         }
     }, []);
 
+    const loadAvailability = useCallback(async (serviceId: string) => {
+        setLoadingSlots(true);
+        try {
+            const { data } = await api.get('/appointments/availability', { params: { serviceId } });
+            if (Array.isArray(data)) {
+                setBookedSlotsByDate(parseAvailabilityData(data));
+            }
+        } catch {
+            // non-critical — slots still render, just without booking count
+        } finally {
+            setLoadingSlots(false);
+        }
+    }, []);
+
+    const getAvailableTimeSlots = useCallback((d: EthiopianDate | null) => {
+        if (!selectedService || !d) return [];
+
+        const greg = ethiopianToGregorian(d);
+        const gregStr = `${greg.getFullYear()}-${String(greg.getMonth() + 1).padStart(2, '0')}-${String(greg.getDate()).padStart(2, '0')}`;
+        const dayOfWeek = greg.getDay();
+
+        const bookedForDate = bookedSlotsByDate[gregStr] || {};
+        const capacity = selectedService.deskCount || 1;
+        const breakPeriods = selectedService.breakPeriods || [];
+
+        const [startH, startM] = (selectedService.startTime || '08:00').split(':').map(Number);
+        const [endH, endM] = (selectedService.endTime || '17:00').split(':').map(Number);
+        const interval = selectedService.slotDuration || selectedService.slotInterval || 30;
+
+        const allSlots = generateEthiopianTimeSlots(startH, startM, endH, endM, interval);
+
+        const today = getTodayEthiopian();
+        const isToday = d.year === today.year && d.month === today.month && d.day === today.day;
+        const nowMinutes = isToday ? getCurrentEthiopianTime().totalMinutes : -1;
+
+        const isInBreak = (timeStr: string): boolean => {
+            const [h, m] = timeStr.split(':').map(Number);
+            const mins = h * 60 + m;
+            return breakPeriods.some(bp => {
+                if (bp.daysOfWeek?.length && !bp.daysOfWeek.includes(dayOfWeek)) return false;
+                const [bsh, bsm] = bp.startTime.split(':').map(Number);
+                const [beh, bem] = bp.endTime.split(':').map(Number);
+                return mins >= bsh * 60 + bsm && mins < beh * 60 + bem;
+            });
+        };
+
+        return allSlots.filter(slot => {
+            const [sh, sm] = slot.standardTime.split(':').map(Number);
+            const isPast = isToday && sh * 60 + sm <= nowMinutes;
+            const inBreak = isInBreak(slot.standardTime);
+            const bookedCount = bookedForDate[slot.standardTime] || 0;
+            return !isPast && !inBreak && bookedCount < capacity;
+        });
+    }, [selectedService, bookedSlotsByDate]);
+
     useEffect(() => {
         if (selectedSubcity) loadServices(selectedSubcity);
     }, [selectedSubcity, loadServices]);
+
+    // Clear selected time if it's no longer in the available slots (e.g., after availability reloads)
+    useEffect(() => {
+        if (!selectedTime || !selectedDate) return;
+        const available = getAvailableTimeSlots(selectedDate);
+        if (!available.some(sl => sl.standardTime === selectedTime)) {
+            setSelectedTime('');
+        }
+    }, [bookedSlotsByDate, selectedDate, selectedTime, getAvailableTimeSlots]);
 
     // ── BackButton ──
     useEffect(() => {
@@ -169,12 +264,7 @@ export default function TelegramBook() {
         availableDates.push({ year, month, day });
     }
 
-    const timeSlots = selectedService ? (() => {
-        const [startH, startM] = (selectedService.startTime || '08:00').split(':').map(Number);
-        const [endH, endM] = (selectedService.endTime || '17:00').split(':').map(Number);
-        const interval = selectedService.slotDuration || selectedService.slotInterval || 30;
-        return generateEthiopianTimeSlots(startH, startM, endH, endM, interval);
-    })() : [];
+    const timeSlots = getAvailableTimeSlots(selectedDate);
 
     // CSS variable aliases
     const bg = 'var(--tg-theme-bg-color, #ffffff)';
@@ -260,7 +350,9 @@ export default function TelegramBook() {
                                     setSelectedService(svc);
                                     setSelectedDate(null);
                                     setSelectedTime('');
+                                    setBookedSlotsByDate({});
                                     setStep('datetime');
+                                    void loadAvailability(svc._id);
                                 }}
                             >
                                 <div style={{ fontWeight: 600 }}>{svc.name}</div>
@@ -319,23 +411,29 @@ export default function TelegramBook() {
                         </div>
 
                         <p style={{ margin: '0 0 10px', fontWeight: 600, fontSize: 14 }}>{s.timeLabel}</p>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 20 }}>
-                            {timeSlots.map(slot => (
-                                <div
-                                    key={slot.standardTime}
-                                    onClick={() => { twa?.HapticFeedback.selectionChanged(); setSelectedTime(slot.standardTime); }}
-                                    style={{
-                                        padding: '10px 4px', borderRadius: 10, textAlign: 'center', cursor: 'pointer',
-                                        backgroundColor: selectedTime === slot.standardTime ? btnColor : secondaryBg,
-                                        color: selectedTime === slot.standardTime ? btnText : text,
-                                        transition: 'background-color 0.15s',
-                                    }}
-                                >
-                                    <div style={{ fontWeight: 600, fontSize: 13 }}>{slot.ethiopianTime}</div>
-                                    <div style={{ fontSize: 11, opacity: 0.7, marginTop: 1 }}>{slot.period}</div>
-                                </div>
-                            ))}
-                        </div>
+                        {loadingSlots ? (
+                            <p style={{ color: hint, fontSize: 13, marginBottom: 20 }}>{s.loadingSlots}</p>
+                        ) : selectedDate && timeSlots.length === 0 ? (
+                            <p style={{ color: hint, fontSize: 13, marginBottom: 20 }}>{s.noSlotsAvailable}</p>
+                        ) : (
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 20 }}>
+                                {timeSlots.map(slot => (
+                                    <div
+                                        key={slot.standardTime}
+                                        onClick={() => { twa?.HapticFeedback.selectionChanged(); setSelectedTime(slot.standardTime); }}
+                                        style={{
+                                            padding: '10px 4px', borderRadius: 10, textAlign: 'center', cursor: 'pointer',
+                                            backgroundColor: selectedTime === slot.standardTime ? btnColor : secondaryBg,
+                                            color: selectedTime === slot.standardTime ? btnText : text,
+                                            transition: 'background-color 0.15s',
+                                        }}
+                                    >
+                                        <div style={{ fontWeight: 600, fontSize: 13 }}>{slot.ethiopianTime}</div>
+                                        <div style={{ fontSize: 11, opacity: 0.7, marginTop: 1 }}>{slot.period}</div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
 
                         {showFallbackButton && (
                             <button
