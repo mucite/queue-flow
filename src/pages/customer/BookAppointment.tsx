@@ -501,7 +501,7 @@ export default function BookAppointment() {
             }
 
             // Map known backend error messages to translations
-            if (message.toLowerCase().includes('already have an appointment') && message.toLowerCase().includes('this date')) {
+            if (message.toLowerCase().includes('already have an') && message.toLowerCase().includes('appointment')) {
                 message = t('bookAppointment.duplicateAppointmentError');
             }
 

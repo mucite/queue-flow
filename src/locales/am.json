@@ -339,7 +339,7 @@
     "selectDateError": "እባክዎ ከቀን መቁጠሪያው ቀን ይምረጡ।",
     "selectTimeError": "እባክዎ ሰዓት ይምረጡ።",
     "bookError": "ቀጠሮ መያዝ አልተሳካም። እባክዎ እንደገና ይሞክሩ።",
-    "duplicateAppointmentError": "በዚህ ቀን ለዚህ አገልግሎት ቀጠሮ አለዎት። እባክዎ መጀመሪያ ይሰርዙት።",
+    "duplicateAppointmentError": "ለዚህ አገልግሎት ቀድሞውንም ንቁ ቀጠሮ አለዎት። እስኪጠናቀቅ ይጠብቁ ወይም ከዚህ በፊት ሌላ ቀጠሮ ከመያዝ ይሰርዙት።",
     "stepLabels": {
       "location": "አካባቢ ይምረጡ",
       "selectService": "አገልግሎት ይምረጡ",
