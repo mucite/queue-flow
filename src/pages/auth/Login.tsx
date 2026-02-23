@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Eye, EyeOff } from 'lucide-react';
@@ -19,14 +19,17 @@ export default function Login() {
     const [errorKey, setErrorKey] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const navigate = useNavigate();
+    const hasHandledSessionExpiry = useRef(false);
 
     // Check for session expiration on mount
     useEffect(() => {
-        if (searchParams.get('sessionExpired') === 'true') {
+        if (searchParams.get('sessionExpired') === 'true' && !hasHandledSessionExpiry.current) {
+            hasHandledSessionExpiry.current = true;
+            // eslint-disable-next-line react-hooks/set-state-in-effect
             setError(t('login.sessionExpired') || 'Your session has expired. Please login again.');
-            // Remove the query parameter
-            searchParams.delete('sessionExpired');
-            setSearchParams(searchParams, { replace: true });
+            const newSearchParams = new URLSearchParams(searchParams);
+            newSearchParams.delete('sessionExpired');
+            setSearchParams(newSearchParams, { replace: true });
         }
     }, [searchParams, setSearchParams, t]);
 
@@ -39,11 +42,8 @@ export default function Login() {
 
         if (isSubmitting) return;
 
-        // Validate using shared schema (consistent with backend)
         const validationResult = validateLogin({ phone, password });
-
         if (validationResult) {
-            // Show first validation error
             const firstError = Object.values(validationResult.errors)[0];
             setError(firstError || t('login.validationError'));
             return;
@@ -54,11 +54,8 @@ export default function Login() {
 
         try {
             const res = await axiosInstance.post('/auth/login', { phone, password, role: 'CUSTOMER' });
-
-            // Backend determines the role
             const userRole = res.data.role || res.data.user?.role;
 
-            // Customer login only - redirect non-customers to admin login
             if (userRole !== 'CUSTOMER') {
                 setError(t('login.useAdminLogin', 'Please use the Admin/Staff login page'));
                 setIsSubmitting(false);
@@ -67,8 +64,8 @@ export default function Login() {
             }
 
             localStorage.setItem('role', userRole);
-            const inTelegram = !!(window as any).Telegram?.WebApp || /Telegram/i.test(navigator.userAgent);
-            if (inTelegram && res.data.token) localStorage.setItem('token', res.data.token);
+            const token = res.data.token || res.data.accessToken;
+            if (token) localStorage.setItem('token', token);
             window.dispatchEvent(new Event('auth-change'));
             navigate('/book');
         } catch (err: any) {

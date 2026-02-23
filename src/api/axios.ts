@@ -15,19 +15,12 @@ const notifyLoading = () => {
         window.dispatchEvent(new CustomEvent('loading-change', { detail: pendingRequests > 0 }));
     }
 };
-
-const isTelegram = () =>
-    typeof window !== 'undefined' &&
-    (!!(window as any).Telegram?.WebApp || /Telegram/i.test(navigator.userAgent));
-
 instance.interceptors.request.use(config => {
     pendingRequests += 1;
     notifyLoading();
-    if (isTelegram()) {
-        const token = localStorage.getItem('token');
-        if (token) {
-            config.headers.Authorization = `Bearer ${token}`;
-        }
+    const token = localStorage.getItem('token');
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
 }, error => {
