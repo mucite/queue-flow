@@ -429,6 +429,14 @@
     "queueLabel": "ወረፋ",
     "counterLabel": "መስኮት",
     "loadError": "ቀጠሮዎችን መጫን አልተሳካም።",
+    "status": {
+      "scheduled": "ቀጠሮ ተይዟል",
+      "waiting": "በመጠበቅ ላይ",
+      "serving": "አሁን እየተቀበሉ",
+      "completed": "ተጠናቅቋል",
+      "cancelled": "ተሰርዟል",
+      "missed": "ቀርቷል"
+    },
     "cancelSuccess": "ቀጠሮ በተሳካ ሁኔታ ተሰርዟል።",
     "cancelError": "ቀጠሮ መሰረዝ አልተሳካም።",
     "reportIssue": "ችግር ያሳውቁ",

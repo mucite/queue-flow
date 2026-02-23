@@ -428,6 +428,14 @@
     "queueLabel": "Queue",
     "counterLabel": "Window",
     "loadError": "Failed to load your appointments.",
+    "status": {
+      "scheduled": "Scheduled",
+      "waiting": "Waiting",
+      "serving": "Now Serving",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "missed": "Missed"
+    },
     "cancelSuccess": "Appointment cancelled.",
     "cancelError": "Failed to cancel appointment.",
     "disputesTab": "My Disputes",
