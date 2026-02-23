@@ -629,7 +629,12 @@ export default function BookAppointment() {
                             <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t('bookAppointment.subcityLabel')}</label>
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                                 {subcities.map(sc => {
-                                    const amharic = translateSubcity(sc);
+                                    const subcityData = ADDIS_ABABA_SUBCITIES.find(
+                                        s => s.nameEn.toLowerCase() === sc.toLowerCase()
+                                    );
+                                    const isAmharic = i18n.language === 'am';
+                                    const primaryLabel = isAmharic ? (subcityData?.nameAm || sc) : sc;
+                                    const secondaryLabel = isAmharic ? sc : subcityData?.nameAm;
                                     const isSelected = selectedSubcity === sc;
                                     return (
                                         <button
@@ -649,9 +654,9 @@ export default function BookAppointment() {
                                                     </svg>
                                                 </span>
                                             )}
-                                            <span className={`font-bold text-sm leading-tight ${isSelected ? 'text-blue-700' : 'text-gray-800'}`}>{sc}</span>
-                                            {i18n.language !== 'am' && amharic !== sc && (
-                                                <span className={`text-xs ${isSelected ? 'text-blue-500' : 'text-gray-400'}`}>{amharic}</span>
+                                            <span className={`font-bold text-sm leading-tight ${isSelected ? 'text-blue-700' : 'text-gray-800'}`}>{primaryLabel}</span>
+                                            {secondaryLabel && (
+                                                <span className={`text-xs ${isSelected ? 'text-blue-500' : 'text-gray-400'}`}>{secondaryLabel}</span>
                                             )}
                                         </button>
                                     );
