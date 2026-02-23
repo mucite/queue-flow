@@ -15,12 +15,21 @@ const notifyLoading = () => {
         window.dispatchEvent(new CustomEvent('loading-change', { detail: pendingRequests > 0 }));
     }
 };
+
+// Telegram Mini App detection — platform is always a non-empty string in real Mini Apps
+// (unlike initData which can be empty when launched without parameters)
+const isTelegram = () =>
+    typeof window !== 'undefined' &&
+    (!!(window as any).Telegram?.WebApp?.platform || /Telegram/i.test(navigator.userAgent));
+
 instance.interceptors.request.use(config => {
     pendingRequests += 1;
     notifyLoading();
-    const token = localStorage.getItem('token');
-    if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
+    if (isTelegram()) {
+        const token = localStorage.getItem('token');
+        if (token) {
+            config.headers.Authorization = `Bearer ${token}`;
+        }
     }
     return config;
 }, error => {
