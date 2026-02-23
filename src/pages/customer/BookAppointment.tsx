@@ -3,7 +3,6 @@ import axiosInstance from '../../api/axios';
 import axios from 'axios';
 import Layout from '../../components/layout/Layout';
 import Calendar from '../../components/ui/Calendar';
-import Select from '../../components/ui/Select';
 import { useTranslation } from 'react-i18next';
 import { useServices } from '../../hooks/useQueries';
 import {
@@ -624,32 +623,78 @@ export default function BookAppointment() {
                 )}
 
                 {step === 1 && (
-                    <div className="space-y-6">
-                        <div className="space-y-2">
+                    <div className="space-y-8">
+                        {/* Subcity cards */}
+                        <div className="space-y-3">
                             <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t('bookAppointment.subcityLabel')}</label>
-                            <Select
-                                value={selectedSubcity}
-                                onChange={handleSubcityChange}
-                                options={[
-                                    { value: '', label: t('bookAppointment.subcityPlaceholder') },
-                                    ...subcities.map(sc => ({ value: sc, label: translateSubcity(sc) }))
-                                ]}
-                                placeholder={t('bookAppointment.subcityPlaceholder')}
-                            />
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                {subcities.map(sc => {
+                                    const amharic = translateSubcity(sc);
+                                    const isSelected = selectedSubcity === sc;
+                                    return (
+                                        <button
+                                            key={sc}
+                                            type="button"
+                                            onClick={() => handleSubcityChange(sc)}
+                                            className={`relative flex flex-col items-center justify-center gap-1 p-4 rounded-2xl border-2 text-center transition-all active:scale-95 ${
+                                                isSelected
+                                                    ? 'border-blue-500 bg-blue-50 shadow-md shadow-blue-100'
+                                                    : 'border-gray-100 bg-white hover:border-blue-200 hover:bg-blue-50/40'
+                                            }`}
+                                        >
+                                            {isSelected && (
+                                                <span className="absolute top-2 right-2 w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center">
+                                                    <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                                                    </svg>
+                                                </span>
+                                            )}
+                                            <span className={`font-bold text-sm leading-tight ${isSelected ? 'text-blue-700' : 'text-gray-800'}`}>{sc}</span>
+                                            {i18n.language !== 'am' && amharic !== sc && (
+                                                <span className={`text-xs ${isSelected ? 'text-blue-500' : 'text-gray-400'}`}>{amharic}</span>
+                                            )}
+                                        </button>
+                                    );
+                                })}
+                            </div>
                         </div>
-                        <div className="space-y-2">
-                            <label className={`text-xs font-bold uppercase tracking-wider ml-1 ${!selectedSubcity ? 'text-gray-300' : 'text-gray-400'}`}>{t('bookAppointment.woredaLabel')}</label>
-                            <Select
-                                value={selectedWoreda}
-                                onChange={handleWoredaChange}
-                                options={[
-                                    { value: '', label: t('bookAppointment.woredaPlaceholder') },
-                                    ...woredas.map(w => ({ value: w, label: w }))
-                                ]}
-                                placeholder={t('bookAppointment.woredaPlaceholder')}
-                                disabled={!selectedSubcity}
-                            />
+
+                        {/* Woreda pills — only shown after subcity is picked */}
+                        <div className="space-y-3">
+                            <label className={`text-xs font-bold uppercase tracking-wider ml-1 transition-colors ${!selectedSubcity ? 'text-gray-300' : 'text-gray-400'}`}>
+                                {t('bookAppointment.woredaLabel')}
+                            </label>
+                            {!selectedSubcity ? (
+                                <div className="flex items-center gap-2 px-4 py-5 rounded-2xl border-2 border-dashed border-gray-100 text-gray-300 text-sm font-medium justify-center">
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                    {t('bookAppointment.selectSubcityFirst', 'Select a subcity first')}
+                                </div>
+                            ) : (
+                                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                                    {woredas.map(w => {
+                                        const isSelected = selectedWoreda === w;
+                                        return (
+                                            <button
+                                                key={w}
+                                                type="button"
+                                                onClick={() => handleWoredaChange(w)}
+                                                className={`px-3 py-2.5 rounded-xl border-2 text-sm font-bold text-center transition-all active:scale-95 ${
+                                                    isSelected
+                                                        ? 'border-blue-500 bg-blue-500 text-white shadow-md shadow-blue-100'
+                                                        : 'border-gray-100 bg-white text-gray-700 hover:border-blue-200 hover:bg-blue-50/40'
+                                                }`}
+                                            >
+                                                {w}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            )}
                         </div>
+
                         <div className="flex justify-end pt-6 border-t border-gray-50 mt-8">
                             <button
                                 onClick={nextStep}
