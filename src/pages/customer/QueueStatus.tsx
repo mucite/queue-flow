@@ -183,24 +183,23 @@ export default function QueueStatus() {
                 reason: disputeReason
             });
 
-            setSuccess('Dispute submitted successfully. An admin will review your case and issue a full refund if approved.');
+            setSuccess(t('queueStatus.disputeModal.successMessage'));
             setDisputeModal({ open: false, appointmentId: null });
             setDisputeReason('');
 
-            // Refresh disputes list
-            axiosInstance.get('/disputes/me')
-                .then(res => setDisputes(res.data || []))
-                .catch(err => console.error('Failed to refresh disputes:', err));
-
-            // Refresh appointments
+            // Refresh disputes and appointments in parallel
             const statusParam = view === 'ACTIVE'
                 ? 'SCHEDULED,WAITING,SERVING'
                 : view === 'COMPLETED'
                     ? 'COMPLETED'
                     : 'CANCELLED,MISSED';
-            const res = await axiosInstance.get(`/appointments?status=${encodeURIComponent(statusParam)}&page=${page}&limit=${pageSize}`);
-            setAppointments(res.data.items || []);
-            setTotalCount(res.data.total || 0);
+            const [disputesRes, appointmentsRes] = await Promise.all([
+                axiosInstance.get('/disputes/me'),
+                axiosInstance.get(`/appointments?status=${encodeURIComponent(statusParam)}&page=${page}&limit=${pageSize}`)
+            ]);
+            setDisputes(disputesRes.data || []);
+            setAppointments(appointmentsRes.data.items || []);
+            setTotalCount(appointmentsRes.data.total || 0);
         } catch (err: any) {
             const message = err.response?.data?.message || 'Failed to submit dispute';
             setError(message);

@@ -157,12 +157,8 @@ export default function StaffQueue() {
             }
         }
 
-        // Then fetch fresh data
-        const loadData = async () => {
-            await fetchAppointments();
-            fetchStaffProfile();
-        };
-        void loadData();
+        // Fetch appointments and staff profile in parallel
+        void Promise.all([fetchAppointments(), fetchStaffProfile()]);
     }, [fetchAppointments, selectedDate, STORAGE_KEY]);
 
     // Exclude CANCELLED appointments from staff view (they have no use for staff)

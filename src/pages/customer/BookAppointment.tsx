@@ -67,6 +67,24 @@ const CATEGORY_INFO: Record<string, { icon: string; label: string; labelAm: stri
     'OTHER': { icon: '📦', label: 'Other Services', labelAm: 'ሌሎች አገልግሎቶች' }
 };
 
+function parseAvailabilityData(appointments: { appointmentDate: string }[]): Record<string, Record<string, number>> {
+    const booked: Record<string, Record<string, number>> = {};
+    const formatter = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Africa/Addis_Ababa',
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hour12: false
+    });
+    appointments.forEach(app => {
+        const parts = formatter.formatToParts(new Date(app.appointmentDate));
+        const get = (type: string) => parts.find(p => p.type === type)?.value;
+        const datePart = `${get('year')}-${get('month')}-${get('day')}`;
+        const timePart = `${get('hour')}:${get('minute')}`;
+        if (!booked[datePart]) booked[datePart] = {};
+        booked[datePart][timePart] = (booked[datePart][timePart] || 0) + 1;
+    });
+    return booked;
+}
+
 export default function BookAppointment() {
     const { t, i18n } = useTranslation();
     const noShowFee = Number(import.meta.env.VITE_NO_SHOW_FEE || 25);
@@ -92,6 +110,7 @@ export default function BookAppointment() {
     const [userPhone, setUserPhone] = useState('');
     const [phoneVerified, setPhoneVerified] = useState(false);
     const [showTurnstile, setShowTurnstile] = useState(false);
+    const [loadingServices, setLoadingServices] = useState(false);
 
     const alertRef = useRef<HTMLDivElement | null>(null);
     const getSubcity = (service: Service) => service.subCity || service.subcity || '';
@@ -118,7 +137,7 @@ export default function BookAppointment() {
     const nextStep = () => {
         setError('');
 
-        // Validate step 1: Location only
+        // Validate step 1: Location only — fetch services then advance
         if (step === 1) {
             if (!selectedSubcity) {
                 setError(t('bookAppointment.selectSubcityError', 'Please select a subcity'));
@@ -130,7 +149,8 @@ export default function BookAppointment() {
                 alertRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 return;
             }
-            fetchGroupedServices();
+            fetchGroupedServices(true); // advance step after data loads
+            return;
         }
 
         // Validate step 2: Service
@@ -184,9 +204,10 @@ export default function BookAppointment() {
     };
 
     // Fetch grouped services by category
-    const fetchGroupedServices = useCallback(async () => {
+    const fetchGroupedServices = useCallback(async (advanceStep = false) => {
         if (!selectedSubcity || !selectedWoreda) return;
 
+        setLoadingServices(true);
         try {
             const response = await axiosInstance.get('/services', {
                 params: {
@@ -200,27 +221,25 @@ export default function BookAppointment() {
             if (response.data.groupedByCategory) {
                 setGroupedServices(response.data.categories || []);
             }
+            if (advanceStep) setStep(prev => Math.min(prev + 1, 3));
         } catch (err) {
             console.error('Failed to fetch grouped services:', err);
             queueMicrotask(() => setError(t('bookAppointment.loadServicesError')));
+        } finally {
+            setLoadingServices(false);
         }
     }, [selectedSubcity, selectedWoreda, t]);
 
-    // Fetch wallet debt (services now via TanStack Query)
+    // Fetch wallet debt and user profile in parallel
     useEffect(() => {
-        axiosInstance.get('/wallet/debt')
-            .then(res => setUserDebt(res.data?.walletDebt || 0))
-            .catch(err => console.error('Failed to load debt:', err));
-    }, []);
-
-    // Fetch user profile to check phone verification status
-    useEffect(() => {
-        axiosInstance.get('/users/me')
-            .then(res => {
-                setUserPhone(res.data?.phone || '');
-                setPhoneVerified(res.data?.phoneVerified || false);
-            })
-            .catch(err => console.error('Failed to load user profile:', err));
+        Promise.all([
+            axiosInstance.get('/wallet/debt'),
+            axiosInstance.get('/users/me')
+        ]).then(([debtRes, userRes]) => {
+            setUserDebt(debtRes.data?.walletDebt || 0);
+            setUserPhone(userRes.data?.phone || '');
+            setPhoneVerified(userRes.data?.phoneVerified || false);
+        }).catch(err => console.error('Failed to load initial data:', err));
     }, []);
 
     // Handle services loading error
@@ -265,39 +284,7 @@ export default function BookAppointment() {
 
         const fetchAvailability = () => {
             axiosInstance.get(`/appointments/availability?serviceId=${serviceId}`)
-                .then(res => {
-                    const appointments = res.data;
-                    const booked: Record<string, Record<string, number>> = {};
-                    appointments.forEach((app: { appointmentDate: string }) => {
-                        // Parse the UTC datetime and convert to Ethiopian timezone
-                        const appointmentDate = new Date(app.appointmentDate);
-
-                        // Format in Ethiopian timezone (Africa/Addis_Ababa = UTC+3)
-                        const formatter = new Intl.DateTimeFormat('en-CA', {
-                            timeZone: 'Africa/Addis_Ababa',
-                            year: 'numeric',
-                            month: '2-digit',
-                            day: '2-digit',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                            hour12: false
-                        });
-
-                        const parts = formatter.formatToParts(appointmentDate);
-                        const year = parts.find(p => p.type === 'year')?.value;
-                        const month = parts.find(p => p.type === 'month')?.value;
-                        const day = parts.find(p => p.type === 'day')?.value;
-                        const hour = parts.find(p => p.type === 'hour')?.value;
-                        const minute = parts.find(p => p.type === 'minute')?.value;
-
-                        const datePart = `${year}-${month}-${day}`;
-                        const timePart = `${hour}:${minute}`;
-
-                        if (!booked[datePart]) booked[datePart] = {};
-                        booked[datePart][timePart] = (booked[datePart][timePart] || 0) + 1;
-                    });
-                    setBookedSlotsByDate(booked);
-                })
+                .then(res => setBookedSlotsByDate(parseAvailabilityData(res.data)))
                 .catch(err => console.error('Failed to fetch booked slots', err));
         };
 
@@ -519,39 +506,7 @@ export default function BookAppointment() {
             // Check if slot is already booked - refresh availability
             if (message.toLowerCase().includes('slot is already booked') && serviceId) {
                 axiosInstance.get(`/appointments/availability?serviceId=${serviceId}`)
-                    .then(res => {
-                        const appointments = res.data;
-                        const booked: Record<string, Record<string, number>> = {};
-                        appointments.forEach((app: { appointmentDate: string }) => {
-                            // Parse the UTC datetime and convert to Ethiopian timezone
-                            const appointmentDate = new Date(app.appointmentDate);
-
-                            // Format in Ethiopian timezone (Africa/Addis_Ababa = UTC+3)
-                            const formatter = new Intl.DateTimeFormat('en-CA', {
-                                timeZone: 'Africa/Addis_Ababa',
-                                year: 'numeric',
-                                month: '2-digit',
-                                day: '2-digit',
-                                hour: '2-digit',
-                                minute: '2-digit',
-                                hour12: false
-                            });
-
-                            const parts = formatter.formatToParts(appointmentDate);
-                            const year = parts.find(p => p.type === 'year')?.value;
-                            const month = parts.find(p => p.type === 'month')?.value;
-                            const day = parts.find(p => p.type === 'day')?.value;
-                            const hour = parts.find(p => p.type === 'hour')?.value;
-                            const minute = parts.find(p => p.type === 'minute')?.value;
-
-                            const datePart = `${year}-${month}-${day}`;
-                            const timePart = `${hour}:${minute}`;
-
-                            if (!booked[datePart]) booked[datePart] = {};
-                            booked[datePart][timePart] = (booked[datePart][timePart] || 0) + 1;
-                        });
-                        setBookedSlotsByDate(booked);
-                    });
+                    .then(res => setBookedSlotsByDate(parseAvailabilityData(res.data)));
             }
         }
     };
@@ -691,14 +646,20 @@ export default function BookAppointment() {
                         <div className="flex justify-end pt-6 border-t border-gray-50 mt-8">
                             <button
                                 onClick={nextStep}
-                                disabled={!selectedSubcity || !selectedWoreda}
-                                className={`px-10 py-4 rounded-xl font-bold shadow-lg transition-all active:scale-95 ${
-                                    selectedSubcity && selectedWoreda
+                                disabled={!selectedSubcity || !selectedWoreda || loadingServices}
+                                className={`px-10 py-4 rounded-xl font-bold shadow-lg transition-all active:scale-95 flex items-center gap-2 ${
+                                    selectedSubcity && selectedWoreda && !loadingServices
                                         ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-200'
                                         : 'bg-gray-200 text-gray-400 cursor-not-allowed'
                                 }`}
                             >
-                                {t('bookAppointment.nextStep')}
+                                {loadingServices && (
+                                    <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                                    </svg>
+                                )}
+                                {loadingServices ? t('common.loading', 'Loading...') : t('bookAppointment.nextStep')}
                             </button>
                         </div>
                     </div>

@@ -26,6 +26,7 @@ export default function AdminUsersPage() {
     const [userStatusFilter, setUserStatusFilter] = useState('');
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
+    const [isActioning, setIsActioning] = useState(false);
 
     const loadUsers = useCallback(async () => {
         setError('');
@@ -53,6 +54,9 @@ export default function AdminUsersPage() {
     }, [loadUsers]);
 
     const updateUserStatus = async (id: string, action: 'DEACTIVATE' | 'ACTIVATE' | 'DELETE') => {
+        setIsActioning(true);
+        setError('');
+        setSuccess('');
         try {
             if (action === 'DELETE') {
                 await axiosInstance.delete(`/users/${id}`);
@@ -66,11 +70,16 @@ export default function AdminUsersPage() {
         } catch (err: unknown) {
             const message = axios.isAxiosError(err) ? err.response?.data?.message : 'Failed to update user status';
             setError(message);
+        } finally {
+            setIsActioning(false);
         }
     };
 
 
     const setProviderFreeze = async (id: string, action: 'FREEZE' | 'UNFREEZE') => {
+        setIsActioning(true);
+        setError('');
+        setSuccess('');
         try {
             const user = users.find(u => u._id === id);
             if (user?.phone) {
@@ -82,10 +91,15 @@ export default function AdminUsersPage() {
         } catch (err: unknown) {
             const message = axios.isAxiosError(err) ? err.response?.data?.message : 'Failed to update freeze status';
             setError(message);
+        } finally {
+            setIsActioning(false);
         }
     };
 
     const reset2FA = async (userId: string) => {
+        setIsActioning(true);
+        setError('');
+        setSuccess('');
         try {
             const user = users.find(u => u._id === userId);
             if (user?.phone) {
@@ -96,6 +110,8 @@ export default function AdminUsersPage() {
         } catch (err: unknown) {
             const message = axios.isAxiosError(err) ? err.response?.data?.message : 'Failed to reset 2FA';
             setError(message);
+        } finally {
+            setIsActioning(false);
         }
     };
 
@@ -107,6 +123,7 @@ export default function AdminUsersPage() {
             userStatusFilter={userStatusFilter}
             error={error}
             success={success}
+            isActioning={isActioning}
             onQueryChange={setUserQuery}
             onRoleFilterChange={setUserRoleFilter}
             onStatusFilterChange={setUserStatusFilter}

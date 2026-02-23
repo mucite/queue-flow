@@ -687,7 +687,8 @@
       "whatHappened": "What happened? (required)",
       "placeholder": "Example: I arrived on time and showed my booking, but staff said they had no internet and couldn't verify me...",
       "charactersRemaining": "{{count}}/500 characters",
-      "submitReport": "Submit Report"
+      "submitReport": "Submit Report",
+      "successMessage": "Dispute submitted successfully. An admin will review your case and issue a full refund if approved."
     },
     "cancelModal": {
       "title": "Cancel Appointment?",

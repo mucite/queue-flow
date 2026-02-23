@@ -687,7 +687,8 @@
       "whatHappened": "ምን ተከሰተ? (ያስፈልጋል)",
       "placeholder": "ምሳሌ፡ በሰዓቱ መጥቼ ቦታዬን አሳይቻለሁ፣ ግን ሰራተኛው ኢንተርኔት እንደሌለው እና ማረጋገጥ እንደማይችል ነገረኝ...",
       "charactersRemaining": "{{count}}/500 ቁምፊዎች",
-      "submitReport": "ሪፖርት አስገባ"
+      "submitReport": "ሪፖርት አስገባ",
+      "successMessage": "ቅሬታዎ ተቀምጧል። አስተዳዳሪ ጉዳዩን ይፈትሻሉ። ከፀደቀ ሙሉ ተመላሽ ይደረጋል።"
     },
     "cancelModal": {
       "title": "ቀጠሮ ይሰረዝ?",

@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
 
 interface AdminUser {
     _id: string;
@@ -23,6 +23,7 @@ interface AdminUsersProps {
     userStatusFilter: string;
     error: string;
     success: string;
+    isActioning?: boolean;
     onQueryChange: (query: string) => void;
     onRoleFilterChange: (role: string) => void;
     onStatusFilterChange: (status: string) => void;
@@ -39,6 +40,7 @@ const AdminUsers = memo(function AdminUsers({
     userStatusFilter,
     error,
     success,
+    isActioning = false,
     onQueryChange,
     onRoleFilterChange,
     onStatusFilterChange,
@@ -47,8 +49,20 @@ const AdminUsers = memo(function AdminUsers({
     onProviderFreeze,
     onReset2FA
 }: AdminUsersProps) {
+    const [deleteModal, setDeleteModal] = useState<{ open: boolean; userId: string; name: string }>({ open: false, userId: '', name: '' });
+
+    const handleDeleteClick = (user: AdminUser) => {
+        const name = user.businessName || `${user.firstName || ''} ${user.fatherName || ''}`.trim() || 'this user';
+        setDeleteModal({ open: true, userId: user._id, name });
+    };
+
+    const confirmDelete = () => {
+        onUpdateUserStatus(deleteModal.userId, 'DELETE');
+        setDeleteModal({ open: false, userId: '', name: '' });
+    };
 
     return (
+        <>
         <div className="space-y-6">
             <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm space-y-4">
                 <h3 className="text-lg font-semibold">User Management</h3>
@@ -141,7 +155,8 @@ const AdminUsers = memo(function AdminUsers({
                                             <button
                                                 type="button"
                                                 onClick={() => onUpdateUserStatus(user._id, 'ACTIVATE')}
-                                                className="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700"
+                                                disabled={isActioning}
+                                                className="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed"
                                             >
                                                 Activate
                                             </button>
@@ -149,15 +164,17 @@ const AdminUsers = memo(function AdminUsers({
                                             <button
                                                 type="button"
                                                 onClick={() => onUpdateUserStatus(user._id, 'DEACTIVATE')}
-                                                className="px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-600 text-white hover:bg-amber-700"
+                                                disabled={isActioning}
+                                                className="px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-600 text-white hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed"
                                             >
                                                 Deactivate
                                             </button>
                                         )}
                                         <button
                                             type="button"
-                                            onClick={() => onUpdateUserStatus(user._id, 'DELETE', user.role)}
-                                            className="px-3 py-1.5 text-xs font-bold rounded-lg border border-red-200 text-red-600 hover:bg-red-50"
+                                            onClick={() => handleDeleteClick(user)}
+                                            disabled={isActioning}
+                                            className="px-3 py-1.5 text-xs font-bold rounded-lg border border-red-200 text-red-600 hover:bg-red-50 disabled:opacity-50 disabled:cursor-not-allowed"
                                         >
                                             Delete
                                         </button>
@@ -165,7 +182,8 @@ const AdminUsers = memo(function AdminUsers({
                                             <button
                                                 type="button"
                                                 onClick={() => onReset2FA(user._id, `${user.firstName} ${user.fatherName}`)}
-                                                className="px-3 py-1.5 text-xs font-bold rounded-lg border border-purple-200 text-purple-600 hover:bg-purple-50"
+                                                disabled={isActioning}
+                                                className="px-3 py-1.5 text-xs font-bold rounded-lg border border-purple-200 text-purple-600 hover:bg-purple-50 disabled:opacity-50 disabled:cursor-not-allowed"
                                                 title="Reset Two-Factor Authentication"
                                             >
                                                 🔐 Reset 2FA
@@ -177,7 +195,8 @@ const AdminUsers = memo(function AdminUsers({
                                                     <button
                                                         type="button"
                                                         onClick={() => onProviderFreeze(user._id, 'UNFREEZE')}
-                                                        className="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700"
+                                                        disabled={isActioning}
+                                                        className="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed"
                                                     >
                                                         Unfreeze
                                                     </button>
@@ -185,7 +204,8 @@ const AdminUsers = memo(function AdminUsers({
                                                     <button
                                                         type="button"
                                                         onClick={() => onProviderFreeze(user._id, 'FREEZE')}
-                                                        className="px-3 py-1.5 text-xs font-bold rounded-lg bg-red-600 text-white hover:bg-red-700"
+                                                        disabled={isActioning}
+                                                        className="px-3 py-1.5 text-xs font-bold rounded-lg bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
                                                     >
                                                         Freeze
                                                     </button>
@@ -200,6 +220,45 @@ const AdminUsers = memo(function AdminUsers({
                 )}
             </div>
         </div>
+
+        {/* Delete confirmation modal */}
+        {deleteModal.open && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+                <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6">
+                    <div className="flex items-center gap-3 mb-4">
+                        <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+                            <svg className="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 className="font-bold text-gray-900">Delete User</h3>
+                            <p className="text-sm text-gray-500 mt-0.5">This cannot be undone.</p>
+                        </div>
+                    </div>
+                    <p className="text-sm text-gray-700 mb-6">
+                        Are you sure you want to delete <span className="font-semibold">{deleteModal.name}</span>?
+                    </p>
+                    <div className="flex gap-3">
+                        <button
+                            type="button"
+                            onClick={() => setDeleteModal({ open: false, userId: '', name: '' })}
+                            className="flex-1 px-4 py-2 rounded-lg border border-gray-200 text-gray-700 font-semibold text-sm hover:bg-gray-50 transition"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="button"
+                            onClick={confirmDelete}
+                            className="flex-1 px-4 py-2 rounded-lg bg-red-600 text-white font-semibold text-sm hover:bg-red-700 transition"
+                        >
+                            Delete
+                        </button>
+                    </div>
+                </div>
+            </div>
+        )}
+        </>
     );
 });
 
