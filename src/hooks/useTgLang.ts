@@ -62,6 +62,19 @@ const T = {
         noSlotsAvailable: 'No available time slots for this day.',
         loadingSlots: 'Loading available slots...',
 
+        // TelegramPaymentPending
+        paymentPendingTitle: 'Payment Processing',
+        paymentPendingBody: 'Waiting for your payment to be confirmed...',
+        paymentConfirmed: 'Payment confirmed! Loading your booking...',
+        paymentFailed: 'Payment failed or expired. Please try booking again.',
+        checkNow: 'Check Now',
+        backToBook: 'Back to Booking',
+
+        // TelegramPaymentSuccess (Chapa return page)
+        chapaReturnTitle: 'Payment Submitted',
+        chapaReturnBody: 'Please return to Telegram to see your appointment.',
+        closeWindow: 'Close',
+
         // TelegramStatus
         myAppointment: 'My Appointment',
         refresh: 'Refresh ↻',
@@ -135,6 +148,19 @@ const T = {
         woreda: (n: string) => `ወረዳ ${n}`,
         noSlotsAvailable: 'ለዚህ ቀን ምንም ሰዓት አልተገኘም።',
         loadingSlots: 'ሰዓቶችን በመጫን ላይ...',
+
+        // TelegramPaymentPending
+        paymentPendingTitle: 'ክፍያ እየሰራ ነው',
+        paymentPendingBody: 'ክፍያዎ ሲረጋገጥ እየጠበቅን ነው...',
+        paymentConfirmed: 'ክፍያ ተረጋግጧል! ቀጠሮዎን በመጫን ላይ...',
+        paymentFailed: 'ክፍያ አልተሳካም። እባክዎ ዳግም ያስይዙ።',
+        checkNow: 'አሁን ፈትሽ',
+        backToBook: 'ወደ ቀጠሮ ይሂዱ',
+
+        // TelegramPaymentSuccess (Chapa return page)
+        chapaReturnTitle: 'ክፍያ ተልኳል',
+        chapaReturnBody: 'ቀጠሮዎን ለማየት ቴሌግራምን ይክፈቱ።',
+        closeWindow: 'ዝጋ',
 
         // TelegramStatus
         myAppointment: 'የእኔ ቀጠሮ',

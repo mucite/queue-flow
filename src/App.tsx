@@ -57,6 +57,8 @@ const TelegramApp = lazy(() => import('./pages/telegram/TelegramApp'));
 const TelegramLogin = lazy(() => import('./pages/telegram/TelegramLogin'));
 const TelegramBook = lazy(() => import('./pages/telegram/TelegramBook'));
 const TelegramStatus = lazy(() => import('./pages/telegram/TelegramStatus'));
+const TelegramPaymentPending = lazy(() => import('./pages/telegram/TelegramPaymentPending'));
+const TelegramPaymentSuccess = lazy(() => import('./pages/telegram/TelegramPaymentSuccess'));
 
 // Loading fallback component
 const LoadingFallback = () => (
@@ -114,6 +116,8 @@ function App() {
                     <Route path="/tg/login" element={<TelegramLogin />} />
                     <Route path="/tg/book" element={<TelegramBook />} />
                     <Route path="/tg/status" element={<TelegramStatus />} />
+                    <Route path="/tg/pending" element={<TelegramPaymentPending />} />
+                    <Route path="/tg/payment-success" element={<TelegramPaymentSuccess />} />
 
                     {!isAuthenticated ? (
                         <>

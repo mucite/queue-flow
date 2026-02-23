@@ -240,11 +240,17 @@ export default function TelegramBook() {
                 appointmentDate,
             });
 
+            // Store paymentId so TelegramApp.tsx can resume the pending flow if the WebView restarts
+            if (data.paymentId) {
+                localStorage.setItem('tg_pending_payment', data.paymentId);
+            }
+
             twa?.HapticFeedback.notificationOccurred('success');
             if (data.chapaCheckoutUrl) {
                 twa?.openLink(data.chapaCheckoutUrl);
             }
-            navigate('/tg/status', { replace: true });
+            // Navigate to the pending page (polls payment status, then goes to /tg/status on confirmation)
+            navigate('/tg/pending', { replace: true });
         } catch (e: any) {
             twa?.HapticFeedback.notificationOccurred('error');
             setError(e?.response?.data?.message || 'Booking failed. Please try again.');
