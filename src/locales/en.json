@@ -49,7 +49,8 @@
     "sessionExpired": "Your session has expired. Please login again.",
     "businessUser": "Staff, Provider, or Admin?",
     "useAdminLogin": "Please use the Admin/Staff login page",
-    "validationError": "Please fill in all required fields."
+    "validationError": "Please fill in all required fields.",
+    "invalidCredentials": "Invalid phone number or password. Please try again."
   },
   "adminLogin": {
     "title": "Business Login",

@@ -49,7 +49,8 @@
     "sessionExpired": "የእርስዎ ክፍለ ጊዜ አልቋል። እባክዎ እንደገና ይግቡ።",
     "businessUser": "ሰራተኛ፣ አገልግሎት ሰጪ ወይም አስተዳዳሪ ነዎት?",
     "useAdminLogin": "እባክዎ የአስተዳዳሪ/ሰራተኛ መግቢያ ገጽ ይጠቀሙ",
-    "validationError": "እባክዎ ሁሉንም አስፈላጊ መስኮች ይሙሉ።"
+    "validationError": "እባክዎ ሁሉንም አስፈላጊ መስኮች ይሙሉ።",
+    "invalidCredentials": "ስልክ ቁጥር ወይም የይለፍ ቃል ትክክል አይደለም። እባክዎ እንደገና ይሞክሩ።"
   },
   "adminLogin": {
     "title": "የንግድ መግቢያ",
