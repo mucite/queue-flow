@@ -55,8 +55,7 @@ export default function TelegramBook() {
             const { data } = await api.get('/services', { params: { subCity, limit: 50 } });
             const list: Service[] = Array.isArray(data?.services) ? data.services
                 : Array.isArray(data) ? data : [];
-            // Phase 1: show only free services (paid requires Chapa redirect)
-            setServices(list.filter(s => !s.bookingFee || s.bookingFee === 0));
+            setServices(list);
         } catch {
             setError('Failed to load services. Please try again.');
         } finally {
@@ -163,8 +162,18 @@ export default function TelegramBook() {
             const gregStr = `${greg.getFullYear()}-${String(greg.getMonth() + 1).padStart(2, '0')}-${String(greg.getDate()).padStart(2, '0')}`;
             const appointmentDate = createEthiopianDateTime(gregStr, selectedTime);
 
-            await api.post('/appointments', { serviceId: selectedService._id, appointmentDate });
+            const { data } = await api.post('/telegram/book', {
+                serviceId: selectedService._id,
+                appointmentDate,
+            });
+
             twa?.HapticFeedback.notificationOccurred('success');
+
+            // Open Chapa checkout in an external browser; the status page will pick up the appointment
+            if (data.chapaCheckoutUrl) {
+                twa?.openLink(data.chapaCheckoutUrl);
+            }
+
             navigate('/tg/status', { replace: true });
         } catch (e: any) {
             twa?.HapticFeedback.notificationOccurred('error');
@@ -256,7 +265,7 @@ export default function TelegramBook() {
                         {loadingServices && <p style={{ color: hint }}>Loading services...</p>}
                         {error && <p style={{ color: '#e53935', fontSize: 13 }}>{error}</p>}
                         {!loadingServices && services.length === 0 && !error && (
-                            <p style={{ color: hint, textAlign: 'center', paddingTop: 24 }}>No free services available in this area.</p>
+                            <p style={{ color: hint, textAlign: 'center', paddingTop: 24 }}>No services available in this area.</p>
                         )}
                         {services.map(svc => (
                             <div
