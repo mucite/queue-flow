@@ -16,9 +16,19 @@ const notifyLoading = () => {
     }
 };
 
+const isTelegram = () =>
+    typeof window !== 'undefined' &&
+    (!!(window as any).Telegram?.WebApp?.initData || /Telegram/i.test(navigator.userAgent));
+
 instance.interceptors.request.use(config => {
     pendingRequests += 1;
     notifyLoading();
+    if (isTelegram()) {
+        const token = localStorage.getItem('token');
+        if (token) {
+            config.headers.Authorization = `Bearer ${token}`;
+        }
+    }
     return config;
 }, error => {
     pendingRequests = Math.max(0, pendingRequests - 1);

@@ -539,7 +539,7 @@
       "manualVerify": "Ask them to show full booking confirmation on their phone. Manually verify all details (queue#, name, date, service, \"PAID\" status). When internet returns, confirm in system."
     },
     "quickSearch": "🔍 Quick Search (works offline)",
-    "searchPlaceholder": "Search by queue number, name, phone, or FIN...",
+    "searchPlaceholder": "Search by queue number, name, or phone...",
     "foundResults": "Found {{active}} active appointments{{completed}}{{missed}} (of {{total}} total)",
     "completedCount": ", {{count}} completed",
     "missedCount": ", {{count}} missed",

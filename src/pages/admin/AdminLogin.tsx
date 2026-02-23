@@ -258,7 +258,7 @@ export default function AdminLogin() {
 
                     <div className="text-sm text-gray-600 pt-2">
                         <p className="mb-2">{t('adminLogin.customerUser', 'Looking to book a service?')}</p>
-                        <Link to="/fin-auth" className="text-emerald-600 hover:text-emerald-700 font-bold underline">
+                        <Link to="/login" className="text-emerald-600 hover:text-emerald-700 font-bold underline">
                             {t('adminLogin.useCustomerLogin', 'Use Customer Login →')}
                         </Link>
                     </div>

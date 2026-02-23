@@ -539,7 +539,7 @@
       "manualVerify": "ሙሉ የቦታ ማረጋገጫ በስልካቸው እንዲያሳዩ ይጠይቁ። ሁሉንም ዝርዝሮች በእጅ ያረጋግጡ (የወረፋ#፣ ስም፣ ቀን፣ አገልግሎት፣ \"ተከፍሏል\" ሁኔታ)። ኢንተርኔት ሲመለስ በስርዓቱ ያረጋግጡ።"
     },
     "quickSearch": "🔍 ፈጣን ፍለጋ (ከመስመር ውጭ ይሰራል)",
-    "searchPlaceholder": "በወረፋ ቁጥር፣ ስም፣ ስልክ ወይም FIN ይፈልጉ...",
+    "searchPlaceholder": "በወረፋ ቁጥር፣ ስም ወይም ስልክ ይፈልጉ...",
     "foundResults": "{{active}} ንቁ ቀጠሮዎች{{completed}}{{missed}} (ከ {{total}} ጠቅላላ) ተገኝተዋል",
     "completedCount": "፣ {{count}} ተጠናቅቀዋል",
     "missedCount": "፣ {{count}} አመልጠዋል",
