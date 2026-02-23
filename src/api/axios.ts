@@ -19,6 +19,11 @@ const notifyLoading = () => {
 instance.interceptors.request.use(config => {
     pendingRequests += 1;
     notifyLoading();
+    // Inject Bearer token for Telegram Mini App (stored in sessionStorage, never conflicts with cookie auth)
+    const tgToken = sessionStorage.getItem('tg_token');
+    if (tgToken && !config.headers['Authorization']) {
+        config.headers['Authorization'] = `Bearer ${tgToken}`;
+    }
     return config;
 }, error => {
     pendingRequests = Math.max(0, pendingRequests - 1);
@@ -48,8 +53,10 @@ instance.interceptors.response.use(response => {
                                 currentPath.startsWith('/register') ||
                                 currentPath.startsWith('/admin/login');
             const alreadyRedirecting = currentSearch.includes('sessionExpired=true');
+            // Don't redirect Telegram Mini App paths — they handle auth themselves
+            const isOnTelegramPath = currentPath.startsWith('/tg');
 
-            if (!isOnAuthPage && !alreadyRedirecting) {
+            if (!isOnAuthPage && !alreadyRedirecting && !isOnTelegramPath) {
                 // Clear ALL auth-related local storage
                 localStorage.removeItem('token');
                 localStorage.removeItem('user');

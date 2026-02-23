@@ -52,6 +52,12 @@ const QueueDisplay = lazy(() => import('./pages/display/QueueDisplay'));
 // Payment pages
 const PaymentSuccess = lazy(() => import('./pages/payment/PaymentSuccess'));
 
+// Telegram Mini App pages
+const TelegramApp = lazy(() => import('./pages/telegram/TelegramApp'));
+const TelegramLogin = lazy(() => import('./pages/telegram/TelegramLogin'));
+const TelegramBook = lazy(() => import('./pages/telegram/TelegramBook'));
+const TelegramStatus = lazy(() => import('./pages/telegram/TelegramStatus'));
+
 // Loading fallback component
 const LoadingFallback = () => (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 flex items-center justify-center">
@@ -102,6 +108,12 @@ function App() {
                     <Route path="/display/:serviceId" element={<QueueDisplay />} />
                     <Route path="/payment-success" element={<PaymentSuccess />} />
                     <Route path="/provider/register" element={<ProviderRegister />} />
+
+                    {/* Telegram Mini App routes — always accessible, self-contained auth */}
+                    <Route path="/tg" element={<TelegramApp />} />
+                    <Route path="/tg/login" element={<TelegramLogin />} />
+                    <Route path="/tg/book" element={<TelegramBook />} />
+                    <Route path="/tg/status" element={<TelegramStatus />} />
 
                     {!isAuthenticated ? (
                         <>
