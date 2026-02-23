@@ -7,7 +7,7 @@ import api from '../../api/axios';
  *
  * 1. Waits up to 2 s for the Telegram SDK to set window.Telegram.WebApp
  *    (the SDK script is synchronous, but on slow devices it can lag).
- * 2. Sends initData to backend for authentication.
+ * 2. Sends initData to the backend for authentication.
  * 3. Routes to /tg/status (active appointment) or /tg/book (new booking).
  */
 export default function TelegramApp() {
