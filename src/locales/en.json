@@ -60,7 +60,11 @@
     "roleLabel": "Account Type",
     "signInButton": "Continue to Verification",
     "customerUser": "Looking to book a service?",
-    "useCustomerLogin": "Use Customer Login →"
+    "useCustomerLogin": "Use Customer Login →",
+    "notAuthorized": "You are not authorized to access this area. Please use customer login.",
+    "wrongAccountType": "This account is not a staff or admin account. Please select the correct account type.",
+    "accountDeactivated": "Your account has been deactivated. Please contact support.",
+    "providerPendingApproval": "Your provider account is pending approval. Please wait for admin approval."
   },
   "setup2FA": {
     "title": "Setup Two-Factor Authentication",

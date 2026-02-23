@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Shield, Lock, AlertTriangle, Eye, EyeOff } from 'lucide-react';
@@ -21,14 +21,18 @@ export default function AdminLogin() {
     const [errorKey, setErrorKey] = useState<string | null>(null); // Store translation key
     const [isSubmitting, setIsSubmitting] = useState(false);
     const navigate = useNavigate();
+    const hasHandledSessionExpiry = useRef(false);
 
     // Check for session expiration on mount
     useEffect(() => {
-        if (searchParams.get('sessionExpired') === 'true') {
+        const sessionExpired = searchParams.get('sessionExpired');
+        if (sessionExpired === 'true' && !hasHandledSessionExpiry.current) {
+            hasHandledSessionExpiry.current = true;
+            // eslint-disable-next-line react-hooks/set-state-in-effect
             setError(t('login.sessionExpired') || 'Your session has expired. Please login again.');
-            // Remove the query parameter
-            searchParams.delete('sessionExpired');
-            setSearchParams(searchParams, { replace: true });
+            const newSearchParams = new URLSearchParams(searchParams);
+            newSearchParams.delete('sessionExpired');
+            setSearchParams(newSearchParams, { replace: true });
         }
     }, [searchParams, setSearchParams, t]);
 
@@ -103,7 +107,7 @@ export default function AdminLogin() {
 
             // Redirect based on role
             navigate(getDefaultRoute(userRole));
-        } catch (err: any) {
+        } catch (err: unknown) {
             const { message, translationKey } = handleLoginError(err);
 
             // Special handling for provider approval (only if logging in as PROVIDER)

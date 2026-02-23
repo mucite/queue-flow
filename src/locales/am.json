@@ -60,7 +60,11 @@
     "roleLabel": "የመለያ አይነት",
     "signInButton": "ወደ ማረጋገጫ ይቀጥሉ",
     "customerUser": "አገልግሎት ለመያዝ ይፈልጋሉ?",
-    "useCustomerLogin": "የደንበኛ መግቢያ ይጠቀሙ →"
+    "useCustomerLogin": "የደንበኛ መግቢያ ይጠቀሙ →",
+    "notAuthorized": "ይህንን አካባቢ ለመድረስ ፍቃድ የለዎትም። እባክዎ የደንበኛ መግቢያን ይጠቀሙ።",
+    "wrongAccountType": "ይህ መለያ የሰራተኛ ወይም የአስተዳዳሪ መለያ አይደለም። እባክዎ ትክክለኛውን የመለያ አይነት ይምረጡ።",
+    "accountDeactivated": "መለያዎ ተሰናክሏል። እባክዎ ድጋፍን ያነጋግሩ።",
+    "providerPendingApproval": "የአገልግሎት ሰጪ መለያዎ ፈቃድ በመጠበቅ ላይ ነው። እባክዎ የአስተዳዳሪ ፈቃድን ይጠብቁ።"
   },
   "setup2FA": {
     "title": "2-ደረጃ ማረጋገጫ ያዘጋጁ",
