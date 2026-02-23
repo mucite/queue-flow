@@ -727,6 +727,7 @@
       "page": "ገጽ {{page}} ከ {{total}}"
     },
     "status": {
+      "scheduled": "የተያዘ",
       "waiting": "በመጠበቅ ላይ",
       "serving": "እየተሰጠ",
       "completed": "ተጠናቅቋል",

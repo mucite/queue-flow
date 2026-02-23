@@ -727,6 +727,7 @@
       "page": "Page {{page}} of {{total}}"
     },
     "status": {
+      "scheduled": "Scheduled",
       "waiting": "Waiting",
       "serving": "Serving",
       "completed": "Completed",
