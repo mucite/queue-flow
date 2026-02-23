@@ -67,7 +67,7 @@ export default function Login() {
             }
 
             localStorage.setItem('role', userRole);
-            const inTelegram = !!(window as any).Telegram?.WebApp?.initData || /Telegram/i.test(navigator.userAgent);
+            const inTelegram = !!(window as any).Telegram?.WebApp || /Telegram/i.test(navigator.userAgent);
             if (inTelegram && res.data.token) localStorage.setItem('token', res.data.token);
             window.dispatchEvent(new Event('auth-change'));
             navigate('/book');

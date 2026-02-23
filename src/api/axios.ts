@@ -18,7 +18,7 @@ const notifyLoading = () => {
 
 const isTelegram = () =>
     typeof window !== 'undefined' &&
-    (!!(window as any).Telegram?.WebApp?.initData || /Telegram/i.test(navigator.userAgent));
+    (!!(window as any).Telegram?.WebApp || /Telegram/i.test(navigator.userAgent));
 
 instance.interceptors.request.use(config => {
     pendingRequests += 1;
