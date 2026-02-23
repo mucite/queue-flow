@@ -81,15 +81,6 @@ export default function StaffQueue() {
                 ? res.data
                 : (Array.isArray(res.data?.items) ? res.data.items : []);
 
-            // Debug logging
-            console.log('📅 Fetched appointments for date:', selectedDate);
-            console.log('📊 Total appointments:', data.length);
-            console.log('📋 Status breakdown:', data.reduce((acc: any, a: any) => {
-                acc[a.status] = (acc[a.status] || 0) + 1;
-                return acc;
-            }, {}));
-            console.log('🔍 Raw data:', data);
-
             setAppointments(data);
 
             // Store in localStorage for offline access
@@ -176,9 +167,7 @@ export default function StaffQueue() {
 
     // Exclude CANCELLED appointments from staff view (they have no use for staff)
     const activeAppointments = useMemo(() => {
-        const filtered = appointments.filter(a => a.status !== 'CANCELLED');
-        console.log('✅ Active appointments (non-cancelled):', filtered.length);
-        return filtered;
+        return appointments.filter(a => a.status !== 'CANCELLED');
     }, [appointments]);
 
     const filteredAppointments = useMemo(() => {
@@ -199,9 +188,7 @@ export default function StaffQueue() {
     }, [activeAppointments, offlineSearch]);
 
     const waitingList = useMemo(() => {
-        const waiting = filteredAppointments.filter(a => ['SCHEDULED', 'WAITING'].includes(a.status)).sort((a, b) => a.queueNumber - b.queueNumber);
-        console.log('⏳ WAITING/SCHEDULED appointments:', waiting.length);
-        return waiting;
+        return filteredAppointments.filter(a => ['SCHEDULED', 'WAITING'].includes(a.status)).sort((a, b) => a.queueNumber - b.queueNumber);
     }, [filteredAppointments]);
     const serving = useMemo(
         () => filteredAppointments.find(a => a.status === 'SERVING'),

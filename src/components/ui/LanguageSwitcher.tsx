@@ -20,8 +20,6 @@ export default function LanguageSwitcher({ variant = 'compact' }: LanguageSwitch
             if (!i18n.hasResourceBundle(lng, 'translation')) {
                 await i18n.loadLanguages(lng);
             }
-
-            console.log(`Language changed to: ${lng}`);
         } catch (error) {
             console.error('Failed to change language:', error);
             // Fallback: reload page to force fresh language load

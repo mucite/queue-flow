@@ -136,7 +136,6 @@ const ThreeTierSubscription: React.FC = () => {
     // Real-time subscription updates via browser event (dispatched by ProviderDashboardContext)
     useEffect(() => {
         const handleSubscriptionUpdate = (event: CustomEvent) => {
-            console.log('Subscription updated by admin:', event.detail);
             const data = typeof event.detail === 'string' ? JSON.parse(event.detail) : event.detail;
 
             // Show notification dialog before refreshing
@@ -214,9 +213,7 @@ const ThreeTierSubscription: React.FC = () => {
             setProcessing(true);
             setError('');
 
-            console.log('Downgrading to:', targetTier);
-            const response = await axiosInstance.post('/subscriptions/downgrade-tier', { tier: targetTier });
-            console.log('Downgrade response:', response.data);
+            await axiosInstance.post('/subscriptions/downgrade-tier', { tier: targetTier });
 
             setConfirmModal({ isOpen: false, title: '', message: '', onConfirm: () => {} });
             await fetchSubscriptionData();

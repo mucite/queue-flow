@@ -360,7 +360,6 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
                     return;
                 }
                 console.error(err);
-                if (stored) console.log('Using offline data (network unavailable)');
             });
 
         return () => {
@@ -376,8 +375,6 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
 
         // Listen for subscription updates
         events.addEventListener('subscription-updated', (event: MessageEvent) => {
-            console.log('Subscription updated event received:', event.data);
-            // Dispatch custom event for components to listen
             window.dispatchEvent(new CustomEvent('subscription-updated', { detail: event.data }));
         });
 

@@ -7,9 +7,8 @@ export default function AdminSubscriptionsPage() {
     return (
         <AdminSubscriptions
             onError={setError}
-            onSuccess={(msg) => {
+            onSuccess={() => {
                 setError('');
-                console.log('Success:', msg);
             }}
         />
     );

@@ -48,7 +48,6 @@ export class QueueCache {
                 slug
             };
             localStorage.setItem(cacheKey, JSON.stringify(cached));
-            console.log('[QueueCache] Saved queue data for', slug);
         } catch (error) {
             console.error('[QueueCache] Failed to save:', error);
         }
@@ -62,22 +61,17 @@ export class QueueCache {
             const cacheKey = `${CACHE_KEY_PREFIX}${slug}`;
             const cached = localStorage.getItem(cacheKey);
 
-            if (!cached) {
-                console.log('[QueueCache] No cached data for', slug);
-                return null;
-            }
+            if (!cached) return null;
 
             const parsed: CachedData = JSON.parse(cached);
 
             // Check if cache is expired
             const age = Date.now() - parsed.timestamp;
             if (age > CACHE_EXPIRY) {
-                console.log('[QueueCache] Cache expired for', slug);
                 this.clear(slug);
                 return null;
             }
 
-            console.log('[QueueCache] Loaded cached data for', slug, `(${Math.round(age / 1000 / 60)} minutes old)`);
             return parsed.data;
         } catch (error) {
             console.error('[QueueCache] Failed to load:', error);
@@ -92,7 +86,6 @@ export class QueueCache {
         try {
             const cacheKey = `${CACHE_KEY_PREFIX}${slug}`;
             localStorage.removeItem(cacheKey);
-            console.log('[QueueCache] Cleared cache for', slug);
         } catch (error) {
             console.error('[QueueCache] Failed to clear:', error);
         }
@@ -109,7 +102,6 @@ export class QueueCache {
                     localStorage.removeItem(key);
                 }
             });
-            console.log('[QueueCache] Cleared all caches');
         } catch (error) {
             console.error('[QueueCache] Failed to clear all:', error);
         }

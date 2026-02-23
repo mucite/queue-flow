@@ -106,9 +106,8 @@ export default function ProviderRegister() {
         }
 
         setLoading(true);
-        console.log('Submitting provider registration...', { category: form.category });
         try {
-            const response = await axiosInstance.post('/providers/register', {
+            await axiosInstance.post('/providers/register', {
                 // Contact person (authorized representative)
                 firstName: form.contactFirstName,
                 fatherName: form.contactFatherName,
@@ -136,7 +135,6 @@ export default function ProviderRegister() {
                 payoutMobileProvider: form.payoutMobileProvider || undefined
             });
 
-            console.log('Registration successful:', response.data);
             setSuccess(t('providerRegister.successMessage'));
         } catch (err: unknown) {
             console.error('Registration error:', err);
@@ -146,7 +144,6 @@ export default function ProviderRegister() {
             setError(message);
             window.scrollTo({ top: 0, behavior: 'smooth' });
         } finally {
-            console.log('Setting loading to false');
             setLoading(false);
         }
     };
