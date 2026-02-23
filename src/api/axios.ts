@@ -19,9 +19,11 @@ const notifyLoading = () => {
 instance.interceptors.request.use(config => {
     pendingRequests += 1;
     notifyLoading();
-    // Inject Bearer token for Telegram Mini App (stored in sessionStorage, never conflicts with cookie auth)
+    // Inject Bearer token only when on a Telegram Mini App path.
+    // Guards against stale tg_token interfering with normal cookie-based auth.
+    const isOnTelegramPath = window.location.pathname.startsWith('/tg');
     const tgToken = sessionStorage.getItem('tg_token');
-    if (tgToken && !config.headers['Authorization']) {
+    if (isOnTelegramPath && tgToken && !config.headers['Authorization']) {
         config.headers['Authorization'] = `Bearer ${tgToken}`;
     }
     return config;
