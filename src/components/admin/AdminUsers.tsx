@@ -28,7 +28,6 @@ interface AdminUsersProps {
     onStatusFilterChange: (status: string) => void;
     onLoadUsers: () => void;
     onUpdateUserStatus: (id: string, action: 'DEACTIVATE' | 'ACTIVATE' | 'DELETE', userRole?: string) => void;
-    onRemindInvoices: (id: string) => void;
     onProviderFreeze: (id: string, action: 'FREEZE' | 'UNFREEZE') => void;
     onReset2FA: (userId: string, userName: string) => void;
 }
@@ -45,7 +44,6 @@ const AdminUsers = memo(function AdminUsers({
     onStatusFilterChange,
     onLoadUsers,
     onUpdateUserStatus,
-    onRemindInvoices,
     onProviderFreeze,
     onReset2FA
 }: AdminUsersProps) {
@@ -175,13 +173,6 @@ const AdminUsers = memo(function AdminUsers({
                                         )}
                                         {user.role === 'PROVIDER' && (
                                             <>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => onRemindInvoices(user._id)}
-                                                    className="px-3 py-1.5 text-xs font-bold rounded-lg border border-blue-200 text-blue-600 hover:bg-blue-50"
-                                                >
-                                                    Remind invoices
-                                                </button>
                                                 {user.isFrozen ? (
                                                     <button
                                                         type="button"

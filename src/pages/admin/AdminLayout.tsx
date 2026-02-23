@@ -16,7 +16,6 @@ export default function AdminLayout() {
         if (path.includes('/admin/providers')) return 'PROVIDERS';
         if (path.includes('/admin/services')) return 'SERVICES';
         if (path.includes('/admin/payouts')) return 'PAYOUTS';
-        if (path.includes('/admin/subscriptions')) return 'SUBSCRIPTIONS';
         if (path.includes('/admin/platform')) return 'PLATFORM';
         if (path.includes('/admin/money')) return 'MONEY';
         if (path.includes('/admin/tax-reports')) return 'TAX_REPORTS';
@@ -34,7 +33,6 @@ export default function AdminLayout() {
         { key: 'PROVIDERS', path: '/admin/providers', label: t('adminDashboard.menu.providers'), icon: '🏢' },
         { key: 'SERVICES', path: '/admin/services', label: 'Services', icon: '🛎️' },
         { key: 'PAYOUTS', path: '/admin/payouts', label: t('adminDashboard.menu.payouts'), icon: '💰' },
-        { key: 'SUBSCRIPTIONS', path: '/admin/subscriptions', label: t('adminDashboard.menu.subscriptions'), icon: '💳' },
         { key: 'PLATFORM', path: '/admin/platform', label: t('adminDashboard.menu.platform'), icon: '📈' },
         { key: 'MONEY', path: '/admin/money', label: 'Money Monitor', icon: '💵' },
         { key: 'TAX_REPORTS', path: '/admin/tax-reports', label: t('adminDashboard.menu.taxReports') || 'Tax Reports', icon: '🧾' },

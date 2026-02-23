@@ -20,7 +20,7 @@ interface Appointment {
     };
     appointmentDate: string;
     queueNumber: number;
-    status: 'WAITING' | 'SERVING' | 'COMPLETED' | 'MISSED' | 'CANCELLED' | 'MISSED_TIMEOUT' | 'MISSED_EXPIRED';
+    status: 'SCHEDULED' | 'WAITING' | 'SERVING' | 'COMPLETED' | 'MISSED' | 'CANCELLED' | 'MISSED_TIMEOUT' | 'MISSED_EXPIRED';
     providerName: string;
     subCity: string;
     woreda: string;
@@ -99,7 +99,7 @@ export default function QueueStatus() {
         } else {
             let status = '';
             if (view === 'ACTIVE') {
-                status = 'WAITING,SERVING';
+                status = 'SCHEDULED,WAITING,SERVING';
             } else if (view === 'COMPLETED') {
                 status = 'COMPLETED';
             } else {
@@ -194,7 +194,7 @@ export default function QueueStatus() {
 
             // Refresh appointments
             const statusParam = view === 'ACTIVE'
-                ? 'WAITING,SERVING'
+                ? 'SCHEDULED,WAITING,SERVING'
                 : view === 'COMPLETED'
                     ? 'COMPLETED'
                     : 'CANCELLED,MISSED';
@@ -386,7 +386,7 @@ export default function QueueStatus() {
                             </div>
                         ) : (
                             <>
-                                {view === 'ACTIVE' && pagedAppointments.some(a => a.status === 'WAITING' || a.status === 'SERVING') && (
+                                {view === 'ACTIVE' && pagedAppointments.some(a => a.status === 'SCHEDULED' || a.status === 'WAITING' || a.status === 'SERVING') && (
                                     <div className="mb-6 bg-gray-50 border border-gray-200 rounded-xl p-4 text-xs text-gray-600">
                                         <div className="flex items-start gap-2">
                                             <span className="text-base">ℹ️</span>
@@ -449,7 +449,7 @@ export default function QueueStatus() {
                                                 </div>
                                             </div>
 
-                                            {expandedAppointmentId === a._id && (a.status === 'WAITING' || a.status === 'SERVING') && (
+                                            {expandedAppointmentId === a._id && (a.status === 'SCHEDULED' || a.status === 'WAITING' || a.status === 'SERVING') && (
                                                 <div className="mt-4 bg-blue-50 border-2 border-blue-200 rounded-xl p-4">
                                                     <div className="text-xs uppercase tracking-wider text-blue-600 font-bold mb-3 text-center">
                                                         {t('queueStatus.verificationCard.title')}
@@ -537,7 +537,7 @@ export default function QueueStatus() {
                                                     {a.status === 'MISSED_TIMEOUT' || a.status === 'MISSED_EXPIRED' ? 'Missed' : statusLabel(a.status)}
                                                 </span>
                                                 <div className="flex gap-2">
-                                                    {(a.status === 'WAITING' || a.status === 'SERVING') && (
+                                                    {(a.status === 'SCHEDULED' || a.status === 'WAITING' || a.status === 'SERVING') && (
                                                         <button
                                                             onClick={() => setExpandedAppointmentId(expandedAppointmentId === a._id ? null : a._id)}
                                                             className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded-lg text-xs font-bold transition"
@@ -545,7 +545,7 @@ export default function QueueStatus() {
                                                             {expandedAppointmentId === a._id ? t('queueStatus.hide') : t('queueStatus.showToStaff')}
                                                         </button>
                                                     )}
-                                                    {a.status === 'WAITING' && (
+                                                    {(a.status === 'SCHEDULED' || a.status === 'WAITING') && (
                                                         <button onClick={()=>setCancelModal({ open: true, appointment: a })} className="bg-gray-700 hover:bg-gray-800 text-white px-3 py-1 rounded-lg text-xs font-bold transition">
                                                             {t('common.cancel')}
                                                         </button>
@@ -677,7 +677,7 @@ export default function QueueStatus() {
                                                     </td>
                                                     <td className="py-4 px-2 text-center">
                                                         <div className="flex gap-2 justify-center">
-                                                            {(a.status === 'WAITING' || a.status === 'SERVING') && (
+                                                            {(a.status === 'SCHEDULED' || a.status === 'WAITING' || a.status === 'SERVING') && (
                                                                 <button
                                                                     onClick={() => setExpandedAppointmentId(expandedAppointmentId === a._id ? null : a._id)}
                                                                     className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-xs font-bold transition"
@@ -685,7 +685,7 @@ export default function QueueStatus() {
                                                                     {expandedAppointmentId === a._id ? t('queueStatus.hide') : t('queueStatus.showToStaff')}
                                                                 </button>
                                                             )}
-                                                            {a.status === 'WAITING' && (
+                                                            {(a.status === 'SCHEDULED' || a.status === 'WAITING') && (
                                                                 <button onClick={()=>setCancelModal({ open: true, appointment: a })} className="bg-gray-700 hover:bg-gray-800 text-white px-3 py-1 rounded text-xs font-bold transition">
                                                                     {t('common.cancel')}
                                                                 </button>
@@ -699,13 +699,13 @@ export default function QueueStatus() {
                                                                     {t('queueStatus.reportIssue')}
                                                                 </button>
                                                             )}
-                                                            {a.status !== 'WAITING' && a.status !== 'SERVING' && a.status !== 'MISSED_TIMEOUT' && a.status !== 'MISSED_EXPIRED' && (
+                                                            {a.status !== 'SCHEDULED' && a.status !== 'WAITING' && a.status !== 'SERVING' && a.status !== 'MISSED_TIMEOUT' && a.status !== 'MISSED_EXPIRED' && (
                                                                 <span className="text-gray-400 text-xs">{t('common.dash')}</span>
                                                             )}
                                                         </div>
                                                     </td>
                                                 </tr>
-                                                {expandedAppointmentId === a._id && (a.status === 'WAITING' || a.status === 'SERVING') && (
+                                                {expandedAppointmentId === a._id && (a.status === 'SCHEDULED' || a.status === 'WAITING' || a.status === 'SERVING') && (
                                                     <tr key={`expanded-${a._id}`}>
                                                         <td colSpan={5} className="py-0 px-2">
                                                             <div className="pb-4">

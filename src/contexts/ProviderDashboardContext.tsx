@@ -91,7 +91,7 @@ interface ProviderDashboardContextType {
     staff: StaffMember[];
     appointments: Appointment[];
     profile: ProviderProfile | null;
-    activeTab: 'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'SUBSCRIPTIONS' | 'PROFILE';
+    activeTab: 'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'PROFILE';
 
     // Forms
     profileForm: any;
@@ -123,7 +123,7 @@ interface ProviderDashboardContextType {
     unifiedDisplayUrl: string;
 
     // Handlers
-    setActiveTab: (tab: 'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'SUBSCRIPTIONS' | 'PROFILE') => void;
+    setActiveTab: (tab: 'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'PROFILE') => void;
     handleProfileChange: (key: string, value: string) => void;
     handleSaveProfile: (e: React.FormEvent) => Promise<void>;
     handleAddService: (e: React.FormEvent) => Promise<void>;
@@ -162,7 +162,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
     const [staff, setStaff] = useState<StaffMember[]>([]);
     const [appointments, setAppointments] = useState<Appointment[]>([]);
     const [profile, setProfile] = useState<ProviderProfile | null>(null);
-    const [activeTab, setActiveTab] = useState<'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'SUBSCRIPTIONS' | 'PROFILE'>('OVERVIEW');
+    const [activeTab, setActiveTab] = useState<'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'PROFILE'>('OVERVIEW');
 
     const [appointmentFilter, setAppointmentFilter] = useState({
         date: new Date().toISOString().split('T')[0],
@@ -372,11 +372,6 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
     useEffect(() => {
         const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
         const events = new EventSource(`${baseUrl}/events`, { withCredentials: true });
-
-        // Listen for subscription updates
-        events.addEventListener('subscription-updated', (event: MessageEvent) => {
-            window.dispatchEvent(new CustomEvent('subscription-updated', { detail: event.data }));
-        });
 
         events.onerror = (error) => {
             console.error('SSE connection error:', error);

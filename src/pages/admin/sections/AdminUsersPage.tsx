@@ -69,18 +69,6 @@ export default function AdminUsersPage() {
         }
     };
 
-    const remindProviderInvoices = async (id: string) => {
-        try {
-            const user = users.find(u => u._id === id);
-            if (user?.phone) {
-                await axiosInstance.post(`/providers/remind-invoices`, { phone: user.phone });
-                setSuccess('Reminder sent');
-            }
-        } catch (err: unknown) {
-            const message = axios.isAxiosError(err) ? err.response?.data?.message : 'Failed to send reminder';
-            setError(message);
-        }
-    };
 
     const setProviderFreeze = async (id: string, action: 'FREEZE' | 'UNFREEZE') => {
         try {
@@ -124,7 +112,6 @@ export default function AdminUsersPage() {
             onStatusFilterChange={setUserStatusFilter}
             onLoadUsers={loadUsers}
             onUpdateUserStatus={updateUserStatus}
-            onRemindInvoices={remindProviderInvoices}
             onProviderFreeze={setProviderFreeze}
             onReset2FA={reset2FA}
         />

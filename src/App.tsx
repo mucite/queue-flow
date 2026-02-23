@@ -27,7 +27,6 @@ const AdminOverviewPage = lazy(() => import('./pages/admin/sections/AdminOvervie
 const AdminProvidersPage = lazy(() => import('./pages/admin/sections/AdminProvidersPage'));
 const AdminServicesPage = lazy(() => import('./pages/admin/sections/AdminServicesPage'));
 const AdminPayoutsPage = lazy(() => import('./pages/admin/sections/AdminPayoutsPage'));
-const AdminSubscriptionsPage = lazy(() => import('./pages/admin/sections/AdminSubscriptionsPage'));
 const AdminPlatformPage = lazy(() => import('./pages/admin/sections/AdminPlatformPage'));
 const AdminMoneyPage = lazy(() => import('./pages/admin/sections/AdminMoneyPage'));
 const AdminTaxReportsPage = lazy(() => import('./pages/admin/sections/AdminTaxReportsPage'));
@@ -52,7 +51,6 @@ const QueueDisplay = lazy(() => import('./pages/display/QueueDisplay'));
 
 // Payment pages
 const PaymentSuccess = lazy(() => import('./pages/payment/PaymentSuccess'));
-const SubscriptionPaymentSuccess = lazy(() => import('./pages/payment/SubscriptionPaymentSuccess'));
 
 // Loading fallback component
 const LoadingFallback = () => (
@@ -144,7 +142,6 @@ function App() {
                                         <Route path="providers" element={<AdminProvidersPage />} />
                                         <Route path="services" element={<AdminServicesPage />} />
                                         <Route path="payouts" element={<AdminPayoutsPage />} />
-                                        <Route path="subscriptions" element={<AdminSubscriptionsPage />} />
                                         <Route path="platform" element={<AdminPlatformPage />} />
                                         <Route path="money" element={<AdminMoneyPage />} />
                                         <Route path="tax-reports" element={<AdminTaxReportsPage />} />
@@ -163,7 +160,6 @@ function App() {
                                     <Route path="/provider" element={<ProviderDashboard />} />
                                     <Route path="/provider/dashboard" element={<ProviderDashboard />} />
                                     <Route path="/provider/audit/staff" element={<ProviderStaffAudit />} />
-                                    <Route path="/subscription-payment-success" element={<SubscriptionPaymentSuccess />} />
                                 </>
                             )}
                             <Route path="*" element={<Navigate to={getDefaultRoute(role)} replace />} />
