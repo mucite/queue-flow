@@ -61,8 +61,8 @@ export default function TelegramApp() {
                         const { data: appts } = await api.get('/appointments', {
                             params: { status: 'WAITING,SCHEDULED,SERVING', limit: 1 },
                         });
-                        const hasActive = Array.isArray(appts?.appointments)
-                            ? appts.appointments.length > 0
+                        const hasActive = Array.isArray(appts?.items)
+                            ? appts.items.length > 0
                             : Array.isArray(appts) && appts.length > 0;
 
                         if (hasActive) {

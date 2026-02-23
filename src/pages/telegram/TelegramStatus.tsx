@@ -2,17 +2,26 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 import { useTgLang } from '../../hooks/useTgLang';
-import { formatEthiopianDateOnly } from '../../utils/ethiopian';
+import { formatEthiopianDateTime } from '../../utils/ethiopian';
 
 interface Appointment {
     _id: string;
     queueNumber: number;
     status: 'WAITING' | 'SERVING' | 'SCHEDULED' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW';
     appointmentDate: string;
+    assignedDeskNumber?: number;
+    bookingFee?: number;
     serviceId?: {
         name: string;
+        providerName?: string;
         subCity?: string;
         woreda?: string;
+    };
+    userId?: {
+        firstName?: string;
+        fatherName?: string;
+        grandfatherName?: string;
+        phone?: string;
     };
 }
 
@@ -21,11 +30,15 @@ export default function TelegramStatus() {
     const twa = window.Telegram?.WebApp;
     const { s, lang, toggle } = useTgLang();
 
-    const [appointment, setAppointment] = useState<Appointment | null | undefined>(undefined);
+    const [appointments, setAppointments] = useState<Appointment[] | undefined>(undefined);
+    const [expandedId, setExpandedId] = useState<string | null>(null);
+    const [cancelTarget, setCancelTarget] = useState<Appointment | null>(null);
+    const [cancelling, setCancelling] = useState(false);
+    const [notice, setNotice] = useState('');
     const [error, setError] = useState('');
     const submitRef = useRef<(() => void) | null>(null);
 
-    const statusConfig = {
+    const statusConfig: Record<string, { label: string; color: string; emoji: string }> = {
         WAITING:   { label: s.statusWaiting,   color: '#f59e0b', emoji: '⏳' },
         SERVING:   { label: s.statusServing,   color: '#10b981', emoji: '🟢' },
         SCHEDULED: { label: s.statusScheduled, color: '#3b82f6', emoji: '📅' },
@@ -37,12 +50,12 @@ export default function TelegramStatus() {
     const fetchStatus = useCallback(async () => {
         try {
             const { data } = await api.get('/appointments', {
-                params: { status: 'WAITING,SCHEDULED,SERVING', limit: 1 },
+                params: { status: 'WAITING,SCHEDULED,SERVING', limit: 20 },
             });
-            const list: Appointment[] = Array.isArray(data?.appointments)
-                ? data.appointments
+            // API returns { items: [...], total: ... }
+            const list: Appointment[] = Array.isArray(data?.items) ? data.items
                 : Array.isArray(data) ? data : [];
-            setAppointment(list[0] ?? null);
+            setAppointments(list);
             setError('');
         } catch (e: any) {
             if (e?.response?.status === 401) {
@@ -51,7 +64,7 @@ export default function TelegramStatus() {
                 navigate('/tg', { replace: true });
                 return;
             }
-            setError('Failed to load appointment status.');
+            setError('Failed to load appointments.');
         }
     }, [navigate]);
 
@@ -65,32 +78,48 @@ export default function TelegramStatus() {
     useEffect(() => {
         const btn = twa?.MainButton;
         if (!btn) return;
-        if (appointment === undefined) { btn.hide(); return; }
+        if (appointments === undefined) { btn.hide(); return; }
 
         const action = () => { twa?.HapticFeedback.impactOccurred('medium'); navigate('/tg/book'); };
         if (submitRef.current) btn.offClick(submitRef.current);
         submitRef.current = action;
-
         btn.setText(s.bookAnother);
         btn.enable(); btn.show();
         btn.onClick(action);
-
         return () => { if (submitRef.current) btn.offClick(submitRef.current); };
-    }, [appointment, navigate, twa, s]);
+    }, [appointments, navigate, twa, s]);
 
     useEffect(() => {
         return () => { twa?.MainButton.hide(); twa?.BackButton.hide(); };
     }, [twa]);
 
-    // Haptic when status changes to SERVING
-    const prevStatusRef = useRef<string | undefined>(undefined);
+    // Haptic when any appointment transitions to SERVING
+    const prevStatuses = useRef<Record<string, string>>({});
     useEffect(() => {
-        if (!appointment) return;
-        if (appointment.status === 'SERVING' && prevStatusRef.current !== 'SERVING') {
-            twa?.HapticFeedback.notificationOccurred('success');
+        if (!appointments) return;
+        appointments.forEach(a => {
+            if (a.status === 'SERVING' && prevStatuses.current[a._id] !== 'SERVING') {
+                twa?.HapticFeedback.notificationOccurred('success');
+            }
+            prevStatuses.current[a._id] = a.status;
+        });
+    }, [appointments, twa]);
+
+    const handleCancelConfirm = async () => {
+        if (!cancelTarget) return;
+        setCancelling(true);
+        try {
+            await api.patch(`/appointments/${cancelTarget._id}/cancel`);
+            setAppointments(prev => prev?.filter(a => a._id !== cancelTarget._id));
+            setNotice(s.cancelSuccess);
+            setTimeout(() => setNotice(''), 3000);
+        } catch (e: any) {
+            setError(e?.response?.data?.message || 'Failed to cancel.');
+        } finally {
+            setCancelling(false);
+            setCancelTarget(null);
         }
-        prevStatusRef.current = appointment.status;
-    }, [appointment, twa]);
+    };
 
     const handleLogout = () => {
         twa?.HapticFeedback.impactOccurred('medium');
@@ -107,7 +136,7 @@ export default function TelegramStatus() {
     const btnTextColor = 'var(--tg-theme-button-text-color, #ffffff)';
     const secondaryBg = 'var(--tg-theme-secondary-bg-color, #f1f1f1)';
 
-    if (appointment === undefined) {
+    if (appointments === undefined) {
         return (
             <div style={{ minHeight: '100vh', backgroundColor: bg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <div style={{ width: 36, height: 36, border: `3px solid ${btnColor}`, borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
@@ -119,125 +148,204 @@ export default function TelegramStatus() {
     const showFallbackButton = !twa;
 
     return (
-        <div style={{ minHeight: '100vh', backgroundColor: bg, color: text, fontFamily: 'system-ui, sans-serif', padding: '28px 20px 120px' }}>
-            <div style={{ maxWidth: 420, margin: '0 auto' }}>
+        <div style={{ minHeight: '100vh', backgroundColor: bg, color: text, fontFamily: 'system-ui, sans-serif', padding: '24px 20px 120px' }}>
+            <div style={{ maxWidth: 440, margin: '0 auto' }}>
 
                 {/* Header */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
                     <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>{s.myAppointment}</h2>
-                    <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-                        <button
-                            style={{ background: 'none', border: 'none', color: btnColor, cursor: 'pointer', fontSize: 13, padding: 0 }}
-                            onClick={() => { twa?.HapticFeedback.impactOccurred('light'); fetchStatus(); }}
-                        >
+                    <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                        <button style={{ background: 'none', border: 'none', color: btnColor, cursor: 'pointer', fontSize: 13, padding: 0 }}
+                            onClick={() => { twa?.HapticFeedback.impactOccurred('light'); fetchStatus(); }}>
                             {s.refresh}
                         </button>
-                        <button
-                            style={{ background: 'none', border: `1px solid ${hint}`, color: hint, borderRadius: 8, padding: '4px 10px', fontSize: 12, cursor: 'pointer' }}
-                            onClick={toggle}
-                        >
-                            {s.langToggle}
+                        <button style={{ background: 'none', border: `1px solid ${hint}`, color: hint, borderRadius: 8, padding: '4px 10px', fontSize: 12, cursor: 'pointer' }}
+                            onClick={toggle}>{s.langToggle}
                         </button>
-                        <button
-                            style={{ background: 'none', border: 'none', color: '#e53935', cursor: 'pointer', fontSize: 13, padding: 0 }}
-                            onClick={handleLogout}
-                        >
-                            {s.logout}
+                        <button style={{ background: 'none', border: 'none', color: '#e53935', cursor: 'pointer', fontSize: 13, padding: 0 }}
+                            onClick={handleLogout}>{s.logout}
                         </button>
                     </div>
                 </div>
 
-                {error && <p style={{ color: '#e53935', fontSize: 13, marginBottom: 16 }}>{error}</p>}
+                {notice && <div style={{ backgroundColor: '#e8f5e9', color: '#2e7d32', borderRadius: 10, padding: '10px 14px', marginBottom: 14, fontSize: 13 }}>{notice}</div>}
+                {error && <div style={{ color: '#e53935', fontSize: 13, marginBottom: 14 }}>{error}</div>}
 
-                {appointment === null ? (
+                {/* Cancel confirm dialog */}
+                {cancelTarget && (
+                    <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: 20 }}>
+                        <div style={{ backgroundColor: bg, borderRadius: 16, padding: 24, maxWidth: 320, width: '100%' }}>
+                            <p style={{ margin: '0 0 20px', fontSize: 15, fontWeight: 600, textAlign: 'center' }}>{s.cancelConfirm}</p>
+                            <div style={{ display: 'flex', gap: 10 }}>
+                                <button
+                                    style={{ flex: 1, padding: '12px', borderRadius: 10, border: 'none', backgroundColor: '#e53935', color: '#fff', fontWeight: 600, cursor: cancelling ? 'not-allowed' : 'pointer', opacity: cancelling ? 0.6 : 1 }}
+                                    onClick={handleCancelConfirm} disabled={cancelling}>
+                                    {s.yes}
+                                </button>
+                                <button
+                                    style={{ flex: 1, padding: '12px', borderRadius: 10, border: 'none', backgroundColor: secondaryBg, color: text, fontWeight: 600, cursor: 'pointer' }}
+                                    onClick={() => setCancelTarget(null)} disabled={cancelling}>
+                                    {s.no}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* No appointments */}
+                {appointments.length === 0 ? (
                     <div style={{ textAlign: 'center', padding: '48px 0' }}>
                         <div style={{ fontSize: 56, marginBottom: 16 }}>📋</div>
                         <p style={{ color: hint, marginBottom: 28, fontSize: 15 }}>{s.noActiveAppointment}</p>
                         {showFallbackButton && (
-                            <button
-                                style={{ padding: '14px 28px', borderRadius: 12, border: 'none', backgroundColor: btnColor, color: btnTextColor, fontSize: 16, fontWeight: 600, cursor: 'pointer' }}
-                                onClick={() => navigate('/tg/book')}
-                            >
-                                {s.bookAppointment}
+                            <button style={{ padding: '14px 28px', borderRadius: 12, border: 'none', backgroundColor: btnColor, color: btnTextColor, fontSize: 16, fontWeight: 600, cursor: 'pointer' }}
+                                onClick={() => navigate('/tg/book')}>{s.bookAppointment}
                             </button>
                         )}
                     </div>
                 ) : (
                     <>
-                        {/* Queue number badge */}
-                        <div style={{ textAlign: 'center', padding: '36px 20px 28px', borderRadius: 16, backgroundColor: secondaryBg, marginBottom: 14 }}>
-                            <div style={{ fontSize: 12, color: hint, textTransform: 'uppercase', letterSpacing: 1.5, marginBottom: 8 }}>
-                                {s.queueNumber}
-                            </div>
-                            <div style={{ fontSize: 80, fontWeight: 900, lineHeight: 1, color: btnColor, fontVariantNumeric: 'tabular-nums' }}>
-                                #{String(appointment.queueNumber).padStart(3, '0')}
-                            </div>
-                            <div style={{ marginTop: 18 }}>
-                                <span style={{
-                                    display: 'inline-flex', alignItems: 'center', gap: 6,
-                                    padding: '5px 16px', borderRadius: 20,
-                                    backgroundColor: statusConfig[appointment.status]?.color || '#6b7280',
-                                    color: '#fff', fontSize: 13, fontWeight: 600,
-                                }}>
-                                    {statusConfig[appointment.status]?.emoji}
-                                    {statusConfig[appointment.status]?.label || appointment.status}
-                                </span>
-                            </div>
-                        </div>
+                        {appointments.map(appt => {
+                            const cfg = statusConfig[appt.status] || statusConfig.WAITING;
+                            const isExpanded = expandedId === appt._id;
+                            const canCancel = appt.status === 'SCHEDULED' || appt.status === 'WAITING';
+                            const canShowStaff = appt.status === 'SCHEDULED' || appt.status === 'WAITING' || appt.status === 'SERVING';
 
-                        {/* Serving alert */}
-                        {appointment.status === 'SERVING' && (
-                            <div style={{ textAlign: 'center', padding: '12px 16px', borderRadius: 12, backgroundColor: '#10b981', color: '#fff', fontWeight: 600, fontSize: 15, marginBottom: 14 }}>
-                                {s.yourTurn}
-                            </div>
-                        )}
+                            return (
+                                <div key={appt._id} style={{ backgroundColor: secondaryBg, borderRadius: 16, marginBottom: 14, overflow: 'hidden' }}>
 
-                        {/* Detail card */}
-                        <div style={{ backgroundColor: secondaryBg, borderRadius: 14, padding: '18px', marginBottom: 14 }}>
-                            {appointment.serviceId && (
-                                <>
-                                    <DetailRow label={s.serviceLabel} value={appointment.serviceId.name} hint={hint} />
-                                    {(appointment.serviceId.subCity || appointment.serviceId.woreda) && (
-                                        <DetailRow
-                                            label={s.locationLabel}
-                                            value={[appointment.serviceId.subCity, appointment.serviceId.woreda && s.woreda(appointment.serviceId.woreda)].filter(Boolean).join(', ')}
-                                            hint={hint}
-                                        />
+                                    {/* Queue number + status */}
+                                    <div style={{ padding: '20px 20px 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                        <div>
+                                            <div style={{ fontSize: 11, color: hint, textTransform: 'uppercase', letterSpacing: 1 }}>{s.queueNumber}</div>
+                                            <div style={{ fontSize: 52, fontWeight: 900, lineHeight: 1.1, color: btnColor }}>
+                                                #{String(appt.queueNumber).padStart(3, '0')}
+                                            </div>
+                                        </div>
+                                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 14px', borderRadius: 20, backgroundColor: cfg.color, color: '#fff', fontSize: 12, fontWeight: 600 }}>
+                                            {cfg.emoji} {cfg.label}
+                                        </span>
+                                    </div>
+
+                                    {/* Serving alert */}
+                                    {appt.status === 'SERVING' && (
+                                        <div style={{ margin: '12px 20px 0', padding: '10px 14px', borderRadius: 10, backgroundColor: '#10b981', color: '#fff', fontWeight: 600, fontSize: 14, textAlign: 'center' }}>
+                                            {s.yourTurn}
+                                        </div>
                                     )}
-                                </>
-                            )}
-                            <DetailRow
-                                label={s.dateConfirmLabel}
-                                value={formatEthiopianDateOnly(appointment.appointmentDate, lang)}
-                                hint={hint}
-                                last
-                            />
-                        </div>
+
+                                    {/* Appointment details */}
+                                    <div style={{ padding: '14px 20px' }}>
+                                        {appt.serviceId?.name && (
+                                            <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 4 }}>{appt.serviceId.name}</div>
+                                        )}
+                                        {appt.serviceId?.providerName && (
+                                            <div style={{ fontSize: 12, color: hint, marginBottom: 2 }}>{appt.serviceId.providerName}</div>
+                                        )}
+                                        {(appt.serviceId?.subCity || appt.serviceId?.woreda) && (
+                                            <div style={{ fontSize: 12, color: hint, marginBottom: 2 }}>
+                                                📍 {[appt.serviceId.subCity, appt.serviceId.woreda && `${s.woreda(appt.serviceId.woreda)}`].filter(Boolean).join(', ')}
+                                            </div>
+                                        )}
+                                        <div style={{ fontSize: 12, color: hint, marginBottom: appt.assignedDeskNumber ? 2 : 0 }}>
+                                            📅 {formatEthiopianDateTime(appt.appointmentDate, lang)}
+                                        </div>
+                                        {appt.assignedDeskNumber && (
+                                            <div style={{ fontSize: 12, color: hint }}>
+                                                🏧 {s.counterLabel}: {appt.assignedDeskNumber}
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* Verification card (expanded) */}
+                                    {isExpanded && canShowStaff && (
+                                        <div style={{ margin: '0 16px 16px', backgroundColor: '#e3f2fd', border: '2px solid #90caf9', borderRadius: 12, padding: 16 }}>
+                                            <div style={{ textAlign: 'center', fontSize: 11, fontWeight: 700, color: '#1565c0', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 14 }}>
+                                                {s.showToStaff}
+                                            </div>
+
+                                            {/* Big queue number */}
+                                            <div style={{ backgroundColor: '#fff', borderRadius: 10, padding: '16px 12px', textAlign: 'center', marginBottom: 10 }}>
+                                                <div style={{ fontSize: 68, fontWeight: 900, color: '#1565c0', lineHeight: 1 }}>
+                                                    #{String(appt.queueNumber).padStart(3, '0')}
+                                                </div>
+                                                <div style={{ fontSize: 11, color: hint, textTransform: 'uppercase', letterSpacing: 1, marginTop: 4 }}>{s.queueNumber}</div>
+
+                                                {appt.userId?.firstName && (
+                                                    <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid #f0f0f0' }}>
+                                                        <div style={{ fontSize: 11, color: hint, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 4 }}>{s.customerNameLabel}</div>
+                                                        <div style={{ fontSize: 18, fontWeight: 700 }}>
+                                                            {[appt.userId.firstName, appt.userId.fatherName, appt.userId.grandfatherName].filter(Boolean).join(' ')}
+                                                        </div>
+                                                    </div>
+                                                )}
+
+                                                <div style={{ fontSize: 11, color: hint, marginTop: 8 }}>
+                                                    {s.bookingIdLabel}: {appt._id.slice(-8).toUpperCase()}
+                                                </div>
+                                            </div>
+
+                                            {/* Detail rows */}
+                                            <div style={{ backgroundColor: '#fff', borderRadius: 10, padding: '12px 14px', marginBottom: 10 }}>
+                                                {[
+                                                    appt.serviceId?.name && { label: s.serviceLabel, value: appt.serviceId.name },
+                                                    appt.serviceId?.providerName && { label: s.providerLabel, value: appt.serviceId.providerName },
+                                                    { label: s.dateConfirmLabel, value: formatEthiopianDateTime(appt.appointmentDate, lang) },
+                                                    (appt.serviceId?.subCity || appt.serviceId?.woreda) && {
+                                                        label: s.locationLabel,
+                                                        value: [appt.serviceId?.subCity, appt.serviceId?.woreda && s.woreda(appt.serviceId.woreda)].filter(Boolean).join(', ')
+                                                    },
+                                                    appt.assignedDeskNumber && { label: s.counterLabel, value: String(appt.assignedDeskNumber) },
+                                                    { label: 'Status', value: cfg.label },
+                                                    { label: s.bookingFeePaid, value: s.paid },
+                                                ].filter(Boolean).map((row, i, arr) => row && (
+                                                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: i < arr.length - 1 ? 8 : 0, marginBottom: i < arr.length - 1 ? 8 : 0, borderBottom: i < arr.length - 1 ? '1px solid #f0f0f0' : 'none', fontSize: 12 }}>
+                                                        <span style={{ color: hint }}>{row.label}</span>
+                                                        <span style={{ fontWeight: 600, textAlign: 'right', maxWidth: '58%' }}>{row.value}</span>
+                                                    </div>
+                                                ))}
+                                            </div>
+
+                                            <div style={{ backgroundColor: '#fff3cd', border: '1px solid #ffc107', borderRadius: 8, padding: '8px 12px', fontSize: 12, color: '#856404' }}>
+                                                ℹ️ {s.forStaffNote}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* Action buttons */}
+                                    <div style={{ padding: '0 16px 16px', display: 'flex', gap: 8 }}>
+                                        {canShowStaff && (
+                                            <button
+                                                style={{ flex: 1, padding: '10px', borderRadius: 10, border: 'none', backgroundColor: btnColor, color: btnTextColor, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
+                                                onClick={() => {
+                                                    twa?.HapticFeedback.impactOccurred('medium');
+                                                    setExpandedId(isExpanded ? null : appt._id);
+                                                }}>
+                                                {isExpanded ? s.hideDetails : s.showToStaff}
+                                            </button>
+                                        )}
+                                        {canCancel && (
+                                            <button
+                                                style={{ padding: '10px 16px', borderRadius: 10, border: 'none', backgroundColor: secondaryBg, color: '#e53935', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
+                                                onClick={() => { twa?.HapticFeedback.impactOccurred('light'); setCancelTarget(appt); }}>
+                                                {s.cancelBtn}
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+                            );
+                        })}
 
                         {showFallbackButton && (
                             <button
-                                style={{ width: '100%', padding: '14px', borderRadius: 12, border: 'none', backgroundColor: secondaryBg, color: text, fontSize: 15, fontWeight: 600, cursor: 'pointer' }}
-                                onClick={() => navigate('/tg/book')}
-                            >
+                                style={{ width: '100%', padding: '14px', borderRadius: 12, border: 'none', backgroundColor: secondaryBg, color: text, fontSize: 15, fontWeight: 600, cursor: 'pointer', marginTop: 8 }}
+                                onClick={() => navigate('/tg/book')}>
                                 {s.bookAnother}
                             </button>
                         )}
                     </>
                 )}
             </div>
-        </div>
-    );
-}
-
-function DetailRow({ label, value, hint, last }: { label: string; value: string; hint: string; last?: boolean }) {
-    return (
-        <div style={{
-            display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-            paddingBottom: last ? 0 : 12, marginBottom: last ? 0 : 12,
-            borderBottom: last ? 'none' : '1px solid rgba(0,0,0,0.06)',
-        }}>
-            <span style={{ fontSize: 13, color: hint }}>{label}</span>
-            <span style={{ fontSize: 14, fontWeight: 600, textAlign: 'right', maxWidth: '62%' }}>{value}</span>
         </div>
     );
 }

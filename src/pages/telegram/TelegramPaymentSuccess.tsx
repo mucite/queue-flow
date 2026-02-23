@@ -15,13 +15,12 @@ export default function TelegramPaymentSuccess() {
     const btnTextColor = 'var(--tg-theme-button-text-color, #ffffff)';
 
     const handleClose = () => {
-        // Try Telegram WebApp close (works if opened via in-app browser)
-        if (window.Telegram?.WebApp?.close) {
-            window.Telegram.WebApp.close();
-            return;
+        // Go back in history — closes Telegram's in-app browser and returns to the mini app
+        if (window.history.length > 1) {
+            window.history.back();
+        } else {
+            window.close();
         }
-        // Fallback: close the window
-        window.close();
     };
 
     const langBtnStyle: React.CSSProperties = {
