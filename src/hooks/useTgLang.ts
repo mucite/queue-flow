@@ -62,6 +62,11 @@ const T = {
         noSlotsAvailable: 'No available time slots for this day.',
         loadingSlots: 'Loading available slots...',
 
+        // Debt warning on confirm step
+        debtWarningTitle: 'Outstanding Debt',
+        debtWarningMessage: (debt: number, fee: number, total: number) =>
+            `You have ${debt} ETB outstanding from a previous cancellation. Booking fee: ${fee} ETB. Total charge: ${total} ETB.`,
+
         // Booking error messages (from backend)
         errAlreadyActive: 'You already have an active appointment for this service. Please wait for it to complete or cancel it first.',
         errSlotFull: 'This time slot is already fully booked. Please select another time.',
@@ -170,6 +175,11 @@ const T = {
         woreda: (n: string) => `ወረዳ ${n}`,
         noSlotsAvailable: 'ለዚህ ቀን ምንም ሰዓት አልተገኘም።',
         loadingSlots: 'ሰዓቶችን በመጫን ላይ...',
+
+        // Debt warning on confirm step
+        debtWarningTitle: 'ያልተከፈለ ዕዳ',
+        debtWarningMessage: (debt: number, fee: number, total: number) =>
+            `ከቀድሞ ሰርዝ ${debt} ብር ዕዳ አለዎት። የቀጠሮ ክፍያ: ${fee} ብር። ጠቅላላ: ${total} ብር።`,
 
         // Booking error messages (from backend)
         errAlreadyActive: 'ለዚህ አገልግሎት ቀጠሮ አለዎት። ሲጠናቀቅ ወይም ሲሰርዙ ዳግም ያስይዙ።',

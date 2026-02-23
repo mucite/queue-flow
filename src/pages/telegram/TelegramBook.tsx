@@ -73,8 +73,14 @@ export default function TelegramBook() {
     const [error, setError] = useState('');
     const [bookedSlotsByDate, setBookedSlotsByDate] = useState<Record<string, Record<string, number>>>({});
     const [loadingSlots, setLoadingSlots] = useState(false);
+    const [userDebt, setUserDebt] = useState(0);
 
     const submitRef = useRef<(() => void) | null>(null);
+
+    // Fetch outstanding debt once on mount
+    useEffect(() => {
+        api.get('/wallet/debt').then(r => setUserDebt(r.data?.walletDebt || 0)).catch(() => {});
+    }, []);
 
     const loadServices = useCallback(async (subCity: string) => {
         setLoadingServices(true);
@@ -479,6 +485,21 @@ export default function TelegramBook() {
                                 </div>
                             ))}
                         </div>
+
+                        {userDebt > 0 && (
+                            <div style={{ marginTop: 14, backgroundColor: '#fff8e1', border: '1px solid #f59e0b', borderRadius: 12, padding: '12px 14px' }}>
+                                <div style={{ fontSize: 13, fontWeight: 700, color: '#92400e', marginBottom: 4 }}>
+                                    ⚠️ {s.debtWarningTitle}
+                                </div>
+                                <div style={{ fontSize: 13, color: '#78350f', lineHeight: 1.5 }}>
+                                    {s.debtWarningMessage(
+                                        userDebt,
+                                        selectedService?.bookingFee ?? 0,
+                                        userDebt + (selectedService?.bookingFee ?? 0)
+                                    )}
+                                </div>
+                            </div>
+                        )}
 
                         {error && <p style={{ color: '#e53935', fontSize: 13, marginTop: 12 }}>{error}</p>}
 
