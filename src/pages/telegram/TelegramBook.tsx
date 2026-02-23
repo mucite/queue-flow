@@ -25,6 +25,7 @@ interface Service {
     slotDuration?: number;
     slotInterval?: number;
     bookingFee?: number;
+    availableDays?: number[]; // 0=Sun, 1=Mon … 6=Sat; default [1,2,3,4,5,6]
 }
 
 export default function TelegramBook() {
@@ -257,6 +258,8 @@ export default function TelegramBook() {
                                 onClick={() => {
                                     twa?.HapticFeedback.selectionChanged();
                                     setSelectedService(svc);
+                                    setSelectedDate(null);
+                                    setSelectedTime('');
                                     setStep('datetime');
                                 }}
                             >
@@ -283,17 +286,27 @@ export default function TelegramBook() {
                         <p style={{ margin: '0 0 10px', fontWeight: 600, fontSize: 14 }}>{s.dateLabel}</p>
                         <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 8, marginBottom: 20, scrollbarWidth: 'none' }}>
                             {availableDates.map((d, i) => {
-                                const isSelected = selectedDate?.day === d.day && selectedDate?.month === d.month;
-                                const dayName = dayNames[ethiopianToGregorian(d).getDay()];
+                                const greg = ethiopianToGregorian(d);
+                                const dow = greg.getDay(); // 0=Sun … 6=Sat
+                                const allowed = selectedService?.availableDays ?? [1, 2, 3, 4, 5, 6];
+                                const isDisabled = !allowed.includes(dow);
+                                const isSelected = !isDisabled && selectedDate?.day === d.day && selectedDate?.month === d.month;
+                                const dayName = dayNames[dow];
                                 return (
                                     <div
                                         key={i}
-                                        onClick={() => { twa?.HapticFeedback.selectionChanged(); setSelectedDate(d); }}
+                                        onClick={() => {
+                                            if (isDisabled) return;
+                                            twa?.HapticFeedback.selectionChanged();
+                                            setSelectedDate(d);
+                                        }}
                                         style={{
                                             flexShrink: 0, width: 60, padding: '10px 0',
-                                            borderRadius: 12, textAlign: 'center', cursor: 'pointer',
+                                            borderRadius: 12, textAlign: 'center',
+                                            cursor: isDisabled ? 'not-allowed' : 'pointer',
                                             backgroundColor: isSelected ? btnColor : secondaryBg,
                                             color: isSelected ? btnText : text,
+                                            opacity: isDisabled ? 0.35 : 1,
                                             transition: 'background-color 0.15s',
                                         }}
                                     >
