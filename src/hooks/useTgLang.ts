@@ -1,0 +1,168 @@
+import { useState } from 'react';
+
+type Lang = 'en' | 'am';
+
+const STORAGE_KEY = 'tg_lang';
+
+const T = {
+    en: {
+        // Common
+        appName: 'Tera Queue',
+        langToggle: 'አማርኛ',
+        logout: 'Logout',
+
+        // TelegramApp error
+        openInTelegram: 'Please open this app inside Telegram.',
+
+        // TelegramLogin
+        enterPhone: 'Enter your phone number to continue',
+        enterOtp: (phone: string) => `Enter the 6-digit code sent to ${phone}`,
+        createAccount: 'Create your account to continue',
+        invalidPhone: 'Enter a valid Ethiopian phone number (09... or 07...)',
+        invalidOtp: 'Enter the 6-digit code',
+        nameRequired: 'Both names are required',
+        sendCode: 'Send Code',
+        sending: 'Sending...',
+        verify: 'Verify',
+        verifying: 'Verifying...',
+        createBtn: 'Create Account',
+        creating: 'Creating account...',
+        resendIn: (n: number) => `Resend in ${n}s`,
+        changeOrResend: 'Change number or resend',
+        firstNameLabel: 'First Name',
+        fatherNameLabel: "Father's Name",
+        passwordLabel: 'Password',
+        confirmPasswordLabel: 'Confirm Password',
+        firstNamePlaceholder: 'Your first name',
+        fatherNamePlaceholder: "Your father's name",
+        passwordPlaceholder: 'Min 8 chars, A-Z, a-z, 0-9',
+        confirmPasswordPlaceholder: 'Repeat your password',
+        passwordMismatch: 'Passwords do not match',
+        passwordWeak: 'Min 8 chars with uppercase, lowercase, and a number',
+        phonePlaceholder: '09xxxxxxxx',
+
+        // TelegramBook
+        selectArea: 'Select Area',
+        chooseSubcity: 'Choose your subcity in Addis Ababa',
+        selectService: 'Select Service',
+        loadingServices: 'Loading services...',
+        noServices: 'No services available in this area.',
+        changeArea: '← Change area',
+        chooseDatetime: 'Choose Date & Time',
+        dateLabel: 'Date',
+        timeLabel: 'Time',
+        continueBtn: 'Continue',
+        confirmBooking: 'Confirm Booking',
+        booking: 'Booking...',
+        serviceLabel: 'Service',
+        locationLabel: 'Location',
+        dateConfirmLabel: 'Date',
+        timeConfirmLabel: 'Time',
+        woreda: (n: string) => `Woreda ${n}`,
+
+        // TelegramStatus
+        myAppointment: 'My Appointment',
+        refresh: 'Refresh ↻',
+        queueNumber: 'Queue Number',
+        noActiveAppointment: 'You have no active appointments.',
+        bookAppointment: 'Book an Appointment',
+        bookAnother: 'Book Another Appointment',
+        yourTurn: "🎉 It's your turn — please proceed!",
+
+        // Status chip labels
+        statusWaiting: 'Waiting',
+        statusServing: 'Now Serving',
+        statusScheduled: 'Scheduled',
+        statusCompleted: 'Completed',
+        statusCancelled: 'Cancelled',
+        statusNoShow: 'No Show',
+    },
+    am: {
+        // Common
+        appName: 'ተራ',
+        langToggle: 'English',
+        logout: 'ውጣ',
+
+        // TelegramApp error
+        openInTelegram: 'እባክዎ ይህን መተግበሪያ ቴሌግራም ውስጥ ይክፈቱ።',
+
+        // TelegramLogin
+        enterPhone: 'ለመቀጠል ስልክ ቁጥርዎን ያስገቡ',
+        enterOtp: (phone: string) => `ወደ ${phone} የተላከ 6 አሃዝ ኮድ ያስገቡ`,
+        createAccount: 'ለመቀጠል መለያ ይፍጠሩ',
+        invalidPhone: 'ትክክለኛ የኢትዮጵያ ስልክ ቁጥር ያስገቡ (09... ወይም 07...)',
+        invalidOtp: '6 አሃዝ ኮዱን ያስገቡ',
+        nameRequired: 'ሁለቱም ስሞች ያስፈልጋሉ',
+        sendCode: 'ኮድ ላክ',
+        sending: 'እየተላከ...',
+        verify: 'አረጋግጥ',
+        verifying: 'እያረጋገጠ...',
+        createBtn: 'መለያ ፍጠር',
+        creating: 'መለያ እየተፈጠረ...',
+        resendIn: (n: number) => `ድጋሜ ላክ ${n}ሰ`,
+        changeOrResend: 'ቁጥር ቀይር ወይም ዳግም ላክ',
+        firstNameLabel: 'ስም',
+        fatherNameLabel: 'የአባት ስም',
+        passwordLabel: 'የይለፍ ቃል',
+        confirmPasswordLabel: 'የይለፍ ቃል አረጋግጥ',
+        firstNamePlaceholder: 'ስምዎን ያስገቡ',
+        fatherNamePlaceholder: 'የአባት ስምዎን ያስገቡ',
+        passwordPlaceholder: 'ቢያንስ 8 ቁምፊ፣ A-Z፣ a-z፣ 0-9',
+        confirmPasswordPlaceholder: 'የይለፍ ቃሉን ድጋሜ ያስገቡ',
+        passwordMismatch: 'የይለፍ ቃሎቹ አይዛመዱም',
+        passwordWeak: 'ቢያንስ 8 ቁምፊ፣ ትልቅ፣ ትንሽ ፊደልና ቁጥር ያካትቱ',
+        phonePlaceholder: '09xxxxxxxx',
+
+        // TelegramBook
+        selectArea: 'አካባቢ ምረጥ',
+        chooseSubcity: 'ክፍለ ከተማዎን ይምረጡ',
+        selectService: 'አገልግሎት ምረጥ',
+        loadingServices: 'አገልግሎቶችን በመጫን ላይ...',
+        noServices: 'በዚህ አካባቢ አገልግሎት የለም።',
+        changeArea: '← አካባቢ ቀይር',
+        chooseDatetime: 'ቀን እና ሰዓት ምረጥ',
+        dateLabel: 'ቀን',
+        timeLabel: 'ሰዓት',
+        continueBtn: 'ቀጥል',
+        confirmBooking: 'ቀጠሮ አስይዝ',
+        booking: 'እያስያዘ...',
+        serviceLabel: 'አገልግሎት',
+        locationLabel: 'አካባቢ',
+        dateConfirmLabel: 'ቀን',
+        timeConfirmLabel: 'ሰዓት',
+        woreda: (n: string) => `ወረዳ ${n}`,
+
+        // TelegramStatus
+        myAppointment: 'የእኔ ቀጠሮ',
+        refresh: 'አድስ ↻',
+        queueNumber: 'ተራ ቁጥር',
+        noActiveAppointment: 'ንቁ ቀጠሮ የሎትም።',
+        bookAppointment: 'ቀጠሮ ያዝ',
+        bookAnother: 'ሌላ ቀጠሮ ያዝ',
+        yourTurn: '🎉 ተርዎ ደርሷል — እባክዎ ሂዱ!',
+
+        // Status chip labels
+        statusWaiting: 'እየጠበቀ',
+        statusServing: 'አሁን እያገለገሉ',
+        statusScheduled: 'ቀጠሮ ያለ',
+        statusCompleted: 'ተጠናቀቀ',
+        statusCancelled: 'ተሰርዟል',
+        statusNoShow: 'አልቀረበም',
+    },
+} as const;
+
+export type TgStrings = typeof T.en;
+
+export function useTgLang() {
+    const [lang, setLang] = useState<Lang>(() => {
+        return (sessionStorage.getItem(STORAGE_KEY) as Lang) || 'am';
+    });
+
+    const toggle = () => {
+        const next: Lang = lang === 'en' ? 'am' : 'en';
+        setLang(next);
+        sessionStorage.setItem(STORAGE_KEY, next);
+    };
+
+    return { s: T[lang] as TgStrings, lang, toggle };
+}

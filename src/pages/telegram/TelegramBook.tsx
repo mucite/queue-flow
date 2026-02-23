@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 import { ADDIS_ABABA_SUBCITIES } from '../../data/subcities';
+import { useTgLang } from '../../hooks/useTgLang';
 import {
     generateEthiopianTimeSlots,
     createEthiopianDateTime,
@@ -22,19 +23,14 @@ interface Service {
     startTime?: string;
     endTime?: string;
     slotDuration?: number;
+    slotInterval?: number;
     bookingFee?: number;
 }
 
-/**
- * TelegramBook — /tg/book
- *
- * Uses native Telegram BackButton for step navigation and
- * MainButton for the primary action on datetime and confirm steps.
- * Card taps advance through subcity and service steps directly.
- */
 export default function TelegramBook() {
     const navigate = useNavigate();
     const twa = window.Telegram?.WebApp;
+    const { s, lang, toggle } = useTgLang();
 
     const [step, setStep] = useState<Step>('subcity');
     const [selectedSubcity, setSelectedSubcity] = useState('');
@@ -53,7 +49,7 @@ export default function TelegramBook() {
         setError('');
         try {
             const { data } = await api.get('/services', { params: { subCity, limit: 50 } });
-            const list: Service[] = Array.isArray(data?.services) ? data.services
+            const list: Service[] = Array.isArray(data?.items) ? data.items
                 : Array.isArray(data) ? data : [];
             setServices(list);
         } catch {
@@ -63,7 +59,6 @@ export default function TelegramBook() {
         }
     }, []);
 
-    // Load services when subcity chosen
     useEffect(() => {
         if (selectedSubcity) loadServices(selectedSubcity);
     }, [selectedSubcity, loadServices]);
@@ -72,12 +67,7 @@ export default function TelegramBook() {
     useEffect(() => {
         const btn = twa?.BackButton;
         if (!btn) return;
-
-        if (step === 'subcity') {
-            btn.hide();
-            return;
-        }
-
+        if (step === 'subcity') { btn.hide(); return; }
         const goBack = () => {
             twa?.HapticFeedback.impactOccurred('light');
             setError('');
@@ -85,9 +75,7 @@ export default function TelegramBook() {
             else if (step === 'datetime') setStep('service');
             else if (step === 'confirm') setStep('datetime');
         };
-
-        btn.show();
-        btn.onClick(goBack);
+        btn.show(); btn.onClick(goBack);
         return () => { btn.offClick(goBack); };
     }, [step, twa]);
 
@@ -95,8 +83,6 @@ export default function TelegramBook() {
     useEffect(() => {
         const btn = twa?.MainButton;
         if (!btn) return;
-
-        // Only show MainButton on datetime and confirm steps
         if (step === 'subcity' || step === 'service') {
             btn.hide();
             if (submitRef.current) btn.offClick(submitRef.current);
@@ -109,7 +95,7 @@ export default function TelegramBook() {
         let enabled = true;
 
         if (step === 'datetime') {
-            label = 'Continue';
+            label = s.continueBtn;
             enabled = !!(selectedDate && selectedTime);
             action = () => {
                 if (!selectedDate || !selectedTime) return;
@@ -117,7 +103,7 @@ export default function TelegramBook() {
                 setStep('confirm');
             };
         } else if (step === 'confirm') {
-            label = booking ? 'Booking...' : 'Confirm Booking';
+            label = booking ? s.booking : s.confirmBooking;
             action = handleBook;
         }
 
@@ -125,19 +111,14 @@ export default function TelegramBook() {
 
         if (submitRef.current) btn.offClick(submitRef.current);
         submitRef.current = action;
-
-        btn.setText(label);
-        btn.show();
+        btn.setText(label); btn.show();
         if (enabled) btn.enable(); else btn.disable();
         btn.onClick(action);
 
-        return () => {
-            if (submitRef.current) btn.offClick(submitRef.current);
-        };
+        return () => { if (submitRef.current) btn.offClick(submitRef.current); };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [step, selectedDate, selectedTime, booking, twa]);
+    }, [step, selectedDate, selectedTime, booking, twa, s]);
 
-    // Show/hide progress on booking
     useEffect(() => {
         const btn = twa?.MainButton;
         if (!btn) return;
@@ -145,12 +126,8 @@ export default function TelegramBook() {
         else { btn.hideProgress(); if (step === 'confirm') btn.enable(); }
     }, [booking, step, twa]);
 
-    // Cleanup on unmount
     useEffect(() => {
-        return () => {
-            twa?.MainButton.hide();
-            twa?.BackButton.hide();
-        };
+        return () => { twa?.MainButton.hide(); twa?.BackButton.hide(); };
     }, [twa]);
 
     const handleBook = async () => {
@@ -168,12 +145,9 @@ export default function TelegramBook() {
             });
 
             twa?.HapticFeedback.notificationOccurred('success');
-
-            // Open Chapa checkout in an external browser; the status page will pick up the appointment
             if (data.chapaCheckoutUrl) {
                 twa?.openLink(data.chapaCheckoutUrl);
             }
-
             navigate('/tg/status', { replace: true });
         } catch (e: any) {
             twa?.HapticFeedback.notificationOccurred('error');
@@ -190,18 +164,14 @@ export default function TelegramBook() {
         let { year, month, day } = today;
         day += i;
         const daysInMonth = getDaysInEthiopianMonth(year, month);
-        if (day > daysInMonth) {
-            day -= daysInMonth;
-            month += 1;
-            if (month > 13) { month = 1; year += 1; }
-        }
+        if (day > daysInMonth) { day -= daysInMonth; month += 1; if (month > 13) { month = 1; year += 1; } }
         availableDates.push({ year, month, day });
     }
 
     const timeSlots = selectedService ? (() => {
         const [startH, startM] = (selectedService.startTime || '08:00').split(':').map(Number);
         const [endH, endM] = (selectedService.endTime || '17:00').split(':').map(Number);
-        const interval = selectedService.slotDuration || 30;
+        const interval = selectedService.slotDuration || selectedService.slotInterval || 30;
         return generateEthiopianTimeSlots(startH, startM, endH, endM, interval);
     })() : [];
 
@@ -214,32 +184,45 @@ export default function TelegramBook() {
     const secondaryBg = 'var(--tg-theme-secondary-bg-color, #f1f1f1)';
 
     const card = (selected = false): React.CSSProperties => ({
-        padding: '14px 16px',
-        borderRadius: 12,
+        padding: '14px 16px', borderRadius: 12,
         backgroundColor: selected ? btnColor : secondaryBg,
         color: selected ? btnText : text,
-        cursor: 'pointer',
-        marginBottom: 8,
-        transition: 'background-color 0.15s',
+        cursor: 'pointer', marginBottom: 8, transition: 'background-color 0.15s',
     });
 
     const showFallbackButton = !twa;
-
     const fallbackBtnStyle = (disabled = false): React.CSSProperties => ({
         width: '100%', padding: '14px', borderRadius: 12, border: 'none',
         backgroundColor: btnColor, color: btnText, fontSize: 16, fontWeight: 600,
         cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.5 : 1, marginTop: 12,
     });
 
+    const langBtnStyle: React.CSSProperties = {
+        background: 'none', border: `1px solid ${hint}`, color: hint,
+        borderRadius: 8, padding: '4px 10px', fontSize: 12, cursor: 'pointer',
+    };
+
+    // Day names in both languages
+    const dayNames = lang === 'am'
+        ? ['እሁድ', 'ሰኞ', 'ማክሰ', 'ረቡዕ', 'ሐሙስ', 'አርብ', 'ቅዳሜ']
+        : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
     return (
         <div style={{ minHeight: '100vh', backgroundColor: bg, color: text, fontFamily: 'system-ui, sans-serif', padding: '24px 20px 120px' }}>
             <div style={{ maxWidth: 420, margin: '0 auto' }}>
 
+                {/* Language toggle — visible on subcity step where there's no back button */}
+                {step === 'subcity' && (
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
+                        <button style={langBtnStyle} onClick={toggle}>{s.langToggle}</button>
+                    </div>
+                )}
+
                 {/* ── Step: Subcity ── */}
                 {step === 'subcity' && (
                     <>
-                        <h2 style={{ margin: '0 0 6px', fontSize: 20, fontWeight: 700 }}>Select Area</h2>
-                        <p style={{ margin: '0 0 20px', color: hint, fontSize: 14 }}>Choose your subcity in Addis Ababa</p>
+                        <h2 style={{ margin: '0 0 6px', fontSize: 20, fontWeight: 700 }}>{s.selectArea}</h2>
+                        <p style={{ margin: '0 0 20px', color: hint, fontSize: 14 }}>{s.chooseSubcity}</p>
                         {ADDIS_ABABA_SUBCITIES.map(sc => (
                             <div
                                 key={sc.id}
@@ -250,8 +233,8 @@ export default function TelegramBook() {
                                     setStep('service');
                                 }}
                             >
-                                <div style={{ fontWeight: 600 }}>{sc.nameEn}</div>
-                                <div style={{ fontSize: 13, opacity: 0.75, marginTop: 2 }}>{sc.nameAm}</div>
+                                <div style={{ fontWeight: 600 }}>{lang === 'am' ? sc.nameAm : sc.nameEn}</div>
+                                <div style={{ fontSize: 13, opacity: 0.75, marginTop: 2 }}>{lang === 'am' ? sc.nameEn : sc.nameAm}</div>
                             </div>
                         ))}
                     </>
@@ -260,12 +243,12 @@ export default function TelegramBook() {
                 {/* ── Step: Service ── */}
                 {step === 'service' && (
                     <>
-                        <h2 style={{ margin: '0 0 6px', fontSize: 20, fontWeight: 700 }}>Select Service</h2>
+                        <h2 style={{ margin: '0 0 6px', fontSize: 20, fontWeight: 700 }}>{s.selectService}</h2>
                         <p style={{ margin: '0 0 20px', color: hint, fontSize: 14 }}>{selectedSubcity}</p>
-                        {loadingServices && <p style={{ color: hint }}>Loading services...</p>}
+                        {loadingServices && <p style={{ color: hint }}>{s.loadingServices}</p>}
                         {error && <p style={{ color: '#e53935', fontSize: 13 }}>{error}</p>}
                         {!loadingServices && services.length === 0 && !error && (
-                            <p style={{ color: hint, textAlign: 'center', paddingTop: 24 }}>No services available in this area.</p>
+                            <p style={{ color: hint, textAlign: 'center', paddingTop: 24 }}>{s.noServices}</p>
                         )}
                         {services.map(svc => (
                             <div
@@ -278,15 +261,15 @@ export default function TelegramBook() {
                                 }}
                             >
                                 <div style={{ fontWeight: 600 }}>{svc.name}</div>
-                                {svc.woreda && <div style={{ fontSize: 13, color: hint, marginTop: 2 }}>Woreda {svc.woreda}</div>}
+                                {svc.woreda && <div style={{ fontSize: 13, color: hint, marginTop: 2 }}>{s.woreda(svc.woreda)}</div>}
                             </div>
                         ))}
-                        {!twa && (
+                        {showFallbackButton && (
                             <button
                                 style={{ background: 'none', border: 'none', color: btnColor, cursor: 'pointer', fontSize: 14, padding: '12px 0' }}
                                 onClick={() => setStep('subcity')}
                             >
-                                ← Change area
+                                {s.changeArea}
                             </button>
                         )}
                     </>
@@ -295,21 +278,17 @@ export default function TelegramBook() {
                 {/* ── Step: Date & Time ── */}
                 {step === 'datetime' && (
                     <>
-                        <h2 style={{ margin: '0 0 20px', fontSize: 20, fontWeight: 700 }}>Choose Date & Time</h2>
+                        <h2 style={{ margin: '0 0 20px', fontSize: 20, fontWeight: 700 }}>{s.chooseDatetime}</h2>
 
-                        {/* Date strip */}
-                        <p style={{ margin: '0 0 10px', fontWeight: 600, fontSize: 14 }}>Date</p>
+                        <p style={{ margin: '0 0 10px', fontWeight: 600, fontSize: 14 }}>{s.dateLabel}</p>
                         <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 8, marginBottom: 20, scrollbarWidth: 'none' }}>
                             {availableDates.map((d, i) => {
                                 const isSelected = selectedDate?.day === d.day && selectedDate?.month === d.month;
-                                const dayName = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][ethiopianToGregorian(d).getDay()];
+                                const dayName = dayNames[ethiopianToGregorian(d).getDay()];
                                 return (
                                     <div
                                         key={i}
-                                        onClick={() => {
-                                            twa?.HapticFeedback.selectionChanged();
-                                            setSelectedDate(d);
-                                        }}
+                                        onClick={() => { twa?.HapticFeedback.selectionChanged(); setSelectedDate(d); }}
                                         style={{
                                             flexShrink: 0, width: 60, padding: '10px 0',
                                             borderRadius: 12, textAlign: 'center', cursor: 'pointer',
@@ -320,22 +299,18 @@ export default function TelegramBook() {
                                     >
                                         <div style={{ fontSize: 11, opacity: 0.75 }}>{dayName}</div>
                                         <div style={{ fontSize: 22, fontWeight: 700, lineHeight: 1.2, marginTop: 2 }}>{d.day}</div>
-                                        <div style={{ fontSize: 10, opacity: 0.75, marginTop: 2 }}>{getEthiopianMonthName(d.month, 'en').slice(0, 3)}</div>
+                                        <div style={{ fontSize: 10, opacity: 0.75, marginTop: 2 }}>{getEthiopianMonthName(d.month, lang).slice(0, 3)}</div>
                                     </div>
                                 );
                             })}
                         </div>
 
-                        {/* Time grid */}
-                        <p style={{ margin: '0 0 10px', fontWeight: 600, fontSize: 14 }}>Time</p>
+                        <p style={{ margin: '0 0 10px', fontWeight: 600, fontSize: 14 }}>{s.timeLabel}</p>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 20 }}>
                             {timeSlots.map(slot => (
                                 <div
                                     key={slot.standardTime}
-                                    onClick={() => {
-                                        twa?.HapticFeedback.selectionChanged();
-                                        setSelectedTime(slot.standardTime);
-                                    }}
+                                    onClick={() => { twa?.HapticFeedback.selectionChanged(); setSelectedTime(slot.standardTime); }}
                                     style={{
                                         padding: '10px 4px', borderRadius: 10, textAlign: 'center', cursor: 'pointer',
                                         backgroundColor: selectedTime === slot.standardTime ? btnColor : secondaryBg,
@@ -355,7 +330,7 @@ export default function TelegramBook() {
                                 disabled={!(selectedDate && selectedTime)}
                                 onClick={() => { if (selectedDate && selectedTime) setStep('confirm'); }}
                             >
-                                Continue
+                                {s.continueBtn}
                             </button>
                         )}
                     </>
@@ -364,14 +339,14 @@ export default function TelegramBook() {
                 {/* ── Step: Confirm ── */}
                 {step === 'confirm' && selectedService && selectedDate && selectedTime && (
                     <>
-                        <h2 style={{ margin: '0 0 20px', fontSize: 20, fontWeight: 700 }}>Confirm Booking</h2>
+                        <h2 style={{ margin: '0 0 20px', fontSize: 20, fontWeight: 700 }}>{s.confirmBooking}</h2>
 
                         <div style={{ ...card(), cursor: 'default', padding: '20px', marginBottom: 0 }}>
                             {[
-                                { label: 'Service',  value: selectedService.name },
-                                { label: 'Location', value: [selectedSubcity, selectedService.woreda && `Woreda ${selectedService.woreda}`].filter(Boolean).join(', ') },
-                                { label: 'Date',     value: `${getEthiopianMonthName(selectedDate.month, 'en')} ${selectedDate.day}, ${selectedDate.year}` },
-                                { label: 'Time',     value: selectedTime },
+                                { label: s.serviceLabel, value: selectedService.name },
+                                { label: s.locationLabel, value: [selectedSubcity, selectedService.woreda && s.woreda(selectedService.woreda)].filter(Boolean).join(', ') },
+                                { label: s.dateConfirmLabel, value: `${getEthiopianMonthName(selectedDate.month, lang)} ${selectedDate.day}, ${selectedDate.year}` },
+                                { label: s.timeConfirmLabel, value: selectedTime },
                             ].map((row, i, arr) => (
                                 <div
                                     key={row.label}
@@ -391,12 +366,8 @@ export default function TelegramBook() {
                         {error && <p style={{ color: '#e53935', fontSize: 13, marginTop: 12 }}>{error}</p>}
 
                         {showFallbackButton && (
-                            <button
-                                style={fallbackBtnStyle(booking)}
-                                disabled={booking}
-                                onClick={handleBook}
-                            >
-                                {booking ? 'Booking...' : 'Confirm Booking'}
+                            <button style={fallbackBtnStyle(booking)} disabled={booking} onClick={handleBook}>
+                                {booking ? s.booking : s.confirmBooking}
                             </button>
                         )}
                     </>
