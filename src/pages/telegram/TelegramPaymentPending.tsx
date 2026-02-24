@@ -4,8 +4,11 @@ import api from '../../api/axios';
 import { useTgLang } from '../../hooks/useTgLang';
 
 const STORAGE_KEY = 'tg_pending_payment';
+const DEADLINE_KEY = 'tg_pending_deadline';
 const POLL_INTERVAL_MS = 4000;
-const MAX_POLLS = 60; // 4 min total
+const MAX_POLLS = 30;          // 2 min of polling before giving up
+const CANCEL_SHOW_AFTER_MS = 30_000; // show "cancel" option after 30 s
+const MAX_CONSECUTIVE_ERRORS = 5;   // stop polling after 5 back-to-back errors
 
 export default function TelegramPaymentPending() {
     const navigate = useNavigate();
@@ -13,24 +16,54 @@ export default function TelegramPaymentPending() {
     const { s, toggle } = useTgLang();
 
     const [status, setStatus] = useState<'polling' | 'confirmed' | 'failed'>('polling');
+    const [showCancel, setShowCancel] = useState(false);
+
     const pollCount = useRef(0);
+    const errorCount = useRef(0);
     const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+    const cancelTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const isMountedRef = useRef(true);
 
     const paymentId = localStorage.getItem(STORAGE_KEY);
+    const deadlineMs = Number(localStorage.getItem(DEADLINE_KEY) || '0');
+
+    const stopPolling = () => {
+        if (intervalRef.current) { clearInterval(intervalRef.current); intervalRef.current = null; }
+        if (cancelTimerRef.current) { clearTimeout(cancelTimerRef.current); cancelTimerRef.current = null; }
+    };
+
+    const markFailed = () => {
+        stopPolling();
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(DEADLINE_KEY);
+        if (isMountedRef.current) {
+            setStatus('failed');
+            twa?.HapticFeedback.notificationOccurred('error');
+        }
+    };
 
     const checkPayment = async () => {
         if (!paymentId) {
-            // No pending payment — go to status page
             navigate('/tg/status', { replace: true });
+            return;
+        }
+
+        // Client-side deadline: if reservedUntil has passed, no point polling
+        if (deadlineMs && Date.now() > deadlineMs + 60_000) {
+            markFailed();
             return;
         }
 
         try {
             const { data } = await api.get(`/payments/payment-status/${paymentId}`);
+            errorCount.current = 0; // reset on success
+
+            if (!isMountedRef.current) return;
 
             if (data.status === 'COMPLETED') {
-                clearInterval(intervalRef.current!);
+                stopPolling();
                 localStorage.removeItem(STORAGE_KEY);
+                localStorage.removeItem(DEADLINE_KEY);
                 setStatus('confirmed');
                 twa?.HapticFeedback.notificationOccurred('success');
                 setTimeout(() => navigate('/tg/status', { replace: true }), 1500);
@@ -38,35 +71,46 @@ export default function TelegramPaymentPending() {
             }
 
             if (data.status === 'FAILED' || data.status === 'EXPIRED') {
-                clearInterval(intervalRef.current!);
-                localStorage.removeItem(STORAGE_KEY);
-                setStatus('failed');
-                twa?.HapticFeedback.notificationOccurred('error');
+                markFailed();
                 return;
             }
 
-            // Still PENDING — keep polling
+            // PENDING or PROCESSING — keep polling
             pollCount.current += 1;
             if (pollCount.current >= MAX_POLLS) {
-                clearInterval(intervalRef.current!);
-                localStorage.removeItem(STORAGE_KEY);
-                setStatus('failed');
+                markFailed();
             }
         } catch (e: any) {
+            if (!isMountedRef.current) return;
+
             if (e?.response?.status === 401) {
-                clearInterval(intervalRef.current!);
+                stopPolling();
                 localStorage.removeItem(STORAGE_KEY);
+                localStorage.removeItem(DEADLINE_KEY);
                 navigate('/tg', { replace: true });
+                return;
             }
-            // Other errors: keep polling (transient network issues)
+
+            // Count consecutive errors — stop if too many
+            errorCount.current += 1;
+            if (errorCount.current >= MAX_CONSECUTIVE_ERRORS) {
+                markFailed();
+            }
         }
     };
 
     useEffect(() => {
+        isMountedRef.current = true;
         twa?.BackButton.hide();
 
         if (!paymentId) {
             navigate('/tg/status', { replace: true });
+            return;
+        }
+
+        // If deadline already passed, fail immediately — no need to poll
+        if (deadlineMs && Date.now() > deadlineMs + 60_000) {
+            markFailed();
             return;
         }
 
@@ -75,11 +119,31 @@ export default function TelegramPaymentPending() {
 
         intervalRef.current = setInterval(checkPayment, POLL_INTERVAL_MS);
 
+        // Show cancel option after 30 s so user isn't trapped
+        cancelTimerRef.current = setTimeout(() => {
+            if (isMountedRef.current) setShowCancel(true);
+        }, CANCEL_SHOW_AFTER_MS);
+
+        // When user returns from the external Chapa browser, check immediately
+        const onVisible = () => {
+            if (document.visibilityState === 'visible') void checkPayment();
+        };
+        document.addEventListener('visibilitychange', onVisible);
+
         return () => {
-            if (intervalRef.current) clearInterval(intervalRef.current);
+            isMountedRef.current = false;
+            stopPolling();
+            document.removeEventListener('visibilitychange', onVisible);
         };
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    const handleCancel = () => {
+        stopPolling();
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(DEADLINE_KEY);
+        navigate('/tg/book', { replace: true });
+    };
 
     const bg = 'var(--tg-theme-bg-color, #ffffff)';
     const text = 'var(--tg-theme-text-color, #000000)';
@@ -103,7 +167,16 @@ export default function TelegramPaymentPending() {
                         <div style={{ width: 56, height: 56, border: `4px solid ${btnColor}`, borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.9s linear infinite', margin: '0 auto 24px' }} />
                         <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
                         <h2 style={{ margin: '0 0 10px', fontSize: 20, fontWeight: 700 }}>{s.paymentPendingTitle}</h2>
-                        <p style={{ margin: 0, color: hint, fontSize: 14, lineHeight: 1.5 }}>{s.paymentPendingBody}</p>
+                        <p style={{ margin: '0 0 24px', color: hint, fontSize: 14, lineHeight: 1.5 }}>{s.paymentPendingBody}</p>
+
+                        {showCancel && (
+                            <button
+                                style={{ background: 'none', border: 'none', color: hint, cursor: 'pointer', fontSize: 14, padding: '8px 0', textDecoration: 'underline' }}
+                                onClick={handleCancel}
+                            >
+                                {s.backToBook}
+                            </button>
+                        )}
                     </>
                 )}
 

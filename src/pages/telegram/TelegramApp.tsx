@@ -66,8 +66,9 @@ export default function TelegramApp() {
                             : Array.isArray(appts) && appts.length > 0;
 
                         if (hasActive) {
-                            // Appointment found — payment was processed; clear any stale pending flag
+                            // Appointment found — payment was processed; clear any stale pending flags
                             localStorage.removeItem('tg_pending_payment');
+                            localStorage.removeItem('tg_pending_deadline');
                             navigate('/tg/status', { replace: true });
                         } else if (pendingPaymentId) {
                             // No appointment yet but payment was initiated — poll for confirmation

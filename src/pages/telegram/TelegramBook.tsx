@@ -246,9 +246,12 @@ export default function TelegramBook() {
                 appointmentDate,
             });
 
-            // Store paymentId so TelegramApp.tsx can resume the pending flow if the WebView restarts
+            // Store paymentId + deadline so the pending screen can detect expiry without polling
             if (data.paymentId) {
                 localStorage.setItem('tg_pending_payment', data.paymentId);
+                if (data.reservedUntil) {
+                    localStorage.setItem('tg_pending_deadline', String(new Date(data.reservedUntil).getTime()));
+                }
             }
 
             twa?.HapticFeedback.notificationOccurred('success');
