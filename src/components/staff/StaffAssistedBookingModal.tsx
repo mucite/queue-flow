@@ -3,7 +3,7 @@ import axiosInstance from '../../api/axios';
 import Modal from '../ui/Modal';
 import EthiopianDateInput from '../ui/EthiopianDateInput';
 import Select from '../ui/Select';
-import { generateEthiopianTimeSlots, getCurrentEthiopianTime } from '../../utils/ethiopian';
+import { generateEthiopianTimeSlots, getCurrentEthiopianTime, formatEthiopianTimeWithPeriod } from '../../utils/ethiopian';
 import { formatPhoneInput, isValidEthiopianPhone } from '../../utils/phoneValidation';
 import { useTranslation } from 'react-i18next';
 
@@ -247,7 +247,7 @@ export default function StaffAssistedBookingModal({
         const [selectedYear, selectedMonth, selectedDay] = date.split('-').map(Number);
         const isToday = selectedYear === ethiopianNow.year && selectedMonth === ethiopianNow.month && selectedDay === ethiopianNow.day;
 
-        const slots: Array<{ standardTime: string; ethiopianTime: string }> = [];
+        const slots: Array<{ standardTime: string; ethiopianTime: string; ethiopianHour: number; ethiopianMinute: number; period: 'day' | 'night' }> = [];
 
         const isInBreakPeriod = (time: string) => {
             if (!breakPeriods || breakPeriods.length === 0) return false;
@@ -550,7 +550,7 @@ export default function StaffAssistedBookingModal({
                                     onChange={(value) => handleInputChange('appointmentTime', value)}
                                     options={availableTimeSlots.map(slot => ({
                                         value: slot.standardTime,
-                                        label: slot.ethiopianTime
+                                        label: formatEthiopianTimeWithPeriod(slot.ethiopianHour, slot.ethiopianMinute, slot.period, i18n.language)
                                     }))}
                                     placeholder={t('staffBooking.selectTime')}
                                 />

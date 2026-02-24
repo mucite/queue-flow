@@ -11,6 +11,8 @@ import {
     getEthiopianMonthName,
     getDaysInEthiopianMonth,
     getCurrentEthiopianTime,
+    standardToEthiopianTime,
+    formatEthiopianTimeWithPeriod,
     type EthiopianDate,
 } from '../../utils/ethiopian';
 
@@ -457,8 +459,9 @@ export default function TelegramBook() {
                                             transition: 'background-color 0.15s',
                                         }}
                                     >
-                                        <div style={{ fontWeight: 600, fontSize: 13 }}>{slot.ethiopianTime}</div>
-                                        <div style={{ fontSize: 11, opacity: 0.7, marginTop: 1 }}>{slot.period}</div>
+                                        <div style={{ fontWeight: 600, fontSize: 13 }}>
+                                            {formatEthiopianTimeWithPeriod(slot.ethiopianHour, slot.ethiopianMinute, slot.period, lang)}
+                                        </div>
                                     </div>
                                 ))}
                             </div>
@@ -486,7 +489,7 @@ export default function TelegramBook() {
                                 { label: s.serviceLabel, value: selectedService.name },
                                 { label: s.locationLabel, value: [selectedSubcity, selectedService.woreda && s.woreda(selectedService.woreda)].filter(Boolean).join(', ') },
                                 { label: s.dateConfirmLabel, value: `${getEthiopianMonthName(selectedDate.month, lang)} ${selectedDate.day}, ${selectedDate.year}` },
-                                { label: s.timeConfirmLabel, value: selectedTime },
+                                { label: s.timeConfirmLabel, value: (() => { const [h, m] = selectedTime.split(':').map(Number); const et = standardToEthiopianTime(h, m); return formatEthiopianTimeWithPeriod(et.hour, et.minute, et.period, lang); })() },
                             ].map((row, i, arr) => (
                                 <div
                                     key={row.label}

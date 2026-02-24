@@ -838,9 +838,6 @@ export default function BookAppointment() {
                                                                     i18n.language
                                                                 )}
                                                             </span>
-                                                            <span className={`text-xs mt-0.5 ${selectedTime === slot.standardTime ? 'text-emerald-100' : 'text-gray-400'}`}>
-                                                                ({formatTo12Hour(slot.standardTime)})
-                                                            </span>
                                                         </div>
                                                     </button>
                                                 ))
