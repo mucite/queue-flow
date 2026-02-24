@@ -69,7 +69,7 @@ export default function TelegramLogin() {
         setError('');
         setLoading(true);
         try {
-            await api.post('/telegram/request-otp', { phone: formatted });
+            await api.post('/telegram/request-otp', { phone: formatted, telegramId: telegramIdRef.current });
             twa?.HapticFeedback.notificationOccurred('success');
             setStep('otp');
             setResendTimer(60);
