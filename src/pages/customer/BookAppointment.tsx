@@ -10,7 +10,6 @@ import {
     formatEthiopianTimeWithPeriod,
     createEthiopianDateTime,
     getCurrentEthiopianTime,
-    formatTo12Hour
 } from '../../utils/ethiopian';
 import { ADDIS_ABABA_SUBCITIES } from '../../data/subcities';
 import { Turnstile } from '@marsidev/react-turnstile';
@@ -291,7 +290,13 @@ export default function BookAppointment() {
 
         const fetchAvailability = () => {
             axiosInstance.get(`/appointments/availability?serviceId=${serviceId}`)
-                .then(res => setBookedSlotsByDate(parseAvailabilityData(res.data)))
+                .then(res => {
+                    const newData = parseAvailabilityData(res.data);
+                    // Only update state when data actually changed to avoid unnecessary re-renders
+                    setBookedSlotsByDate(prev =>
+                        JSON.stringify(prev) === JSON.stringify(newData) ? prev : newData
+                    );
+                })
                 .catch(err => console.error('Failed to fetch booked slots', err));
         };
 
@@ -316,7 +321,7 @@ export default function BookAppointment() {
         };
     }, [serviceId, step]);
 
-    const generateTimeSlots = useCallback(() => {
+    const timeSlots = useMemo(() => {
         const interval = selectedService?.slotInterval || 30; // default 30 mins
         const bookedForDate = bookedSlotsByDate[date] || {};
         const capacity = selectedService?.deskCount || 1;
@@ -393,10 +398,9 @@ export default function BookAppointment() {
     useEffect(() => {
         if (!date || step !== 3) return;
 
-        const available = generateTimeSlots();
         const unavailableMsg = t('bookAppointment.selectedTimeUnavailable');
 
-        if (selectedTime && !available.some(slot => slot.standardTime === selectedTime)) {
+        if (selectedTime && !timeSlots.some(slot => slot.standardTime === selectedTime)) {
             if (error !== unavailableMsg) {
                 queueMicrotask(() => {
                     setSelectedTime('');
@@ -406,7 +410,7 @@ export default function BookAppointment() {
         } else if (!selectedTime && error === unavailableMsg) {
             queueMicrotask(() => setError(''));
         }
-    }, [date, bookedSlotsByDate, selectedService, selectedTime, step, t, error, generateTimeSlots]);
+    }, [date, timeSlots, selectedTime, step, t, error]);
 
     // Show Turnstile when date and time are first selected, keep it stable
     useEffect(() => {
@@ -817,8 +821,8 @@ export default function BookAppointment() {
                                 {date ? (
                                     <div className="bg-gradient-to-br from-white to-emerald-50/30 rounded-2xl p-6 shadow-sm border border-emerald-100/50 min-h-[400px]">
                                         <div className="grid grid-cols-2 gap-3 max-h-[500px] overflow-y-auto pr-2">
-                                            {generateTimeSlots().length > 0 ? (
-                                                generateTimeSlots().map(slot => (
+                                            {timeSlots.length > 0 ? (
+                                                timeSlots.map(slot => (
                                                     <button
                                                         key={slot.standardTime}
                                                         type="button"
