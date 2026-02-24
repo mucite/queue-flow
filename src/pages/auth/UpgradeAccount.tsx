@@ -8,7 +8,7 @@ import Footer from '../../components/layout/Footer';
 import { formatPhoneInput } from '../../utils/phoneValidation';
 
 export default function UpgradeAccount() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const navigate = useNavigate();
     const location = useLocation();
     const phoneFromState = location.state?.phone || '';
@@ -37,7 +37,7 @@ export default function UpgradeAccount() {
         setLoading(true);
 
         try {
-            await axiosInstance.post('/auth/request-otp', { phone });
+            await axiosInstance.post('/auth/request-otp', { phone, lang: i18n.language });
             setSuccess(t('otp.otpSent', 'Verification code sent to your phone'));
             setStep('otp');
 

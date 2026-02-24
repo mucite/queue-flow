@@ -9,7 +9,7 @@ export default function TelegramLogin() {
     const navigate = useNavigate();
     const location = useLocation();
     const state = (location.state || {}) as { telegramId?: string; firstName?: string };
-    const { s, toggle } = useTgLang();
+    const { s, lang, toggle } = useTgLang();
 
     const [step, setStep] = useState<Step>('phone');
     const [phone, setPhone] = useState('');
@@ -34,6 +34,7 @@ export default function TelegramLogin() {
     const confirmPasswordRef = useRef(confirmPassword);
     const telegramIdRef = useRef(telegramId);
     const stepRef = useRef(step);
+    const langRef = useRef(lang);
 
     phoneRef.current = phone;
     otpRef.current = otp;
@@ -43,6 +44,7 @@ export default function TelegramLogin() {
     confirmPasswordRef.current = confirmPassword;
     telegramIdRef.current = telegramId;
     stepRef.current = step;
+    langRef.current = lang;
 
     // Resolve telegramId from Telegram WebApp if not passed via state
     useEffect(() => {
@@ -69,7 +71,7 @@ export default function TelegramLogin() {
         setError('');
         setLoading(true);
         try {
-            await api.post('/telegram/request-otp', { phone: formatted, telegramId: telegramIdRef.current });
+            await api.post('/telegram/request-otp', { phone: formatted, telegramId: telegramIdRef.current, lang: langRef.current });
             twa?.HapticFeedback.notificationOccurred('success');
             setStep('otp');
             setResendTimer(60);
@@ -95,6 +97,7 @@ export default function TelegramLogin() {
                 phone: phoneRef.current.trim(),
                 otp: currentOtp,
                 telegramId: telegramIdRef.current,
+                lang: langRef.current,
             };
             if (firstNameRef.current) payload.firstName = firstNameRef.current;
             if (fatherNameRef.current) payload.fatherName = fatherNameRef.current;
@@ -151,6 +154,7 @@ export default function TelegramLogin() {
                 firstName: fn,
                 fatherName: ln,
                 password: pw,
+                lang: langRef.current,
             });
             if (data.token) {
                 sessionStorage.setItem('tg_token', data.token);

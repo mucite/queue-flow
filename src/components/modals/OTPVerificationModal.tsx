@@ -9,7 +9,7 @@ interface OTPVerificationModalProps {
 }
 
 export default function OTPVerificationModal({ phone, onVerificationSuccess, onClose }: OTPVerificationModalProps) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [step, setStep] = useState<'request' | 'verify'>('request');
     const [otp, setOtp] = useState('');
     const [loading, setLoading] = useState(false);
@@ -23,7 +23,7 @@ export default function OTPVerificationModal({ phone, onVerificationSuccess, onC
         setLoading(true);
 
         try {
-            await axiosInstance.post('/auth/request-otp', { phone });
+            await axiosInstance.post('/auth/request-otp', { phone, lang: i18n.language });
             setSuccess(t('otp.otpSent', 'Verification code sent to your phone'));
             setStep('verify');
 
