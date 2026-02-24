@@ -47,6 +47,7 @@ export default function StaffAssistedBookingModal({
         status: string;
     } | null>(null);
     const [bookedSlotsByDate, setBookedSlotsByDate] = useState<Record<string, Record<string, number>>>({});
+    const [clockTick, setClockTick] = useState(0); // ticks every minute to expire past slots
     const [existingUser, setExistingUser] = useState<{ firstName: string; fatherName: string; isOnlineUser: boolean } | null>(null);
     const [checkingUser, setCheckingUser] = useState(false);
 
@@ -88,6 +89,12 @@ export default function StaffAssistedBookingModal({
             fetchServices();
         }
     }, [open, assignedServiceIds]);
+
+    // Tick every minute so past time slots auto-disappear without waiting for a poll
+    useEffect(() => {
+        const id = setInterval(() => setClockTick(t => t + 1), 60_000);
+        return () => clearInterval(id);
+    }, []);
 
     // Fetch booked slots when service changes
     useEffect(() => {
@@ -135,10 +142,10 @@ export default function StaffAssistedBookingModal({
 
         fetchAvailability();
 
-        // Refresh every 30 seconds if date is selected
+        // Refresh every 10 seconds if date is selected
         let intervalId: ReturnType<typeof setInterval> | null = null;
         if (formData.appointmentDate) {
-            intervalId = setInterval(fetchAvailability, 30000);
+            intervalId = setInterval(fetchAvailability, 10000);
         }
 
         return () => {
@@ -279,7 +286,7 @@ export default function StaffAssistedBookingModal({
         }
 
         return slots;
-    }, [selectedService, bookedSlotsByDate, formData.appointmentDate]);
+    }, [selectedService, bookedSlotsByDate, formData.appointmentDate, clockTick]);
 
     // Function to check if a date should be disabled
     const shouldDisableDate = (gregorianDateStr: string): boolean => {

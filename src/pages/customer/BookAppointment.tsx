@@ -111,6 +111,13 @@ export default function BookAppointment() {
     const [phoneVerified, setPhoneVerified] = useState(false);
     const [showTurnstile, setShowTurnstile] = useState(false);
     const [loadingServices, setLoadingServices] = useState(false);
+    const [clockTick, setClockTick] = useState(0); // ticks every minute to expire past slots
+
+    // Tick every minute so past time slots auto-disappear without waiting for a poll
+    useEffect(() => {
+        const id = setInterval(() => setClockTick(t => t + 1), 60_000);
+        return () => clearInterval(id);
+    }, []);
 
     const alertRef = useRef<HTMLDivElement | null>(null);
     const getSubcity = (service: Service) => service.subCity || service.subcity || '';
@@ -291,10 +298,10 @@ export default function BookAppointment() {
         // Initial fetch
         fetchAvailability();
 
-        // Refresh availability every 30 seconds when on step 3 (time selection)
+        // Refresh availability every 10 seconds when on step 3 (time selection)
         let intervalId: ReturnType<typeof setInterval> | null = null;
         if (step === 3) {
-            intervalId = setInterval(fetchAvailability, 30000);
+            intervalId = setInterval(fetchAvailability, 10000);
         }
 
         // Also refresh when window regains focus (e.g., coming back from payment)
@@ -380,7 +387,7 @@ export default function BookAppointment() {
         }
 
         return slots;
-    }, [selectedService, bookedSlotsByDate, date]);
+    }, [selectedService, bookedSlotsByDate, date, clockTick]);
 
     // Validate the selected time when date/bookings/service changes
     useEffect(() => {

@@ -74,8 +74,15 @@ export default function TelegramBook() {
     const [bookedSlotsByDate, setBookedSlotsByDate] = useState<Record<string, Record<string, number>>>({});
     const [loadingSlots, setLoadingSlots] = useState(false);
     const [userDebt, setUserDebt] = useState(0);
+    const [clockTick, setClockTick] = useState(0); // ticks every minute to expire past slots
 
     const submitRef = useRef<(() => void) | null>(null);
+
+    // Tick every minute so past time slots auto-disappear without waiting for a poll
+    useEffect(() => {
+        const id = setInterval(() => setClockTick(t => t + 1), 60_000);
+        return () => clearInterval(id);
+    }, []);
 
     // Fetch outstanding debt once on mount
     useEffect(() => {
@@ -150,7 +157,14 @@ export default function TelegramBook() {
             const bookedCount = bookedForDate[slot.standardTime] || 0;
             return !isPast && !inBreak && bookedCount < capacity;
         });
-    }, [selectedService, bookedSlotsByDate]);
+    }, [selectedService, bookedSlotsByDate, clockTick]);
+
+    // Poll availability every 10 seconds while on the datetime step
+    useEffect(() => {
+        if (step !== 'datetime' || !selectedService) return;
+        const id = setInterval(() => loadAvailability(selectedService._id), 10_000);
+        return () => clearInterval(id);
+    }, [step, selectedService, loadAvailability]);
 
     useEffect(() => {
         if (selectedSubcity) loadServices(selectedSubcity);
