@@ -120,6 +120,12 @@ const T = {
         statusCompleted: 'Completed',
         statusCancelled: 'Cancelled',
         statusNoShow: 'No Show',
+
+        // Past appointments history
+        pastAppointments: 'Past Appointments',
+        showHistory: 'Show history',
+        hideHistory: 'Hide history',
+        noPastAppointments: 'No past appointments.',
     },
     am: {
         // Common
@@ -236,6 +242,12 @@ const T = {
         statusCompleted: 'ተጠናቀቀ',
         statusCancelled: 'ተሰርዟል',
         statusNoShow: 'አልቀረበም',
+
+        // Past appointments history
+        pastAppointments: 'ያለፉ ቀጠሮዎች',
+        showHistory: 'ታሪክ አሳይ',
+        hideHistory: 'ታሪክ ደብቅ',
+        noPastAppointments: 'ያለፈ ቀጠሮ የለም።',
     },
 } as const;
 

@@ -31,6 +31,8 @@ export default function TelegramStatus() {
     const { s, lang, toggle } = useTgLang();
 
     const [appointments, setAppointments] = useState<Appointment[] | undefined>(undefined);
+    const [history, setHistory] = useState<Appointment[]>([]);
+    const [showHistory, setShowHistory] = useState(false);
     const [expandedId, setExpandedId] = useState<string | null>(null);
     const [cancelTarget, setCancelTarget] = useState<Appointment | null>(null);
     const [cancelling, setCancelling] = useState(false);
@@ -49,13 +51,14 @@ export default function TelegramStatus() {
 
     const fetchStatus = useCallback(async () => {
         try {
-            const { data } = await api.get('/appointments', {
-                params: { status: 'WAITING,SCHEDULED,SERVING', limit: 20 },
-            });
-            // API returns { items: [...], total: ... }
-            const list: Appointment[] = Array.isArray(data?.items) ? data.items
-                : Array.isArray(data) ? data : [];
-            setAppointments(list);
+            const [activeRes, historyRes] = await Promise.all([
+                api.get('/appointments', { params: { status: 'WAITING,SCHEDULED,SERVING', limit: 20 } }),
+                api.get('/appointments', { params: { status: 'COMPLETED,CANCELLED,NO_SHOW', limit: 5, sort: '-appointmentDate' } }),
+            ]);
+            const toList = (d: any): Appointment[] =>
+                Array.isArray(d?.items) ? d.items : Array.isArray(d) ? d : [];
+            setAppointments(toList(activeRes.data));
+            setHistory(toList(historyRes.data));
             setError('');
         } catch (e: any) {
             if (e?.response?.status === 401) {
@@ -352,6 +355,51 @@ export default function TelegramStatus() {
                             </button>
                         )}
                     </>
+                )}
+
+                {/* Past appointments history */}
+                {(history.length > 0 || appointments?.length === 0) && (
+                    <div style={{ marginTop: 24 }}>
+                        <button
+                            style={{ background: 'none', border: 'none', color: hint, cursor: 'pointer', fontSize: 13, padding: '4px 0', display: 'flex', alignItems: 'center', gap: 6 }}
+                            onClick={() => setShowHistory(v => !v)}>
+                            <span style={{ fontSize: 16 }}>{showHistory ? '▾' : '▸'}</span>
+                            {s.pastAppointments}
+                            {history.length > 0 && (
+                                <span style={{ backgroundColor: secondaryBg, borderRadius: 10, padding: '1px 7px', fontSize: 11 }}>{history.length}</span>
+                            )}
+                        </button>
+
+                        {showHistory && (
+                            <div style={{ marginTop: 10 }}>
+                                {history.length === 0 ? (
+                                    <p style={{ color: hint, fontSize: 13, margin: 0 }}>{s.noPastAppointments}</p>
+                                ) : (
+                                    history.map(appt => {
+                                        const cfg = statusConfig[appt.status] || statusConfig.COMPLETED;
+                                        return (
+                                            <div key={appt._id} style={{ backgroundColor: secondaryBg, borderRadius: 14, marginBottom: 10, padding: '14px 16px', opacity: 0.75 }}>
+                                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 6 }}>
+                                                    <div style={{ fontSize: 14, fontWeight: 700 }}>
+                                                        {appt.serviceId?.name || '—'}
+                                                    </div>
+                                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: 20, backgroundColor: cfg.color, color: '#fff', fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap', marginLeft: 8 }}>
+                                                        {cfg.emoji} {cfg.label}
+                                                    </span>
+                                                </div>
+                                                {appt.providerName && (
+                                                    <div style={{ fontSize: 12, color: hint }}>{appt.providerName}</div>
+                                                )}
+                                                <div style={{ fontSize: 12, color: hint, marginTop: 2 }}>
+                                                    📅 {formatEthiopianDateTime(appt.appointmentDate, lang)}
+                                                </div>
+                                            </div>
+                                        );
+                                    })
+                                )}
+                            </div>
+                        )}
+                    </div>
                 )}
             </div>
         </div>
