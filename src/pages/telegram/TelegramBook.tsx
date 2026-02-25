@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 import { ADDIS_ABABA_SUBCITIES } from '../../data/subcities';
@@ -16,7 +16,7 @@ import {
     type EthiopianDate,
 } from '../../utils/ethiopian';
 
-type Step = 'subcity' | 'service' | 'datetime' | 'confirm';
+type Step = 'subcity' | 'woreda' | 'service' | 'datetime' | 'confirm';
 
 interface BreakPeriod {
     startTime: string;
@@ -66,6 +66,8 @@ export default function TelegramBook() {
 
     const [step, setStep] = useState<Step>('subcity');
     const [selectedSubcity, setSelectedSubcity] = useState('');
+    const [selectedWoreda, setSelectedWoreda] = useState('');
+    const [searchQuery, setSearchQuery] = useState('');
     const [services, setServices] = useState<Service[]>([]);
     const [loadingServices, setLoadingServices] = useState(false);
     const [selectedService, setSelectedService] = useState<Service | null>(null);
@@ -119,6 +121,21 @@ export default function TelegramBook() {
             setLoadingSlots(false);
         }
     }, []);
+
+    // Unique woredas extracted from loaded services
+    const woredas = useMemo(() =>
+        [...new Set(services.map(s => s.woreda).filter(Boolean))].sort() as string[],
+        [services]
+    );
+
+    // Services filtered by selected woreda and search query
+    const filteredServices = useMemo(() =>
+        services.filter(s =>
+            (!selectedWoreda || s.woreda === selectedWoreda) &&
+            (!searchQuery || s.name.toLowerCase().includes(searchQuery.toLowerCase()))
+        ),
+        [services, selectedWoreda, searchQuery]
+    );
 
     const getAvailableTimeSlots = useCallback((d: EthiopianDate | null) => {
         if (!selectedService || !d) return [];
@@ -189,7 +206,8 @@ export default function TelegramBook() {
         const goBack = () => {
             twa?.HapticFeedback.impactOccurred('light');
             setError('');
-            if (step === 'service') setStep('subcity');
+            if (step === 'woreda') setStep('subcity');
+            else if (step === 'service') { setSearchQuery(''); setStep('woreda'); }
             else if (step === 'datetime') setStep('service');
             else if (step === 'confirm') setStep('datetime');
         };
@@ -201,7 +219,7 @@ export default function TelegramBook() {
     useEffect(() => {
         const btn = twa?.MainButton;
         if (!btn) return;
-        if (step === 'subcity' || step === 'service') {
+        if (step === 'subcity' || step === 'woreda' || step === 'service') {
             btn.hide();
             if (submitRef.current) btn.offClick(submitRef.current);
             submitRef.current = null;
@@ -352,7 +370,9 @@ export default function TelegramBook() {
                                 onClick={() => {
                                     twa?.HapticFeedback.selectionChanged();
                                     setSelectedSubcity(sc.nameEn);
-                                    setStep('service');
+                                    setSelectedWoreda('');
+                                    setSearchQuery('');
+                                    setStep('woreda');
                                 }}
                             >
                                 <div style={{ fontWeight: 600 }}>{lang === 'am' ? sc.nameAm : sc.nameEn}</div>
@@ -362,17 +382,59 @@ export default function TelegramBook() {
                     </>
                 )}
 
+                {/* ── Step: Woreda ── */}
+                {step === 'woreda' && (
+                    <>
+                        <h2 style={{ margin: '0 0 6px', fontSize: 20, fontWeight: 700 }}>{s.selectWoreda}</h2>
+                        <p style={{ margin: '0 0 20px', color: hint, fontSize: 14 }}>{selectedSubcity}</p>
+                        {loadingServices && <p style={{ color: hint }}>{s.loadingServices}</p>}
+                        {error && <p style={{ color: '#e53935', fontSize: 13 }}>{error}</p>}
+                        {!loadingServices && woredas.length === 0 && !error && (
+                            <p style={{ color: hint, textAlign: 'center', paddingTop: 24 }}>{s.noServices}</p>
+                        )}
+                        {woredas.map(w => (
+                            <div
+                                key={w}
+                                style={card()}
+                                onClick={() => {
+                                    twa?.HapticFeedback.selectionChanged();
+                                    setSelectedWoreda(w);
+                                    setSearchQuery('');
+                                    setStep('service');
+                                }}
+                            >
+                                <div style={{ fontWeight: 600 }}>{s.woreda(w)}</div>
+                            </div>
+                        ))}
+                    </>
+                )}
+
                 {/* ── Step: Service ── */}
                 {step === 'service' && (
                     <>
                         <h2 style={{ margin: '0 0 6px', fontSize: 20, fontWeight: 700 }}>{s.selectService}</h2>
-                        <p style={{ margin: '0 0 20px', color: hint, fontSize: 14 }}>{selectedSubcity}</p>
+                        <p style={{ margin: '0 0 16px', color: hint, fontSize: 14 }}>{selectedSubcity} · {s.woreda(selectedWoreda)}</p>
+
+                        {/* Search bar */}
+                        <input
+                            type="text"
+                            value={searchQuery}
+                            onChange={e => setSearchQuery(e.target.value)}
+                            placeholder={s.searchServices}
+                            style={{
+                                width: '100%', boxSizing: 'border-box',
+                                padding: '10px 14px', borderRadius: 10, border: `1px solid ${hint}40`,
+                                backgroundColor: secondaryBg, color: text, fontSize: 14,
+                                marginBottom: 16, outline: 'none',
+                            }}
+                        />
+
                         {loadingServices && <p style={{ color: hint }}>{s.loadingServices}</p>}
                         {error && <p style={{ color: '#e53935', fontSize: 13 }}>{error}</p>}
-                        {!loadingServices && services.length === 0 && !error && (
+                        {!loadingServices && filteredServices.length === 0 && !error && (
                             <p style={{ color: hint, textAlign: 'center', paddingTop: 24 }}>{s.noServices}</p>
                         )}
-                        {services.map(svc => (
+                        {filteredServices.map(svc => (
                             <div
                                 key={svc._id}
                                 style={card()}
@@ -387,15 +449,14 @@ export default function TelegramBook() {
                                 }}
                             >
                                 <div style={{ fontWeight: 600 }}>{svc.name}</div>
-                                {svc.woreda && <div style={{ fontSize: 13, color: hint, marginTop: 2 }}>{s.woreda(svc.woreda)}</div>}
                             </div>
                         ))}
                         {showFallbackButton && (
                             <button
                                 style={{ background: 'none', border: 'none', color: btnColor, cursor: 'pointer', fontSize: 14, padding: '12px 0' }}
-                                onClick={() => setStep('subcity')}
+                                onClick={() => { setSearchQuery(''); setStep('woreda'); }}
                             >
-                                {s.changeArea}
+                                ← {s.selectWoreda}
                             </button>
                         )}
                     </>

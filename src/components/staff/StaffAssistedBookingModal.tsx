@@ -34,7 +34,7 @@ export default function StaffAssistedBookingModal({
     onSuccess,
     assignedServiceIds = []
 }: StaffAssistedBookingModalProps) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [loading, setLoading] = useState(false);
     const [services, setServices] = useState<Service[]>([]);
     const [error, setError] = useState('');
