@@ -52,8 +52,11 @@ export default function TelegramStatus() {
             const { data } = await api.get('/appointments', {
                 params: { status: 'WAITING,SCHEDULED,SERVING', limit: 20 },
             });
-            const list: Appointment[] = Array.isArray(data?.items) ? data.items
-                : Array.isArray(data) ? data : [];
+            const list: Appointment[] = (Array.isArray(data?.items) ? data.items
+                : Array.isArray(data) ? data : [])
+                .sort((a: Appointment, b: Appointment) =>
+                    new Date(a.appointmentDate).getTime() - new Date(b.appointmentDate).getTime()
+                );
             setAppointments(list);
             setError('');
         } catch (e: any) {
