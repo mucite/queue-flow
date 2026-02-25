@@ -42,7 +42,7 @@ export default function TelegramPaymentPending() {
         }
     };
 
-    const checkPayment = async () => {
+    const checkPayment = async (force = false) => {
         if (!paymentId) {
             navigate('/tg/status', { replace: true });
             return;
@@ -55,7 +55,10 @@ export default function TelegramPaymentPending() {
         }
 
         try {
-            const { data } = await api.get(`/payments/payment-status/${paymentId}`);
+            const url = force
+                ? `/payments/payment-status/${paymentId}?force=true`
+                : `/payments/payment-status/${paymentId}`;
+            const { data } = await api.get(url);
             errorCount.current = 0; // reset on success
 
             if (!isMountedRef.current) return;
@@ -114,19 +117,19 @@ export default function TelegramPaymentPending() {
             return;
         }
 
-        // Immediate first check
-        void checkPayment();
+        // Immediate first check — force bypasses the 30s Chapa throttle
+        void checkPayment(true);
 
-        intervalRef.current = setInterval(checkPayment, POLL_INTERVAL_MS);
+        intervalRef.current = setInterval(() => checkPayment(false), POLL_INTERVAL_MS);
 
         // Show cancel option after 30 s so user isn't trapped
         cancelTimerRef.current = setTimeout(() => {
             if (isMountedRef.current) setShowCancel(true);
         }, CANCEL_SHOW_AFTER_MS);
 
-        // When user returns from the external Chapa browser, check immediately
+        // When user returns from the external Chapa browser, force-check immediately
         const onVisible = () => {
-            if (document.visibilityState === 'visible') void checkPayment();
+            if (document.visibilityState === 'visible') void checkPayment(true);
         };
         document.addEventListener('visibilitychange', onVisible);
 
