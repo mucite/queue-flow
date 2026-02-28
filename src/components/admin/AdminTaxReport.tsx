@@ -5,7 +5,7 @@ import { formatDate, type BackendDateResponse } from '../../utils/dateResponse';
 import EthiopianDateInput from '../ui/EthiopianDateInput';
 
 interface Transaction {
-    type: 'BOOKING' | 'SUBSCRIPTION';
+    type: string;
     date: string | BackendDateResponse;
     reference: string;
     customer: string;
@@ -13,8 +13,6 @@ interface Transaction {
     customerPhone?: string;
     service?: string;
     appointmentDate?: string;
-    tier?: string;
-    period?: string;
     amount: number;
     bookingFee?: number;
     netRevenue: number;
@@ -23,11 +21,7 @@ interface Transaction {
 
 interface Summary {
     totalTransactions: number;
-    bookingCount: number;
-    subscriptionCount: number;
     totalRevenue: number;
-    bookingRevenue: number;
-    subscriptionRevenue: number;
     dateRange: {
         start: string;
         end: string;
@@ -38,9 +32,6 @@ interface MonthlyData {
     month: string;
     monthNum: number;
     bookingCount: number;
-    bookingRevenue: number;
-    subscriptionCount: number;
-    subscriptionRevenue: number;
     totalRevenue: number;
 }
 
@@ -84,11 +75,7 @@ export default function AdminTaxReport() {
             setMonthlyData(response.data.monthlyBreakdown);
             setSummary({
                 totalRevenue: response.data.totalRevenue,
-                totalTransactions: response.data.monthlyBreakdown.reduce((sum: number, m: MonthlyData) => sum + m.bookingCount + m.subscriptionCount, 0),
-                bookingCount: response.data.monthlyBreakdown.reduce((sum: number, m: MonthlyData) => sum + m.bookingCount, 0),
-                subscriptionCount: response.data.monthlyBreakdown.reduce((sum: number, m: MonthlyData) => sum + m.subscriptionCount, 0),
-                bookingRevenue: response.data.monthlyBreakdown.reduce((sum: number, m: MonthlyData) => sum + m.bookingRevenue, 0),
-                subscriptionRevenue: response.data.monthlyBreakdown.reduce((sum: number, m: MonthlyData) => sum + m.subscriptionRevenue, 0),
+                totalTransactions: response.data.monthlyBreakdown.reduce((sum: number, m: MonthlyData) => sum + m.bookingCount, 0),
                 dateRange: {
                     start: `${year}-01-01`,
                     end: `${year}-12-31`
@@ -131,8 +118,8 @@ export default function AdminTaxReport() {
             'Description': t.type === 'BOOKING'
                 ? `${t.service} - ${t.appointmentDate}`
                 : `${t.tier} - ${t.period}`,
-            'Amount (ETB)': t.amount.toFixed(2),
-            'Net Revenue (ETB)': t.netRevenue.toFixed(2),
+            'Amount (ETB)': (t.amount ?? 0).toFixed(2),
+            'Net Revenue (ETB)': (t.netRevenue ?? 0).toFixed(2),
             'Status': t.status
         }));
 
@@ -143,12 +130,8 @@ export default function AdminTaxReport() {
         if (summary) {
             const summaryData = [
                 { 'Metric': 'Total Transactions', 'Value': summary.totalTransactions },
-                { 'Metric': 'Booking Transactions', 'Value': summary.bookingCount },
-                { 'Metric': 'Subscription Transactions', 'Value': summary.subscriptionCount },
                 { 'Metric': '', 'Value': '' },
-                { 'Metric': 'Total Revenue (ETB)', 'Value': summary.totalRevenue.toFixed(2) },
-                { 'Metric': 'Booking Revenue (ETB)', 'Value': summary.bookingRevenue.toFixed(2) },
-                { 'Metric': 'Subscription Revenue (ETB)', 'Value': summary.subscriptionRevenue.toFixed(2) },
+                { 'Metric': 'Total Revenue (ETB)', 'Value': (summary.totalRevenue ?? 0).toFixed(2) },
                 { 'Metric': '', 'Value': '' },
                 { 'Metric': 'Date Range', 'Value': `${summary.dateRange.start} to ${summary.dateRange.end}` }
             ];
@@ -173,10 +156,7 @@ export default function AdminTaxReport() {
         const monthlyDataFormatted = monthlyData.map(m => ({
             'Month': m.month,
             'Booking Transactions': m.bookingCount,
-            'Booking Revenue (ETB)': m.bookingRevenue.toFixed(2),
-            'Subscription Transactions': m.subscriptionCount,
-            'Subscription Revenue (ETB)': m.subscriptionRevenue.toFixed(2),
-            'Total Revenue (ETB)': m.totalRevenue.toFixed(2)
+            'Total Revenue (ETB)': (m.totalRevenue ?? 0).toFixed(2)
         }));
 
         const monthlySheet = XLSX.utils.json_to_sheet(monthlyDataFormatted);
@@ -186,13 +166,9 @@ export default function AdminTaxReport() {
         if (summary) {
             const summaryData = [
                 { 'Metric': 'Year', 'Value': year },
-                { 'Metric': 'Total Revenue (ETB)', 'Value': summary.totalRevenue.toFixed(2) },
-                { 'Metric': 'Booking Revenue (ETB)', 'Value': summary.bookingRevenue.toFixed(2) },
-                { 'Metric': 'Subscription Revenue (ETB)', 'Value': summary.subscriptionRevenue.toFixed(2) },
+                { 'Metric': 'Total Revenue (ETB)', 'Value': (summary.totalRevenue ?? 0).toFixed(2) },
                 { 'Metric': '', 'Value': '' },
-                { 'Metric': 'Total Transactions', 'Value': summary.totalTransactions },
-                { 'Metric': 'Booking Transactions', 'Value': summary.bookingCount },
-                { 'Metric': 'Subscription Transactions', 'Value': summary.subscriptionCount }
+                { 'Metric': 'Total Transactions', 'Value': summary.totalTransactions }
             ];
 
             const summarySheet = XLSX.utils.json_to_sheet(summaryData);
@@ -310,37 +286,22 @@ export default function AdminTaxReport() {
                         {t('taxReport.summary')}
                     </h3>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="bg-blue-50 rounded-lg p-4">
                             <div className="text-sm text-blue-600 font-medium">
                                 {t('taxReport.totalRevenue')}
                             </div>
                             <div className="text-2xl font-bold text-blue-900 mt-1">
-                                {summary.totalRevenue.toLocaleString()} ETB
+                                {(summary.totalRevenue ?? 0).toLocaleString()} ETB
                             </div>
                         </div>
 
                         <div className="bg-green-50 rounded-lg p-4">
                             <div className="text-sm text-green-600 font-medium">
-                                {t('taxReport.bookingRevenue')}
+                                {t('taxReport.transactions')}
                             </div>
                             <div className="text-2xl font-bold text-green-900 mt-1">
-                                {summary.bookingRevenue.toLocaleString()} ETB
-                            </div>
-                            <div className="text-xs text-green-600 mt-1">
-                                {summary.bookingCount} {t('taxReport.transactions')}
-                            </div>
-                        </div>
-
-                        <div className="bg-purple-50 rounded-lg p-4">
-                            <div className="text-sm text-purple-600 font-medium">
-                                {t('taxReport.subscriptionRevenue')}
-                            </div>
-                            <div className="text-2xl font-bold text-purple-900 mt-1">
-                                {summary.subscriptionRevenue.toLocaleString()} ETB
-                            </div>
-                            <div className="text-xs text-purple-600 mt-1">
-                                {summary.subscriptionCount} {t('taxReport.transactions')}
+                                {summary.totalTransactions ?? 0}
                             </div>
                         </div>
                     </div>
@@ -371,15 +332,6 @@ export default function AdminTaxReport() {
                                         {t('taxReport.bookings')}
                                     </th>
                                     <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">
-                                        {t('taxReport.bookingRevenue')}
-                                    </th>
-                                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">
-                                        {t('taxReport.subscriptions')}
-                                    </th>
-                                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">
-                                        {t('taxReport.subscriptionRevenue')}
-                                    </th>
-                                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">
                                         {t('taxReport.total')}
                                     </th>
                                 </tr>
@@ -391,19 +343,10 @@ export default function AdminTaxReport() {
                                             {month.month}
                                         </td>
                                         <td className="px-6 py-4 text-sm text-right text-gray-700">
-                                            {month.bookingCount}
-                                        </td>
-                                        <td className="px-6 py-4 text-sm text-right text-gray-700">
-                                            {month.bookingRevenue.toLocaleString()} ETB
-                                        </td>
-                                        <td className="px-6 py-4 text-sm text-right text-gray-700">
-                                            {month.subscriptionCount}
-                                        </td>
-                                        <td className="px-6 py-4 text-sm text-right text-gray-700">
-                                            {month.subscriptionRevenue.toLocaleString()} ETB
+                                            {month.bookingCount ?? 0}
                                         </td>
                                         <td className="px-6 py-4 text-sm text-right font-semibold text-gray-900">
-                                            {month.totalRevenue.toLocaleString()} ETB
+                                            {(month.totalRevenue ?? 0).toLocaleString()} ETB
                                         </td>
                                     </tr>
                                 ))}
@@ -453,11 +396,7 @@ export default function AdminTaxReport() {
                                             {formatDate(tx.date, currentLanguage, false)}
                                         </td>
                                         <td className="px-4 py-3 text-sm">
-                                            <span className={`px-2 py-1 rounded text-xs font-medium ${
-                                                tx.type === 'BOOKING'
-                                                    ? 'bg-green-100 text-green-800'
-                                                    : 'bg-purple-100 text-purple-800'
-                                            }`}>
+                                            <span className="px-2 py-1 rounded text-xs font-medium bg-green-100 text-green-800">
                                                 {tx.type}
                                             </span>
                                         </td>
@@ -465,16 +404,13 @@ export default function AdminTaxReport() {
                                             {tx.customer}
                                         </td>
                                         <td className="px-4 py-3 text-sm text-gray-700">
-                                            {tx.type === 'BOOKING'
-                                                ? `${tx.service} - ${tx.appointmentDate}`
-                                                : `${tx.tier} - ${tx.period}`
-                                            }
+                                            {tx.service} - {tx.appointmentDate}
                                         </td>
                                         <td className="px-4 py-3 text-sm text-right text-gray-700">
-                                            {tx.amount.toLocaleString()} ETB
+                                            {(tx.amount ?? 0).toLocaleString()} ETB
                                         </td>
                                         <td className="px-4 py-3 text-sm text-right font-semibold text-gray-900">
-                                            {tx.netRevenue.toLocaleString()} ETB
+                                            {(tx.netRevenue ?? 0).toLocaleString()} ETB
                                         </td>
                                     </tr>
                                 ))}
