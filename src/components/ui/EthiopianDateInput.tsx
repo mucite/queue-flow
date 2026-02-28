@@ -98,6 +98,14 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
     const firstDayOfMonth = ethiopianToGregorian({ year: selectedYear, month: selectedMonth, day: 1 });
     const firstDayOfWeek = firstDayOfMonth.getDay(); // 0=Sunday, 1=Monday, etc.
 
+    // Derive the confirmed selected Ethiopian date from the value prop (for correct highlight)
+    const confirmedEthDate = value ? (() => {
+        try {
+            const [y, m, d] = value.split('-').map(Number);
+            return gregorianToEthiopian(new Date(y, m - 1, d, 12, 0, 0));
+        } catch (_) { return null; }
+    })() : null;
+
     // Ethiopian months
     const months = [
         { num: 1, name: currentLanguage === 'am' ? 'መስከረም' : 'Meskerem' },
@@ -198,7 +206,10 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
                                 }
                             }
 
-                            const isSelected = day === selectedDay && selectedMonth === todayEth.month && selectedYear === todayEth.year;
+                            const isSelected = !!confirmedEthDate
+                                && day === confirmedEthDate.day
+                                && selectedMonth === confirmedEthDate.month
+                                && selectedYear === confirmedEthDate.year;
 
                             return (
                                 <button

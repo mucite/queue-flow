@@ -75,9 +75,13 @@ export default function StaffAssistedBookingModal({
 
                 setServices(filteredServices);
 
-                // Auto-select first service if only one
+                // Auto-select first service if only one, and default to today
                 if (filteredServices.length === 1) {
-                    setFormData(prev => ({ ...prev, serviceId: filteredServices[0]._id }));
+                    setFormData(prev => ({
+                        ...prev,
+                        serviceId: filteredServices[0]._id,
+                        appointmentDate: prev.appointmentDate || getTodayGregorian()
+                    }));
                 }
             } catch (err) {
                 console.error('Failed to fetch services:', err);
@@ -288,22 +292,28 @@ export default function StaffAssistedBookingModal({
         return slots;
     }, [selectedService, bookedSlotsByDate, formData.appointmentDate, clockTick]);
 
+    // Today's date in Ethiopian timezone as a Gregorian string (YYYY-MM-DD)
+    const getTodayGregorian = () => {
+        const now = getCurrentEthiopianTime();
+        return `${now.year}-${String(now.month).padStart(2, '0')}-${String(now.day).padStart(2, '0')}`;
+    };
+
     // Function to check if a date should be disabled
     const shouldDisableDate = (gregorianDateStr: string): boolean => {
+        // Always disable past dates
+        if (gregorianDateStr < getTodayGregorian()) return true;
+
         if (!selectedService || !selectedService.availableDays || selectedService.availableDays.length === 0) {
-            return false; // If no availableDays specified, allow all dates
+            return false;
         }
 
         try {
-            // Parse the Gregorian date
             const [year, month, day] = gregorianDateStr.split('-').map(Number);
             const date = new Date(year, month - 1, day);
-            const dayOfWeek = date.getDay(); // 0=Sunday, 1=Monday, ..., 6=Saturday
-
-            // Check if this day of week is in the availableDays array
+            const dayOfWeek = date.getDay();
             return !selectedService.availableDays.includes(dayOfWeek);
         } catch (e) {
-            return false; // If parsing fails, don't disable
+            return false;
         }
     };
 
@@ -378,10 +388,19 @@ export default function StaffAssistedBookingModal({
     };
 
     const handleInputChange = (field: string, value: string) => {
-        // Format phone number input
         if (field === 'citizenPhone') {
             const formatted = formatPhoneInput(value);
             setFormData(prev => ({ ...prev, [field]: formatted }));
+            return;
+        }
+
+        if (field === 'serviceId') {
+            setFormData(prev => ({
+                ...prev,
+                serviceId: value,
+                appointmentDate: prev.appointmentDate || getTodayGregorian(),
+                appointmentTime: ''
+            }));
             return;
         }
 
