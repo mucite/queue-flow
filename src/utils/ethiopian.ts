@@ -286,6 +286,7 @@ export function formatEthiopianDateOnly(isoString: string, language: 'en' | 'am'
  * Example: "Meskerem 15, 2017 at 2:30 day" or "መስከረም 15, 2017 በ 2:30 ቀን"
  */
 export function formatEthiopianDateTime(isoString: string, language: 'en' | 'am' = 'en'): string {
+  if (!isoString) return '—';
   try {
     const { year, month, day, hour, minute } = parseToEthiopianTimezone(isoString);
 
@@ -304,7 +305,8 @@ export function formatEthiopianDateTime(isoString: string, language: 'en' | 'am'
     }
   } catch (error) {
     console.error('Error formatting Ethiopian datetime:', error);
-    return new Date(isoString).toLocaleString();
+    const fallback = new Date(isoString);
+    return isNaN(fallback.getTime()) ? '—' : fallback.toLocaleString();
   }
 }
 
