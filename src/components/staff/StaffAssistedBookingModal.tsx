@@ -379,7 +379,7 @@ export default function StaffAssistedBookingModal({
             }
         } catch (err: any) {
             if (err.response?.data?.error === 'WALK_IN_CAP_REACHED') {
-                setError(err.response.data.message);
+                setError(t('staffBooking.walkInCapReached', { limit: err.response.data.limit }));
                 return;
             }
             // Check for duplicate booking error

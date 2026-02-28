@@ -413,6 +413,7 @@
       "notes": "Notes (optional)",
       "notesPlaceholder": "Walk-in citizen, assisted by staff..."
     },
+    "walkInCapReached": "🚫 Daily walk-in limit of {{limit}} reached. Please ask the citizen to book online.",
     "writeOnPaper": "✍️ Write these details on paper for citizen:",
     "noSms": "📝 No SMS sent (cost saving). Write Queue #, Date, Time, Service on paper."
   },
