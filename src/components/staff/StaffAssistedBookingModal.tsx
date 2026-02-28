@@ -3,7 +3,7 @@ import axiosInstance from '../../api/axios';
 import Modal from '../ui/Modal';
 import EthiopianDateInput from '../ui/EthiopianDateInput';
 import Select from '../ui/Select';
-import { generateEthiopianTimeSlots, getCurrentEthiopianTime, formatEthiopianTimeWithPeriod } from '../../utils/ethiopian';
+import { generateEthiopianTimeSlots, getCurrentEthiopianTime, formatEthiopianTimeWithPeriod, formatEthiopianDateOnly, standardToEthiopianTime } from '../../utils/ethiopian';
 import { formatPhoneInput, isValidEthiopianPhone } from '../../utils/phoneValidation';
 import { useTranslation } from 'react-i18next';
 
@@ -348,26 +348,34 @@ export default function StaffAssistedBookingModal({
                 const appointment = response.data.appointment;
                 const selectedService = services.find(s => s._id === formData.serviceId);
 
+                // Format date and time in Ethiopian calendar/clock
+                // appointmentDate is "YYYY-MM-DD" (Gregorian), appointmentTime is "HH:MM" (standard 24h)
+                const isoForDate = `${formData.appointmentDate}T${formData.appointmentTime}:00.000+03:00`;
+                const ethDate = formatEthiopianDateOnly(isoForDate, i18n.language as 'en' | 'am');
+                const [h, m] = formData.appointmentTime.split(':').map(Number);
+                const ethTime = standardToEthiopianTime(h, m);
+                const ethTimeStr = formatEthiopianTimeWithPeriod(ethTime.hour, ethTime.minute, ethTime.period, i18n.language);
+
                 // Simple, minimal success message with key info to write on paper
                 setSuccess(
                     `✅ ${appointment.citizen.name}\n` +
                     `🎫 Queue #${String(appointment.queueNumber).padStart(3, '0')}\n` +
-                    `📅 ${appointment.appointmentDate}\n` +
-                    `🕐 ${appointment.appointmentTime}\n` +
+                    `📅 ${ethDate}\n` +
+                    `🕐 ${ethTimeStr}\n` +
                     `📍 ${selectedService?.name || ''}`
                 );
 
                 // Force-refresh slot availability so the booked slot disappears immediately
                 setAvailabilityRefreshTick(t => t + 1);
 
-                // Notify parent (refreshes queue list) — modal stays open for 8s success window
+                // Notify parent (refreshes queue list) — modal stays open for success window
                 onSuccess();
 
-                // Keep message visible for 8 seconds so staff can write on paper
+                // Keep message visible for 15 seconds so staff can write on paper
                 setTimeout(() => {
                     onClose();
                     setSuccess('');
-                }, 8000);
+                }, 15000);
             }
         } catch (err: any) {
             if (err.response?.data?.error === 'WALK_IN_CAP_REACHED') {
@@ -422,7 +430,10 @@ export default function StaffAssistedBookingModal({
     };
 
     // Validate selected time when availability changes
+    // Skip during success window — the booked slot disappearing would otherwise trigger
+    // "no longer available" error on top of the success message
     useEffect(() => {
+        if (success) return;
         if (formData.appointmentTime && availableTimeSlots.length > 0) {
             const isStillAvailable = availableTimeSlots.some(
                 slot => slot.standardTime === formData.appointmentTime
@@ -432,7 +443,7 @@ export default function StaffAssistedBookingModal({
                 setError('Selected time is no longer available. Please select another.');
             }
         }
-    }, [availableTimeSlots, formData.appointmentTime]);
+    }, [availableTimeSlots, formData.appointmentTime, success]);
 
     return (
         <Modal
