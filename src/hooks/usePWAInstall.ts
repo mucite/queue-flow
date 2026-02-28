@@ -33,7 +33,6 @@ export function usePWAInstall() {
             
             // Prevent the mini-infobar from appearing
             e.preventDefault();
-            console.log('[PWA] beforeinstallprompt event received - custom UI ready to show');
         };
 
         // Listen for successful installation
@@ -41,7 +40,6 @@ export function usePWAInstall() {
             setIsInstalled(true);
             setIsInstallable(false);
             setDeferredPrompt(null);
-            console.log('[PWA] App installed successfully');
         };
 
         window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
@@ -55,24 +53,18 @@ export function usePWAInstall() {
 
     const promptInstall = async () => {
         if (!deferredPrompt) {
-            console.log('[PWA] No install prompt available');
             return false;
         }
 
         try {
-            console.log('[PWA] Calling prompt()...');
-            // Call prompt to show the install dialog
             await deferredPrompt.prompt();
             const choiceResult = await deferredPrompt.userChoice;
 
             if (choiceResult.outcome === 'accepted') {
-                console.log('[PWA] User accepted install');
                 setDeferredPrompt(null);
                 setIsInstallable(false);
                 return true;
             } else {
-                console.log('[PWA] User dismissed install');
-                // Keep the prompt available for re-show
                 return false;
             }
         } catch (error) {

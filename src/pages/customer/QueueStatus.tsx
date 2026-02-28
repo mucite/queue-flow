@@ -160,13 +160,6 @@ export default function QueueStatus() {
         }
     };
 
-    const getTimeUntilAppointment = (appointmentDate: string): number => {
-        const now = new Date();
-        const apptDate = new Date(appointmentDate);
-        const diffMs = apptDate.getTime() - now.getTime();
-        return Math.floor(diffMs / (1000 * 60 * 60)); // hours
-    };
-
     const submitDispute = async () => {
         if (!disputeModal.appointmentId || !disputeReason.trim()) {
             setError('Please provide a reason for the dispute');
@@ -978,49 +971,37 @@ export default function QueueStatus() {
                         </div>
 
                         {(() => {
-                            const hoursUntil = getTimeUntilAppointment(cancelModal.appointment.appointmentDate);
-                            const isLastMinute = hoursUntil <= 12;
+                            const apptDay = cancelModal.appointment.appointmentDate.split('T')[0];
+                            const todayEAT = new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString().split('T')[0];
+                            const isToday = apptDay === todayEAT;
 
                             return (
                                 <div className={`border-2 rounded-lg p-4 ${
-                                    isLastMinute ? 'border-red-300 bg-red-50' : 'border-blue-300 bg-blue-50'
+                                    isToday ? 'border-amber-300 bg-amber-50' : 'border-blue-300 bg-blue-50'
                                 }`}>
                                     <div className={`text-sm font-semibold mb-2 ${
-                                        isLastMinute ? 'text-red-900' : 'text-blue-900'
+                                        isToday ? 'text-amber-900' : 'text-blue-900'
                                     }`}>
-                                        {isLastMinute ? t('queueStatus.cancelModal.lateCancelTitle') : t('queueStatus.cancelModal.policyTitle')}
+                                        {isToday ? t('queueStatus.cancelModal.sameDayTitle') : t('queueStatus.cancelModal.futureDayTitle')}
                                     </div>
                                     <div className={`text-xs space-y-1 ${
-                                        isLastMinute ? 'text-red-800' : 'text-blue-800'
+                                        isToday ? 'text-amber-800' : 'text-blue-800'
                                     }`}>
-                                        {isLastMinute ? (
+                                        {isToday ? (
                                             <>
-                                                <p>
-                                                    <strong>{hoursUntil === 1
-                                                        ? t('queueStatus.cancelModal.appointmentIn', { hours: hoursUntil })
-                                                        : t('queueStatus.cancelModal.appointmentInPlural', { hours: hoursUntil })
-                                                    }</strong>
-                                                </p>
-                                                <p>{t('queueStatus.cancelModal.lateCancel.warning')}</p>
+                                                <p>{t('queueStatus.cancelModal.sameDay.notice')}</p>
                                                 <ul className="list-disc ml-5 mt-1 space-y-1">
-                                                    <li>{t('queueStatus.cancelModal.lateCancel.fee')}</li>
-                                                    <li>{t('queueStatus.cancelModal.lateCancel.noRefund')}</li>
-                                                    <li>{t('queueStatus.cancelModal.lateCancel.totalCost')}</li>
+                                                    <li>{t('queueStatus.cancelModal.sameDay.feeKept')}</li>
+                                                    <li>{t('queueStatus.cancelModal.sameDay.noPenalty')}</li>
                                                 </ul>
                                             </>
                                         ) : (
                                             <>
-                                                <p>
-                                                    <strong>{hoursUntil === 1
-                                                        ? t('queueStatus.cancelModal.appointmentIn', { hours: hoursUntil })
-                                                        : t('queueStatus.cancelModal.appointmentInPlural', { hours: hoursUntil })
-                                                    }</strong>
-                                                </p>
-                                                <p>{t('queueStatus.cancelModal.earlyCancel.willHappen')}</p>
+                                                <p>{t('queueStatus.cancelModal.futureDay.willHappen')}</p>
                                                 <ul className="list-disc ml-5 mt-1 space-y-1">
-                                                    <li>{t('queueStatus.cancelModal.earlyCancel.refund')}</li>
-                                                    <li>{t('queueStatus.cancelModal.earlyCancel.noPenalty')}</li>
-                                                    <li>{t('queueStatus.cancelModal.earlyCancel.canRebook')}</li>
+                                                    <li>{t('queueStatus.cancelModal.futureDay.refund')}</li>
+                                                    <li>{t('queueStatus.cancelModal.futureDay.noPenalty')}</li>
+                                                    <li>{t('queueStatus.cancelModal.futureDay.canRebook')}</li>
                                                 </ul>
                                             </>
                                         )}

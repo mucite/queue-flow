@@ -362,7 +362,7 @@
     "noTimeSlotsAvailable": "ምንም ባዶ ሰዓት የለም",
     "tryAnotherDate": "እባክዎ ሌላ ቀን ይሞክሩ",
     "selectDateToViewTimes": "ባዶ ሰዓቶችን ለማየት ቀን ይምረጡ",
-    "policyNote": "የቀጠሮ ክፍያ ({{bookingFee}} {{currency}}) አይመለስም። ያልተገኘ/በመጨረሻ ሰዓት የተሰረዘ ቅጣት {{noShowFee}} {{currency}} ነው (በዋሌት ተይዟል)። ክፍያ በዋሌት ብቻ ነው።",
+    "policyNote": "የቀጠሮ ክፍያ ({{bookingFee}} {{currency}}) አስቀድሞ ይከፈላል። ቀን ከማለፉ ከሰረዙ ሙሉ ተመላሽ ይደረጋል። በቀጠሮ ቀን ስረዛ ተመላሽ አይደረግም። ያልተገኘ ቅጣት: {{noShowFee}} {{currency}}።",
     "proceedToPayment": "ወደ ክፍያ ይቀጥሉ",
     "debtWarning": {
       "title": "ያልተከፈለ ዕዳ",
@@ -493,21 +493,18 @@
       "queueNumber": "የወረፋ ቁጥር፡",
       "dateTime": "ቀን እና ሰዓት፡",
       "provider": "አገልግሎት ሰጪ፡",
-      "policyTitle": "ℹ️ የስረዛ መመሪያ",
-      "lateCancelTitle": "⚠️ የመጨረሻ ደቂቃ ስረዛ ክፍያ",
-      "appointmentIn": "ቀጠሮዎ በ {{hours}} ሰዓት ውስጥ ነው።",
-      "appointmentInPlural": "ቀጠሮዎ በ {{hours}} ሰዓቶች ውስጥ ነው።",
-      "earlyCancel": {
-        "willHappen": "አሁን መሰረዝ፡",
-        "refund": "15ብር የቦታ ማስያዣ ክፍያዎን ይመልሳል",
+      "sameDayTitle": "⚠️ የዛሬ ስረዛ",
+      "futureDayTitle": "ℹ️ የስረዛ መመሪያ",
+      "sameDay": {
+        "notice": "ቀጠሮዎ ዛሬ ነው።",
+        "feeKept": "15ብር የቦታ ማስያዣ ክፍያዎ አይመለስም።",
+        "noPenalty": "ምንም ተጨማሪ ክፍያ የለም"
+      },
+      "futureDay": {
+        "willHappen": "አሁን ከሰረዙ፡",
+        "refund": "15ብር የቦታ ማስያዣ ክፍያዎ ሙሉ ለሙሉ ይመለሳል",
         "noPenalty": "ምንም ቅጣት የለም",
         "canRebook": "በማንኛውም ጊዜ እንደገና ማስያዝ ይችላሉ"
-      },
-      "lateCancel": {
-        "warning": "አሁን መሰረዝ የሚያስከትለው፡",
-        "fee": "25ብር የመጨረሻ ደቂቃ ስረዛ ክፍያ (እንደ ዕዳ ተጨምሯል)",
-        "noRefund": "የእርስዎ 15ብር የቦታ ማስያዣ ክፍያ አይመለስም",
-        "totalCost": "ጠቅላላ ወጪ፡ 40ብር (15ብር + 25ብር ዕዳ)"
       },
       "keepAppointment": "ቀጠሮ ይቆይ",
       "confirmCancel": "አዎ፣ ይሰረዝ"
@@ -943,7 +940,7 @@
       "bookingFee": "የቦታ ማስያዣ ክፍያ",
       "debtClearance": "ዕዳ ተከፍሏል",
       "noShowPenalty": "ያልተገኘ ቅጣት",
-      "earlyCancelRefund": "ቀደም ብሎ መሰረዝ ተመላሽ"
+      "earlyCancelRefund": "ስረዛ ተመላሽ"
     },
     "cancelBooking": "ቀጠሮ ይሰረዝ",
     "refresh": "አድስ",
@@ -1069,7 +1066,7 @@
     "timeSaved": "በእያንዳንዱ ጉብኝት የሚቆጠብ",
     "rating": "የተጠቃሚ ደረጃ",
     "providerBannerTitle": "ለአገልግሎት ሰጭዎች",
-    "providerBannerDesc": "ቋሚ የወረፋ ማስተዳደሪያ ሶፍትዌር። {{bookingFee}} ብር በቀጠሮ፣ {{noShowFee}} ብር ካልመጡ። ምንም ተደብቅ ክፍያ የለም።",
+    "providerBannerDesc": "ቋሚ ነፃ ሶፍትዌር። {{bookingFee}} ብር በቀጠሮ — ቀን ከማለፉ ካሰረዙ ሙሉ ተመላሽ። {{noShowFee}} ብር ካልታዩ።",
     "learnMoreProvider": "ተጨማሪ ይወቁ",
     "beforeTitle": "ከተራ በፊት",
     "pain1": "በ5 ሰዓት መነሳት",

@@ -23,7 +23,7 @@ interface PayoutLineItem {
     queueNumber?: number;
     providerShare: number;
     platformShare: number;
-    penaltyType?: 'NO_SHOW' | 'LATE_CANCEL';
+    penaltyType?: 'NO_SHOW';
     status: string;
     serviceId?: { name?: string; providerName?: string; subCity?: string; woreda?: string };
 }

@@ -362,7 +362,7 @@
     "noTimeSlotsAvailable": "No time slots available",
     "tryAnotherDate": "Please try another date",
     "selectDateToViewTimes": "Select a date to view available times",
-    "policyNote": "Booking fee ({{bookingFee}} {{currency}}) is charged upfront. No-show or late cancel fee is {{noShowFee}} {{currency}} added as debt. Payment via Chapa.",
+    "policyNote": "Booking fee ({{bookingFee}} {{currency}}) is charged upfront. Cancel before your appointment day for a full refund. Same-day cancellations are non-refundable. No-show fee: {{noShowFee}} {{currency}}.",
     "proceedToPayment": "Proceed to Payment",
     "debtWarning": {
       "title": "Outstanding Debt",
@@ -493,21 +493,18 @@
       "queueNumber": "Queue Number:",
       "dateTime": "Date & Time:",
       "provider": "Provider:",
-      "policyTitle": "ℹ️ Cancellation Policy",
-      "lateCancelTitle": "⚠️ Late Cancellation Fee",
-      "appointmentIn": "Your appointment is in {{hours}} hour.",
-      "appointmentInPlural": "Your appointment is in {{hours}} hours.",
-      "earlyCancel": {
+      "sameDayTitle": "⚠️ Same-Day Cancellation",
+      "futureDayTitle": "ℹ️ Cancellation Policy",
+      "sameDay": {
+        "notice": "Your appointment is today.",
+        "feeKept": "Your 15br booking fee is non-refundable.",
+        "noPenalty": "No additional charges"
+      },
+      "futureDay": {
         "willHappen": "Cancelling now will:",
-        "refund": "Refund your 10br booking fee",
+        "refund": "Refund your 15br booking fee in full",
         "noPenalty": "No cancellation penalty",
         "canRebook": "You can rebook anytime"
-      },
-      "lateCancel": {
-        "warning": "Cancelling now will result in:",
-        "fee": "25br late cancellation fee (added as debt)",
-        "noRefund": "Your 10br booking fee is not refunded",
-        "totalCost": "Total cost: 40br (15br + 25br debt)"
       },
       "keepAppointment": "Keep Appointment",
       "confirmCancel": "Yes, Cancel"
@@ -943,7 +940,7 @@
       "bookingFee": "Booking fee",
       "debtClearance": "Debt cleared",
       "noShowPenalty": "No-show penalty",
-      "earlyCancelRefund": "Early cancellation refund"
+      "earlyCancelRefund": "Cancellation refund"
     },
     "cancelBooking": "Cancel Booking",
     "refresh": "Refresh",
@@ -1069,7 +1066,7 @@
     "timeSaved": "saved per visit",
     "rating": "user rating",
     "providerBannerTitle": "For Service Providers",
-    "providerBannerDesc": "FREE queue management software, forever. {{bookingFee}} BR per booking, {{noShowFee}} BR if missed. No hidden fees.",
+    "providerBannerDesc": "FREE queue management software, forever. {{bookingFee}} BR per booking — full refund if cancelled before appointment day. {{noShowFee}} BR no-show fee.",
     "learnMoreProvider": "Learn More",
     "beforeTitle": "Before ተራ",
     "pain1": "Wake up at 5 AM",

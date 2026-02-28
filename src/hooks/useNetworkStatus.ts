@@ -13,13 +13,11 @@ export function useNetworkStatus() {
 
     useEffect(() => {
         const handleOnline = () => {
-            console.log('[Network] Online');
             setIsOnline(true);
             checkLANConnection();
         };
 
         const handleOffline = () => {
-            console.log('[Network] Offline');
             setIsOnline(false);
             setIsLAN(false);
         };
@@ -39,18 +37,12 @@ export function useNetworkStatus() {
                 clearTimeout(timeoutId);
 
                 if (backendResponse.ok) {
-                    // Backend reachable = assume full connectivity
                     setIsLAN(false);
-                    console.log('[Network] Backend reachable - full connectivity');
                 } else {
                     setIsLAN(true);
-                    console.log('[Network] Backend not responding');
                 }
-            } catch (backendError) {
-                // Backend unreachable but navigator.onLine is true
-                // Most likely backend is down or misconfigured
+            } catch {
                 setIsLAN(false);
-                console.log('[Network] Online but backend unreachable');
             }
         };
 

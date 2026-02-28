@@ -29,41 +29,24 @@ export default function PWAInstallPrompt() {
     useEffect(() => {
         if ((window as any).__FORCE_PWA_PROMPT__ === true) {
             setDismissed(false);
-            console.log('[PWA] Dev override: forcing prompt to show');
         }
     }, []);
-
-    // Debug: log PWA state changes with more detail
-    useEffect(() => {
-        console.log('[PWA Install UI] State:', {
-            isInstallable,
-            isInstalled,
-            isIOS,
-            dismissed,
-            shouldShowAndroid: isInstallable && !dismissed,
-            shouldShowIOS: isIOS && !isInstallable && !dismissed
-        });
-    }, [isInstallable, isInstalled, isIOS, dismissed]);
 
     const handleInstall = async () => {
         const installed = await promptInstall();
         if (installed) {
             setDismissed(true);
             localStorage.setItem('pwa-install-dismissed-time', Date.now().toString());
-            console.log('[PWA] Install successful');
         }
     };
 
     const handleDismiss = (e?: React.MouseEvent) => {
-        console.log('[PWA] handleDismiss called');
         if (e) {
             e.preventDefault();
             e.stopPropagation();
         }
-        const now = Date.now();
-        localStorage.setItem('pwa-install-dismissed-time', now.toString());
+        localStorage.setItem('pwa-install-dismissed-time', Date.now().toString());
         setDismissed(true);
-        console.log('[PWA] Banner dismissed - will re-show after 7 days', { dismissed: true, time: now });
     };
 
     const handleShowIOSInstructions = (e: React.MouseEvent) => {
@@ -76,7 +59,6 @@ export default function PWAInstallPrompt() {
         localStorage.removeItem('pwa-install-dismissed-time');
         setDismissed(false);
         setShowReset(false);
-        console.log('[PWA] Prompt reset - banner will show again');
     };
 
     if (isInstalled) {

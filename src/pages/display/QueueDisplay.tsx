@@ -52,31 +52,16 @@ export default function QueueDisplay() {
     };
 
     const playAnnouncementSound = () => {
-        console.log('[playAnnouncementSound] Called - canPlaySound:', canPlaySoundRef.current, 'isKiosk:', isKiosk);
-
-        if (!canPlaySoundRef.current) {
-            console.warn('[playAnnouncementSound] Blocked: canPlaySound is false');
-            return;
-        }
-
-        if (!isKiosk) {
-            console.warn('[playAnnouncementSound] Blocked: not in kiosk mode. Add ?kiosk=1 to URL');
-            return;
-        }
+        if (!canPlaySoundRef.current || !isKiosk) return;
 
         try {
-            console.log('[playAnnouncementSound] Creating and playing audio...');
             const audio = new Audio('/announcement.mp3');
             audio.volume = 1.0;
-            audio.play()
-                .then(() => {
-                    console.log('[playAnnouncementSound] ✓ Audio playing successfully');
-                })
-                .catch(error => {
-                    console.error('[playAnnouncementSound] ✗ Failed to play:', error);
-                });
+            audio.play().catch(error => {
+                console.error('[QueueDisplay] Failed to play announcement:', error);
+            });
         } catch (error) {
-            console.error('[playAnnouncementSound] ✗ Exception:', error);
+            console.error('[QueueDisplay] Announcement exception:', error);
         }
     };
 
@@ -134,8 +119,7 @@ export default function QueueDisplay() {
         // Always poll every 2 seconds for immediate updates (backup for SSE)
         const startPolling = () => {
             if (pollInterval) return;
-            console.log('[QueueDisplay] Starting polling (2s interval)');
-            pollInterval = setInterval(() => {
+             pollInterval = setInterval(() => {
                 if (isOnline) {
                     void loadQueue();
                 }
@@ -153,30 +137,21 @@ export default function QueueDisplay() {
             try {
                 events = new EventSource(`${baseUrl}/public/queue/events?slug=${encodeURIComponent(slugParam)}`);
 
-                events.addEventListener('queue-updated', (event) => {
-                    console.log('[QueueDisplay] Queue update received via SSE', event);
+                events.addEventListener('queue-updated', () => {
                     reconnectAttempts = 0;
                     void loadQueue();
                 });
 
-                events.addEventListener('connected', () => {
-                    console.log('[QueueDisplay] SSE connected event received');
-                });
-
                 events.addEventListener('open', () => {
-                    console.log('[QueueDisplay] SSE connection opened');
                     reconnectAttempts = 0;
                 });
 
-                events.addEventListener('error', (err) => {
-                    console.log('[QueueDisplay] SSE error:', err, 'attempt', reconnectAttempts + 1);
+                events.addEventListener('error', () => {
                     events?.close();
 
                     if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
                         reconnectAttempts++;
                         setTimeout(connect, RECONNECT_INTERVAL);
-                    } else {
-                        console.log('[QueueDisplay] SSE failed permanently, relying on polling');
                     }
                 });
             } catch (error) {
@@ -447,12 +422,7 @@ export default function QueueDisplay() {
     queueServingRef.current = queue.serving;
 
     useEffect(() => {
-        if (!isKiosk) {
-            console.log('[QueueDisplay] Not in kiosk mode, skipping announcement repeat');
-            return;
-        }
-
-        console.log('[QueueDisplay] Setting up persistent announcement repeat interval (every 30s)');
+        if (!isKiosk) return;
 
         const repeatInterval = setInterval(() => {
             const now = Date.now();
@@ -466,22 +436,13 @@ export default function QueueDisplay() {
             });
 
             if (currentDisplayed.length > 0) {
-                console.log('[QueueDisplay] ⏰ 30s timer fired! Repeating announcement for', currentDisplayed.length, 'customers');
-                currentDisplayed.forEach((person, index) => {
-                    setTimeout(() => {
-                        console.log('[QueueDisplay] Playing announcement for queue', person.queueNumber);
-                        playAnnouncementSound();
-                    }, index * 4000); // Stagger if multiple
+                currentDisplayed.forEach((_, index) => {
+                    setTimeout(playAnnouncementSound, index * 4000);
                 });
-            } else {
-                console.log('[QueueDisplay] ⏰ 30s timer fired, but no customers to announce');
             }
         }, 30000); // Repeat every 30 seconds - NEVER cleared unless component unmounts
 
-        return () => {
-            console.log('[QueueDisplay] Component unmounting - clearing announcement interval');
-            clearInterval(repeatInterval);
-        };
+        return () => { clearInterval(repeatInterval); };
     }, [isKiosk]); // Only setup once when component mounts (if in kiosk mode)
 
     const ethiopianDateTime = getEthiopianDateTime();

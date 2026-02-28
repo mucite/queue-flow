@@ -41,7 +41,6 @@ const Layout = memo(({ children, disableLoadingOverlay = false }: Props) => {
     useEffect(() => {
         if (loading) {
             const timer = setTimeout(() => {
-                console.warn('Loading overlay forced to close after 35 seconds');
                 setLoading(false);
                 setShowDismiss(false);
             }, 35000);
@@ -51,7 +50,6 @@ const Layout = memo(({ children, disableLoadingOverlay = false }: Props) => {
     }, [loading]);
 
     const handleDismiss = () => {
-        console.log('Loading overlay manually dismissed by user');
         setLoading(false);
         setShowDismiss(false);
         // Dispatch event to reset any pending axios requests counter
