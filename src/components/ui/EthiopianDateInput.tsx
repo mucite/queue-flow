@@ -145,7 +145,7 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
         { num: 13, name: currentLanguage === 'am' ? 'ጳጉሜ'   : 'Pagume'   },
     ];
 
-    const yearRange = Array.from({ length: 21 }, (_, i) => todayEth.year - 10 + i);
+    const yearRange = Array.from({ length: 3 }, (_, i) => todayEth.year + i);
 
     const todayGregorianStr = toGregorianStr(todayEth.year, todayEth.month, todayEth.day);
     const isTodayDisabled = !!shouldDisableDate && shouldDisableDate(todayGregorianStr);
