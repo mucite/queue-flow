@@ -274,10 +274,20 @@ export default function AdminMoneyMonitoring() {
                 <div className="bg-white rounded-xl shadow-md p-6">
                     <h3 className="text-lg font-semibold text-gray-800 mb-4">{t('moneyMonitoring.refundBreakdown')}</h3>
                     <div className="space-y-2">
-                        {overview.refunds.map((refund, idx) => (
+                        {overview.refunds.map((refund, idx) => {
+                            const refundLabels: Record<string, string> = {
+                                EARLY_CANCEL_REFUND: t('wallet.transactionReasons.earlyCancelRefund', 'Cancellation Refund'),
+                                NO_SHOW_PENALTY:     t('wallet.transactionReasons.noShowPenalty', 'No-show Penalty'),
+                                DISPUTE_REFUND:      t('wallet.transactionReasons.disputeRefund', 'Dispute Refund'),
+                                DISPUTE_RESOLVED:    t('wallet.transactionReasons.disputeResolved', 'Dispute Resolved'),
+                                BOOKING_FEE:         t('wallet.transactionReasons.bookingFee', 'Booking Fee'),
+                                DEBT_CLEARANCE:      t('wallet.transactionReasons.debtClearance', 'Debt Cleared'),
+                            };
+                            const reasonLabel = refundLabels[refund.reason] ?? refund.reason;
+                            return (
                             <div key={idx} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
                                 <div>
-                                    <div className="font-medium text-gray-800">{refund.reason}</div>
+                                    <div className="font-medium text-gray-800">{reasonLabel}</div>
                                     <div className="text-sm text-gray-600">{t('moneyMonitoring.refundsCount', { count: refund.count })}</div>
                                 </div>
                                 <div className="text-right">
@@ -286,7 +296,8 @@ export default function AdminMoneyMonitoring() {
                                     </div>
                                 </div>
                             </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 </div>
             )}
