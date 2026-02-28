@@ -77,15 +77,33 @@ const AuditLog = ({ endpoint, title, showUser = true, filters: initialFilters }:
         }
     };
 
-    const formatDate = (dateString: string) => {
-        const date = new Date(dateString);
-        return date.toLocaleString(undefined, {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-        });
+    const formatDate = (dateString: string | undefined | null, id?: string) => {
+        if (dateString) {
+            const date = new Date(dateString);
+            if (!isNaN(date.getTime())) {
+                return date.toLocaleString(undefined, {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
+        }
+        // Fallback: extract timestamp from MongoDB ObjectId
+        if (id && id.length >= 8) {
+            const date = new Date(parseInt(id.substring(0, 8), 16) * 1000);
+            if (!isNaN(date.getTime())) {
+                return date.toLocaleString(undefined, {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
+        }
+        return '—';
     };
 
     const getActionColor = (action: string) => {
@@ -223,7 +241,7 @@ const AuditLog = ({ endpoint, title, showUser = true, filters: initialFilters }:
                                     <React.Fragment key={log._id}>
                                         <tr className="hover:bg-gray-50">
                                             <td className="px-6 py-4 whitespace-nowrap text-sm">
-                                                {formatDate(log.createdAt)}
+                                                {formatDate(log.createdAt, log._id)}
                                             </td>
                                             {showUser && (
                                                 <td className="px-6 py-4 whitespace-nowrap text-sm">

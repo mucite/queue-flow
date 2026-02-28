@@ -40,7 +40,7 @@ export default function AdminProvidersPage() {
 
     const approveService = async (serviceId: string) => {
         try {
-            await axiosInstance.patch(`/users/providers/${serviceId}/approve`);
+            await axiosInstance.patch(`/users/providers/services/${serviceId}/approve`);
             await loadPendingServices();
         } catch (err: unknown) {
             const message = axios.isAxiosError(err) ? err.response?.data?.message : 'Failed to approve service';
@@ -52,7 +52,7 @@ export default function AdminProvidersPage() {
         if (!declineServiceId || !declineReason.trim()) return;
 
         try {
-            await axiosInstance.patch(`/users/providers/${declineServiceId}/decline`, { reason: declineReason });
+            await axiosInstance.patch(`/users/providers/services/${declineServiceId}/decline`, { reason: declineReason });
             setDeclineServiceId(null);
             setDeclineReason('');
             await loadPendingServices();
