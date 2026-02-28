@@ -292,6 +292,7 @@ const ProviderServices = memo(function ProviderServices() {
                                         </p>
                                         <p className="text-xs text-gray-500 mt-1">
                                             {service.deskCount} desk{service.deskCount !== 1 ? 's' : ''} • {service.slotInterval} min slots
+                                            {service.maxWalkInsPerDay != null && ` • Walk-in cap: ${service.maxWalkInsPerDay}/day`}
                                         </p>
                                         {service.breakPeriods && service.breakPeriods.length > 0 && (
                                             <div className="mt-2 text-xs text-gray-600">
