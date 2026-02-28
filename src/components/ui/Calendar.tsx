@@ -81,32 +81,33 @@ const Calendar = memo(({ selectedDate, onDateSelect, serviceId, slotInterval, bo
     const holidays = useMemo(() => {
         const holidayMap: Record<number, { name: string; tags: string[] }> = {};
 
-        // Official Ethiopian public holidays only
-        const officialHolidayKeys = [
-            'enkutatash',          // Ethiopian New Year (Meskerem 1)
-            'meskel',              // Finding of the True Cross (Meskerem 17)
-            'gena',                // Ethiopian Christmas (Tahsas 29)
-            'timket',              // Epiphany (Tir 11)
-            'adwa',                // Victory of Adwa (Yekatit 23)
-            'fasika',              // Ethiopian Easter (movable)
-            'eid_al_fitr',         // Eid al-Fitr (movable)
-            'eid_al_adha',         // Eid al-Adha (movable)
-            'mawlid',              // Mawlid al-Nabi (movable)
-            'labour_day',          // International Workers' Day (Miazia 23)
-            'patriots_day',        // Patriots' Victory Day (Ginbot 28)
-            'derg_downfall'        // Downfall of the Derg (Ginbot 20)
-        ];
+        // Official Ethiopian public holidays — keys must match kenat library exactly
+        const officialHolidayKeys: Record<string, string> = {
+            'enkutatash':     'Ethiopian New Year',
+            'meskel':         'Finding of the True Cross',
+            'gena':           'Ethiopian Christmas',
+            'timket':         'Epiphany',
+            'adwa':           'Victory of Adwa',
+            'fasika':         'Easter',
+            'eidFitr':        'Eid al-Fitr',
+            'eidAdha':        'Eid al-Adha',
+            'moulid':         'Mawlid al-Nabi',
+            'labour':         "Workers' Day",
+            'patriots':       "Patriots' Victory Day",
+            'beherbehereseb': 'Nations & Nationalities Day',
+        };
 
         yearHolidays.forEach((holiday: any) => {
             // Only include official public holidays in the current month
             if (holiday.ethiopian &&
                 holiday.ethiopian.month === currentMonth &&
-                officialHolidayKeys.includes(holiday.key)) {
+                holiday.key in officialHolidayKeys) {
 
+                // holiday.name is a plain Amharic string from kenat
                 holidayMap[holiday.ethiopian.day] = {
                     name: i18n.language === 'am'
-                        ? (holiday.name?.amharic || holiday.name?.english || holiday.key)
-                        : (holiday.name?.english || holiday.name?.amharic || holiday.key),
+                        ? (holiday.name || officialHolidayKeys[holiday.key])
+                        : officialHolidayKeys[holiday.key],
                     tags: holiday.tags || []
                 };
             }

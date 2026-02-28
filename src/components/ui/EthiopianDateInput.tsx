@@ -1,6 +1,23 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { getHolidaysInMonth } from 'kenat';
 import { getTodayEthiopian, getEthiopianMonthName, ethiopianToGregorian, gregorianToEthiopian, getDaysInEthiopianMonth } from '../../utils/ethiopian';
+
+// Official Ethiopian public holidays — keys must match kenat library exactly
+const OFFICIAL_HOLIDAY_KEYS: Record<string, string> = {
+    'enkutatash':     'Ethiopian New Year',
+    'meskel':         'Finding of the True Cross',
+    'gena':           'Ethiopian Christmas',
+    'timket':         'Epiphany',
+    'adwa':           'Victory of Adwa',
+    'fasika':         'Easter',
+    'eidFitr':        'Eid al-Fitr',
+    'eidAdha':        'Eid al-Adha',
+    'moulid':         'Mawlid al-Nabi',
+    'labour':         "Workers' Day",
+    'patriots':       "Patriots' Victory Day",
+    'beherbehereseb': 'Nations & Nationalities Day',
+};
 
 interface EthiopianDateInputProps {
     value: string; // Gregorian date string (YYYY-MM-DD)
@@ -90,6 +107,24 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
         };
     }, [isOpen]);
 
+    // Build a map of Ethiopian day → holiday name for the current view month
+    const holidayMap = useMemo(() => {
+        const map: Record<number, string> = {};
+        try {
+            const monthHolidays = getHolidaysInMonth(viewYear, viewMonth);
+            monthHolidays.forEach((h: any) => {
+                if (h.key in OFFICIAL_HOLIDAY_KEYS && h.ethiopian?.day) {
+                    map[h.ethiopian.day] = currentLanguage === 'am'
+                        ? (h.name || OFFICIAL_HOLIDAY_KEYS[h.key])
+                        : OFFICIAL_HOLIDAY_KEYS[h.key];
+                }
+            });
+        } catch {
+            // kenat error — proceed without holidays
+        }
+        return map;
+    }, [viewYear, viewMonth, currentLanguage]);
+
     const daysInMonth = getDaysInEthiopianMonth(viewYear, viewMonth);
     const days = Array.from({ length: daysInMonth }, (_, i) => i + 1);
     const firstDayOfWeek = ethiopianToGregorian({ year: viewYear, month: viewMonth, day: 1 }).getDay();
@@ -177,10 +212,12 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
                         ))}
 
                         {days.map(day => {
-                            let isDisabled = false;
+                            const holidayName = holidayMap[day];
+                            const isHoliday = !!holidayName;
+                            let isDisabled = isHoliday;
                             try {
                                 const gregStr = toGregorianStr(viewYear, viewMonth, day);
-                                isDisabled = !!shouldDisableDate && shouldDisableDate(gregStr);
+                                isDisabled = isHoliday || (!!shouldDisableDate && shouldDisableDate(gregStr));
                             } catch {
                                 isDisabled = true;
                             }
@@ -200,19 +237,25 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
                                     type="button"
                                     onClick={() => !isDisabled && handleDateSelect(viewYear, viewMonth, day)}
                                     disabled={isDisabled}
+                                    title={isHoliday ? holidayName : undefined}
                                     className={`
-                                        p-2 text-sm rounded transition font-medium
-                                        ${isDisabled
-                                            ? 'text-gray-300 cursor-not-allowed'
-                                            : isSelected
-                                                ? 'bg-blue-600 text-white hover:bg-blue-700'
-                                                : isToday
-                                                    ? 'border border-blue-400 text-blue-600 hover:bg-blue-50'
-                                                    : 'text-gray-700 hover:bg-blue-50'
+                                        relative p-2 text-sm rounded transition font-medium
+                                        ${isHoliday
+                                            ? 'bg-amber-50 text-amber-400 cursor-not-allowed'
+                                            : isDisabled
+                                                ? 'text-gray-300 cursor-not-allowed'
+                                                : isSelected
+                                                    ? 'bg-blue-600 text-white hover:bg-blue-700'
+                                                    : isToday
+                                                        ? 'border border-blue-400 text-blue-600 hover:bg-blue-50'
+                                                        : 'text-gray-700 hover:bg-blue-50'
                                         }
                                     `}
                                 >
                                     {day}
+                                    {isHoliday && (
+                                        <span className="absolute top-0.5 right-0.5 w-1 h-1 bg-amber-500 rounded-full" />
+                                    )}
                                 </button>
                             );
                         })}
