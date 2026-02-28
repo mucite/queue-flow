@@ -1,8 +1,14 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { getHolidaysInMonth } from 'kenat';
 import api from '../../api/axios';
 import { ADDIS_ABABA_SUBCITIES } from '../../data/subcities';
 import { useTgLang } from '../../hooks/useTgLang';
+
+const OFFICIAL_HOLIDAY_KEYS = new Set([
+    'enkutatash', 'meskel', 'gena', 'timket', 'adwa', 'fasika',
+    'eidFitr', 'eidAdha', 'moulid', 'labour', 'patriots', 'beherbehereseb',
+]);
 import {
     generateEthiopianTimeSlots,
     createEthiopianDateTime,
@@ -308,14 +314,35 @@ export default function TelegramBook() {
 
     // Available dates: today + 6 days
     const today = getTodayEthiopian();
-    const availableDates: EthiopianDate[] = [];
-    for (let i = 0; i < 7; i++) {
-        let { year, month, day } = today;
-        day += i;
-        const daysInMonth = getDaysInEthiopianMonth(year, month);
-        if (day > daysInMonth) { day -= daysInMonth; month += 1; if (month > 13) { month = 1; year += 1; } }
-        availableDates.push({ year, month, day });
-    }
+    const availableDates = useMemo<EthiopianDate[]>(() => {
+        const dates: EthiopianDate[] = [];
+        for (let i = 0; i < 7; i++) {
+            let { year, month, day } = today;
+            day += i;
+            const daysInMonth = getDaysInEthiopianMonth(year, month);
+            if (day > daysInMonth) { day -= daysInMonth; month += 1; if (month > 13) { month = 1; year += 1; } }
+            dates.push({ year, month, day });
+        }
+        return dates;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [today.year, today.month, today.day]);
+
+    // Holiday set for the 7-day window — keyed as "year-month-day" (Ethiopian)
+    const holidayDays = useMemo(() => {
+        const set = new Set<string>();
+        const monthsToCheck = new Set(availableDates.map(d => `${d.year}|${d.month}`));
+        monthsToCheck.forEach(key => {
+            const [year, month] = key.split('|').map(Number);
+            try {
+                getHolidaysInMonth(year, month).forEach((h: any) => {
+                    if (OFFICIAL_HOLIDAY_KEYS.has(h.key) && h.ethiopian?.day) {
+                        set.add(`${h.ethiopian.year}-${h.ethiopian.month}-${h.ethiopian.day}`);
+                    }
+                });
+            } catch { /* ignore */ }
+        });
+        return set;
+    }, [availableDates]);
 
     const timeSlots = getAvailableTimeSlots(selectedDate);
 
@@ -498,7 +525,8 @@ export default function TelegramBook() {
                                 const greg = ethiopianToGregorian(d);
                                 const dow = greg.getDay(); // 0=Sun … 6=Sat
                                 const allowed = selectedService?.availableDays ?? [1, 2, 3, 4, 5, 6];
-                                const isDisabled = !allowed.includes(dow);
+                                const isHoliday = holidayDays.has(`${d.year}-${d.month}-${d.day}`);
+                                const isDisabled = !allowed.includes(dow) || isHoliday;
                                 const isSelected = !isDisabled && selectedDate?.day === d.day && selectedDate?.month === d.month;
                                 const dayName = dayNames[dow];
                                 return (
@@ -513,15 +541,17 @@ export default function TelegramBook() {
                                             flexShrink: 0, width: 60, padding: '10px 0',
                                             borderRadius: 12, textAlign: 'center',
                                             cursor: isDisabled ? 'not-allowed' : 'pointer',
-                                            backgroundColor: isSelected ? btnColor : secondaryBg,
-                                            color: isSelected ? btnText : text,
-                                            opacity: isDisabled ? 0.35 : 1,
+                                            backgroundColor: isSelected ? btnColor : isHoliday ? '#fef3c7' : secondaryBg,
+                                            color: isSelected ? btnText : isHoliday ? '#d97706' : text,
+                                            opacity: isDisabled && !isHoliday ? 0.35 : 1,
                                             transition: 'background-color 0.15s',
                                         }}
                                     >
                                         <div style={{ fontSize: 11, opacity: 0.75 }}>{dayName}</div>
                                         <div style={{ fontSize: 22, fontWeight: 700, lineHeight: 1.2, marginTop: 2 }}>{d.day}</div>
-                                        <div style={{ fontSize: 10, opacity: 0.75, marginTop: 2 }}>{getEthiopianMonthName(d.month, lang).slice(0, 3)}</div>
+                                        <div style={{ fontSize: 10, opacity: 0.75, marginTop: 2 }}>
+                                            {isHoliday ? '🎉' : getEthiopianMonthName(d.month, lang).slice(0, 3)}
+                                        </div>
                                     </div>
                                 );
                             })}
