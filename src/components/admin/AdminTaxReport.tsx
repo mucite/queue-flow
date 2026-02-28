@@ -115,9 +115,7 @@ export default function AdminTaxReport() {
             'Customer': t.customer,
             'Email': t.customerEmail || '',
             'Phone': t.customerPhone || '',
-            'Description': t.type === 'BOOKING'
-                ? `${t.service} - ${t.appointmentDate}`
-                : `${t.tier} - ${t.period}`,
+            'Description': `${t.service} - ${t.appointmentDate}`,
             'Amount (ETB)': (t.amount ?? 0).toFixed(2),
             'Net Revenue (ETB)': (t.netRevenue ?? 0).toFixed(2),
             'Status': t.status
