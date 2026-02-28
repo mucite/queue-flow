@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { formatEthiopianDateOnly } from '../../utils/ethiopian';
 
 interface PayoutLineItemExtended {
     _id: string;
@@ -31,7 +32,7 @@ const PayoutPreviewExtended = memo(function PayoutPreviewExtended({
     items,
     onClose
 }: PayoutPreviewExtendedProps) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
 
     const calculateTotals = () => {
         let providerTotal = 0;
@@ -109,7 +110,7 @@ const PayoutPreviewExtended = memo(function PayoutPreviewExtended({
                                 {items.map((item, idx) => (
                                     <tr key={item._id} className={idx % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
                                         <td className="px-3 py-2 text-gray-700">
-                                            {new Date(item.appointmentDate).toLocaleDateString()}
+                                            {formatEthiopianDateOnly(item.appointmentDate, i18n.language as 'en' | 'am')}
                                         </td>
                                         <td className="px-3 py-2 text-gray-700">#{item.queueNumber || '-'}</td>
                                         <td className="px-3 py-2 text-right text-gray-700">{item.providerShare}</td>
