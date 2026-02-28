@@ -63,11 +63,24 @@ const T = {
         woreda: (n: string) => `Woreda ${n}`,
         noSlotsAvailable: 'No available time slots for this day.',
         loadingSlots: 'Loading available slots...',
+        serviceLoadError: 'Failed to load services. Please try again.',
+        bookingFeeLabel: 'Booking Fee',
+        free: 'Free',
 
         // Debt warning on confirm step
         debtWarningTitle: 'Outstanding Debt',
         debtWarningMessage: (debt: number, fee: number, total: number) =>
             `You have ${debt} ETB outstanding from a previous cancellation. Booking fee: ${fee} ETB. Total charge: ${total} ETB.`,
+
+        // Telegram re-link / unlink
+        relinkTitle: 'Account Linked to Another Telegram',
+        relinkBody: 'This phone is already connected to a different Telegram account. Do you want to switch access to THIS Telegram instead? The previous Telegram will lose access.',
+        relinkBtn: 'Switch to This Telegram',
+        relinkCancelBtn: 'Keep Existing Telegram',
+        relinkSuccess: 'This Telegram is now linked to your account.',
+        unlinkBtn: 'Unlink Telegram',
+        unlinkConfirm: 'Remove Telegram access from your account? You can re-link any time using your phone and OTP.',
+        unlinkSuccess: 'Telegram unlinked. You can now re-link from your own Telegram.',
 
         // Booking error messages (from backend)
         errAlreadyActive: 'You already have an active appointment for this service. Please wait for it to complete or cancel it first.',
@@ -101,6 +114,12 @@ const T = {
         hideDetails: 'Hide',
         cancelBtn: 'Cancel',
         cancelConfirm: 'Cancel this appointment?',
+        cancelSameDayTitle: 'No Refund — Same-Day Cancellation',
+        cancelSameDayBody: (fee: number) => `Your ${fee} ETB booking fee is non-refundable for same-day cancellations.`,
+        cancelFutureDayTitle: 'Full Refund',
+        cancelFutureDayBody: (fee: number) => `Your ${fee} ETB booking fee will be refunded in full.`,
+        cancelFreeTitle: 'Cancel Walk-In Booking',
+        cancelFreeBody: 'This is a free booking — no fee involved.',
         yes: 'Yes, Cancel',
         no: 'No',
         providerLabel: 'Provider',
@@ -111,6 +130,7 @@ const T = {
         customerNameLabel: 'Customer',
         forStaffNote: 'Show this screen to the staff member at the counter.',
         cancelSuccess: 'Appointment cancelled.',
+        cancelPolicyNote: 'Cancel before the appointment day for a full refund. Same-day cancellations are non-refundable.',
 
         // Status chip labels
         statusLabel: 'Status',
@@ -185,11 +205,24 @@ const T = {
         woreda: (n: string) => `ወረዳ ${n}`,
         noSlotsAvailable: 'ለዚህ ቀን ምንም ሰዓት አልተገኘም።',
         loadingSlots: 'ሰዓቶችን በመጫን ላይ...',
+        serviceLoadError: 'አገልግሎቶችን ማምጣት አልተቻለም። ዳግም ይሞክሩ።',
+        bookingFeeLabel: 'ክፍያ',
+        free: 'ነፃ',
 
         // Debt warning on confirm step
         debtWarningTitle: 'ያልተከፈለ ዕዳ',
         debtWarningMessage: (debt: number, fee: number, total: number) =>
             `ከቀድሞ ሰርዝ ${debt} ብር ዕዳ አለዎት። የቀጠሮ ክፍያ: ${fee} ብር። ጠቅላላ: ${total} ብር።`,
+
+        // Telegram re-link / unlink
+        relinkTitle: 'ቴሌግራም ለሌላ መለያ ተያይዟል',
+        relinkBody: 'ይህ ስልክ ከሌላ ቴሌግራም ጋር ተሳስሯል። ከዚህ ቴሌግራም ለማዛወር ይፈልጋሉ? የቀደመው ቴሌግራም መዳረሻ ያጣል።',
+        relinkBtn: 'ወደዚህ ቴሌግራም ቀይር',
+        relinkCancelBtn: 'ያለውን ቴሌግራም ጠብቅ',
+        relinkSuccess: 'ይህ ቴሌግራም ከመለያዎ ጋር ተሳስሯል።',
+        unlinkBtn: 'ቴሌግራም አቋርጥ',
+        unlinkConfirm: 'ቴሌግራምን ከመለያዎ ያቋርጡ? ስልክ እና ኮድ ተጠቅመው ዳግም ማሰር ይችላሉ።',
+        unlinkSuccess: 'ቴሌግራም ተቋርጧል። አሁን ከራስዎ ቴሌግራም ማሰር ይችላሉ።',
 
         // Booking error messages (from backend)
         errAlreadyActive: 'ለዚህ አገልግሎት ቀጠሮ አለዎት። ሲጠናቀቅ ወይም ሲሰርዙ ዳግም ያስይዙ።',
@@ -223,6 +256,12 @@ const T = {
         hideDetails: 'ደብቅ',
         cancelBtn: 'ሰርዝ',
         cancelConfirm: 'ይህን ቀጠሮ ሰርዝ?',
+        cancelSameDayTitle: 'ተመላሽ የለም — ዛሬ ሰርዝ',
+        cancelSameDayBody: (fee: number) => `${fee} ብር የቀጠሮ ክፍያ ዛሬ ከሰረዙ ይቀጣሉ።`,
+        cancelFutureDayTitle: 'ሙሉ ተመላሽ',
+        cancelFutureDayBody: (fee: number) => `${fee} ብር ሙሉ ወደ መለያዎ ይመለሳል።`,
+        cancelFreeTitle: 'ነፃ ቀጠሮ ሰርዝ',
+        cancelFreeBody: 'ይህ ነፃ ቀጠሮ ነው — ምንም ክፍያ አይቀጣም።',
         yes: 'አዎ፣ ሰርዝ',
         no: 'አይ',
         providerLabel: 'አቅራቢ',
@@ -233,6 +272,7 @@ const T = {
         customerNameLabel: 'ደንበኛ',
         forStaffNote: 'ይህን ስክሪን ካውንቴር ላይ ለሰራተኛ ያሳዩ።',
         cancelSuccess: 'ቀጠሮ ተሰርዟል።',
+        cancelPolicyNote: 'የቀጠሮ ቀን ከመድረሱ በፊት ከሰረዙ ሙሉ ተመላሽ ያገኛሉ። ዛሬ ከሰረዙ ተመላሽ አይደረግም።',
 
         // Status chip labels
         statusLabel: 'ሁኔታ',

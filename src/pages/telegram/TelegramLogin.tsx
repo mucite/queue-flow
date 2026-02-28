@@ -22,6 +22,7 @@ export default function TelegramLogin() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [resendTimer, setResendTimer] = useState(0);
+    const [showRelinkConfirm, setShowRelinkConfirm] = useState(false);
 
     const twa = window.Telegram?.WebApp;
 
@@ -60,6 +61,14 @@ export default function TelegramLogin() {
         return () => clearInterval(id);
     }, [resendTimer]);
 
+    // Auto-submit when all 6 OTP digits are entered
+    useEffect(() => {
+        if (step === 'otp' && otp.length === 6 && !loading) {
+            void handleVerifyOtp();
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [otp]);
+
     // ── Stable handlers ──
     const handleRequestOtp = useCallback(async () => {
         const formatted = phoneRef.current.trim();
@@ -83,17 +92,12 @@ export default function TelegramLogin() {
         }
     }, [twa, s]);
 
-    const handleVerifyOtp = useCallback(async () => {
+    const doLink = useCallback(async (forceRelink = false) => {
         const currentOtp = otpRef.current;
-        if (currentOtp.length !== 6) {
-            setError(s.invalidOtp);
-            twa?.HapticFeedback.notificationOccurred('error');
-            return;
-        }
         setError('');
         setLoading(true);
         try {
-            const payload: Record<string, string> = {
+            const payload: Record<string, any> = {
                 phone: phoneRef.current.trim(),
                 otp: currentOtp,
                 telegramId: telegramIdRef.current,
@@ -101,6 +105,7 @@ export default function TelegramLogin() {
             };
             if (firstNameRef.current) payload.firstName = firstNameRef.current;
             if (fatherNameRef.current) payload.fatherName = fatherNameRef.current;
+            if (forceRelink) payload.forceRelink = true;
 
             const { data } = await api.post('/telegram/link', payload);
 
@@ -116,12 +121,33 @@ export default function TelegramLogin() {
                 navigate('/tg/book', { replace: true });
             }
         } catch (e: any) {
-            setError(e?.response?.data?.message || 'Verification failed. Please try again.');
+            const resData = e?.response?.data;
+            if (e?.response?.status === 409 && resData?.canRelink) {
+                // Account linked to a different Telegram — show re-link confirmation
+                twa?.HapticFeedback.notificationOccurred('warning');
+                setShowRelinkConfirm(true);
+                return;
+            }
+            setError(resData?.message || 'Verification failed. Please try again.');
             twa?.HapticFeedback.notificationOccurred('error');
         } finally {
             setLoading(false);
         }
-    }, [navigate, twa, s]);
+    }, [navigate, twa]);
+
+    const handleVerifyOtp = useCallback(async () => {
+        if (otpRef.current.length !== 6) {
+            setError(s.invalidOtp);
+            twa?.HapticFeedback.notificationOccurred('error');
+            return;
+        }
+        await doLink(false);
+    }, [doLink, twa, s]);
+
+    const handleConfirmRelink = useCallback(async () => {
+        setShowRelinkConfirm(false);
+        await doLink(true);
+    }, [doLink]);
 
     const handleLinkWithName = useCallback(async () => {
         const fn = firstNameRef.current.trim();
@@ -257,6 +283,28 @@ export default function TelegramLogin() {
     return (
         <div style={{ minHeight: '100vh', backgroundColor: bg, color: text, fontFamily: 'system-ui, sans-serif', padding: '32px 20px 120px' }}>
             <div style={{ maxWidth: 400, margin: '0 auto' }}>
+
+                {/* Re-link confirmation dialog */}
+                {showRelinkConfirm && (
+                    <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 200, padding: 20 }}>
+                        <div style={{ backgroundColor: bg, borderRadius: 16, padding: 24, maxWidth: 320, width: '100%' }}>
+                            <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 10, color: '#d97706' }}>⚠️ {s.relinkTitle}</div>
+                            <p style={{ fontSize: 13, color: hint, lineHeight: 1.6, margin: '0 0 20px' }}>{s.relinkBody}</p>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                                <button
+                                    style={{ padding: '12px', borderRadius: 10, border: 'none', backgroundColor: '#e53935', color: '#fff', fontWeight: 600, cursor: 'pointer', fontSize: 14 }}
+                                    onClick={handleConfirmRelink}>
+                                    {s.relinkBtn}
+                                </button>
+                                <button
+                                    style={{ padding: '12px', borderRadius: 10, border: `1px solid ${hint}40`, backgroundColor: 'transparent', color: hint, fontWeight: 600, cursor: 'pointer', fontSize: 14 }}
+                                    onClick={() => setShowRelinkConfirm(false)}>
+                                    {s.relinkCancelBtn}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
 
                 {/* Language toggle */}
                 <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>

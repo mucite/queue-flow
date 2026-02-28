@@ -18,6 +18,8 @@ import {
 
 type Step = 'subcity' | 'woreda' | 'service' | 'datetime' | 'confirm';
 
+const STEPS: Step[] = ['subcity', 'woreda', 'service', 'datetime', 'confirm'];
+
 interface BreakPeriod {
     startTime: string;
     endTime: string;
@@ -63,6 +65,8 @@ export default function TelegramBook() {
     const navigate = useNavigate();
     const twa = window.Telegram?.WebApp;
     const { s, lang, toggle, translateBookingError } = useTgLang();
+    const sRef = useRef(s);
+    sRef.current = s;
 
     const [step, setStep] = useState<Step>('subcity');
     const [selectedSubcity, setSelectedSubcity] = useState('');
@@ -102,7 +106,7 @@ export default function TelegramBook() {
                 : Array.isArray(data) ? data : [];
             setServices(list);
         } catch {
-            setError('Failed to load services. Please try again.');
+            setError(sRef.current.serviceLoadError);
         } finally {
             setLoadingServices(false);
         }
@@ -351,12 +355,23 @@ export default function TelegramBook() {
         <div style={{ minHeight: '100vh', backgroundColor: bg, color: text, fontFamily: 'system-ui, sans-serif', padding: '24px 20px 120px' }}>
             <div style={{ maxWidth: 420, margin: '0 auto' }}>
 
-                {/* Language toggle — visible on subcity step where there's no back button */}
-                {step === 'subcity' && (
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
-                        <button style={langBtnStyle} onClick={toggle}>{s.langToggle}</button>
+                {/* Step progress + lang toggle — always visible */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                    <div style={{ display: 'flex', gap: 4 }}>
+                        {STEPS.map((stepId, i) => {
+                            const currentIndex = STEPS.indexOf(step);
+                            return (
+                                <div key={stepId} style={{
+                                    height: 4, borderRadius: 2,
+                                    width: i === currentIndex ? 20 : 8,
+                                    backgroundColor: i <= currentIndex ? btnColor : `${hint}30`,
+                                    transition: 'all 0.2s',
+                                }} />
+                            );
+                        })}
                     </div>
-                )}
+                    <button style={langBtnStyle} onClick={toggle}>{s.langToggle}</button>
+                </div>
 
                 {/* ── Step: Subcity ── */}
                 {step === 'subcity' && (
@@ -448,7 +463,17 @@ export default function TelegramBook() {
                                     void loadAvailability(svc._id);
                                 }}
                             >
-                                <div style={{ fontWeight: 600 }}>{svc.name}</div>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                                    <div style={{ fontWeight: 600, flex: 1 }}>{svc.name}</div>
+                                    <span style={{
+                                        fontSize: 11, fontWeight: 700, flexShrink: 0,
+                                        padding: '3px 8px', borderRadius: 8,
+                                        backgroundColor: svc.bookingFee && svc.bookingFee > 0 ? `${btnColor}22` : '#10b98122',
+                                        color: svc.bookingFee && svc.bookingFee > 0 ? btnColor : '#10b981',
+                                    }}>
+                                        {svc.bookingFee && svc.bookingFee > 0 ? `${svc.bookingFee} ETB` : s.free}
+                                    </span>
+                                </div>
                             </div>
                         ))}
                         {showFallbackButton && (
@@ -551,6 +576,7 @@ export default function TelegramBook() {
                                 { label: s.locationLabel, value: [selectedSubcity, selectedService.woreda && s.woreda(selectedService.woreda)].filter(Boolean).join(', ') },
                                 { label: s.dateConfirmLabel, value: `${getEthiopianMonthName(selectedDate.month, lang)} ${selectedDate.day}, ${selectedDate.year}` },
                                 { label: s.timeConfirmLabel, value: (() => { const [h, m] = selectedTime.split(':').map(Number); const et = standardToEthiopianTime(h, m); return formatEthiopianTimeWithPeriod(et.hour, et.minute, et.period, lang); })() },
+                                { label: s.bookingFeeLabel, value: selectedService.bookingFee && selectedService.bookingFee > 0 ? `${selectedService.bookingFee} ETB` : s.free },
                             ].map((row, i, arr) => (
                                 <div
                                     key={row.label}
@@ -581,6 +607,12 @@ export default function TelegramBook() {
                                 </div>
                             </div>
                         )}
+
+                        <div style={{ marginTop: 14, backgroundColor: secondaryBg, borderRadius: 10, padding: '10px 14px' }}>
+                            <div style={{ fontSize: 12, color: hint, lineHeight: 1.5 }}>
+                                ℹ️ {s.cancelPolicyNote}
+                            </div>
+                        </div>
 
                         {error && <p style={{ color: '#e53935', fontSize: 13, marginTop: 12 }}>{error}</p>}
 

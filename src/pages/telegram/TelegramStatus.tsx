@@ -33,9 +33,15 @@ export default function TelegramStatus() {
     const [appointments, setAppointments] = useState<Appointment[] | undefined>(undefined);
     const [expandedId, setExpandedId] = useState<string | null>(null);
     const [cancelTarget, setCancelTarget] = useState<Appointment | null>(null);
+    const [cancelIsToday, setCancelIsToday] = useState(false);
     const [cancelling, setCancelling] = useState(false);
     const [notice, setNotice] = useState('');
     const [error, setError] = useState('');
+    const [showUnlinkConfirm, setShowUnlinkConfirm] = useState(false);
+    const [unlinking, setUnlinking] = useState(false);
+    const [showPast, setShowPast] = useState(false);
+    const [pastAppointments, setPastAppointments] = useState<Appointment[]>([]);
+    const [loadingPast, setLoadingPast] = useState(false);
     const submitRef = useRef<(() => void) | null>(null);
 
     const statusConfig: Record<string, { label: string; color: string; emoji: string }> = {
@@ -76,6 +82,26 @@ export default function TelegramStatus() {
         return () => clearInterval(id);
     }, [fetchStatus]);
 
+    const fetchPast = useCallback(async () => {
+        setLoadingPast(true);
+        try {
+            const { data } = await api.get('/appointments', {
+                params: { status: 'COMPLETED,CANCELLED,NO_SHOW', limit: 10 },
+            });
+            const list: Appointment[] = (Array.isArray(data?.items) ? data.items
+                : Array.isArray(data) ? data : [])
+                .sort((a: Appointment, b: Appointment) =>
+                    new Date(b.appointmentDate).getTime() - new Date(a.appointmentDate).getTime()
+                );
+            setPastAppointments(list);
+        } catch { /* non-critical */ }
+        finally { setLoadingPast(false); }
+    }, []);
+
+    useEffect(() => {
+        if (showPast) void fetchPast();
+    }, [showPast, fetchPast]);
+
     // ── MainButton: "Book Another" ──
     useEffect(() => {
         const btn = twa?.MainButton;
@@ -111,10 +137,11 @@ export default function TelegramStatus() {
         if (!cancelTarget) return;
         setCancelling(true);
         try {
-            await api.patch(`/appointments/${cancelTarget._id}/cancel`);
+            const { data } = await api.patch(`/appointments/${cancelTarget._id}/cancel`);
             setAppointments(prev => prev?.filter(a => a._id !== cancelTarget._id));
-            setNotice(s.cancelSuccess);
-            setTimeout(() => setNotice(''), 3000);
+            // Use the backend's descriptive message if available, otherwise fallback string
+            setNotice(data?.message || s.cancelSuccess);
+            setTimeout(() => setNotice(''), 5000);
         } catch (e: any) {
             setError(e?.response?.data?.message || 'Failed to cancel.');
         } finally {
@@ -130,6 +157,23 @@ export default function TelegramStatus() {
         // Go to the entry point so initData re-authenticates the linked account
         // automatically — no OTP needed for a user who is already linked.
         navigate('/tg', { replace: true });
+    };
+
+    const handleUnlink = async () => {
+        setUnlinking(true);
+        try {
+            await api.post('/telegram/unlink');
+            sessionStorage.removeItem('tg_token');
+            sessionStorage.removeItem('tg_role');
+            setShowUnlinkConfirm(false);
+            setNotice(s.unlinkSuccess);
+            // Navigate to login after a brief pause so user sees the notice
+            setTimeout(() => navigate('/tg/login', { replace: true }), 2000);
+        } catch (e: any) {
+            setError(e?.response?.data?.message || 'Failed to unlink. Please try again.');
+        } finally {
+            setUnlinking(false);
+        }
     };
 
     // Styles
@@ -158,7 +202,7 @@ export default function TelegramStatus() {
                 {/* Header */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
                     <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>{s.myAppointment}</h2>
-                    <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                         <button style={{ background: 'none', border: 'none', color: btnColor, cursor: 'pointer', fontSize: 13, padding: 0 }}
                             onClick={() => { twa?.HapticFeedback.impactOccurred('light'); fetchStatus(); }}>
                             {s.refresh}
@@ -166,35 +210,69 @@ export default function TelegramStatus() {
                         <button style={{ background: 'none', border: `1px solid ${hint}`, color: hint, borderRadius: 8, padding: '4px 10px', fontSize: 12, cursor: 'pointer' }}
                             onClick={toggle}>{s.langToggle}
                         </button>
-                        <button style={{ background: 'none', border: 'none', color: '#e53935', cursor: 'pointer', fontSize: 13, padding: 0 }}
-                            onClick={handleLogout}>{s.logout}
-                        </button>
                     </div>
                 </div>
 
-                {notice && <div style={{ backgroundColor: '#e8f5e9', color: '#2e7d32', borderRadius: 10, padding: '10px 14px', marginBottom: 14, fontSize: 13 }}>{notice}</div>}
-                {error && <div style={{ color: '#e53935', fontSize: 13, marginBottom: 14 }}>{error}</div>}
-
-                {/* Cancel confirm dialog */}
-                {cancelTarget && (
+                {/* Unlink confirmation dialog */}
+                {showUnlinkConfirm && (
                     <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: 20 }}>
                         <div style={{ backgroundColor: bg, borderRadius: 16, padding: 24, maxWidth: 320, width: '100%' }}>
-                            <p style={{ margin: '0 0 20px', fontSize: 15, fontWeight: 600, textAlign: 'center' }}>{s.cancelConfirm}</p>
+                            <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 10 }}>{s.unlinkBtn}</div>
+                            <p style={{ fontSize: 13, color: hint, lineHeight: 1.6, margin: '0 0 20px' }}>{s.unlinkConfirm}</p>
                             <div style={{ display: 'flex', gap: 10 }}>
                                 <button
-                                    style={{ flex: 1, padding: '12px', borderRadius: 10, border: 'none', backgroundColor: '#e53935', color: '#fff', fontWeight: 600, cursor: cancelling ? 'not-allowed' : 'pointer', opacity: cancelling ? 0.6 : 1 }}
-                                    onClick={handleCancelConfirm} disabled={cancelling}>
+                                    style={{ flex: 1, padding: '12px', borderRadius: 10, border: 'none', backgroundColor: '#e53935', color: '#fff', fontWeight: 600, cursor: unlinking ? 'not-allowed' : 'pointer', opacity: unlinking ? 0.6 : 1 }}
+                                    onClick={handleUnlink} disabled={unlinking}>
                                     {s.yes}
                                 </button>
                                 <button
                                     style={{ flex: 1, padding: '12px', borderRadius: 10, border: 'none', backgroundColor: secondaryBg, color: text, fontWeight: 600, cursor: 'pointer' }}
-                                    onClick={() => setCancelTarget(null)} disabled={cancelling}>
+                                    onClick={() => setShowUnlinkConfirm(false)} disabled={unlinking}>
                                     {s.no}
                                 </button>
                             </div>
                         </div>
                     </div>
                 )}
+
+                {notice && <div style={{ backgroundColor: '#e8f5e9', color: '#2e7d32', borderRadius: 10, padding: '10px 14px', marginBottom: 14, fontSize: 13 }}>{notice}</div>}
+                {error && <div style={{ color: '#e53935', fontSize: 13, marginBottom: 14 }}>{error}</div>}
+
+                {/* Cancel confirm dialog */}
+                {cancelTarget && (() => {
+                    const isFree = cancelTarget.bookingFee === 0;
+                    const dialogTitle = isFree ? s.cancelFreeTitle
+                        : cancelIsToday ? s.cancelSameDayTitle
+                        : s.cancelFutureDayTitle;
+                    const dialogBody = isFree ? s.cancelFreeBody
+                        : cancelIsToday ? s.cancelSameDayBody(cancelTarget.bookingFee ?? 0)
+                        : s.cancelFutureDayBody(cancelTarget.bookingFee ?? 0);
+                    const accentColor = isFree ? '#6b7280' : cancelIsToday ? '#d97706' : '#2563eb';
+                    const bgColor = isFree ? '#f3f4f6' : cancelIsToday ? '#fffbeb' : '#eff6ff';
+                    return (
+                        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: 20 }}>
+                            <div style={{ backgroundColor: bg, borderRadius: 16, padding: 24, maxWidth: 320, width: '100%' }}>
+                                <p style={{ margin: '0 0 12px', fontSize: 15, fontWeight: 600, textAlign: 'center' }}>{s.cancelConfirm}</p>
+                                <div style={{ backgroundColor: bgColor, border: `1px solid ${accentColor}40`, borderRadius: 10, padding: '12px 14px', marginBottom: 20 }}>
+                                    <div style={{ fontSize: 13, fontWeight: 700, color: accentColor, marginBottom: 4 }}>{dialogTitle}</div>
+                                    <div style={{ fontSize: 13, color: accentColor, lineHeight: 1.5 }}>{dialogBody}</div>
+                                </div>
+                                <div style={{ display: 'flex', gap: 10 }}>
+                                    <button
+                                        style={{ flex: 1, padding: '12px', borderRadius: 10, border: 'none', backgroundColor: '#e53935', color: '#fff', fontWeight: 600, cursor: cancelling ? 'not-allowed' : 'pointer', opacity: cancelling ? 0.6 : 1 }}
+                                        onClick={handleCancelConfirm} disabled={cancelling}>
+                                        {s.yes}
+                                    </button>
+                                    <button
+                                        style={{ flex: 1, padding: '12px', borderRadius: 10, border: 'none', backgroundColor: secondaryBg, color: text, fontWeight: 600, cursor: 'pointer' }}
+                                        onClick={() => setCancelTarget(null)} disabled={cancelling}>
+                                        {s.no}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    );
+                })()}
 
                 {/* No appointments */}
                 {appointments.length === 0 ? (
@@ -206,6 +284,18 @@ export default function TelegramStatus() {
                                 onClick={() => navigate('/tg/book')}>{s.bookAppointment}
                             </button>
                         )}
+                        <div style={{ marginTop: 32, paddingTop: 24, borderTop: `1px solid ${hint}20`, display: 'flex', justifyContent: 'center', gap: 24 }}>
+                            <button
+                                style={{ background: 'none', border: 'none', color: '#e53935', cursor: 'pointer', fontSize: 12, padding: 0 }}
+                                onClick={handleLogout}>
+                                {s.logout}
+                            </button>
+                            <button
+                                style={{ background: 'none', border: 'none', color: hint, cursor: 'pointer', fontSize: 12, padding: 0, textDecoration: 'underline' }}
+                                onClick={() => { twa?.HapticFeedback.impactOccurred('light'); setShowUnlinkConfirm(true); }}>
+                                {s.unlinkBtn}
+                            </button>
+                        </div>
                     </div>
                 ) : (
                     <>
@@ -337,7 +427,14 @@ export default function TelegramStatus() {
                                         {canCancel && (
                                             <button
                                                 style={{ padding: '10px 16px', borderRadius: 10, border: 'none', backgroundColor: secondaryBg, color: '#e53935', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
-                                                onClick={() => { twa?.HapticFeedback.impactOccurred('light'); setCancelTarget(appt); }}>
+                                                onClick={() => {
+                                                    twa?.HapticFeedback.impactOccurred('light');
+                                                    const EAT_OFFSET = 3 * 60 * 60 * 1000;
+                                                    const todayEAT = new Date(Date.now() + EAT_OFFSET).toISOString().split('T')[0];
+                                                    const apptDay = appt.appointmentDate.split('T')[0];
+                                                    setCancelIsToday(todayEAT === apptDay);
+                                                    setCancelTarget(appt);
+                                                }}>
                                                 {s.cancelBtn}
                                             </button>
                                         )}
@@ -353,6 +450,59 @@ export default function TelegramStatus() {
                                 {s.bookAnother}
                             </button>
                         )}
+
+                        {/* Past appointments toggle */}
+                        <div style={{ marginTop: 16 }}>
+                            <button
+                                style={{ background: 'none', border: 'none', color: btnColor, cursor: 'pointer', fontSize: 13, fontWeight: 600, padding: '8px 0' }}
+                                onClick={() => setShowPast(p => !p)}>
+                                {showPast ? s.hideHistory : s.showHistory} {showPast ? '▴' : '▾'}
+                            </button>
+                        </div>
+
+                        {showPast && (
+                            <div style={{ marginBottom: 8 }}>
+                                {loadingPast ? (
+                                    <p style={{ color: hint, fontSize: 13, padding: '8px 0' }}>...</p>
+                                ) : pastAppointments.length === 0 ? (
+                                    <p style={{ color: hint, fontSize: 13, padding: '12px 0' }}>{s.noPastAppointments}</p>
+                                ) : (
+                                    pastAppointments.map(appt => {
+                                        const cfg = statusConfig[appt.status] || statusConfig.WAITING;
+                                        return (
+                                            <div key={appt._id} style={{ backgroundColor: secondaryBg, borderRadius: 12, marginBottom: 10, padding: '12px 16px' }}>
+                                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
+                                                    <div style={{ flex: 1, minWidth: 0 }}>
+                                                        {appt.serviceId?.name && (
+                                                            <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 2 }}>{appt.serviceId.name}</div>
+                                                        )}
+                                                        <div style={{ fontSize: 12, color: hint }}>
+                                                            📅 {formatEthiopianDateTime(appt.appointmentDate, lang)}
+                                                        </div>
+                                                    </div>
+                                                    <span style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 20, backgroundColor: cfg.color, color: '#fff', fontSize: 11, fontWeight: 600 }}>
+                                                        {cfg.emoji} {cfg.label}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        );
+                                    })
+                                )}
+                            </div>
+                        )}
+
+                        <div style={{ marginTop: 8, paddingTop: 16, borderTop: `1px solid ${hint}20`, display: 'flex', justifyContent: 'center', gap: 24 }}>
+                            <button
+                                style={{ background: 'none', border: 'none', color: '#e53935', cursor: 'pointer', fontSize: 12, padding: 0 }}
+                                onClick={handleLogout}>
+                                {s.logout}
+                            </button>
+                            <button
+                                style={{ background: 'none', border: 'none', color: hint, cursor: 'pointer', fontSize: 12, padding: 0, textDecoration: 'underline' }}
+                                onClick={() => { twa?.HapticFeedback.impactOccurred('light'); setShowUnlinkConfirm(true); }}>
+                                {s.unlinkBtn}
+                            </button>
+                        </div>
                     </>
                 )}
 
