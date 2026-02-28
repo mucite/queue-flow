@@ -48,6 +48,7 @@ export default function StaffAssistedBookingModal({
     } | null>(null);
     const [bookedSlotsByDate, setBookedSlotsByDate] = useState<Record<string, Record<string, number>>>({});
     const [clockTick, setClockTick] = useState(0); // ticks every minute to expire past slots
+    const [availabilityRefreshTick, setAvailabilityRefreshTick] = useState(0); // force-refresh after booking
     const [existingUser, setExistingUser] = useState<{ firstName: string; fatherName: string; isOnlineUser: boolean } | null>(null);
     const [checkingUser, setCheckingUser] = useState(false);
 
@@ -155,7 +156,7 @@ export default function StaffAssistedBookingModal({
         return () => {
             if (intervalId) clearInterval(intervalId);
         };
-    }, [formData.serviceId, formData.appointmentDate]);
+    }, [formData.serviceId, formData.appointmentDate, availabilityRefreshTick]);
 
     // Check if user exists when phone is entered (debounced)
     useEffect(() => {
@@ -222,6 +223,7 @@ export default function StaffAssistedBookingModal({
             setSuccess('');
             setBookedSlotsByDate({});
             setExistingUser(null);
+            setAvailabilityRefreshTick(0);
         }
     }, [open, services]);
 
@@ -355,7 +357,10 @@ export default function StaffAssistedBookingModal({
                     `📍 ${selectedService?.name || ''}`
                 );
 
-                // Refresh parent list immediately (don't wait)
+                // Force-refresh slot availability so the booked slot disappears immediately
+                setAvailabilityRefreshTick(t => t + 1);
+
+                // Notify parent (refreshes queue list) — modal stays open for 8s success window
                 onSuccess();
 
                 // Keep message visible for 8 seconds so staff can write on paper
@@ -645,7 +650,7 @@ export default function StaffAssistedBookingModal({
                     </button>
                     <button
                         type="submit"
-                        disabled={loading || !formData.citizenPhone || !formData.serviceId || !formData.appointmentDate || !formData.appointmentTime}
+                        disabled={loading || !!success || !formData.citizenPhone || !formData.serviceId || !formData.appointmentDate || !formData.appointmentTime}
                         className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         {loading ? t('staffBooking.booking') : t('staffBooking.bookButton')}

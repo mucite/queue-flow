@@ -968,8 +968,10 @@ export default function StaffQueue() {
                 open={showBookingModal}
                 onClose={() => setShowBookingModal(false)}
                 onSuccess={() => {
+                    // Refresh queue list in background — don't close modal here.
+                    // The modal shows a success message for 8s so staff can write queue# on paper,
+                    // then calls onClose() itself after the timer.
                     fetchAppointments();
-                    setShowBookingModal(false);
                 }}
                 assignedServiceIds={assignedServices.map(s => s._id).filter(Boolean) as string[]}
             />
