@@ -149,6 +149,19 @@ const ProviderServices = memo(function ProviderServices() {
                                     />
                                 </div>
                                 <div>
+                                    <label className="block text-xs font-semibold text-gray-500 mb-1">
+                                        Walk-in daily limit <span className="font-normal text-gray-400">(leave empty for unlimited)</span>
+                                    </label>
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold"
+                                        placeholder="e.g. 5"
+                                        value={editForm.maxWalkInsPerDay}
+                                        onChange={e => handleEditChange('maxWalkInsPerDay', e.target.value)}
+                                    />
+                                </div>
+                                <div>
                                     <div className="text-xs font-semibold text-gray-500 mb-2">{t('providerDashboard.availableDays')}</div>
                                     <div className="flex flex-wrap gap-2">
                                         {dayOptions.map(day => (
@@ -372,6 +385,19 @@ const ProviderServices = memo(function ProviderServices() {
                                 onChange={(val) => handleAddServiceChange('slotInterval', val)}
                                 options={slotIntervalOptions}
                                 placeholder={t('providerDashboard.selectSlotInterval')}
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-semibold text-gray-500 mb-1">
+                                Walk-in daily limit <span className="font-normal text-gray-400">(leave empty for unlimited)</span>
+                            </label>
+                            <input
+                                type="number"
+                                min="0"
+                                className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
+                                placeholder="e.g. 5"
+                                value={addServiceForm.maxWalkInsPerDay}
+                                onChange={e => handleAddServiceChange('maxWalkInsPerDay', e.target.value)}
                             />
                         </div>
                         <div>

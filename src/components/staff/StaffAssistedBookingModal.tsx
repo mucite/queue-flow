@@ -365,6 +365,10 @@ export default function StaffAssistedBookingModal({
                 }, 8000);
             }
         } catch (err: any) {
+            if (err.response?.data?.error === 'WALK_IN_CAP_REACHED') {
+                setError(err.response.data.message);
+                return;
+            }
             // Check for duplicate booking error
             if (err.response?.data?.error === 'DUPLICATE_BOOKING' && err.response?.data?.existing) {
                 const existing = err.response.data.existing;

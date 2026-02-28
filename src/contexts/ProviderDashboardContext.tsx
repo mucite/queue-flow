@@ -188,6 +188,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         woreda: '',
         deskCount: '',
         slotInterval: '',
+        maxWalkInsPerDay: '',
         address: '',
         availableDays: [1, 2, 3, 4, 5, 6] as number[],
         startTime: '08:00',
@@ -202,6 +203,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         woreda: '',
         deskCount: '',
         slotInterval: '',
+        maxWalkInsPerDay: '',
         address: '',
         availableDays: [1, 2, 3, 4, 5, 6] as number[],
         startTime: '08:00',
@@ -495,6 +497,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
                 woreda: profile?.providerWoreda || '',
                 deskCount: Number(addServiceForm.deskCount),
                 slotInterval: Number(addServiceForm.slotInterval),
+                ...(addServiceForm.maxWalkInsPerDay !== '' && { maxWalkInsPerDay: Number(addServiceForm.maxWalkInsPerDay) }),
                 address: addServiceForm.address,
                 availableDays: addServiceForm.availableDays,
                 startTime: addServiceForm.startTime,
@@ -510,6 +513,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
                 woreda: profile?.providerWoreda || '',
                 deskCount: '',
                 slotInterval: '',
+                maxWalkInsPerDay: '',
                 address: '',
                 availableDays: [1, 2, 3, 4, 5, 6],
                 startTime: '08:00',
@@ -533,6 +537,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
             woreda: service.woreda || '',
             deskCount: String(service.deskCount || 1),
             slotInterval: String(service.slotInterval || 30),
+            maxWalkInsPerDay: service.maxWalkInsPerDay != null ? String(service.maxWalkInsPerDay) : '',
             address: service.address || '',
             availableDays: service.availableDays || [1, 2, 3, 4, 5, 6],
             startTime: service.startTime || '08:00',
@@ -565,6 +570,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
             };
             payload.deskCount = Number(editForm.deskCount);
             payload.slotInterval = Number(editForm.slotInterval);
+            if (editForm.maxWalkInsPerDay !== '') payload.maxWalkInsPerDay = Number(editForm.maxWalkInsPerDay);
             payload.availableDays = editForm.availableDays;
             payload.startTime = editForm.startTime;
             payload.endTime = editForm.endTime;
