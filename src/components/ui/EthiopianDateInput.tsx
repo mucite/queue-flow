@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getTodayEthiopian, getEthiopianMonthName, ethiopianToGregorian, gregorianToEthiopian, getDaysInEthiopianMonth } from '../../utils/ethiopian';
 
@@ -7,69 +7,71 @@ interface EthiopianDateInputProps {
     onChange: (gregorianDate: string) => void;
     label?: string;
     placeholder?: string;
-    shouldDisableDate?: (gregorianDate: string) => boolean; // Function to check if a date should be disabled
+    shouldDisableDate?: (gregorianDate: string) => boolean;
 }
 
 export default function EthiopianDateInput({ value, onChange, label, placeholder, shouldDisableDate }: EthiopianDateInputProps) {
     const { i18n } = useTranslation();
     const currentLanguage = i18n.language as 'en' | 'am';
     const [isOpen, setIsOpen] = useState(false);
-    const [displayText, setDisplayText] = useState('');
     const dropdownRef = useRef<HTMLDivElement>(null);
 
-    // Current Ethiopian date for defaults
     const todayEth = getTodayEthiopian();
 
-    // Selected Ethiopian date (derived from Gregorian value)
-    const [selectedYear, setSelectedYear] = useState(todayEth.year);
-    const [selectedMonth, setSelectedMonth] = useState(todayEth.month);
-    const [selectedDay, setSelectedDay] = useState(todayEth.day);
+    // View state — tracks which month/year the calendar is showing (navigation only)
+    const [viewYear, setViewYear] = useState(todayEth.year);
+    const [viewMonth, setViewMonth] = useState(todayEth.month);
 
-    // Initialize from Gregorian value
-    useEffect(() => {
-        if (value) {
-            try {
-                // Parse as local date to avoid timezone issues
-                const [year, month, day] = value.split('-').map(Number);
-                const gregDate = new Date(year, month - 1, day, 12, 0, 0); // Noon to avoid timezone edge cases
-                const ethDate = gregorianToEthiopian(gregDate);
-                setSelectedYear(ethDate.year);
-                setSelectedMonth(ethDate.month);
-                setSelectedDay(ethDate.day);
-                updateDisplayText(ethDate.year, ethDate.month, ethDate.day);
-            } catch (error) {
-                console.error('Error parsing date:', error);
-            }
+    // Selected date derived from Gregorian value prop (single source of truth)
+    const selectedEthDate = useMemo(() => {
+        if (!value) return null;
+        try {
+            const [y, m, d] = value.split('-').map(Number);
+            return gregorianToEthiopian(new Date(y, m - 1, d, 12, 0, 0));
+        } catch {
+            return null;
         }
     }, [value]);
 
-    const updateDisplayText = (year: number, month: number, day: number) => {
-        const monthName = getEthiopianMonthName(month);
-        const text = currentLanguage === 'am'
-            ? `${monthName} ${day}, ${year}`
-            : `${monthName} ${day}, ${year}`;
-        setDisplayText(text);
+    // Sync view to selected date whenever value changes from outside
+    useEffect(() => {
+        if (selectedEthDate) {
+            setViewYear(selectedEthDate.year);
+            setViewMonth(selectedEthDate.month);
+        }
+    }, [selectedEthDate?.year, selectedEthDate?.month]);
+
+    // When calendar opens, jump to selected date's month (or today if nothing selected)
+    useEffect(() => {
+        if (isOpen) {
+            if (selectedEthDate) {
+                setViewYear(selectedEthDate.year);
+                setViewMonth(selectedEthDate.month);
+            } else {
+                setViewYear(todayEth.year);
+                setViewMonth(todayEth.month);
+            }
+        }
+    }, [isOpen]);
+
+    // Display text reacts to both value and language changes
+    const displayText = useMemo(() => {
+        if (!selectedEthDate) return '';
+        const monthName = getEthiopianMonthName(selectedEthDate.month, currentLanguage);
+        return `${monthName} ${selectedEthDate.day}, ${selectedEthDate.year}`;
+    }, [selectedEthDate, currentLanguage]);
+
+    const toGregorianStr = (year: number, month: number, day: number): string => {
+        const g = ethiopianToGregorian({ year, month, day });
+        return `${g.getFullYear()}-${String(g.getMonth() + 1).padStart(2, '0')}-${String(g.getDate()).padStart(2, '0')}`;
     };
 
     const handleDateSelect = (year: number, month: number, day: number) => {
-        setSelectedYear(year);
-        setSelectedMonth(month);
-        setSelectedDay(day);
-        updateDisplayText(year, month, day);
-
-        // Convert to Gregorian and call onChange
         try {
-            const gregDate = ethiopianToGregorian({ year, month, day });
-            // Format as YYYY-MM-DD in local timezone to avoid UTC conversion issues
-            const y = gregDate.getFullYear();
-            const m = String(gregDate.getMonth() + 1).padStart(2, '0');
-            const d = String(gregDate.getDate()).padStart(2, '0');
-            const gregorianStr = `${y}-${m}-${d}`;
-            onChange(gregorianStr);
+            onChange(toGregorianStr(year, month, day));
         } catch (error) {
             console.error('Error converting date:', error);
         }
-
         setIsOpen(false);
     };
 
@@ -80,51 +82,38 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
                 setIsOpen(false);
             }
         };
-
         if (isOpen) {
             document.addEventListener('mousedown', handleClickOutside);
         }
-
         return () => {
             document.removeEventListener('mousedown', handleClickOutside);
         };
     }, [isOpen]);
 
-    // Generate days for selected month
-    const daysInMonth = getDaysInEthiopianMonth(selectedYear, selectedMonth);
+    const daysInMonth = getDaysInEthiopianMonth(viewYear, viewMonth);
     const days = Array.from({ length: daysInMonth }, (_, i) => i + 1);
+    const firstDayOfWeek = ethiopianToGregorian({ year: viewYear, month: viewMonth, day: 1 }).getDay();
 
-    // Calculate the day of week for the 1st of the month (for proper alignment)
-    const firstDayOfMonth = ethiopianToGregorian({ year: selectedYear, month: selectedMonth, day: 1 });
-    const firstDayOfWeek = firstDayOfMonth.getDay(); // 0=Sunday, 1=Monday, etc.
-
-    // Derive the confirmed selected Ethiopian date from the value prop (for correct highlight)
-    const confirmedEthDate = value ? (() => {
-        try {
-            const [y, m, d] = value.split('-').map(Number);
-            return gregorianToEthiopian(new Date(y, m - 1, d, 12, 0, 0));
-        } catch (_) { return null; }
-    })() : null;
-
-    // Ethiopian months
     const months = [
-        { num: 1, name: currentLanguage === 'am' ? 'መስከረም' : 'Meskerem' },
-        { num: 2, name: currentLanguage === 'am' ? 'ጥቅምት' : 'Tikimt' },
-        { num: 3, name: currentLanguage === 'am' ? 'ኅዳር' : 'Hidar' },
-        { num: 4, name: currentLanguage === 'am' ? 'ታህሣሥ' : 'Tahsas' },
-        { num: 5, name: currentLanguage === 'am' ? 'ጥር' : 'Tir' },
-        { num: 6, name: currentLanguage === 'am' ? 'የካቲት' : 'Yekatit' },
-        { num: 7, name: currentLanguage === 'am' ? 'መጋቢት' : 'Megabit' },
-        { num: 8, name: currentLanguage === 'am' ? 'ሚያዝያ' : 'Miazia' },
-        { num: 9, name: currentLanguage === 'am' ? 'ግንቦት' : 'Ginbot' },
-        { num: 10, name: currentLanguage === 'am' ? 'ሰኔ' : 'Sene' },
-        { num: 11, name: currentLanguage === 'am' ? 'ሐምሌ' : 'Hamle' },
-        { num: 12, name: currentLanguage === 'am' ? 'ነሐሴ' : 'Nehase' },
-        { num: 13, name: currentLanguage === 'am' ? 'ጳጉሜ' : 'Pagume' }
+        { num: 1,  name: currentLanguage === 'am' ? 'መስከረም' : 'Meskerem' },
+        { num: 2,  name: currentLanguage === 'am' ? 'ጥቅምት'  : 'Tikimt'   },
+        { num: 3,  name: currentLanguage === 'am' ? 'ኅዳር'    : 'Hidar'    },
+        { num: 4,  name: currentLanguage === 'am' ? 'ታህሣሥ'  : 'Tahsas'   },
+        { num: 5,  name: currentLanguage === 'am' ? 'ጥር'     : 'Tir'      },
+        { num: 6,  name: currentLanguage === 'am' ? 'የካቲት'  : 'Yekatit'  },
+        { num: 7,  name: currentLanguage === 'am' ? 'መጋቢት'  : 'Megabit'  },
+        { num: 8,  name: currentLanguage === 'am' ? 'ሚያዝያ'  : 'Miazia'   },
+        { num: 9,  name: currentLanguage === 'am' ? 'ግንቦት'  : 'Ginbot'   },
+        { num: 10, name: currentLanguage === 'am' ? 'ሰኔ'     : 'Sene'     },
+        { num: 11, name: currentLanguage === 'am' ? 'ሐምሌ'   : 'Hamle'    },
+        { num: 12, name: currentLanguage === 'am' ? 'ነሐሴ'   : 'Nehase'   },
+        { num: 13, name: currentLanguage === 'am' ? 'ጳጉሜ'   : 'Pagume'   },
     ];
 
-    // Year range (current year ± 10)
     const yearRange = Array.from({ length: 21 }, (_, i) => todayEth.year - 10 + i);
+
+    const todayGregorianStr = toGregorianStr(todayEth.year, todayEth.month, todayEth.day);
+    const isTodayDisabled = !!shouldDisableDate && shouldDisableDate(todayGregorianStr);
 
     return (
         <div className="relative" ref={dropdownRef}>
@@ -149,8 +138,8 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
                     {/* Year and Month Selectors */}
                     <div className="grid grid-cols-2 gap-2 mb-3">
                         <select
-                            value={selectedYear}
-                            onChange={(e) => setSelectedYear(Number(e.target.value))}
+                            value={viewYear}
+                            onChange={(e) => setViewYear(Number(e.target.value))}
                             className="border border-gray-300 rounded px-2 py-1 text-sm"
                         >
                             {yearRange.map(year => (
@@ -159,8 +148,8 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
                         </select>
 
                         <select
-                            value={selectedMonth}
-                            onChange={(e) => setSelectedMonth(Number(e.target.value))}
+                            value={viewMonth}
+                            onChange={(e) => setViewMonth(Number(e.target.value))}
                             className="border border-gray-300 rounded px-2 py-1 text-sm"
                         >
                             {months.map(month => (
@@ -175,7 +164,7 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
                             ? ['እሁድ', 'ሰኞ', 'ማክሰ', 'ረቡዕ', 'ሐሙስ', 'ዓርብ', 'ቅዳሜ']
                             : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
                         ).map((dayLabel, idx) => (
-                            <div key={idx} className="text-center text-xs font-semibold text-gray-600 py-1">
+                            <div key={idx} className="text-center text-xs font-semibold text-gray-500 py-1">
                                 {dayLabel}
                             </div>
                         ))}
@@ -183,47 +172,43 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
 
                     {/* Days Grid */}
                     <div className="grid grid-cols-7 gap-1">
-                        {/* Empty cells before the first day of the month */}
                         {Array.from({ length: firstDayOfWeek }).map((_, i) => (
                             <div key={`empty-${i}`} />
                         ))}
 
-                        {/* Actual days */}
                         {days.map(day => {
-                            // Check if this date should be disabled
                             let isDisabled = false;
-                            if (shouldDisableDate) {
-                                try {
-                                    const gregDate = ethiopianToGregorian({ year: selectedYear, month: selectedMonth, day });
-                                    const y = gregDate.getFullYear();
-                                    const m = String(gregDate.getMonth() + 1).padStart(2, '0');
-                                    const d = String(gregDate.getDate()).padStart(2, '0');
-                                    const gregorianDateStr = `${y}-${m}-${d}`;
-                                    isDisabled = shouldDisableDate(gregorianDateStr);
-                                } catch (e) {
-                                    // If conversion fails, don't disable
-                                    isDisabled = false;
-                                }
+                            try {
+                                const gregStr = toGregorianStr(viewYear, viewMonth, day);
+                                isDisabled = !!shouldDisableDate && shouldDisableDate(gregStr);
+                            } catch {
+                                isDisabled = true;
                             }
 
-                            const isSelected = !!confirmedEthDate
-                                && day === confirmedEthDate.day
-                                && selectedMonth === confirmedEthDate.month
-                                && selectedYear === confirmedEthDate.year;
+                            const isSelected = !!selectedEthDate
+                                && day === selectedEthDate.day
+                                && viewMonth === selectedEthDate.month
+                                && viewYear === selectedEthDate.year;
+
+                            const isToday = viewYear === todayEth.year
+                                && viewMonth === todayEth.month
+                                && day === todayEth.day;
 
                             return (
                                 <button
                                     key={day}
                                     type="button"
-                                    onClick={() => !isDisabled && handleDateSelect(selectedYear, selectedMonth, day)}
+                                    onClick={() => !isDisabled && handleDateSelect(viewYear, viewMonth, day)}
                                     disabled={isDisabled}
                                     className={`
-                                        p-2 text-sm rounded transition
+                                        p-2 text-sm rounded transition font-medium
                                         ${isDisabled
-                                            ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                                            ? 'text-gray-300 cursor-not-allowed'
                                             : isSelected
                                                 ? 'bg-blue-600 text-white hover:bg-blue-700'
-                                                : 'text-gray-700 hover:bg-blue-100'
+                                                : isToday
+                                                    ? 'border border-blue-400 text-blue-600 hover:bg-blue-50'
+                                                    : 'text-gray-700 hover:bg-blue-50'
                                         }
                                     `}
                                 >
@@ -236,8 +221,9 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
                     {/* Today Button */}
                     <button
                         type="button"
-                        onClick={() => handleDateSelect(todayEth.year, todayEth.month, todayEth.day)}
-                        className="w-full mt-3 px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 rounded transition"
+                        onClick={() => !isTodayDisabled && handleDateSelect(todayEth.year, todayEth.month, todayEth.day)}
+                        disabled={isTodayDisabled}
+                        className="w-full mt-3 px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 disabled:opacity-40 disabled:cursor-not-allowed rounded transition"
                     >
                         {currentLanguage === 'am' ? 'ዛሬ' : 'Today'}
                     </button>
