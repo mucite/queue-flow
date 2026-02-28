@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import PayoutPreviewExtended from './PayoutPreviewExtended';
 import SettlementBalance from './SettlementBalance';
+import { getEthiopianMonthName } from '../../utils/ethiopian';
 
 interface PayoutPreviewItem {
     serviceId: string;
@@ -35,39 +36,63 @@ interface PayoutLineItem {
 }
 
 interface AdminPayoutsProps {
-    period: string;
+    ethYear: number;
+    ethMonth: number;
+    startDate: string;
+    endDate: string;
     payouts: PayoutPreviewItem[];
     payoutItems: PayoutLineItem[];
     payoutItemsServiceId: string;
-    onPeriodChange: (period: string) => void;
+    onYearChange: (year: number) => void;
+    onMonthChange: (month: number) => void;
     onLoadPayouts: () => void;
     onMarkPaid: (serviceId: string) => void;
     onViewItems: (serviceId: string) => void;
 }
 
 const AdminPayouts = memo(function AdminPayouts({
-    period,
+    ethYear,
+    ethMonth,
+    startDate,
+    endDate,
     payouts,
     payoutItems,
     payoutItemsServiceId,
-    onPeriodChange,
+    onYearChange,
+    onMonthChange,
     onLoadPayouts,
     onMarkPaid,
     onViewItems
 }: AdminPayoutsProps) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const lang = i18n.language as 'en' | 'am';
+
+    const yearOptions = [ethYear - 1, ethYear, ethYear + 1];
+    const monthOptions = Array.from({ length: 13 }, (_, i) => i + 1);
 
     return (
         <div className="space-y-6">
             <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm space-y-4">
                 <h3 className="text-lg font-semibold">{t('adminDashboard.providerPayouts')}</h3>
                 <div className="flex flex-col sm:flex-row gap-3">
-                    <input
-                        type="month"
-                        value={period}
-                        onChange={e => onPeriodChange(e.target.value)}
-                        className="border border-gray-200 rounded-lg p-2"
-                    />
+                    <select
+                        value={ethYear}
+                        onChange={e => onYearChange(Number(e.target.value))}
+                        className="border border-gray-200 rounded-lg p-2 text-sm"
+                    >
+                        {yearOptions.map(y => (
+                            <option key={y} value={y}>{y}</option>
+                        ))}
+                    </select>
+                    <select
+                        value={ethMonth}
+                        onChange={e => onMonthChange(Number(e.target.value))}
+                        className="border border-gray-200 rounded-lg p-2 text-sm"
+                    >
+                        {monthOptions.map(m => (
+                            <option key={m} value={m}>{getEthiopianMonthName(m, lang)}</option>
+                        ))}
+                    </select>
                     <button
                         onClick={onLoadPayouts}
                         className="px-4 py-2 bg-blue-600 text-white rounded-lg font-bold"
@@ -131,7 +156,7 @@ const AdminPayouts = memo(function AdminPayouts({
                 )}
             </div>
 
-            {period && <SettlementBalance period={period} />}
+            {startDate && endDate && <SettlementBalance startDate={startDate} endDate={endDate} />}
         </div>
     );
 });

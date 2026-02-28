@@ -23,7 +23,8 @@ interface SettlementBalance {
 }
 
 interface SettlementBalanceProps {
-    period: string;
+    startDate: string;
+    endDate: string;
 }
 
 // Service row component
@@ -114,7 +115,7 @@ const ProviderRow = memo(({ balance, isExpanded, onToggle }: { balance: Settleme
 ProviderRow.displayName = 'ProviderRow';
 
 // Main component
-const SettlementBalanceComponent = memo(function SettlementBalance({ period }: SettlementBalanceProps) {
+const SettlementBalanceComponent = memo(function SettlementBalance({ startDate, endDate }: SettlementBalanceProps) {
     const { t } = useTranslation();
     const [balances, setBalances] = useState<SettlementBalance[]>([]);
     const [loading, setLoading] = useState(false);
@@ -122,23 +123,23 @@ const SettlementBalanceComponent = memo(function SettlementBalance({ period }: S
     const [expandedProviders, setExpandedProviders] = useState<Set<string>>(new Set());
 
     useEffect(() => {
-        if (period) {
+        if (startDate && endDate) {
             loadBalances();
         }
-    }, [period]);
+    }, [startDate, endDate]);
 
     const loadBalances = useCallback(async () => {
         setLoading(true);
         setError('');
         try {
-            const res = await axiosInstance.get(`/payouts/settlement-balance?period=${period}`);
+            const res = await axiosInstance.get(`/payouts/settlement-balance?startDate=${startDate}&endDate=${endDate}`);
             setBalances(res.data.items || []);
         } catch (err: any) {
             setError(err.response?.data?.message || 'Failed to load settlement balances');
         } finally {
             setLoading(false);
         }
-    }, [period]);
+    }, [startDate, endDate]);
 
     const toggleProvider = useCallback((providerId: string) => {
         setExpandedProviders(prev => {
