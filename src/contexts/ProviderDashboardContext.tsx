@@ -27,6 +27,7 @@ interface Service {
     startTime?: string;
     endTime?: string;
     breakPeriods?: BreakPeriod[];
+    maxWalkInsPerDay?: number;
 }
 
 interface StaffMember {
