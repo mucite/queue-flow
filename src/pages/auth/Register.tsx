@@ -162,6 +162,9 @@ export default function Register() {
                                 value={password}
                                 onChange={e => setPassword(e.target.value)}
                                 minLength={4}
+                                autoCapitalize="off"
+                                autoCorrect="off"
+                                autoComplete="new-password"
                                 required
                             />
                             <button

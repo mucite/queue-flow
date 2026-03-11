@@ -177,10 +177,10 @@ const T = {
         confirmPasswordLabel: 'የይለፍ ቃል አረጋግጥ',
         firstNamePlaceholder: 'ስምዎን ያስገቡ',
         fatherNamePlaceholder: 'የአባት ስምዎን ያስገቡ',
-        passwordPlaceholder: 'ቢያንስ 8 ቁምፊ፣ A-Z፣ a-z፣ 0-9',
+        passwordPlaceholder: 'ቢያንስ 4 ቁምፊዎች',
         confirmPasswordPlaceholder: 'የይለፍ ቃሉን ድጋሜ ያስገቡ',
         passwordMismatch: 'የይለፍ ቃሎቹ አይዛመዱም',
-        passwordWeak: 'ቢያንስ 8 ቁምፊ፣ ትልቅ፣ ትንሽ ፊደልና ቁጥር ያካትቱ',
+        passwordWeak: 'የይለፍ ቃል ቢያንስ 4 ቁምፊዎች መሆን አለበት',
         phonePlaceholder: '09xxxxxxxx',
 
         // TelegramBook
