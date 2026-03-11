@@ -377,7 +377,7 @@ export default function QueueDisplay() {
             const ethTime = standardToEthiopianTime(standardHour, minute);
             const periodLabel = displayLang === 'am'
                 ? (ethTime.period === 'day' ? 'ቀን' : 'ሌሊት')
-                : (ethTime.period === 'day' ? 'AM' : 'PM');
+                : 'local time';
 
             // Format time with period as HH:MM:SS period
             const time = `${ethTime.formatted}:${String(second).padStart(2, '0')} ${periodLabel}`;

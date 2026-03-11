@@ -96,7 +96,7 @@ function getMonthName(monthIndex: number, language: 'en' | 'am'): string {
 function getPeriodLabel(period: 'day' | 'night', language: 'en' | 'am'): string {
   return language === 'am'
     ? (period === 'day' ? 'ቀን' : 'ሌሊት')
-    : (period === 'day' ? 'AM' : 'PM');
+    : 'local time';
 }
 
 // ============================================================================
@@ -347,7 +347,7 @@ export function formatEthiopianTimeWithPeriod(
   const time = `${hour}:${String(minute).padStart(2, '0')}`;
   const periodText = locale === 'am'
     ? (period === 'day' ? 'ቀን' : 'ሌሊት')
-    : (period === 'day' ? 'AM' : 'PM');
+    : 'local time';
   return `${time} ${periodText}`;
 }
 
