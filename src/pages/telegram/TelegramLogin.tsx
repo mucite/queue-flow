@@ -160,7 +160,7 @@ export default function TelegramLogin() {
             twa?.HapticFeedback.notificationOccurred('error');
             return;
         }
-        if (!pw || pw.length < 8 || !/[A-Z]/.test(pw) || !/[a-z]/.test(pw) || !/\d/.test(pw)) {
+        if (!pw || pw.length < 4) {
             setError(s.passwordWeak);
             twa?.HapticFeedback.notificationOccurred('error');
             return;

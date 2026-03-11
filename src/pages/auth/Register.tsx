@@ -152,7 +152,7 @@ export default function Register() {
 
                     <div className="space-y-1">
                         <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
-                            {t('register.passwordLabel', 'Password')} <span className="text-gray-400 font-normal">(6-12 characters)</span>
+                            {t('register.passwordLabel', 'Password')} <span className="text-gray-400 font-normal">(minimum 4 characters)</span>
                         </label>
                         <div className="relative">
                             <input
@@ -161,10 +161,7 @@ export default function Register() {
                                 className="w-full border-2 border-gray-50 bg-gray-50/50 p-3.5 pr-12 rounded-xl focus:border-emerald-500 focus:bg-white outline-none transition-all"
                                 value={password}
                                 onChange={e => setPassword(e.target.value)}
-                                minLength={6}
-                                maxLength={12}
-                                pattern=".{6,12}"
-                                title="Password must be between 6 and 12 characters"
+                                minLength={4}
                                 required
                             />
                             <button
@@ -180,9 +177,9 @@ export default function Register() {
                                 )}
                             </button>
                         </div>
-                        {password.length > 0 && password.length < 6 && (
+                        {password.length > 0 && password.length < 4 && (
                             <p className="text-xs text-red-600 ml-1">
-                                {t('register.passwordTooShort', 'Password must be at least 6 characters')}
+                                {t('register.passwordTooShort', 'Password must be at least 4 characters')}
                             </p>
                         )}
                     </div>
