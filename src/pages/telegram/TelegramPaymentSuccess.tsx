@@ -33,12 +33,10 @@ export default function TelegramPaymentSuccess() {
             // Use setTimeout to avoid synchronous setState in effect
             const redirectTimer = setTimeout(() => {
                 setIsRedirecting(true);
-                const currentDomain = window.location.origin;
                 
-                // Instead of going through Telegram (which causes the bot message),
-                // redirect to the main Telegram app entry point which handles authentication
-                // and then routes to the appropriate page (status or book)
-                window.location.href = `${currentDomain}/tg`;
+                // Use proper Telegram WebApp deeplink to return to the bot webapp
+                // This opens the WebApp in Telegram context, avoiding the login page
+                window.location.href = `https://t.me/${BOT_USERNAME}?startapp`;
             }, 100); // Small delay to ensure state update
             
             return () => clearTimeout(redirectTimer);
