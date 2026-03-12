@@ -3,9 +3,7 @@ import { useTgLang } from '../../hooks/useTgLang';
 /**
  * Chapa redirects here after payment (return_url for Telegram bookings).
  * Always opens in an external/in-app browser — no sessionStorage, no auth.
- * Just shows a confirmation message. The button tries window.close(); if the
- * browser blocks it (most do), nothing else happens — user reads the body text
- * which instructs them to return to Telegram manually.
+ * Shows a confirmation message with a deeplink back to the Telegram bot.
  */
 export default function TelegramPaymentSuccess() {
     const { s, toggle } = useTgLang();
@@ -16,13 +14,19 @@ export default function TelegramPaymentSuccess() {
     const btnColor = 'var(--tg-theme-button-color, #2481cc)';
     const btnTextColor = 'var(--tg-theme-button-text-color, #ffffff)';
 
-    const handleClose = () => {
-        // Try to close this browser tab/window.
-        // Works when Telegram's in-app browser opened it programmatically.
-        // In a regular browser this silently fails — user must close manually.
+    // Get bot username from environment variable
+    const BOT_USERNAME = import.meta.env.VITE_TELEGRAM_BOT_USERNAME || 'terayequeuebot';
+
+    const handleReturnToTelegram = () => {
+        // Try to close window first (works in some Telegram in-app browsers)
         window.close();
-        // Do NOT navigate to any /tg/* routes here: those routes need
-        // sessionStorage auth (tg_token) which is not available in this tab.
+        
+        // If window.close() didn't work, redirect to Telegram bot deeplink
+        // This works in all browsers and mobile environments
+        setTimeout(() => {
+            // Telegram deeplink format: https://t.me/botusername
+            window.location.href = `https://t.me/${BOT_USERNAME}`;
+        }, 100);
     };
 
     const langBtnStyle: React.CSSProperties = {
@@ -42,9 +46,9 @@ export default function TelegramPaymentSuccess() {
                 <p style={{ margin: '0 0 32px', color: hint, fontSize: 15, lineHeight: 1.6 }}>{s.chapaReturnBody}</p>
                 <button
                     style={{ padding: '14px 40px', borderRadius: 12, border: 'none', backgroundColor: btnColor, color: btnTextColor, fontSize: 16, fontWeight: 600, cursor: 'pointer' }}
-                    onClick={handleClose}
+                    onClick={handleReturnToTelegram}
                 >
-                    {s.closeWindow}
+                    {s.returnToTelegram}
                 </button>
             </div>
         </div>

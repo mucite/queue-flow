@@ -99,8 +99,8 @@ const T = {
 
         // TelegramPaymentSuccess (Chapa return page)
         chapaReturnTitle: 'Payment Submitted',
-        chapaReturnBody: 'Please return to Telegram to see your appointment.',
-        closeWindow: 'Close',
+        chapaReturnBody: 'Your payment has been received and is being processed.',
+        returnToTelegram: 'Return to Telegram',
 
         // TelegramStatus
         myAppointment: 'My Appointments',
@@ -241,8 +241,8 @@ const T = {
 
         // TelegramPaymentSuccess (Chapa return page)
         chapaReturnTitle: 'ክፍያ ተልኳል',
-        chapaReturnBody: 'ቀጠሮዎን ለማየት ቴሌግራምን ይክፈቱ።',
-        closeWindow: 'ዝጋ',
+        chapaReturnBody: 'ክፍያዎ ተቀብሏል እና እየሰራ ነው።',
+        returnToTelegram: 'ወደ ቴሌግራም ተመለስ',
 
         // TelegramStatus
         myAppointment: 'ቀጠሮዎቼ',
