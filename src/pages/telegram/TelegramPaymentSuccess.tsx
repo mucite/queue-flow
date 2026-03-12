@@ -35,16 +35,10 @@ export default function TelegramPaymentSuccess() {
                 setIsRedirecting(true);
                 const currentDomain = window.location.origin;
                 
-                // For mobile: Try direct WebApp URL that bypasses bot chat
-                const isMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-                
-                if (isMobile) {
-                    // Direct WebApp URL for mobile - this should open the WebApp directly
-                    window.location.href = `tg://resolve?domain=${BOT_USERNAME}&startapp=payment_success`;
-                } else {
-                    // For desktop: Direct fallback to web app to avoid bot popup
-                    window.location.href = `${currentDomain}/tg/status`;
-                }
+                // Instead of going through Telegram (which causes the bot message),
+                // redirect directly to the web app status page
+                // The user will see their appointment confirmation there
+                window.location.href = `${currentDomain}/tg/status`;
             }, 100); // Small delay to ensure state update
             
             return () => clearTimeout(redirectTimer);
