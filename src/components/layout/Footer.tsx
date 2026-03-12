@@ -50,7 +50,7 @@ const Footer = memo(function Footer() {
 
                     {/* Tagline */}
                     <div className="text-xs sm:text-sm text-center">
-                        {t('landing.footer', 'Smart queue management for Ethiopia')}
+                        {t('landing.footer', 'Smart appointment booking for Ethiopia')}
                     </div>
 
                     {/* Copyright */}

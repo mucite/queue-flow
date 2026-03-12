@@ -135,7 +135,7 @@ export default function Landing() {
                                 {t('landing.providerBannerTitle', 'For Service Providers')}
                             </h3>
                             <p className="text-blue-100">
-                                {t('landing.providerBannerDesc', 'FREE queue management software, forever. {{bookingFee}} BR per booking, {{noShowFee}} BR if missed. No hidden fees.', { bookingFee: PRICING.bookingFee, noShowFee: PRICING.noShowFee })}
+                                {t('landing.providerBannerDesc', 'FREE appointment software, forever. {{bookingFee}} BR per booking, {{noShowFee}} BR if missed. No hidden fees.', { bookingFee: PRICING.bookingFee, noShowFee: PRICING.noShowFee })}
                             </p>
                         </div>
                         <button
@@ -290,7 +290,7 @@ export default function Landing() {
                             {t('landing.providerMainTitle', 'For Service Providers')}
                         </h2>
                         <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                            {t('landing.providerMainDesc', 'FREE queue management software, forever. No subscriptions, no hidden fees.')}
+                            {t('landing.providerMainDesc', 'FREE appointment software, forever. No subscriptions, no hidden fees.')}
                         </p>
                     </div>
 

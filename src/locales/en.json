@@ -525,7 +525,7 @@
     }
   },
   "staffQueue": {
-    "title": "Staff Queue Management",
+    "title": "Staff Dashboard",
     "services": "Services",
     "counter": "Window",
     "selectDate": "Select Date",
@@ -1068,7 +1068,7 @@
     "timeSaved": "saved per visit",
     "rating": "user rating",
     "providerBannerTitle": "For Service Providers",
-    "providerBannerDesc": "FREE queue management software, forever. {{bookingFee}} BR per booking — full refund if cancelled before appointment day. {{noShowFee}} BR no-show fee.",
+    "providerBannerDesc": "FREE appointment software, forever. {{bookingFee}} BR per booking — full refund if cancelled before appointment day. {{noShowFee}} BR no-show fee.",
     "learnMoreProvider": "Learn More",
     "beforeTitle": "Before ተራ",
     "pain1": "Wake up at 5 AM",
@@ -1096,7 +1096,7 @@
     "banks": "Banks",
     "hospitals": "Hospitals",
     "providerMainTitle": "For Service Providers",
-    "providerMainDesc": "FREE queue management software, forever. No subscriptions, no hidden fees.",
+    "providerMainDesc": "FREE appointment software, forever. No subscriptions, no hidden fees.",
     "providerFeatures": "What You Get",
     "providerFeature1": "Unlimited service locations",
     "providerFeature2": "Unlimited appointments/month",
@@ -1118,6 +1118,6 @@
     "testimonial1": "\"Saved me 5 hours!\"",
     "testimonial2": "\"Got SMS reminder. Perfect!\"",
     "testimonial3": "\"So simple to use.\"",
-    "footer": "Smart queue management for Ethiopia"
+    "footer": "Smart appointment booking for Ethiopia"
   }
 }
