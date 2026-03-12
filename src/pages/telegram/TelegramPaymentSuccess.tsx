@@ -33,22 +33,35 @@ export default function TelegramPaymentSuccess() {
             // Use setTimeout to avoid synchronous setState in effect
             const redirectTimer = setTimeout(() => {
                 setIsRedirecting(true);
-                // Try different approaches for direct app redirect
-                const botUrl = `https://t.me/${BOT_USERNAME}`;
-                const telegramDeeplink = `tg://resolve?domain=${BOT_USERNAME}`;
                 
-                // First try direct deeplink
+                // Get the current domain for WebApp URL
+                const currentDomain = window.location.origin;
+                
+                // Try different redirect approaches in order
+                const webAppUrl = `https://t.me/${BOT_USERNAME}/app?startapp=payment_success`;
+                const deepLinkWithApp = `tg://resolve?domain=${BOT_USERNAME}&appname=app&startapp=payment_success`;
+                const fallbackUrl = `${currentDomain}/tg/status`;
+                
+                // First attempt: Direct WebApp deep link  
                 try {
-                    window.location.href = telegramDeeplink;
-                    // Fallback to https after a short delay if deeplink fails
+                    window.location.href = deepLinkWithApp;
+                    
+                    // If deeplink doesn't work, try WebApp URL after a short delay
                     setTimeout(() => {
                         if (document.hasFocus()) {
-                            window.location.href = botUrl;
+                            window.location.href = webAppUrl;
                         }
-                    }, 500);
+                    }, 1000);
+                    
+                    // Ultimate fallback: direct to WebApp in browser
+                    setTimeout(() => {
+                        if (document.hasFocus()) {
+                            window.location.href = fallbackUrl;
+                        }
+                    }, 3000);
                 } catch {
-                    // If deeplink fails, use standard https link
-                    window.location.href = botUrl;
+                    // If all fails, redirect to WebApp URL
+                    window.location.href = webAppUrl;
                 }
             }, 0);
             return () => clearTimeout(redirectTimer);
