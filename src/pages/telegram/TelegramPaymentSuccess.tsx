@@ -36,9 +36,9 @@ export default function TelegramPaymentSuccess() {
                 const currentDomain = window.location.origin;
                 
                 // Instead of going through Telegram (which causes the bot message),
-                // redirect directly to the web app status page
-                // The user will see their appointment confirmation there
-                window.location.href = `${currentDomain}/tg/status`;
+                // redirect to the main Telegram app entry point which handles authentication
+                // and then routes to the appropriate page (status or book)
+                window.location.href = `${currentDomain}/tg`;
             }, 100); // Small delay to ensure state update
             
             return () => clearTimeout(redirectTimer);
