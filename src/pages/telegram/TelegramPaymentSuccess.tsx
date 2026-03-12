@@ -1,32 +1,49 @@
+import { useState, useEffect } from 'react';
 import { useTgLang } from '../../hooks/useTgLang';
 
 /**
  * Chapa redirects here after payment (return_url for Telegram bookings).
  * Always opens in an external/in-app browser — no sessionStorage, no auth.
- * Shows a confirmation message with a deeplink back to the Telegram bot.
+ * Shows a confirmation message, waits for webhook to process, then redirects to Telegram.
  */
 export default function TelegramPaymentSuccess() {
     const { s, toggle } = useTgLang();
+    const [countdown, setCountdown] = useState(5); // 5 second delay for webhook processing
+    const [isRedirecting, setIsRedirecting] = useState(false);
 
     const bg = 'var(--tg-theme-bg-color, #ffffff)';
     const text = 'var(--tg-theme-text-color, #000000)';
     const hint = 'var(--tg-theme-hint-color, #707579)';
     const btnColor = 'var(--tg-theme-button-color, #2481cc)';
-    const btnTextColor = 'var(--tg-theme-button-text-color, #ffffff)';
 
     // Get bot username from environment variable
     const BOT_USERNAME = import.meta.env.VITE_TELEGRAM_BOT_USERNAME || 'terayequeuebot';
 
-    const handleReturnToTelegram = () => {
-        // Try to close window first (works in some Telegram in-app browsers)
-        window.close();
-        
-        // If window.close() didn't work, redirect to Telegram bot deeplink
-        // This works in all browsers and mobile environments
-        setTimeout(() => {
-            // Telegram deeplink format: https://t.me/botusername
+    // Countdown timer
+    useEffect(() => {
+        if (countdown > 0 && !isRedirecting) {
+            const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
+            return () => clearTimeout(timer);
+        }
+    }, [countdown, isRedirecting]);
+
+    // Auto-redirect when countdown reaches 0
+    useEffect(() => {
+        if (countdown === 0 && !isRedirecting) {
+            // Use setTimeout to avoid synchronous setState in effect
+            const redirectTimer = setTimeout(() => {
+                setIsRedirecting(true);
+                window.location.href = `https://t.me/${BOT_USERNAME}`;
+            }, 0);
+            return () => clearTimeout(redirectTimer);
+        }
+    }, [countdown, isRedirecting, BOT_USERNAME]);
+
+    const handleReturnNow = () => {
+        if (!isRedirecting) {
+            setIsRedirecting(true);
             window.location.href = `https://t.me/${BOT_USERNAME}`;
-        }, 100);
+        }
     };
 
     const langBtnStyle: React.CSSProperties = {
@@ -40,16 +57,54 @@ export default function TelegramPaymentSuccess() {
                 <button style={langBtnStyle} onClick={toggle}>{s.langToggle}</button>
             </div>
 
-            <div style={{ textAlign: 'center', maxWidth: 320 }}>
+            <div style={{ textAlign: 'center', maxWidth: 360 }}>
                 <div style={{ fontSize: 72, marginBottom: 24 }}>✅</div>
                 <h1 style={{ margin: '0 0 12px', fontSize: 22, fontWeight: 700 }}>{s.chapaReturnTitle}</h1>
-                <p style={{ margin: '0 0 32px', color: hint, fontSize: 15, lineHeight: 1.6 }}>{s.chapaReturnBody}</p>
-                <button
-                    style={{ padding: '14px 40px', borderRadius: 12, border: 'none', backgroundColor: btnColor, color: btnTextColor, fontSize: 16, fontWeight: 600, cursor: 'pointer' }}
-                    onClick={handleReturnToTelegram}
-                >
-                    {s.returnToTelegram}
-                </button>
+                <p style={{ margin: '0 0 16px', color: hint, fontSize: 15, lineHeight: 1.6 }}>{s.chapaReturnBody}</p>
+                
+                {countdown > 0 && !isRedirecting ? (
+                    <>
+                        <div style={{ 
+                            margin: '0 0 24px', 
+                            padding: '16px', 
+                            backgroundColor: 'rgba(36, 129, 204, 0.1)', 
+                            borderRadius: 12,
+                            fontSize: 14,
+                            color: hint
+                        }}>
+                            {s.processingPayment}
+                            <div style={{ fontSize: 28, fontWeight: 700, color: btnColor, marginTop: 8 }}>
+                                {countdown}
+                            </div>
+                        </div>
+                        <button
+                            style={{ 
+                                padding: '12px 32px', 
+                                borderRadius: 12, 
+                                border: `1px solid ${btnColor}`,
+                                backgroundColor: 'transparent',
+                                color: btnColor, 
+                                fontSize: 14, 
+                                fontWeight: 600, 
+                                cursor: 'pointer' 
+                            }}
+                            onClick={handleReturnNow}
+                        >
+                            {s.returnNow}
+                        </button>
+                    </>
+                ) : (
+                    <div style={{ 
+                        padding: '16px', 
+                        backgroundColor: 'rgba(36, 129, 204, 0.1)', 
+                        borderRadius: 12,
+                        fontSize: 14,
+                        color: btnColor,
+                        fontWeight: 600
+                    }}>
+                        {s.redirecting}
+                    </div>
+                )}
             </div>
         </div>
     );
