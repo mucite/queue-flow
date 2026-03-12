@@ -100,9 +100,9 @@ const T = {
         // TelegramPaymentSuccess (Chapa return page)
         chapaReturnTitle: 'Payment Submitted',
         chapaReturnBody: 'Your payment has been received and is being processed.',
-        processingPayment: 'Processing your booking... Redirecting in:',
+        processingPayment: 'Processing your booking... Opening webapp in:',
         returnNow: 'Return Now',
-        redirecting: 'Redirecting to your appointment...',
+        redirecting: 'Opening webapp to show confirmation...',
         returnToTelegram: 'Return to Telegram',
 
         // TelegramStatus
@@ -245,9 +245,9 @@ const T = {
         // TelegramPaymentSuccess (Chapa return page)
         chapaReturnTitle: 'ክፍያ ተልኳል',
         chapaReturnBody: 'ክፍያዎ ተቀብሏል እና እየሰራ ነው።',
-        processingPayment: 'ቀጠሮዎን እየመዘገበ... እየተመለከተ በ:',
+        processingPayment: 'ቀጠሮዎን እየመዘገበ... ዌብ መተግበሪያ በ:',
         returnNow: 'አሁን ተመለስ',
-        redirecting: 'ወደ ቀጠሮዎ እየተመለከተ...',
+        redirecting: 'ማረጋገጫ ለማሳየት ዌብ መተግበሪያ በመክፈት ላይ...',
         returnToTelegram: 'ወደ ቴሌግራም ተመለስ',
 
         // TelegramStatus
