@@ -26,7 +26,7 @@ export const validateRegistration = (data: unknown): { errors: Record<string, st
   }
 
   const errors: Record<string, string> = {};
-  result.error.issues.forEach((issue) => {
+  result.error.issues.forEach((issue: z.ZodIssue) => {
     const field = issue.path[0] as string;
     if (field) {
       errors[field] = issue.message;
@@ -48,7 +48,7 @@ export const validateBusinessRegistration = (data: unknown): { errors: Record<st
   }
 
   const errors: Record<string, string> = {};
-  result.error.issues.forEach((issue) => {
+  result.error.issues.forEach((issue: z.ZodIssue) => {
     const field = issue.path[0] as string;
     if (field) {
       errors[field] = issue.message;
@@ -70,7 +70,7 @@ export const validateLogin = (data: unknown): { errors: Record<string, string> }
   }
 
   const errors: Record<string, string> = {};
-  result.error.issues.forEach((issue) => {
+  result.error.issues.forEach((issue: z.ZodIssue) => {
     const field = issue.path[0] as string;
     if (field) {
       errors[field] = issue.message;
@@ -92,7 +92,7 @@ export const validateBusinessLogin = (data: unknown): { errors: Record<string, s
   }
 
   const errors: Record<string, string> = {};
-  result.error.issues.forEach((issue) => {
+  result.error.issues.forEach((issue: z.ZodIssue) => {
     const field = issue.path[0] as string;
     if (field) {
       errors[field] = issue.message;
