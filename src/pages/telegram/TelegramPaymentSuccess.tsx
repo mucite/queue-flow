@@ -38,8 +38,8 @@ export default function TelegramPaymentSuccess() {
                 const currentDomain = window.location.origin;
                 
                 // Try different redirect approaches in order
-                const webAppUrl = `https://t.me/${BOT_USERNAME}/app?startapp=payment_success`;
-                const deepLinkWithApp = `tg://resolve?domain=${BOT_USERNAME}&appname=app&startapp=payment_success`;
+                const webAppUrl = `https://t.me/${BOT_USERNAME}?startapp=payment_success`;
+                const deepLinkWithApp = `tg://resolve?domain=${BOT_USERNAME}&startapp=payment_success`;
                 const fallbackUrl = `${currentDomain}/tg/status`;
                 
                 // First attempt: Direct WebApp deep link  
