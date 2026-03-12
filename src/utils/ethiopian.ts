@@ -283,7 +283,8 @@ export function formatEthiopianDateOnly(isoString: string, language: 'en' | 'am'
 
 /**
  * Format Ethiopian date and time
- * Example: "Meskerem 15, 2017 at 2:30 day" or "መስከረም 15, 2017 በ 2:30 ቀን"
+ * Amharic: "መስከረም 15, 2017 በ 2:30 ከቀኑ"
+ * English: "Meskerem 15, 2017 at 9:00 AM"
  */
 export function formatEthiopianDateTime(isoString: string, language: 'en' | 'am' = 'en'): string {
   if (!isoString) return '—';
@@ -323,14 +324,17 @@ export function formatEthiopianDateTimeWithSeconds(isoString: string, language: 
     const ethiopianDate = toEC(year, month, day);
     const monthName = getMonthName(ethiopianDate.month - 1, language);
 
-    const ethTime = standardToEthiopianTime(hour, minute);
-    const periodLabel = getPeriodLabel(ethTime.period, language);
-    const timeWithSeconds = `${ethTime.formatted}:${String(second).padStart(2, '0')}`;
-
     if (language === 'am') {
+      const ethTime = standardToEthiopianTime(hour, minute);
+      const periodLabel = getPeriodLabel(ethTime.period, language);
+      const timeWithSeconds = `${ethTime.formatted}:${String(second).padStart(2, '0')}`;
       return `${monthName} ${ethiopianDate.day}, ${ethiopianDate.year} በ ${timeWithSeconds} ${periodLabel}`;
     } else {
-      return `${monthName} ${ethiopianDate.day}, ${ethiopianDate.year} at ${timeWithSeconds} ${periodLabel}`;
+      // For English: Show standard 12-hour time with seconds
+      const standardTime24 = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+      const timeFormatted = formatTo12Hour(standardTime24);
+      const timeWithSeconds = timeFormatted.replace(/(\d+:\d+)/, `$1:${String(second).padStart(2, '0')}`);
+      return `${monthName} ${ethiopianDate.day}, ${ethiopianDate.year} at ${timeWithSeconds}`;
     }
   } catch (error) {
     console.error('Error formatting Ethiopian datetime with seconds:', error);
@@ -355,8 +359,7 @@ export function formatEthiopianTimeWithPeriod(
   } else {
     // For English: Convert to standard 12-hour format (more familiar)
     const standardTime = ethiopianToStandardTime(hour, minute, period);
-    const standardFormatted = formatTo12Hour(standardTime.formatted);
-    return standardFormatted;
+    return formatTo12Hour(standardTime.formatted);
   }
 }
 
@@ -381,7 +384,8 @@ export function formatTo12Hour(time24: string): string {
 
 /**
  * Format standard time with both Ethiopian and 12-hour formats
- * Example: "3:00 Day (9:00 AM)" or "2:00 Night (8:00 PM)"
+ * Amharic: Shows both formats, e.g., "3:00 ከቀኑ (9:00 AM)"
+ * English: Shows a standard format only, e.g., "9:00 AM"
  */
 export function formatTimeWithBothFormats(
   standardTime: string,
@@ -389,14 +393,21 @@ export function formatTimeWithBothFormats(
 ): string {
   const [hour, minute] = standardTime.split(':').map(Number);
   const ethTime = standardToEthiopianTime(hour, minute);
-  const ethiopianFormat = formatEthiopianTimeWithPeriod(
-    ethTime.hour,
-    ethTime.minute,
-    ethTime.period,
-    locale
-  );
-  const standardFormat = formatTo12Hour(standardTime);
-  return `${ethiopianFormat} (${standardFormat})`;
+  
+  if (locale === 'am') {
+    // For Amharic: Show Ethiopian time with standard time in parentheses
+    const ethiopianFormat = formatEthiopianTimeWithPeriod(
+      ethTime.hour,
+      ethTime.minute,
+      ethTime.period,
+      locale
+    );
+    const standardFormat = formatTo12Hour(standardTime);
+    return `${ethiopianFormat} (${standardFormat})`;
+  } else {
+    // For English: Just show standard time (no duplication needed)
+    return formatTo12Hour(standardTime);
+  }
 }
 
 /**

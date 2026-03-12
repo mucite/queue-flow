@@ -15,11 +15,6 @@ export default function EthiopianTimeInput({ value, onChange, label, className, 
     // Convert standard time to Ethiopian time for display
     const [hour, minute] = value.split(':').map(Number);
     const ethTime = standardToEthiopianTime(hour, minute);
-
-    const periodLabel = i18n.language === 'am'
-        ? (ethTime.period === 'day' ? 'ቀን' : 'ሌሊት')
-        : (ethTime.period === 'day' ? 'Day' : 'Night');
-
     const time12Hour = formatTo12Hour(value);
 
     return (
@@ -28,27 +23,30 @@ export default function EthiopianTimeInput({ value, onChange, label, className, 
                 {label} {required && '*'}
             </label>
 
-            {/* Time display with both formats */}
+            {/* Time display - different based on language */}
             <div className="bg-gradient-to-r from-blue-50 to-emerald-50 border border-blue-200 rounded-xl p-3 mb-2">
-                <div className="flex items-center justify-center gap-2 text-sm">
-                    <div className="text-center">
-                        <div className="text-xs text-gray-500 mb-0.5">
-                            {i18n.language === 'am' ? 'ኢትዮጵያ' : 'Ethiopian'}
+                {i18n.language === 'am' ? (
+                    // Amharic: Show both Ethiopian and Standard time
+                    <div className="flex items-center justify-center gap-2 text-sm">
+                        <div className="text-center">
+                            <div className="text-xs text-gray-500 mb-0.5">ኢትዮጵያ</div>
+                            <div className="font-bold text-blue-700">
+                                {ethTime.formatted} {ethTime.period === 'day' ? 'ከቀኑ' : 'ከሌሊቱ'}
+                            </div>
                         </div>
-                        <div className="font-bold text-blue-700">
-                            {ethTime.formatted} {periodLabel}
-                        </div>
-                    </div>
-                    <div className="text-gray-400 font-bold text-lg">↔</div>
-                    <div className="text-center">
-                        <div className="text-xs text-gray-500 mb-0.5">
-                            {i18n.language === 'am' ? 'መደበኛ' : 'Standard'}
-                        </div>
-                        <div className="font-bold text-emerald-700">
-                            {time12Hour}
+                        <div className="text-gray-400 font-bold text-lg">↔</div>
+                        <div className="text-center">
+                            <div className="text-xs text-gray-500 mb-0.5">መደበኛ</div>
+                            <div className="font-bold text-emerald-700">{time12Hour}</div>
                         </div>
                     </div>
-                </div>
+                ) : (
+                    // English: Just show standard time (no confusion)
+                    <div className="text-center">
+                        <div className="text-xs text-gray-500 mb-0.5">Time</div>
+                        <div className="font-bold text-blue-700 text-lg">{time12Hour}</div>
+                    </div>
+                )}
             </div>
 
             {/* HTML time input for selection */}
