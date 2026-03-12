@@ -33,18 +33,28 @@ export default function TelegramPaymentSuccess() {
             // Use setTimeout to avoid synchronous setState in effect
             const redirectTimer = setTimeout(() => {
                 setIsRedirecting(true);
-                window.location.href = `https://t.me/${BOT_USERNAME}`;
+                // Try different approaches for direct app redirect
+                const botUrl = `https://t.me/${BOT_USERNAME}`;
+                const telegramDeeplink = `tg://resolve?domain=${BOT_USERNAME}`;
+                
+                // First try direct deeplink
+                try {
+                    window.location.href = telegramDeeplink;
+                    // Fallback to https after a short delay if deeplink fails
+                    setTimeout(() => {
+                        if (document.hasFocus()) {
+                            window.location.href = botUrl;
+                        }
+                    }, 500);
+                } catch {
+                    // If deeplink fails, use standard https link
+                    window.location.href = botUrl;
+                }
             }, 0);
             return () => clearTimeout(redirectTimer);
         }
     }, [countdown, isRedirecting, BOT_USERNAME]);
 
-    const handleReturnNow = () => {
-        if (!isRedirecting) {
-            setIsRedirecting(true);
-            window.location.href = `https://t.me/${BOT_USERNAME}`;
-        }
-    };
 
     const langBtnStyle: React.CSSProperties = {
         background: 'none', border: `1px solid ${hint}`, color: hint,
@@ -63,36 +73,19 @@ export default function TelegramPaymentSuccess() {
                 <p style={{ margin: '0 0 16px', color: hint, fontSize: 15, lineHeight: 1.6 }}>{s.chapaReturnBody}</p>
                 
                 {countdown > 0 && !isRedirecting ? (
-                    <>
-                        <div style={{ 
-                            margin: '0 0 24px', 
-                            padding: '16px', 
-                            backgroundColor: 'rgba(36, 129, 204, 0.1)', 
-                            borderRadius: 12,
-                            fontSize: 14,
-                            color: hint
-                        }}>
-                            {s.processingPayment}
-                            <div style={{ fontSize: 28, fontWeight: 700, color: btnColor, marginTop: 8 }}>
-                                {countdown}
-                            </div>
+                    <div style={{ 
+                        margin: '0 0 24px', 
+                        padding: '16px', 
+                        backgroundColor: 'rgba(36, 129, 204, 0.1)', 
+                        borderRadius: 12,
+                        fontSize: 14,
+                        color: hint
+                    }}>
+                        {s.processingPayment}
+                        <div style={{ fontSize: 28, fontWeight: 700, color: btnColor, marginTop: 8 }}>
+                            {countdown}
                         </div>
-                        <button
-                            style={{ 
-                                padding: '12px 32px', 
-                                borderRadius: 12, 
-                                border: `1px solid ${btnColor}`,
-                                backgroundColor: 'transparent',
-                                color: btnColor, 
-                                fontSize: 14, 
-                                fontWeight: 600, 
-                                cursor: 'pointer' 
-                            }}
-                            onClick={handleReturnNow}
-                        >
-                            {s.returnNow}
-                        </button>
-                    </>
+                    </div>
                 ) : (
                     <div style={{ 
                         padding: '16px', 
