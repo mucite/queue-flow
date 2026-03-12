@@ -33,37 +33,20 @@ export default function TelegramPaymentSuccess() {
             // Use setTimeout to avoid synchronous setState in effect
             const redirectTimer = setTimeout(() => {
                 setIsRedirecting(true);
-                
-                // Get the current domain for WebApp URL
                 const currentDomain = window.location.origin;
                 
-                // Try different redirect approaches in order
-                const webAppUrl = `https://t.me/${BOT_USERNAME}?startapp=payment_success`;
-                const deepLinkWithApp = `tg://resolve?domain=${BOT_USERNAME}&startapp=payment_success`;
-                const fallbackUrl = `${currentDomain}/tg/status`;
+                // For mobile: Try direct WebApp URL that bypasses bot chat
+                const isMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
                 
-                // First attempt: Direct WebApp deep link  
-                try {
-                    window.location.href = deepLinkWithApp;
-                    
-                    // If deeplink doesn't work, try WebApp URL after a short delay
-                    setTimeout(() => {
-                        if (document.hasFocus()) {
-                            window.location.href = webAppUrl;
-                        }
-                    }, 1000);
-                    
-                    // Ultimate fallback: direct to WebApp in browser
-                    setTimeout(() => {
-                        if (document.hasFocus()) {
-                            window.location.href = fallbackUrl;
-                        }
-                    }, 3000);
-                } catch {
-                    // If all fails, redirect to WebApp URL
-                    window.location.href = webAppUrl;
+                if (isMobile) {
+                    // Direct WebApp URL for mobile - this should open the WebApp directly
+                    window.location.href = `tg://resolve?domain=${BOT_USERNAME}&startapp=payment_success`;
+                } else {
+                    // For desktop: Direct fallback to web app to avoid bot popup
+                    window.location.href = `${currentDomain}/tg/status`;
                 }
-            }, 0);
+            }, 100); // Small delay to ensure state update
+            
             return () => clearTimeout(redirectTimer);
         }
     }, [countdown, isRedirecting, BOT_USERNAME]);
