@@ -35,10 +35,10 @@ const T = {
         confirmPasswordLabel: 'Confirm Password',
         firstNamePlaceholder: 'Your first name',
         fatherNamePlaceholder: "Your father's name",
-        passwordPlaceholder: 'Min 8 chars, A-Z, a-z, 0-9',
+        passwordPlaceholder: 'At least 4 characters',
         confirmPasswordPlaceholder: 'Repeat your password',
         passwordMismatch: 'Passwords do not match',
-        passwordWeak: 'Min 8 chars with uppercase, lowercase, and a number',
+        passwordWeak: 'Password must be at least 4 characters',
         phonePlaceholder: '09xxxxxxxx',
 
         // TelegramBook

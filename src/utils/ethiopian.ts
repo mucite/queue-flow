@@ -95,8 +95,8 @@ function getMonthName(monthIndex: number, language: 'en' | 'am'): string {
  */
 function getPeriodLabel(period: 'day' | 'night', language: 'en' | 'am'): string {
   return language === 'am'
-    ? (period === 'day' ? 'ቀን' : 'ሌሊት')
-    : 'local time';
+    ? (period === 'day' ? 'ከቀኑ' : 'ከሌሊቱ')
+    : '(local)';
 }
 
 // ============================================================================
