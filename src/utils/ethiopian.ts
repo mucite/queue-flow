@@ -346,8 +346,8 @@ export function formatEthiopianTimeWithPeriod(
 ): string {
   const time = `${hour}:${String(minute).padStart(2, '0')}`;
   const periodText = locale === 'am'
-    ? (period === 'day' ? 'ቀን' : 'ሌሊት')
-    : 'local time';
+    ? (period === 'day' ? 'ከቀኑ' : 'ከሌሊቱ')
+    : '(local)';
   return `${time} ${periodText}`;
 }
 

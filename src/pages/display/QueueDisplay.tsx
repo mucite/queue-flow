@@ -376,8 +376,8 @@ export default function QueueDisplay() {
             // Convert to Ethiopian time (day starts at 6 AM)
             const ethTime = standardToEthiopianTime(standardHour, minute);
             const periodLabel = displayLang === 'am'
-                ? (ethTime.period === 'day' ? 'ቀን' : 'ሌሊት')
-                : 'local time';
+                ? (ethTime.period === 'day' ? 'ከቀኑ' : 'ከሌሊቱ')
+                : '(local)';
 
             // Format time with period as HH:MM:SS period
             const time = `${ethTime.formatted}:${String(second).padStart(2, '0')} ${periodLabel}`;
