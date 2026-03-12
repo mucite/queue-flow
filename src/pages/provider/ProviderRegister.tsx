@@ -9,6 +9,7 @@ import { formatPhoneInput } from '../../utils/phoneValidation';
 import { getEthiopianBankNames } from '../../data/banks';
 import { getMobilePaymentProviderNames } from '../../data/mobilePayment';
 import { getWoredaNumbers } from '../../data/locations';
+import { validateBusinessRegistration } from '../../utils/validation';
 
 // Service category options
 const SERVICE_CATEGORIES = [
@@ -101,6 +102,23 @@ export default function ProviderRegister() {
         // Validate category is selected
         if (!form.category) {
             setError(t('providerRegister.selectCategoryError', 'Please select a service category'));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+        }
+
+
+        // Validate password using business schema (6+ chars, letter + number)
+        const validationResult = validateBusinessRegistration({
+            firstName: form.contactFirstName,
+            fatherName: form.contactFatherName,
+            phone: form.phone,
+            password: form.password,
+        });
+
+        if (validationResult) {
+            // Show the first validation error
+            const firstError = Object.values(validationResult.errors)[0];
+            setError(firstError || t('providerRegister.validationError', 'Please check your information and try again'));
             window.scrollTo({ top: 0, behavior: 'smooth' });
             return;
         }
