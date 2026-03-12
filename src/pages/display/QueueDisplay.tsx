@@ -373,14 +373,19 @@ export default function QueueDisplay() {
             const ethiopianDate = gregorianToEthiopian(addisDate);
             const monthName = getEthiopianMonthName(ethiopianDate.month, displayLang);
 
-            // Convert to Ethiopian time (day starts at 6 AM)
-            const ethTime = standardToEthiopianTime(standardHour, minute);
-            const periodLabel = displayLang === 'am'
-                ? (ethTime.period === 'day' ? 'ከቀኑ' : 'ከሌሊቱ')
-                : '(local)';
-
-            // Format time with period as HH:MM:SS period
-            const time = `${ethTime.formatted}:${String(second).padStart(2, '0')} ${periodLabel}`;
+            // Format time based on language
+            let time: string;
+            if (displayLang === 'am') {
+                // For Amharic: Show Ethiopian time (day starts at 6 AM)
+                const ethTime = standardToEthiopianTime(standardHour, minute);
+                const periodLabel = ethTime.period === 'day' ? 'ከቀኑ' : 'ከሌሊቱ';
+                time = `${ethTime.formatted}:${String(second).padStart(2, '0')} ${periodLabel}`;
+            } else {
+                // For English: Show standard 12-hour time (familiar format)
+                const period = standardHour >= 12 ? 'PM' : 'AM';
+                const hour12 = standardHour === 0 ? 12 : standardHour > 12 ? standardHour - 12 : standardHour;
+                time = `${hour12}:${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')} ${period}`;
+            }
 
             // Format date as YYYY Month DD
             const date = `${ethiopianDate.year} ${monthName} ${ethiopianDate.day}`;

@@ -96,7 +96,7 @@ function getMonthName(monthIndex: number, language: 'en' | 'am'): string {
 function getPeriodLabel(period: 'day' | 'night', language: 'en' | 'am'): string {
   return language === 'am'
     ? (period === 'day' ? 'ከቀኑ' : 'ከሌሊቱ')
-    : '(local)';
+    : (period === 'day' ? 'Day' : 'Night');
 }
 
 // ============================================================================
@@ -296,12 +296,15 @@ export function formatEthiopianDateTime(isoString: string, language: 'en' | 'am'
 
     // Convert to Ethiopian time
     const ethTime = standardToEthiopianTime(hour, minute);
-    const periodLabel = getPeriodLabel(ethTime.period, language);
 
     if (language === 'am') {
+      const periodLabel = getPeriodLabel(ethTime.period, language);
       return `${monthName} ${ethiopianDate.day}, ${ethiopianDate.year} በ ${ethTime.formatted} ${periodLabel}`;
     } else {
-      return `${monthName} ${ethiopianDate.day}, ${ethiopianDate.year} at ${ethTime.formatted} ${periodLabel}`;
+      // For English: Show standard 12-hour time
+      const standardTime = ethiopianToStandardTime(ethTime.hour, ethTime.minute, ethTime.period);
+      const timeFormatted = formatTo12Hour(standardTime.formatted);
+      return `${monthName} ${ethiopianDate.day}, ${ethiopianDate.year} at ${timeFormatted}`;
     }
   } catch (error) {
     console.error('Error formatting Ethiopian datetime:', error);
@@ -344,11 +347,17 @@ export function formatEthiopianTimeWithPeriod(
   period: 'day' | 'night',
   locale: string = 'en'
 ): string {
-  const time = `${hour}:${String(minute).padStart(2, '0')}`;
-  const periodText = locale === 'am'
-    ? (period === 'day' ? 'ከቀኑ' : 'ከሌሊቱ')
-    : '(local)';
-  return `${time} ${periodText}`;
+  if (locale === 'am') {
+    // For Amharic: Show Ethiopian time with Amharic period labels
+    const time = `${hour}:${String(minute).padStart(2, '0')}`;
+    const periodText = period === 'day' ? 'ከቀኑ' : 'ከሌሊቱ';
+    return `${time} ${periodText}`;
+  } else {
+    // For English: Convert to standard 12-hour format (more familiar)
+    const standardTime = ethiopianToStandardTime(hour, minute, period);
+    const standardFormatted = formatTo12Hour(standardTime.formatted);
+    return standardFormatted;
+  }
 }
 
 /**
