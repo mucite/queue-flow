@@ -200,12 +200,17 @@ const ProviderStaff = memo(function ProviderStaff() {
                                             handleStaffEditChange('password', value);
                                             if (value.length > 0 && value.length < 6) {
                                                 setEditPasswordError('Password must be at least 6 characters');
+                                            } else if (value.length >= 6 && !/^(?=.*[a-zA-Z])(?=.*\d).{6,}$/.test(value)) {
+                                                setEditPasswordError('Password must contain at least one letter and one number');
                                             } else {
                                                 setEditPasswordError('');
                                             }
                                         }}
                                     />
                                     {editPasswordError && <p className="text-xs text-red-600 mt-1">{editPasswordError}</p>}
+                                    {!editPasswordError && staffEditForm.password.length === 0 && (
+                                        <p className="text-xs text-gray-500 mt-1">Min 6 characters with at least one letter and one number</p>
+                                    )}
                                 </div>
                                 <div>
                                     <label className="block text-xs font-semibold text-gray-600 mb-2">
@@ -327,12 +332,17 @@ const ProviderStaff = memo(function ProviderStaff() {
                                     handleStaffChange('password', value);
                                     if (value.length > 0 && value.length < 6) {
                                         setAddPasswordError('Password must be at least 6 characters');
+                                    } else if (value.length >= 6 && !/^(?=.*[a-zA-Z])(?=.*\d).{6,}$/.test(value)) {
+                                        setAddPasswordError('Password must contain at least one letter and one number');
                                     } else {
                                         setAddPasswordError('');
                                     }
                                 }}
                             />
                             {addPasswordError && <p className="text-xs text-red-600 mt-1">{addPasswordError}</p>}
+                            {!addPasswordError && staffForm.password.length === 0 && (
+                                <p className="text-xs text-gray-500 mt-1">Min 6 characters with at least one letter and one number</p>
+                            )}
                         </div>
                         <input
                             className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"

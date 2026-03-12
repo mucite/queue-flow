@@ -132,7 +132,6 @@ export default function Login() {
                                 className="w-full border-2 border-gray-50 bg-gray-50/50 p-3.5 pr-12 rounded-xl focus:border-emerald-500 focus:bg-white outline-none transition-all"
                                 value={password}
                                 onChange={e => setPassword(e.target.value)}
-                                maxLength={12}
                                 autoCapitalize="off"
                                 autoCorrect="off"
                                 autoComplete="current-password"

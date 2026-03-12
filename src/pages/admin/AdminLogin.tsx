@@ -6,9 +6,10 @@ import axiosInstance from '../../api/axios';
 import Header from '../../components/layout/Header';
 import Footer from '../../components/layout/Footer';
 import Select from '../../components/ui/Select';
-import { formatPhoneInput, isValidEthiopianPhone } from '../../utils/phoneValidation';
+import { formatPhoneInput } from '../../utils/phoneValidation';
 import { handleLoginError } from '../../utils/errorHandler';
 import { getDefaultRoute } from '../../utils/auth';
+import { validateBusinessLogin } from '../../utils/validation';
 
 export default function AdminLogin() {
     const { t } = useTranslation();
@@ -45,15 +46,17 @@ export default function AdminLogin() {
 
         if (isSubmitting) return;
 
-        if (!isValidEthiopianPhone(phone)) {
-            setErrorKey('login.phoneError');
-            setError('');
-            return;
-        }
+        // Validate using shared business login schema (consistent with backend)
+        const validationResult = validateBusinessLogin({
+            phone,
+            password
+        });
 
-        if (password.length < 6 || password.length > 12) {
-            setErrorKey('login.passwordError');
-            setError('');
+        if (validationResult) {
+            // Show first validation error
+            const firstError = Object.values(validationResult.errors)[0];
+            setError(firstError);
+            setErrorKey(null);
             return;
         }
 

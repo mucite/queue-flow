@@ -152,7 +152,7 @@ export default function Register() {
 
                     <div className="space-y-1">
                         <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
-                            {t('register.passwordLabel', 'Password')} <span className="text-gray-400 font-normal">(minimum 4 characters)</span>
+                            {t('register.passwordLabel', 'Password')}
                         </label>
                         <div className="relative">
                             <input
@@ -180,11 +180,9 @@ export default function Register() {
                                 )}
                             </button>
                         </div>
-                        {password.length > 0 && password.length < 4 && (
-                            <p className="text-xs text-red-600 ml-1">
-                                {t('register.passwordTooShort', 'Password must be at least 4 characters')}
-                            </p>
-                        )}
+                        <p className="text-xs text-gray-500 ml-1">
+                            {t('register.passwordRequirements', 'Min 4 characters, any combination')}
+                        </p>
                     </div>
 
                     <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 mt-4">

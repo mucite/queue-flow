@@ -83,10 +83,6 @@ export default function UpgradeAccount() {
 
     const setPasswordAndLogin = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (password.length < 6 || password.length > 12) {
-            setError(t('register.passwordError', 'Password must be between 6 and 12 characters'));
-            return;
-        }
 
         if (password !== confirmPassword) {
             setError(t('otp.passwordsDoNotMatch', 'Passwords do not match'));
@@ -255,12 +251,11 @@ export default function UpgradeAccount() {
                                 <div className="relative">
                                     <input
                                         type={showPassword ? "text" : "password"}
-                                        placeholder={t('register.passwordPlaceholder', 'Password (6-12 chars)')}
+                                        placeholder={t('register.passwordPlaceholder')}
                                         className="w-full border-2 border-gray-50 bg-gray-50/50 p-3.5 pr-12 rounded-xl focus:border-emerald-500 focus:bg-white outline-none transition-all"
                                         value={password}
                                         onChange={e => setPassword(e.target.value)}
-                                        minLength={6}
-                                        maxLength={12}
+                                        minLength={4}
                                         autoCapitalize="off"
                                         autoCorrect="off"
                                         autoComplete="new-password"
@@ -275,6 +270,9 @@ export default function UpgradeAccount() {
                                         {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                                     </button>
                                 </div>
+                                <p className="text-xs text-gray-500 ml-1">
+                                    {t('register.passwordRequirements', 'Min 4 characters, any combination')}
+                                </p>
                             </div>
 
                             <div className="space-y-1">
@@ -288,8 +286,7 @@ export default function UpgradeAccount() {
                                         className="w-full border-2 border-gray-50 bg-gray-50/50 p-3.5 pr-12 rounded-xl focus:border-emerald-500 focus:bg-white outline-none transition-all"
                                         value={confirmPassword}
                                         onChange={e => setConfirmPassword(e.target.value)}
-                                        minLength={6}
-                                        maxLength={12}
+                                        minLength={4}
                                         autoCapitalize="off"
                                         autoCorrect="off"
                                         autoComplete="new-password"
@@ -308,9 +305,9 @@ export default function UpgradeAccount() {
 
                             <button
                                 type="submit"
-                                disabled={loading || password.length < 6 || password !== confirmPassword}
+                                disabled={loading || password !== confirmPassword}
                                 className={`w-full p-4 rounded-xl font-bold shadow-sm transition-all ${
-                                    loading || password.length < 6 || password !== confirmPassword
+                                    loading || password !== confirmPassword
                                         ? 'bg-gray-400 cursor-not-allowed'
                                         : 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-700 hover:to-emerald-600 hover:shadow-md active:scale-[0.98]'
                                 }`}

@@ -305,8 +305,12 @@ export default function ProviderRegister() {
                                 type="password"
                                 value={form.password}
                                 onChange={e=>handleChange('password', e.target.value)}
+                                minLength={6}
                                 required
                             />
+                            <p className="sm:col-span-2 text-xs text-gray-500 -mt-2 ml-1">
+                                {t('providerRegister.passwordRequirements', 'Min 6 characters with at least one letter and one number')}
+                            </p>
                         </div>
                     </div>
 
