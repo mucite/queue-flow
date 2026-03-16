@@ -104,6 +104,7 @@ const T = {
         returnNow: 'Return Now',
         redirecting: 'Opening webapp to show confirmation...',
         returnToTelegram: 'Return to Telegram',
+        autoRedirect: (countdown: number) => `Auto-redirecting in ${countdown}s`,
 
         // TelegramStatus
         myAppointment: 'My Appointments',
@@ -249,6 +250,7 @@ const T = {
         returnNow: 'አሁን ተመለስ',
         redirecting: 'ማረጋገጫ ለማሳየት ዌብ መተግበሪያ በመክፈት ላይ...',
         returnToTelegram: 'ወደ ቴሌግራም ተመለስ',
+        autoRedirect: (countdown: number) => `በ${countdown}ሰ ራስ-አዝዋር`,
 
         // TelegramStatus
         myAppointment: 'ቀጠሮዎቼ',

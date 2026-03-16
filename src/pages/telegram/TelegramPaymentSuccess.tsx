@@ -8,7 +8,7 @@ import { useTgLang } from '../../hooks/useTgLang';
  */
 export default function TelegramPaymentSuccess() {
     const { s, toggle } = useTgLang();
-    const [countdown, setCountdown] = useState(5); // 5 second delay for webhook processing
+    const [countdown, setCountdown] = useState(3); // Reduced to 3 seconds
     const [isRedirecting, setIsRedirecting] = useState(false);
 
     const bg = 'var(--tg-theme-bg-color, #ffffff)';
@@ -21,6 +21,16 @@ export default function TelegramPaymentSuccess() {
     
     // Validate bot username format (should not have @ symbol for URLs)
     const cleanBotUsername = BOT_USERNAME.startsWith('@') ? BOT_USERNAME.slice(1) : BOT_USERNAME;
+    
+    const handleReturnToTelegram = () => {
+        if (isRedirecting) return; // Prevent multiple clicks
+        
+        setIsRedirecting(true);
+        const redirectUrl = `https://t.me/${cleanBotUsername}?startapp=payment_success`;
+        console.log(`Manual redirect to: ${redirectUrl}`);
+        window.open(redirectUrl, '_self');
+    };
+
 
     // Countdown timer
     useEffect(() => {
@@ -37,33 +47,14 @@ export default function TelegramPaymentSuccess() {
             const redirectTimer = setTimeout(() => {
                 setIsRedirecting(true);
                 
-                // URLs to try - focusing on opening webapp within Telegram to show confirmation
-                const urlsToTry = [
-                    `https://t.me/${cleanBotUsername}?startapp`, // Opens webapp within Telegram
-                    `https://t.me/${cleanBotUsername}?startapp=payment_success`, // Opens webapp with start parameter
-                    `tg://resolve?domain=${cleanBotUsername}&startapp`, // Deep link to webapp
-                    `https://t.me/${cleanBotUsername}` // Fallback to bot (user can manually open webapp)
-                ];
+                // Single, reliable redirect URL - opens webapp within Telegram
+                // This format is most reliable and avoids the "user not found" issue
+                const redirectUrl = `https://t.me/${cleanBotUsername}?startapp=payment_success`;
                 
-                const tryRedirect = (index = 0) => {
-                    if (index >= urlsToTry.length) {
-                        console.error('All redirect methods failed');
-                        return;
-                    }
-                    
-                    const url = urlsToTry[index];
-                    console.log(`Trying redirect to: ${url}`);
-                    
-                    try {
-                        window.location.href = url;
-                    } catch (error) {
-                        console.error(`Redirect failed for ${url}:`, error);
-                        // Try next URL after a short delay
-                        setTimeout(() => tryRedirect(index + 1), 1000);
-                    }
-                };
+                console.log(`Redirecting to: ${redirectUrl}`);
                 
-                tryRedirect();
+                // Use window.open with _self to ensure proper redirect
+                window.open(redirectUrl, '_self');
             }, 100);
             
             return () => clearTimeout(redirectTimer);
@@ -85,99 +76,54 @@ export default function TelegramPaymentSuccess() {
             <div style={{ textAlign: 'center', maxWidth: 360 }}>
                 <div style={{ fontSize: 72, marginBottom: 24 }}>✅</div>
                 <h1 style={{ margin: '0 0 12px', fontSize: 22, fontWeight: 700 }}>{s.chapaReturnTitle}</h1>
-                <p style={{ margin: '0 0 16px', color: hint, fontSize: 15, lineHeight: 1.6 }}>{s.chapaReturnBody}</p>
+                <p style={{ margin: '0 0 24px', color: hint, fontSize: 15, lineHeight: 1.6 }}>{s.chapaReturnBody}</p>
                 
-                {countdown > 0 && !isRedirecting ? (
+                {!isRedirecting ? (
+                    <>
+                        {/* Primary action - Return to Telegram button */}
+                        <button
+                            onClick={handleReturnToTelegram}
+                            style={{
+                                width: '100%',
+                                padding: '16px 24px',
+                                backgroundColor: btnColor,
+                                color: 'white',
+                                border: 'none',
+                                borderRadius: 12,
+                                fontSize: 16,
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                                marginBottom: 16,
+                                transition: 'all 0.2s ease'
+                            }}
+                        >
+                            {s.returnToTelegram || 'Return to Telegram'}
+                        </button>
+                        
+                        {/* Auto-redirect info */}
+                        <div style={{ 
+                            padding: '12px 16px', 
+                            backgroundColor: 'rgba(36, 129, 204, 0.1)', 
+                            borderRadius: 8,
+                            fontSize: 13,
+                            color: hint,
+                            textAlign: 'center'
+                        }}>
+                            {s.autoRedirect(countdown)}
+                        </div>
+                    </>
+                ) : (
                     <div style={{ 
-                        margin: '0 0 24px', 
                         padding: '16px', 
                         backgroundColor: 'rgba(36, 129, 204, 0.1)', 
                         borderRadius: 12,
                         fontSize: 14,
-                        color: hint
+                        color: btnColor,
+                        fontWeight: 600
                     }}>
-                        {s.processingPayment}
-                        <div style={{ fontSize: 28, fontWeight: 700, color: btnColor, marginTop: 8 }}>
-                            {countdown}
-                        </div>
+                        {s.redirecting}
                     </div>
-                ) : isRedirecting ? (
-                    <>
-                        <div style={{ 
-                            padding: '16px', 
-                            backgroundColor: 'rgba(36, 129, 204, 0.1)', 
-                            borderRadius: 12,
-                            fontSize: 14,
-                            color: btnColor,
-                            fontWeight: 600,
-                            marginBottom: 16
-                        }}>
-                            {s.redirecting}
-                        </div>
-                        
-                        {/* Debug/fallback options */}
-                        <div style={{ 
-                            padding: '12px', 
-                            backgroundColor: 'rgba(0, 0, 0, 0.05)', 
-                            borderRadius: 8,
-                            fontSize: 12,
-                            color: hint,
-                            marginBottom: 16
-                        }}>
-                            <div style={{ marginBottom: 8 }}>Bot: {cleanBotUsername}</div>
-                            <div style={{ marginBottom: 8, color: BOT_USERNAME !== cleanBotUsername ? '#e53935' : hint }}>
-                                {BOT_USERNAME !== cleanBotUsername 
-                                    ? 'Note: Removed @ symbol from bot username' 
-                                    : 'If redirect fails, try these manually:'
-                                }
-                            </div>
-                            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                                <button
-                                    style={{ 
-                                        padding: '4px 8px', 
-                                        fontSize: 11, 
-                                        backgroundColor: btnColor, 
-                                        color: 'white', 
-                                        border: 'none', 
-                                        borderRadius: 4,
-                                        cursor: 'pointer'
-                                    }}
-                                    onClick={() => window.location.href = `https://t.me/${cleanBotUsername}?startapp`}
-                                >
-                                    Open WebApp
-                                </button>
-                                <button
-                                    style={{ 
-                                        padding: '4px 8px', 
-                                        fontSize: 11, 
-                                        backgroundColor: btnColor, 
-                                        color: 'white', 
-                                        border: 'none', 
-                                        borderRadius: 4,
-                                        cursor: 'pointer'
-                                    }}
-                                    onClick={() => window.location.href = `https://t.me/${cleanBotUsername}?startapp=payment_success`}
-                                >
-                                    WebApp + Param
-                                </button>
-                                <button
-                                    style={{ 
-                                        padding: '4px 8px', 
-                                        fontSize: 11, 
-                                        backgroundColor: btnColor, 
-                                        color: 'white', 
-                                        border: 'none', 
-                                        borderRadius: 4,
-                                        cursor: 'pointer'
-                                    }}
-                                    onClick={() => window.location.href = `https://t.me/${cleanBotUsername}`}
-                                >
-                                    Bot Chat
-                                </button>
-                            </div>
-                        </div>
-                    </>
-                ) : null}
+                )}
             </div>
         </div>
     );
