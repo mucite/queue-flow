@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useTgLang } from '../../hooks/useTgLang';
 
 /**
@@ -25,7 +25,7 @@ export default function TelegramPaymentSuccess() {
     // Start parameter for payment success
     const startParam = 'payment_success';
     
-    const handleReturnToTelegram = () => {
+    const handleReturnToTelegram = useCallback(() => {
         if (isRedirecting) return;
         setIsRedirecting(true);
         
@@ -39,7 +39,7 @@ export default function TelegramPaymentSuccess() {
             // External browser - use deep link for better app opening
             window.location.href = `tg://resolve?domain=${cleanBotUsername}&start=${startParam}`;
         }
-    };
+    }, [isRedirecting, cleanBotUsername, startParam]);
 
 
     // Countdown timer
@@ -53,9 +53,10 @@ export default function TelegramPaymentSuccess() {
     // Auto-redirect when countdown reaches 0
     useEffect(() => {
         if (countdown === 0 && !isRedirecting) {
-            handleReturnToTelegram();
+            // Use setTimeout to avoid synchronous state update in effect
+            setTimeout(() => handleReturnToTelegram(), 0);
         }
-    }, [countdown, isRedirecting]);
+    }, [countdown, isRedirecting, handleReturnToTelegram]);
 
 
     const langBtnStyle: React.CSSProperties = {
