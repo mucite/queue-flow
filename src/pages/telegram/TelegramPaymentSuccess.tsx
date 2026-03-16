@@ -8,8 +8,9 @@ import { useTgLang } from '../../hooks/useTgLang';
  */
 export default function TelegramPaymentSuccess() {
     const { s, toggle } = useTgLang();
-    const [countdown, setCountdown] = useState(3); // Reduced to 3 seconds
+    const [countdown, setCountdown] = useState(10); // Increased to 10 seconds
     const [isRedirecting, setIsRedirecting] = useState(false);
+    const [autoRedirectPaused, setAutoRedirectPaused] = useState(false); // Add pause option
 
     const bg = 'var(--tg-theme-bg-color, #ffffff)';
     const text = 'var(--tg-theme-text-color, #000000)';
@@ -73,15 +74,15 @@ export default function TelegramPaymentSuccess() {
 
     // Countdown timer
     useEffect(() => {
-        if (countdown > 0 && !isRedirecting) {
+        if (countdown > 0 && !isRedirecting && !autoRedirectPaused) {
             const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
             return () => clearTimeout(timer);
         }
-    }, [countdown, isRedirecting]);
+    }, [countdown, isRedirecting, autoRedirectPaused]);
 
     // Auto-redirect when countdown reaches 0
     useEffect(() => {
-        if (countdown === 0 && !isRedirecting) {
+        if (countdown === 0 && !isRedirecting && !autoRedirectPaused) {
             // Use setTimeout to avoid synchronous setState in effect
             const redirectTimer = setTimeout(() => {
                 setIsRedirecting(true);
@@ -109,7 +110,7 @@ export default function TelegramPaymentSuccess() {
             
             return () => clearTimeout(redirectTimer);
         }
-    }, [countdown, isRedirecting, cleanBotUsername]);
+    }, [countdown, isRedirecting, cleanBotUsername, autoRedirectPaused]);
 
 
     const langBtnStyle: React.CSSProperties = {
@@ -150,16 +151,49 @@ export default function TelegramPaymentSuccess() {
                             {s.returnToTelegram || 'Return to Telegram'}
                         </button>
                         
-                        {/* Auto-redirect info */}
+                        {/* Auto-redirect info with pause controls */}
                         <div style={{ 
                             padding: '12px 16px', 
-                            backgroundColor: 'rgba(36, 129, 204, 0.1)', 
+                            backgroundColor: autoRedirectPaused ? 'rgba(255, 165, 0, 0.1)' : 'rgba(36, 129, 204, 0.1)', 
                             borderRadius: 8,
                             fontSize: 13,
                             color: hint,
                             textAlign: 'center'
                         }}>
-                            {s.autoRedirect(countdown)}
+                            {autoRedirectPaused ? 
+                                'Auto-redirect paused. Click Resume to continue.' : 
+                                s.autoRedirect(countdown)
+                            }
+                            <div style={{ marginTop: 8, display: 'flex', gap: 8, justifyContent: 'center' }}>
+                                <button
+                                    onClick={() => setAutoRedirectPaused(!autoRedirectPaused)}
+                                    style={{
+                                        padding: '4px 8px',
+                                        fontSize: 11,
+                                        backgroundColor: autoRedirectPaused ? '#28a745' : '#ffc107',
+                                        color: autoRedirectPaused ? 'white' : 'black',
+                                        border: 'none',
+                                        borderRadius: 4,
+                                        cursor: 'pointer'
+                                    }}
+                                >
+                                    {autoRedirectPaused ? 'Resume' : 'Pause'}
+                                </button>
+                                <button
+                                    onClick={() => {setCountdown(10); setAutoRedirectPaused(false);}}
+                                    style={{
+                                        padding: '4px 8px',
+                                        fontSize: 11,
+                                        backgroundColor: 'rgba(0,0,0,0.1)',
+                                        color: hint,
+                                        border: 'none',
+                                        borderRadius: 4,
+                                        cursor: 'pointer'
+                                    }}
+                                >
+                                    Reset (10s)
+                                </button>
+                            </div>
                         </div>
                         
                         {/* Debug info and test buttons for different bot usernames */}
@@ -172,30 +206,37 @@ export default function TelegramPaymentSuccess() {
                             color: hint
                         }}>
                             <div style={{ marginBottom: 8, fontWeight: 600 }}>Current Bot: @{cleanBotUsername}</div>
-                            <div style={{ marginBottom: 8, fontSize: 10 }}>Test different variations:</div>
+                            <div style={{ marginBottom: 8, fontSize: 10 }}>Test different bot usernames (auto-pauses on click):</div>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                                 {possibleBotUsernames.map((botName, index) => (
                                     <button
                                         key={index}
                                         onClick={() => {
+                                            // Auto-pause countdown when testing
+                                            setAutoRedirectPaused(true);
+                                            
                                             const testUrl = `https://t.me/${botName}`;
                                             console.log(`Testing bot: ${botName} -> ${testUrl}`);
                                             window.open(testUrl, '_blank');
                                         }}
                                         style={{
-                                            padding: '4px 8px',
-                                            fontSize: 10,
+                                            padding: '6px 10px',
+                                            fontSize: 11,
                                             backgroundColor: botName === cleanBotUsername ? btnColor : 'rgba(0,0,0,0.1)',
                                             color: botName === cleanBotUsername ? 'white' : hint,
                                             border: 'none',
                                             borderRadius: 4,
                                             cursor: 'pointer',
-                                            textAlign: 'left'
+                                            textAlign: 'left',
+                                            transition: 'all 0.2s ease'
                                         }}
                                     >
-                                        @{botName} {botName === cleanBotUsername ? '(current)' : ''}
+                                        🔗 @{botName} {botName === cleanBotUsername ? '(current)' : ''}
                                     </button>
                                 ))}
+                            </div>
+                            <div style={{ marginTop: 8, fontSize: 9, opacity: 0.7 }}>
+                                💡 Click any bot name to test it in a new tab. If it works without "chat doesn't exist" error, that's the correct username!
                             </div>
                         </div>
                     </>
