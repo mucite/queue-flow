@@ -27,35 +27,46 @@ export default function TelegramPaymentSuccess() {
     // - Maximum 64 characters
     const startParam = 'payment_success';
     
+    // Test different bot username variations to find the correct one
+    const possibleBotUsernames = [
+        cleanBotUsername, // Current from env
+        'terayequeubot',  // Without 'e'
+        'terayequeuebot', // With 'e'
+        'TerayeQueueBot', // Capitalized
+        'teraye_queue_bot' // With underscores
+    ];
+    
     const handleReturnToTelegram = () => {
         if (isRedirecting) return; // Prevent multiple clicks
         
         setIsRedirecting(true);
         
-        // According to Telegram Web App docs: https://core.telegram.org/bots/webapps#initializing-mini-apps
-        // For web apps: https://t.me/{bot_username}/{app_short_name}?startapp={start_parameter}
-        // For bots with web apps: https://t.me/{bot_username}?startapp={start_parameter}
+        // Debug: Test with simple bot URL first to verify bot exists
+        const simpleBotUrl = `https://t.me/${cleanBotUsername}`;
+        const webAppUrl = `https://t.me/${cleanBotUsername}?startapp=${startParam}`;
+        
+        console.log(`Bot username: ${cleanBotUsername}`);
+        console.log(`Simple bot URL: ${simpleBotUrl}`);
+        console.log(`WebApp URL: ${webAppUrl}`);
         
         // Check if we're inside Telegram Web App and use proper method
         const twa = (window as Window & { Telegram?: { WebApp?: TelegramWebApp } }).Telegram?.WebApp;
         
         if (twa && typeof twa.openTelegramLink === 'function') {
-            // Inside Telegram - use official openTelegramLink method (recommended by Telegram)
-            const telegramUrl = `https://t.me/${cleanBotUsername}?startapp=${startParam}`;
-            console.log(`Using Telegram WebApp.openTelegramLink: ${telegramUrl}`);
+            // Inside Telegram - try simple bot URL first for debugging
+            console.log(`Using Telegram WebApp.openTelegramLink: ${simpleBotUrl}`);
             
             try {
-                twa.openTelegramLink(telegramUrl);
+                twa.openTelegramLink(simpleBotUrl);
             } catch (error) {
                 console.error('openTelegramLink failed:', error);
                 // Fallback to window.location
-                window.location.href = telegramUrl;
+                window.location.href = simpleBotUrl;
             }
         } else {
-            // External browser or Telegram Web App not available - use standard URL
-            const webAppUrl = `https://t.me/${cleanBotUsername}?startapp=${startParam}`;
-            console.log(`External browser redirect: ${webAppUrl}`);
-            window.location.href = webAppUrl;
+            // External browser - try simple bot URL first
+            console.log(`External browser redirect: ${simpleBotUrl}`);
+            window.location.href = simpleBotUrl;
         }
     };
 
@@ -78,23 +89,21 @@ export default function TelegramPaymentSuccess() {
                 // Follow Telegram Web App documentation for proper redirects
                 const twa = (window as Window & { Telegram?: { WebApp?: TelegramWebApp } }).Telegram?.WebApp;
                 
+                // Debug: Use simple bot URL first to test if bot exists
+                const simpleBotUrl = `https://t.me/${cleanBotUsername}`;
+                
                 if (twa && typeof twa.openTelegramLink === 'function') {
-                    // Inside Telegram - use official openTelegramLink method (recommended by Telegram)
-                    const telegramUrl = `https://t.me/${cleanBotUsername}?startapp=${startParam}`;
-                    console.log(`Auto-redirect using Telegram WebApp.openTelegramLink: ${telegramUrl}`);
+                    console.log(`Auto-redirect using Telegram WebApp.openTelegramLink: ${simpleBotUrl}`);
                     
                     try {
-                        twa.openTelegramLink(telegramUrl);
+                        twa.openTelegramLink(simpleBotUrl);
                     } catch (error) {
                         console.error('Auto-redirect openTelegramLink failed:', error);
-                        // Fallback to window.location
-                        window.location.href = telegramUrl;
+                        window.location.href = simpleBotUrl;
                     }
                 } else {
-                    // External browser or Telegram Web App not available - use standard URL
-                    const webAppUrl = `https://t.me/${cleanBotUsername}?startapp=${startParam}`;
-                    console.log(`Auto-redirect external browser: ${webAppUrl}`);
-                    window.location.href = webAppUrl;
+                    console.log(`Auto-redirect external browser: ${simpleBotUrl}`);
+                    window.location.href = simpleBotUrl;
                 }
             }, 100);
             
@@ -153,17 +162,41 @@ export default function TelegramPaymentSuccess() {
                             {s.autoRedirect(countdown)}
                         </div>
                         
-                        {/* Debug info for bot username */}
+                        {/* Debug info and test buttons for different bot usernames */}
                         <div style={{ 
                             marginTop: 12,
-                            padding: '8px 12px', 
+                            padding: '12px', 
                             backgroundColor: 'rgba(0, 0, 0, 0.05)', 
-                            borderRadius: 6,
+                            borderRadius: 8,
                             fontSize: 11,
-                            color: hint,
-                            textAlign: 'center'
+                            color: hint
                         }}>
-                            Bot: @{cleanBotUsername}
+                            <div style={{ marginBottom: 8, fontWeight: 600 }}>Current Bot: @{cleanBotUsername}</div>
+                            <div style={{ marginBottom: 8, fontSize: 10 }}>Test different variations:</div>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                                {possibleBotUsernames.map((botName, index) => (
+                                    <button
+                                        key={index}
+                                        onClick={() => {
+                                            const testUrl = `https://t.me/${botName}`;
+                                            console.log(`Testing bot: ${botName} -> ${testUrl}`);
+                                            window.open(testUrl, '_blank');
+                                        }}
+                                        style={{
+                                            padding: '4px 8px',
+                                            fontSize: 10,
+                                            backgroundColor: botName === cleanBotUsername ? btnColor : 'rgba(0,0,0,0.1)',
+                                            color: botName === cleanBotUsername ? 'white' : hint,
+                                            border: 'none',
+                                            borderRadius: 4,
+                                            cursor: 'pointer',
+                                            textAlign: 'left'
+                                        }}
+                                    >
+                                        @{botName} {botName === cleanBotUsername ? '(current)' : ''}
+                                    </button>
+                                ))}
+                            </div>
                         </div>
                     </>
                 ) : (
