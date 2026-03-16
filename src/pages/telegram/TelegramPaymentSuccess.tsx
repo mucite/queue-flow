@@ -17,18 +17,46 @@ export default function TelegramPaymentSuccess() {
     const btnColor = 'var(--tg-theme-button-color, #2481cc)';
 
     // Get bot username from environment variable with validation
-    const BOT_USERNAME = import.meta.env.VITE_TELEGRAM_BOT_USERNAME || 'terayequeuebot';
+    const BOT_USERNAME = import.meta.env.VITE_TELEGRAM_BOT_USERNAME || 'terayequeubot';
     
     // Validate bot username format (should not have @ symbol for URLs)
     const cleanBotUsername = BOT_USERNAME.startsWith('@') ? BOT_USERNAME.slice(1) : BOT_USERNAME;
+    
+    // Start parameter must comply with Telegram requirements:
+    // - Only Latin letters (a-z, A-Z), digits (0-9), underscores and hyphens allowed
+    // - Maximum 64 characters
+    const startParam = 'payment_success';
     
     const handleReturnToTelegram = () => {
         if (isRedirecting) return; // Prevent multiple clicks
         
         setIsRedirecting(true);
-        const redirectUrl = `https://t.me/${cleanBotUsername}?startapp=payment_success`;
-        console.log(`Manual redirect to: ${redirectUrl}`);
-        window.open(redirectUrl, '_self');
+        
+        // According to Telegram Web App docs: https://core.telegram.org/bots/webapps#initializing-mini-apps
+        // For web apps: https://t.me/{bot_username}/{app_short_name}?startapp={start_parameter}
+        // For bots with web apps: https://t.me/{bot_username}?startapp={start_parameter}
+        
+        // Check if we're inside Telegram Web App and use proper method
+        const twa = (window as Window & { Telegram?: { WebApp?: TelegramWebApp } }).Telegram?.WebApp;
+        
+        if (twa && typeof twa.openTelegramLink === 'function') {
+            // Inside Telegram - use official openTelegramLink method (recommended by Telegram)
+            const telegramUrl = `https://t.me/${cleanBotUsername}?startapp=${startParam}`;
+            console.log(`Using Telegram WebApp.openTelegramLink: ${telegramUrl}`);
+            
+            try {
+                twa.openTelegramLink(telegramUrl);
+            } catch (error) {
+                console.error('openTelegramLink failed:', error);
+                // Fallback to window.location
+                window.location.href = telegramUrl;
+            }
+        } else {
+            // External browser or Telegram Web App not available - use standard URL
+            const webAppUrl = `https://t.me/${cleanBotUsername}?startapp=${startParam}`;
+            console.log(`External browser redirect: ${webAppUrl}`);
+            window.location.href = webAppUrl;
+        }
     };
 
 
@@ -47,14 +75,27 @@ export default function TelegramPaymentSuccess() {
             const redirectTimer = setTimeout(() => {
                 setIsRedirecting(true);
                 
-                // Single, reliable redirect URL - opens webapp within Telegram
-                // This format is most reliable and avoids the "user not found" issue
-                const redirectUrl = `https://t.me/${cleanBotUsername}?startapp=payment_success`;
+                // Follow Telegram Web App documentation for proper redirects
+                const twa = (window as Window & { Telegram?: { WebApp?: TelegramWebApp } }).Telegram?.WebApp;
                 
-                console.log(`Redirecting to: ${redirectUrl}`);
-                
-                // Use window.open with _self to ensure proper redirect
-                window.open(redirectUrl, '_self');
+                if (twa && typeof twa.openTelegramLink === 'function') {
+                    // Inside Telegram - use official openTelegramLink method (recommended by Telegram)
+                    const telegramUrl = `https://t.me/${cleanBotUsername}?startapp=${startParam}`;
+                    console.log(`Auto-redirect using Telegram WebApp.openTelegramLink: ${telegramUrl}`);
+                    
+                    try {
+                        twa.openTelegramLink(telegramUrl);
+                    } catch (error) {
+                        console.error('Auto-redirect openTelegramLink failed:', error);
+                        // Fallback to window.location
+                        window.location.href = telegramUrl;
+                    }
+                } else {
+                    // External browser or Telegram Web App not available - use standard URL
+                    const webAppUrl = `https://t.me/${cleanBotUsername}?startapp=${startParam}`;
+                    console.log(`Auto-redirect external browser: ${webAppUrl}`);
+                    window.location.href = webAppUrl;
+                }
             }, 100);
             
             return () => clearTimeout(redirectTimer);
@@ -110,6 +151,19 @@ export default function TelegramPaymentSuccess() {
                             textAlign: 'center'
                         }}>
                             {s.autoRedirect(countdown)}
+                        </div>
+                        
+                        {/* Debug info for bot username */}
+                        <div style={{ 
+                            marginTop: 12,
+                            padding: '8px 12px', 
+                            backgroundColor: 'rgba(0, 0, 0, 0.05)', 
+                            borderRadius: 6,
+                            fontSize: 11,
+                            color: hint,
+                            textAlign: 'center'
+                        }}>
+                            Bot: @{cleanBotUsername}
                         </div>
                     </>
                 ) : (
