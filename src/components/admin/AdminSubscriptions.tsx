@@ -1,6 +1,6 @@
 import { memo, useEffect, useState } from 'react';
 import axiosInstance from '../../api/axios';
-import { TIERS, listTiers, type TierKey } from '../../config/pricing';
+import { TIERS, listAllTiers, type TierKey } from '../../config/pricing';
 
 interface Provider {
     _id: string;
@@ -151,7 +151,7 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
                             onChange={e => setManualTier(e.target.value as TierKey)}
                             className="w-full border border-gray-300 rounded-lg p-2 text-sm mb-4"
                         >
-                            {listTiers().map(t => <option key={t.key} value={t.key}>{t.label} — {t.priceEtb.toLocaleString()} ETB/mo</option>)}
+                            {listAllTiers().map(t => <option key={t.key} value={t.key}>{t.label} — {t.priceEtb > 0 ? `${t.priceEtb.toLocaleString()} ETB/mo` : 'Custom'}</option>)}
                         </select>
 
                         <label className="block text-sm font-semibold text-gray-700 mb-1">Months</label>
@@ -165,14 +165,18 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
                         />
 
                         <label className="block text-sm font-semibold text-gray-700 mb-1">
-                            Amount (ETB) <span className="text-xs font-normal text-gray-500">— leave blank to use tier × months</span>
+                            Amount (ETB) <span className="text-xs font-normal text-gray-500">
+                                {TIERS[manualTier].priceEtb > 0
+                                    ? '— leave blank to use tier × months'
+                                    : '— required for Enterprise (custom pricing)'}
+                            </span>
                         </label>
                         <input
                             type="number"
                             min={0}
                             value={manualAmount}
                             onChange={e => setManualAmount(e.target.value === '' ? '' : Number(e.target.value))}
-                            placeholder={`${TIERS[manualTier].priceEtb * manualMonths}`}
+                            placeholder={TIERS[manualTier].priceEtb > 0 ? `${TIERS[manualTier].priceEtb * manualMonths}` : 'Enter negotiated amount'}
                             className="w-full border border-gray-300 rounded-lg p-2 text-sm mb-4"
                         />
 
