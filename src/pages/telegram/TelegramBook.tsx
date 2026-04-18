@@ -566,7 +566,17 @@ export default function TelegramBook() {
                                 }}
                             >
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                                    <div style={{ fontWeight: 600, flex: 1 }}>{svc.name}</div>
+                                    <div style={{ fontWeight: 600, flex: 1, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                                        <span>{svc.name}</span>
+                                        {svc.branch && (
+                                            <span style={{
+                                                fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 999,
+                                                backgroundColor: '#3b82f622', color: '#3b82f6',
+                                            }}>
+                                                🏢 {svc.branch}
+                                            </span>
+                                        )}
+                                    </div>
                                     <span style={{
                                         fontSize: 11, fontWeight: 700, flexShrink: 0,
                                         padding: '3px 8px', borderRadius: 8,

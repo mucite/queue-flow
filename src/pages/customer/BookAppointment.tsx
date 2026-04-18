@@ -779,16 +779,22 @@ export default function BookAppointment() {
                                                                         : 'border-gray-100 hover:border-blue-200 hover:bg-blue-50/20'
                                                                 }`}
                                                             >
-                                                                <div className="font-bold text-gray-900">{s.name}</div>
-                                                                {s.branch && (
-                                                                    <div className="text-sm text-gray-600 mt-1">{s.branch}</div>
-                                                                )}
+                                                                <div className="flex items-start justify-between gap-2">
+                                                                    <div className="font-bold text-gray-900">{s.name}</div>
+                                                                    {s.branch && (
+                                                                        <span className="shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">
+                                                                            🏢 {s.branch}
+                                                                        </span>
+                                                                    )}
+                                                                </div>
                                                                 <div className="text-sm text-gray-500 mt-1 flex items-center">
                                                                     <span className="mr-2">📍</span> {s.providerName}
                                                                 </div>
-                                                                {(s.area || s.landmark) && (
+                                                                {(s.subCity || s.area || s.landmark) && (
                                                                     <div className="text-sm text-gray-700 mt-1">
-                                                                        {s.area && <span className="font-semibold">{s.area}</span>}
+                                                                        {s.subCity && <span className="font-semibold">{s.subCity}</span>}
+                                                                        {s.subCity && (s.area || s.landmark) && <span className="text-gray-400"> · </span>}
+                                                                        {s.area && <span>{s.area}</span>}
                                                                         {s.area && s.landmark && <span className="text-gray-400"> — </span>}
                                                                         {s.landmark && <span>{s.landmark}</span>}
                                                                     </div>
