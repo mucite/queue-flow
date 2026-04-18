@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import axiosInstance from '../../api/axios';
 
 interface Customer {
@@ -28,14 +29,16 @@ interface CustomerBlock {
     manual?: boolean;
 }
 
-const fmtName = (c: Customer | null) => {
-    if (!c) return 'Unknown';
-    return `${c.firstName || ''} ${c.fatherName || ''}`.trim() || c.phone || 'Unknown';
-};
-
 const fmtDate = (s?: string) => s ? new Date(s).toLocaleDateString() : '—';
 
 export default function ProviderNoShowRecords() {
+    const { t } = useTranslation();
+
+    const fmtName = (c: Customer | null) => {
+        if (!c) return t('noShow.unknownCustomer');
+        return `${c.firstName || ''} ${c.fatherName || ''}`.trim() || c.phone || t('noShow.unknownCustomer');
+    };
+
     const [tab, setTab] = useState<'RECORDS' | 'BLOCKS'>('RECORDS');
 
     const [records, setRecords] = useState<NoShowRecord[]>([]);
@@ -50,7 +53,7 @@ export default function ProviderNoShowRecords() {
             const res = await axiosInstance.get('/no-show/records', { params: { limit: 50 } });
             setRecords(res.data?.items || []);
         } catch (err: any) {
-            setError(err?.response?.data?.message || 'Failed to load records');
+            setError(err?.response?.data?.message || t('noShow.loadRecordsError'));
         }
     };
 
@@ -59,7 +62,7 @@ export default function ProviderNoShowRecords() {
             const res = await axiosInstance.get('/no-show/blocks', { params: onlyActive ? { active: 'true' } : {} });
             setBlocks(res.data?.items || []);
         } catch (err: any) {
-            setError(err?.response?.data?.message || 'Failed to load blocks');
+            setError(err?.response?.data?.message || t('noShow.loadBlocksError'));
         }
     };
 
@@ -73,26 +76,26 @@ export default function ProviderNoShowRecords() {
     useEffect(() => { loadAll(); }, [onlyActive]);
 
     const handleForgive = async (recordId: string) => {
-        if (!confirm('Forgive this no-show? It will no longer count toward the customer\'s total.')) return;
+        if (!confirm(t('noShow.forgiveConfirm'))) return;
         setBusy(recordId);
         try {
             await axiosInstance.patch(`/no-show/records/${recordId}/forgive`);
             await loadAll();
         } catch (err: any) {
-            setError(err?.response?.data?.message || 'Failed to forgive record');
+            setError(err?.response?.data?.message || t('noShow.forgiveError'));
         } finally {
             setBusy(null);
         }
     };
 
     const handleLift = async (blockId: string) => {
-        if (!confirm('Lift this block? The customer will be able to book again.')) return;
+        if (!confirm(t('noShow.liftConfirm'))) return;
         setBusy(blockId);
         try {
             await axiosInstance.patch(`/no-show/blocks/${blockId}/lift`);
             await loadAll();
         } catch (err: any) {
-            setError(err?.response?.data?.message || 'Failed to lift block');
+            setError(err?.response?.data?.message || t('noShow.liftError'));
         } finally {
             setBusy(null);
         }
@@ -111,30 +114,30 @@ export default function ProviderNoShowRecords() {
                     onClick={() => setTab('RECORDS')}
                     className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${tab === 'RECORDS' ? 'bg-blue-600 text-white shadow' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'}`}
                 >
-                    No-show records ({records.length})
+                    {t('noShow.recordsTab')} ({records.length})
                 </button>
                 <button
                     onClick={() => setTab('BLOCKS')}
                     className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${tab === 'BLOCKS' ? 'bg-blue-600 text-white shadow' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'}`}
                 >
-                    Blocked customers ({blocks.length})
+                    {t('noShow.blocksTab')} ({blocks.length})
                 </button>
             </div>
 
             {tab === 'RECORDS' && (
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                     {records.length === 0 ? (
-                        <div className="p-8 text-center text-sm text-gray-500">No no-show records yet.</div>
+                        <div className="p-8 text-center text-sm text-gray-500">{t('noShow.noRecords')}</div>
                     ) : (
                         <table className="w-full text-sm">
                             <thead className="bg-gray-50 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
                                 <tr>
-                                    <th className="px-4 py-3">Customer</th>
-                                    <th className="px-4 py-3">Service</th>
-                                    <th className="px-4 py-3">Appointment</th>
-                                    <th className="px-4 py-3">Recorded</th>
-                                    <th className="px-4 py-3">Status</th>
-                                    <th className="px-4 py-3 text-right">Action</th>
+                                    <th className="px-4 py-3">{t('noShow.headerCustomer')}</th>
+                                    <th className="px-4 py-3">{t('noShow.headerService')}</th>
+                                    <th className="px-4 py-3">{t('noShow.headerAppointment')}</th>
+                                    <th className="px-4 py-3">{t('noShow.headerRecorded')}</th>
+                                    <th className="px-4 py-3">{t('noShow.headerStatus')}</th>
+                                    <th className="px-4 py-3 text-right">{t('noShow.headerAction')}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100">
@@ -146,8 +149,8 @@ export default function ProviderNoShowRecords() {
                                         <td className="px-4 py-3 text-gray-500">{fmtDate(r.recordedAt)}</td>
                                         <td className="px-4 py-3">
                                             {r.forgiven
-                                                ? <span className="text-xs font-bold bg-gray-200 text-gray-700 px-2 py-0.5 rounded-full">Forgiven</span>
-                                                : <span className="text-xs font-bold bg-red-100 text-red-700 px-2 py-0.5 rounded-full">Counted</span>}
+                                                ? <span className="text-xs font-bold bg-gray-200 text-gray-700 px-2 py-0.5 rounded-full">{t('noShow.forgivenBadge')}</span>
+                                                : <span className="text-xs font-bold bg-red-100 text-red-700 px-2 py-0.5 rounded-full">{t('noShow.countedBadge')}</span>}
                                         </td>
                                         <td className="px-4 py-3 text-right">
                                             {!r.forgiven && (
@@ -156,7 +159,7 @@ export default function ProviderNoShowRecords() {
                                                     disabled={busy === r._id}
                                                     className="text-xs font-semibold text-blue-600 hover:text-blue-700 disabled:opacity-50"
                                                 >
-                                                    {busy === r._id ? '...' : 'Forgive'}
+                                                    {busy === r._id ? '...' : t('noShow.forgive')}
                                                 </button>
                                             )}
                                         </td>
@@ -177,22 +180,22 @@ export default function ProviderNoShowRecords() {
                             onChange={e => setOnlyActive(e.target.checked)}
                             className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                         />
-                        Show active blocks only
+                        {t('noShow.showActiveOnly')}
                     </label>
 
                     <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                         {blocks.length === 0 ? (
-                            <div className="p-8 text-center text-sm text-gray-500">No {onlyActive ? 'active ' : ''}blocks.</div>
+                            <div className="p-8 text-center text-sm text-gray-500">{onlyActive ? t('noShow.noActiveBlocks') : t('noShow.noBlocks')}</div>
                         ) : (
                             <table className="w-full text-sm">
                                 <thead className="bg-gray-50 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
                                     <tr>
-                                        <th className="px-4 py-3">Customer</th>
-                                        <th className="px-4 py-3">Blocked at</th>
-                                        <th className="px-4 py-3">Blocked until</th>
-                                        <th className="px-4 py-3">Reason</th>
-                                        <th className="px-4 py-3">Status</th>
-                                        <th className="px-4 py-3 text-right">Action</th>
+                                        <th className="px-4 py-3">{t('noShow.headerCustomer')}</th>
+                                        <th className="px-4 py-3">{t('noShow.headerBlockedAt')}</th>
+                                        <th className="px-4 py-3">{t('noShow.headerBlockedUntil')}</th>
+                                        <th className="px-4 py-3">{t('noShow.headerReason')}</th>
+                                        <th className="px-4 py-3">{t('noShow.headerStatus')}</th>
+                                        <th className="px-4 py-3 text-right">{t('noShow.headerAction')}</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-100">
@@ -203,13 +206,13 @@ export default function ProviderNoShowRecords() {
                                                 <td className="px-4 py-3 font-medium text-gray-900">{fmtName(b.customerId)}<div className="text-xs text-gray-500">{b.customerId?.phone}</div></td>
                                                 <td className="px-4 py-3 text-gray-500">{fmtDate(b.blockedAt)}</td>
                                                 <td className="px-4 py-3 text-gray-700">{fmtDate(b.blockedUntil)}</td>
-                                                <td className="px-4 py-3 text-gray-600 text-xs">{b.manual ? 'Manual' : 'Auto'}{b.reason ? ` · ${b.reason}` : ''}</td>
+                                                <td className="px-4 py-3 text-gray-600 text-xs">{b.manual ? t('noShow.manual') : t('noShow.auto')}{b.reason ? ` · ${b.reason}` : ''}</td>
                                                 <td className="px-4 py-3">
                                                     {b.liftedAt
-                                                        ? <span className="text-xs font-bold bg-gray-200 text-gray-700 px-2 py-0.5 rounded-full">Lifted</span>
+                                                        ? <span className="text-xs font-bold bg-gray-200 text-gray-700 px-2 py-0.5 rounded-full">{t('noShow.liftedBadge')}</span>
                                                         : isActive
-                                                            ? <span className="text-xs font-bold bg-red-100 text-red-700 px-2 py-0.5 rounded-full">Active</span>
-                                                            : <span className="text-xs font-bold bg-gray-200 text-gray-700 px-2 py-0.5 rounded-full">Expired</span>}
+                                                            ? <span className="text-xs font-bold bg-red-100 text-red-700 px-2 py-0.5 rounded-full">{t('noShow.activeBadge')}</span>
+                                                            : <span className="text-xs font-bold bg-gray-200 text-gray-700 px-2 py-0.5 rounded-full">{t('noShow.expiredBadge')}</span>}
                                                 </td>
                                                 <td className="px-4 py-3 text-right">
                                                     {isActive && (
@@ -218,7 +221,7 @@ export default function ProviderNoShowRecords() {
                                                             disabled={busy === b._id}
                                                             className="text-xs font-semibold text-blue-600 hover:text-blue-700 disabled:opacity-50"
                                                         >
-                                                            {busy === b._id ? '...' : 'Lift block'}
+                                                            {busy === b._id ? '...' : t('noShow.liftBlock')}
                                                         </button>
                                                     )}
                                                 </td>

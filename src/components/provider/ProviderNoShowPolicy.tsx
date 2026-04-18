@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import axiosInstance from '../../api/axios';
 
 interface Policy {
@@ -22,6 +23,7 @@ const DEFAULT_POLICY: Policy = {
 };
 
 export default function ProviderNoShowPolicy() {
+    const { t } = useTranslation();
     const [policy, setPolicy] = useState<Policy>(DEFAULT_POLICY);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -33,9 +35,9 @@ export default function ProviderNoShowPolicy() {
             .then(res => {
                 if (res.data?.policy) setPolicy({ ...DEFAULT_POLICY, ...res.data.policy });
             })
-            .catch(err => setError(err?.response?.data?.message || 'Failed to load policy'))
+            .catch(err => setError(err?.response?.data?.message || t('noShow.loadPolicyError')))
             .finally(() => setLoading(false));
-    }, []);
+    }, [t]);
 
     const update = <K extends keyof Policy>(key: K, value: Policy[K]) => {
         setPolicy(p => ({ ...p, [key]: value }));
@@ -49,9 +51,9 @@ export default function ProviderNoShowPolicy() {
         try {
             const res = await axiosInstance.put('/no-show/policy', policy);
             setPolicy({ ...DEFAULT_POLICY, ...res.data.policy });
-            setSuccess('Policy saved');
+            setSuccess(t('noShow.policySaved'));
         } catch (err: any) {
-            setError(err?.response?.data?.message || 'Failed to save policy');
+            setError(err?.response?.data?.message || t('noShow.savePolicyError'));
         } finally {
             setSaving(false);
         }
@@ -83,9 +85,9 @@ export default function ProviderNoShowPolicy() {
 
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 space-y-6">
                 <div>
-                    <h3 className="text-xl font-bold text-gray-900 mb-1">No-show policy</h3>
+                    <h3 className="text-xl font-bold text-gray-900 mb-1">{t('noShow.policyTitle')}</h3>
                     <p className="text-sm text-gray-600">
-                        Configure how no-shows are tracked at your business. Repeat offenders can be automatically blocked from booking.
+                        {t('noShow.policyDesc')}
                     </p>
                 </div>
 
@@ -97,8 +99,8 @@ export default function ProviderNoShowPolicy() {
                         className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                     />
                     <div>
-                        <div className="text-sm font-semibold text-gray-900">Enable no-show tracking</div>
-                        <div className="text-xs text-gray-600">When off, missed appointments are still logged but no automatic action is taken.</div>
+                        <div className="text-sm font-semibold text-gray-900">{t('noShow.enableTracking')}</div>
+                        <div className="text-xs text-gray-600">{t('noShow.enableTrackingHelp')}</div>
                     </div>
                 </label>
 
@@ -110,17 +112,17 @@ export default function ProviderNoShowPolicy() {
                         className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                     />
                     <div>
-                        <div className="text-sm font-semibold text-gray-900">Send SMS warning before block</div>
-                        <div className="text-xs text-gray-600">Notify the customer when they approach the block threshold.</div>
+                        <div className="text-sm font-semibold text-gray-900">{t('noShow.sendSmsWarning')}</div>
+                        <div className="text-xs text-gray-600">{t('noShow.sendSmsWarningHelp')}</div>
                     </div>
                 </label>
 
                 <div className="grid md:grid-cols-2 gap-5">
-                    {numInput('Grace period (minutes)', 'graceMinutes', 'Minutes late before marking as no-show.', 0, 240)}
-                    {numInput('Rolling window (days)', 'rollingWindowDays', 'How far back no-shows are counted.', 1, 365)}
-                    {numInput('Warn after # no-shows', 'warnAtCount', 'Send a warning at this count.', 1, 20)}
-                    {numInput('Block after # no-shows', 'blockAtCount', 'Automatically block the customer at this count.', 1, 20)}
-                    {numInput('Block duration (days)', 'blockDurationDays', 'How long the block lasts.', 1, 365)}
+                    {numInput(t('noShow.gracePeriod'), 'graceMinutes', t('noShow.gracePeriodHint'), 0, 240)}
+                    {numInput(t('noShow.rollingWindow'), 'rollingWindowDays', t('noShow.rollingWindowHint'), 1, 365)}
+                    {numInput(t('noShow.warnAfter'), 'warnAtCount', t('noShow.warnAfterHint'), 1, 20)}
+                    {numInput(t('noShow.blockAfter'), 'blockAtCount', t('noShow.blockAfterHint'), 1, 20)}
+                    {numInput(t('noShow.blockDuration'), 'blockDurationDays', t('noShow.blockDurationHint'), 1, 365)}
                 </div>
 
                 <div className="flex justify-end">
@@ -129,7 +131,7 @@ export default function ProviderNoShowPolicy() {
                         disabled={saving}
                         className="px-6 py-2.5 bg-blue-600 text-white rounded-lg font-bold hover:bg-blue-700 disabled:opacity-50 transition"
                     >
-                        {saving ? 'Saving...' : 'Save policy'}
+                        {saving ? t('common.saving') : t('noShow.savePolicy')}
                     </button>
                 </div>
             </div>

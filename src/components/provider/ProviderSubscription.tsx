@@ -33,15 +33,16 @@ const statusStyles: Record<Subscription['status'], string> = {
     EXPIRED: 'bg-red-100 text-red-800',
 };
 
-const statusLabels: Record<Subscription['status'], string> = {
-    ACTIVE: 'ACTIVE',
-    PAST_DUE: 'PAST DUE',
-    CANCELLED: 'CANCELLED',
-    EXPIRED: 'EXPIRED',
-};
-
 export default function ProviderSubscription() {
     const { t } = useTranslation();
+
+    const statusLabels: Record<Subscription['status'], string> = {
+        ACTIVE: t('subscription.statusActive'),
+        PAST_DUE: t('subscription.statusPastDue'),
+        CANCELLED: t('subscription.statusCancelledBadge'),
+        EXPIRED: t('subscription.statusExpiredBadge'),
+    };
+
     const [sub, setSub] = useState<Subscription | null>(null);
     const [active, setActive] = useState(false);
     const [usage, setUsage] = useState<Usage | null>(null);
@@ -61,7 +62,7 @@ export default function ProviderSubscription() {
             setUsage(res.data?.usage || null);
             setRefund(res.data?.refund || null);
         } catch (err: any) {
-            setError(err?.response?.data?.message || 'Failed to load subscription');
+            setError(err?.response?.data?.message || t('subscription.loadError'));
         } finally {
             setLoading(false);
         }
@@ -70,15 +71,15 @@ export default function ProviderSubscription() {
     useEffect(() => { load(); }, []);
 
     const handleCancelAtPeriodEnd = async () => {
-        if (!confirm('Your plan will not renew after the current period. Continue?')) return;
+        if (!confirm(t('subscription.cancelAtPeriodEndConfirm'))) return;
         setCancelling(true);
         setMessage('');
         try {
             await axiosInstance.post('/subscriptions/cancel-at-period-end');
-            setMessage('Your plan will not renew after the current period.');
+            setMessage(t('subscription.cancelAtPeriodEndSuccess'));
             await load();
         } catch (err: any) {
-            setError(err?.response?.data?.message || 'Failed to cancel');
+            setError(err?.response?.data?.message || t('subscription.cancelError'));
         } finally {
             setCancelling(false);
         }
@@ -178,7 +179,7 @@ export default function ProviderSubscription() {
                             to="/provider/subscribe"
                             className="inline-flex items-center justify-center px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-bold hover:bg-blue-700 transition"
                         >
-                            {active ? 'Upgrade / renew' : 'Subscribe now'}
+                            {active ? t('subscription.upgradeOrRenew') : t('subscription.subscribeNow')}
                         </Link>
                         {sub?.status === 'ACTIVE' && !sub.cancelAtPeriodEnd && (
                             <button
@@ -186,7 +187,7 @@ export default function ProviderSubscription() {
                                 disabled={cancelling}
                                 className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg text-sm font-semibold hover:bg-gray-50 disabled:opacity-50"
                             >
-                                Cancel at period end
+                                {t('subscription.cancelAtPeriodEnd')}
                             </button>
                         )}
                         {refund?.eligible && (
@@ -204,18 +205,18 @@ export default function ProviderSubscription() {
 
             {tier && usage && (
                 <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-                    <h4 className="font-bold text-gray-900 mb-4">Usage this month</h4>
+                    <h4 className="font-bold text-gray-900 mb-4">{t('subscription.usageThisMonth')}</h4>
                     <div className="space-y-4">
-                        {usageRow('Appointments this month', usage.appointmentsThisMonth, tier.monthlyAppointments)}
-                        {usageRow('Staff', usage.staffCount, tier.maxStaff)}
-                        {usageRow('Services', usage.serviceCount, tier.maxServices)}
+                        {usageRow(t('subscription.apptsThisMonth'), usage.appointmentsThisMonth, tier.monthlyAppointments)}
+                        {usageRow(t('subscription.staffLabel'), usage.staffCount, tier.maxStaff)}
+                        {usageRow(t('subscription.servicesLabel'), usage.serviceCount, tier.maxServices)}
                     </div>
                 </div>
             )}
 
             {!active && (
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900">
-                    Your subscription is not active. New bookings and staff/service creation are blocked until you renew.
+                    {t('subscription.notActive')}
                 </div>
             )}
         </div>
