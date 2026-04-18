@@ -23,9 +23,13 @@ export default function Subscribe() {
             .then(res => {
                 setActiveSub(res.data?.subscription || null);
                 setUsage(res.data?.usage || null);
+                if (!preselected) {
+                    const pref = res.data?.preferredTier as TierKey | undefined;
+                    if (pref && TIERS[pref]) setSelectedTier(pref);
+                }
             })
             .catch(err => console.error('Failed to load subscription:', err));
-    }, []);
+    }, [preselected]);
 
     const tier = TIERS[selectedTier];
     const total = tier.priceEtb * months;
@@ -81,34 +85,37 @@ export default function Subscribe() {
                 )}
 
                 <div className="grid md:grid-cols-3 gap-4 mb-8">
-                    {listTiers().map(t => (
+                    {listTiers().map(tr => {
+                        const unlimitedLabel = t('common.unlimited');
+                        return (
                         <button
-                            key={t.key}
-                            onClick={() => setSelectedTier(t.key)}
+                            key={tr.key}
+                            onClick={() => setSelectedTier(tr.key)}
                             className={`text-left p-5 rounded-2xl border-2 transition ${
-                                selectedTier === t.key
+                                selectedTier === tr.key
                                     ? 'border-blue-600 bg-blue-50/40 shadow-md'
                                     : 'border-gray-200 bg-white hover:border-blue-300'
                             }`}
                         >
                             <div className="flex items-center justify-between">
-                                <span className="text-lg font-black text-gray-900">{t.label}</span>
-                                {selectedTier === t.key && (
-                                    <span className="text-xs font-bold text-white bg-blue-600 px-2 py-0.5 rounded-full">Selected</span>
+                                <span className="text-lg font-black text-gray-900">{tr.label}</span>
+                                {selectedTier === tr.key && (
+                                    <span className="text-xs font-bold text-white bg-blue-600 px-2 py-0.5 rounded-full">{t('subscribe.selected', 'Selected')}</span>
                                 )}
                             </div>
-                            <div className="text-xs text-gray-500 mt-1">{t.target}</div>
+                            <div className="text-xs text-gray-500 mt-1">{tr.target}</div>
                             <div className="mt-4">
-                                <span className="text-2xl font-black text-gray-900">{t.priceEtb.toLocaleString()}</span>
-                                <span className="text-gray-500 text-sm"> ETB/mo</span>
+                                <span className="text-2xl font-black text-gray-900">{tr.priceEtb.toLocaleString()}</span>
+                                <span className="text-gray-500 text-sm"> ETB/{t('subscribe.monthShort', 'mo')}</span>
                             </div>
                             <ul className="mt-3 text-xs text-gray-600 space-y-1">
-                                <li>{formatLimit(t.maxStaff)} staff</li>
-                                <li>{formatLimit(t.maxServices)} services</li>
-                                <li>{formatLimit(t.monthlyAppointments)} appts / month</li>
+                                <li>{formatLimit(tr.maxStaff, unlimitedLabel)} {t('subscribe.staff', 'staff')}</li>
+                                <li>{formatLimit(tr.maxServices, unlimitedLabel)} {t('subscribe.services', 'services')}</li>
+                                <li>{formatLimit(tr.monthlyAppointments, unlimitedLabel)} {t('subscribe.apptsPerMonth', 'appts / month')}</li>
                             </ul>
                         </button>
-                    ))}
+                        );
+                    })}
                 </div>
 
                 <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">

@@ -353,7 +353,7 @@ export default function Landing() {
                             className="group relative bg-gradient-to-r from-emerald-600 to-emerald-500 text-white px-12 py-5 rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl transition-all hover:scale-[1.02] inline-flex items-center gap-2"
                         >
                             <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 rounded-2xl"></div>
-                            <span className="relative">{t('landing.getStartedProvider', 'Start your free trial')} <ArrowRight className="w-5 h-5 inline ml-2" /></span>
+                            <span className="relative">{t('landing.getStartedProvider', 'Register your business')} <ArrowRight className="w-5 h-5 inline ml-2" /></span>
                         </button>
                     </div>
                 </div>

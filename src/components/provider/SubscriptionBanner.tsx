@@ -3,9 +3,8 @@ import { Link } from 'react-router-dom';
 import axiosInstance from '../../api/axios';
 
 interface Sub {
-    status: 'TRIALING' | 'ACTIVE' | 'PAST_DUE' | 'CANCELLED' | 'EXPIRED';
+    status: 'ACTIVE' | 'PAST_DUE' | 'CANCELLED' | 'EXPIRED';
     currentPeriodEnd?: string;
-    trialEndsAt?: string;
     cancelAtPeriodEnd?: boolean;
 }
 
@@ -27,8 +26,7 @@ export default function SubscriptionBanner() {
 
     if (!sub) return null;
 
-    const endIso = sub.status === 'TRIALING' ? sub.trialEndsAt || sub.currentPeriodEnd : sub.currentPeriodEnd;
-    const days = daysUntil(endIso);
+    const days = daysUntil(sub.currentPeriodEnd);
 
     if (sub.status === 'EXPIRED' || sub.status === 'CANCELLED') {
         return (
@@ -53,20 +51,6 @@ export default function SubscriptionBanner() {
                 </div>
                 <Link to="/provider/subscribe" className="shrink-0 inline-flex items-center justify-center px-4 py-2 bg-amber-600 text-white rounded-lg text-sm font-bold hover:bg-amber-700">
                     Pay now
-                </Link>
-            </div>
-        );
-    }
-
-    if (sub.status === 'TRIALING' && days !== null && days <= 5) {
-        return (
-            <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div className="text-sm text-indigo-900">
-                    <span className="font-bold">Trial ends in {days <= 0 ? 'less than a day' : `${days} day${days === 1 ? '' : 's'}`}.</span>{' '}
-                    Pick a plan to keep your business running without interruption.
-                </div>
-                <Link to="/provider/subscribe" className="shrink-0 inline-flex items-center justify-center px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-bold hover:bg-indigo-700">
-                    Choose a plan
                 </Link>
             </div>
         );

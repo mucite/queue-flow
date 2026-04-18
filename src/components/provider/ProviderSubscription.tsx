@@ -12,9 +12,8 @@ interface Usage {
 
 interface Subscription {
     tier: TierKey;
-    status: 'TRIALING' | 'ACTIVE' | 'PAST_DUE' | 'CANCELLED' | 'EXPIRED';
+    status: 'ACTIVE' | 'PAST_DUE' | 'CANCELLED' | 'EXPIRED';
     currentPeriodEnd?: string;
-    trialEndsAt?: string;
     cancelAtPeriodEnd?: boolean;
     scheduledTierChange?: TierKey;
     firstPaidAt?: string;
@@ -28,7 +27,6 @@ interface RefundInfo {
 }
 
 const statusStyles: Record<Subscription['status'], string> = {
-    TRIALING: 'bg-indigo-100 text-indigo-800',
     ACTIVE: 'bg-emerald-100 text-emerald-800',
     PAST_DUE: 'bg-amber-100 text-amber-800',
     CANCELLED: 'bg-gray-200 text-gray-700',
@@ -36,7 +34,6 @@ const statusStyles: Record<Subscription['status'], string> = {
 };
 
 const statusLabels: Record<Subscription['status'], string> = {
-    TRIALING: 'TRIAL',
     ACTIVE: 'ACTIVE',
     PAST_DUE: 'PAST DUE',
     CANCELLED: 'CANCELLED',
@@ -109,7 +106,6 @@ export default function ProviderSubscription() {
 
     const tier = sub ? TIERS[sub.tier] : null;
     const periodEnd = sub?.currentPeriodEnd ? new Date(sub.currentPeriodEnd).toLocaleDateString() : null;
-    const trialEnd = sub?.trialEndsAt ? new Date(sub.trialEndsAt).toLocaleDateString() : null;
 
     const usageRow = (label: string, value: number, limit: number) => {
         const pct = limit === -1 ? 0 : Math.min(100, Math.round((value / Math.max(1, limit)) * 100));
@@ -117,7 +113,7 @@ export default function ProviderSubscription() {
             <div>
                 <div className="flex justify-between text-sm mb-1">
                     <span className="text-gray-700 font-medium">{label}</span>
-                    <span className="text-gray-900 font-semibold">{value.toLocaleString()} / {formatLimit(limit)}</span>
+                    <span className="text-gray-900 font-semibold">{value.toLocaleString()} / {formatLimit(limit, t('common.unlimited'))}</span>
                 </div>
                 {limit !== -1 && (
                     <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
@@ -152,9 +148,6 @@ export default function ProviderSubscription() {
                             <div className="text-sm text-gray-600 mt-1">
                                 {tier.priceEtb.toLocaleString()} ETB / month · {tier.target}
                             </div>
-                        )}
-                        {sub?.status === 'TRIALING' && trialEnd && (
-                            <div className="text-sm text-indigo-700 mt-2">Trial ends {trialEnd}</div>
                         )}
                         {sub?.status === 'ACTIVE' && periodEnd && (
                             <div className="text-sm text-gray-600 mt-2">

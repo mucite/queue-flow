@@ -17,7 +17,8 @@
     "min": "min",
     "hr": "hr",
     "dismiss": "Dismiss",
-    "saving": "Saving..."
+    "saving": "Saving...",
+    "unlimited": "Unlimited"
   },
   "layout": {
     "footer": "© {{year}} ተራ - Tera by Easymaz. All rights reserved."
@@ -199,6 +200,9 @@
     "goToLogin": "Go to Business Login",
     "error": "Failed to register.",
     "selectCategoryError": "Please select a service category",
+    "selectTierError": "Please pick a plan before submitting",
+    "planSection": "Choose your plan",
+    "planSectionDesc": "Pick the tier you'll subscribe to after approval. You can still change it at checkout.",
     "validationError": "Please check your information and try again",
     "bannerSelectedTier": "You've selected the {{tier}} plan — {{price}} ETB / month. Complete registration, then log in to pay via Chapa.",
     "successYoureAllSet": "You're all set!",
@@ -1027,7 +1031,10 @@
     "secureNote": "Secure payment via Chapa — pay with Telebirr, CBE Birr, M-Pesa, or your bank app.",
     "initError": "Failed to start checkout",
     "guarantee": "14-day money-back guarantee. Change your mind within 2 weeks and we refund in full.",
-    "refundNoteAfterPay": "Paying today · refundable within 14 days"
+    "refundNoteAfterPay": "Paying today · refundable within 14 days",
+    "selected": "Selected",
+    "monthShort": "mo",
+    "apptsPerMonth": "appts / month"
   },
   "pricing": {
     "title": "Simple, predictable pricing for Ethiopian businesses",
@@ -1173,7 +1180,7 @@
     "providerFeature8": "Email / priority support",
     "providerPricing": "Simple Monthly Plans",
     "seeFullPricing": "See full pricing comparison →",
-    "getStartedProvider": "Start your free trial",
+    "getStartedProvider": "Register your business",
     "testimonialsTitle": "What Customers Say",
     "testimonial1": "\"Saved me 5 hours!\"",
     "testimonial2": "\"Got SMS reminder. Perfect!\"",

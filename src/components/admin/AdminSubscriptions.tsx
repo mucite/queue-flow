@@ -15,7 +15,7 @@ interface Subscription {
     _id: string;
     providerId: Provider | string;
     tier: TierKey;
-    status: 'TRIALING' | 'ACTIVE' | 'PAST_DUE' | 'CANCELLED' | 'EXPIRED';
+    status: 'ACTIVE' | 'PAST_DUE' | 'CANCELLED' | 'EXPIRED';
     currentPeriodStart?: string;
     currentPeriodEnd?: string;
     cancelAtPeriodEnd?: boolean;
@@ -28,7 +28,6 @@ interface Props {
 }
 
 const statusColor: Record<string, string> = {
-    TRIALING: 'bg-amber-100 text-amber-700',
     ACTIVE: 'bg-green-100 text-green-700',
     PAST_DUE: 'bg-orange-100 text-orange-700',
     CANCELLED: 'bg-gray-100 text-gray-700',
@@ -38,10 +37,6 @@ const statusColor: Record<string, string> = {
 const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess }: Props) {
     const [subs, setSubs] = useState<Subscription[]>([]);
     const [loading, setLoading] = useState(false);
-
-    const [trialFor, setTrialFor] = useState<Subscription | null>(null);
-    const [trialTier, setTrialTier] = useState<TierKey>('GROWTH');
-    const [trialDays, setTrialDays] = useState(14);
 
     const [manualFor, setManualFor] = useState<Subscription | null>(null);
     const [manualTier, setManualTier] = useState<TierKey>('GROWTH');
@@ -67,25 +62,6 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
     const providerName = (p: Provider | string) =>
         typeof p === 'string' ? p : p.businessName || `${p.firstName} ${p.fatherName}`;
     const providerId = (p: Provider | string) => typeof p === 'string' ? p : p._id;
-
-    const grantTrial = async () => {
-        if (!trialFor) return;
-        try {
-            setLoading(true);
-            await axiosInstance.post('/subscriptions/admin/grant-trial', {
-                providerId: providerId(trialFor.providerId),
-                tier: trialTier,
-                trialDays,
-            });
-            onSuccess(`Trial granted: ${trialTier} for ${trialDays} days`);
-            setTrialFor(null);
-            await load();
-        } catch (err: any) {
-            onError(err.response?.data?.message || 'Failed to grant trial');
-        } finally {
-            setLoading(false);
-        }
-    };
 
     const recordManual = async () => {
         if (!manualFor) return;
@@ -149,12 +125,6 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
                                         </div>
                                         <div className="flex gap-2 flex-wrap">
                                             <button
-                                                onClick={() => { setTrialFor(sub); setTrialTier(sub.tier); }}
-                                                className="px-3 py-1.5 text-sm font-bold rounded-lg bg-amber-500 text-white hover:bg-amber-600"
-                                            >
-                                                Grant Trial
-                                            </button>
-                                            <button
                                                 onClick={() => { setManualFor(sub); setManualTier(sub.tier); }}
                                                 className="px-3 py-1.5 text-sm font-bold rounded-lg bg-green-600 text-white hover:bg-green-700"
                                             >
@@ -168,43 +138,6 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
                     </div>
                 )}
             </div>
-
-            {trialFor && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-                    <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
-                        <h3 className="text-lg font-bold mb-4">Grant Trial</h3>
-                        <p className="text-sm text-gray-600 mb-4">{providerName(trialFor.providerId)}</p>
-
-                        <label className="block text-sm font-semibold text-gray-700 mb-1">Tier</label>
-                        <select
-                            value={trialTier}
-                            onChange={e => setTrialTier(e.target.value as TierKey)}
-                            className="w-full border border-gray-300 rounded-lg p-2 text-sm mb-4"
-                        >
-                            {listTiers().map(t => <option key={t.key} value={t.key}>{t.label}</option>)}
-                        </select>
-
-                        <label className="block text-sm font-semibold text-gray-700 mb-1">Trial days</label>
-                        <input
-                            type="number"
-                            min={1}
-                            max={90}
-                            value={trialDays}
-                            onChange={e => setTrialDays(Number(e.target.value))}
-                            className="w-full border border-gray-300 rounded-lg p-2 text-sm mb-4"
-                        />
-
-                        <div className="flex gap-3">
-                            <button onClick={grantTrial} disabled={loading} className="flex-1 bg-amber-500 hover:bg-amber-600 disabled:bg-gray-300 text-white py-2 rounded-lg font-semibold">
-                                Grant
-                            </button>
-                            <button onClick={() => setTrialFor(null)} className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 py-2 rounded-lg font-semibold">
-                                Cancel
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
 
             {manualFor && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">

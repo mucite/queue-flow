@@ -8,7 +8,7 @@ import { getSubCityOptions } from '../../data/subcities';
 import { formatPhoneInput } from '../../utils/phoneValidation';
 import { getWoredaNumbers } from '../../data/locations';
 import { validateBusinessRegistration } from '../../utils/validation';
-import { TIERS, type TierKey } from '../../config/pricing';
+import { TIERS, listTiers, type TierKey } from '../../config/pricing';
 
 // Service category options
 const SERVICE_CATEGORIES = [
@@ -30,7 +30,10 @@ export default function ProviderRegister() {
     const { t, i18n } = useTranslation();
     const [searchParams] = useSearchParams();
     const tierParam = searchParams.get('tier') as TierKey | null;
-    const selectedTier = tierParam && TIERS[tierParam] ? TIERS[tierParam] : null;
+    const [chosenTier, setChosenTier] = useState<TierKey | null>(
+        tierParam && TIERS[tierParam] ? tierParam : null
+    );
+    const selectedTier = chosenTier ? TIERS[chosenTier] : null;
     const nextUrl = selectedTier ? `/provider/subscribe?tier=${selectedTier.key}` : '/provider/subscribe';
     const loginHref = `/admin/login?next=${encodeURIComponent(nextUrl)}`;
     const [form, setForm] = useState({
@@ -95,6 +98,13 @@ export default function ProviderRegister() {
             return;
         }
 
+        // Validate a plan/tier is selected
+        if (!chosenTier) {
+            setError(t('providerRegister.selectTierError', 'Please pick a plan before submitting'));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+        }
+
 
         // Validate password using business schema (6+ chars, letter + number)
         const validationResult = validateBusinessRegistration({
@@ -132,7 +142,8 @@ export default function ProviderRegister() {
                 woreda: form.woreda,
                 serviceList: form.serviceList,
                 deskCount: Number(form.deskCount),
-                slotInterval: Number(form.slotInterval)
+                slotInterval: Number(form.slotInterval),
+                preferredTier: chosenTier
             });
 
             setSuccess(t('providerRegister.successMessage'));
@@ -223,6 +234,43 @@ export default function ProviderRegister() {
                                 maxLength={10}
                                 required
                             />
+                        </div>
+                    </div>
+
+                    {/* Plan selection */}
+                    <div className="space-y-3">
+                        <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wide">
+                            {t('providerRegister.planSection', 'Choose your plan')} *
+                        </h3>
+                        <p className="text-xs text-gray-500">
+                            {t('providerRegister.planSectionDesc', 'Pick the tier you\'ll subscribe to after approval. You can still change it at checkout.')}
+                        </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            {listTiers().map(tier => (
+                                <button
+                                    key={tier.key}
+                                    type="button"
+                                    onClick={() => setChosenTier(tier.key)}
+                                    className={`text-left p-4 rounded-xl border-2 transition ${
+                                        chosenTier === tier.key
+                                            ? 'bg-emerald-50 border-emerald-500 shadow-md'
+                                            : 'bg-white border-gray-200 hover:border-emerald-300'
+                                    }`}
+                                >
+                                    <div className="flex items-center justify-between mb-1">
+                                        <span className="text-base font-black text-gray-900">{tier.label}</span>
+                                        {chosenTier === tier.key && (
+                                            <span className="text-[10px] font-bold text-white bg-emerald-600 px-2 py-0.5 rounded-full">
+                                                {t('subscribe.selected')}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <div className="text-xs text-gray-500 mb-2">{tier.target}</div>
+                                    <div className="text-lg font-black text-gray-900">
+                                        {tier.priceEtb.toLocaleString()} <span className="text-xs font-semibold text-gray-500">ETB/{t('subscribe.monthShort')}</span>
+                                    </div>
+                                </button>
+                            ))}
                         </div>
                     </div>
 

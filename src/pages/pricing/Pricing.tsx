@@ -27,8 +27,11 @@ function FeatureRow({ label, value }: { label: string; value: string }) {
 function PlanCard({ tier }: { tier: Tier }) {
     const { t } = useTranslation();
     const role = localStorage.getItem('role');
-    const ctaHref = role === 'PROVIDER' ? `/provider/subscribe?tier=${tier.key}` : '/provider/register';
+    const ctaHref = role === 'PROVIDER'
+        ? `/provider/subscribe?tier=${tier.key}`
+        : `/provider/register?tier=${tier.key}`;
     const badge = BADGE[tier.key];
+    const unlimitedLabel = t('common.unlimited');
 
     return (
         <div className={`relative bg-white rounded-2xl border-2 p-6 shadow-sm flex flex-col ${HIGHLIGHT[tier.key]}`}>
@@ -44,10 +47,10 @@ function PlanCard({ tier }: { tier: Tier }) {
                 <span className="text-gray-500 font-medium"> ETB / {t('pricing.month', 'month')}</span>
             </div>
             <ul className="mt-6 flex-1">
-                <FeatureRow label={t('pricing.staff', 'Staff')} value={formatLimit(tier.maxStaff)} />
-                <FeatureRow label={t('pricing.services', 'Services')} value={formatLimit(tier.maxServices)} />
-                <FeatureRow label={t('pricing.branches', 'Branches')} value={formatLimit(tier.maxBranches)} />
-                <FeatureRow label={t('pricing.monthlyAppts', 'Monthly appointments')} value={formatLimit(tier.monthlyAppointments)} />
+                <FeatureRow label={t('pricing.staff', 'Staff')} value={formatLimit(tier.maxStaff, unlimitedLabel)} />
+                <FeatureRow label={t('pricing.services', 'Services')} value={formatLimit(tier.maxServices, unlimitedLabel)} />
+                <FeatureRow label={t('pricing.branches', 'Branches')} value={formatLimit(tier.maxBranches, unlimitedLabel)} />
+                <FeatureRow label={t('pricing.monthlyAppts', 'Monthly appointments')} value={formatLimit(tier.monthlyAppointments, unlimitedLabel)} />
                 <FeatureRow label={t('pricing.telegram', 'Telegram Mini App')} value={tier.telegramMiniApp ? '✓' : '—'} />
                 <FeatureRow label={t('pricing.priorityReminders', 'Priority SMS reminders')} value={tier.priorityReminders ? '✓' : '—'} />
                 <FeatureRow label={t('pricing.analytics', 'Analytics')} value={tier.analyticsLevel} />

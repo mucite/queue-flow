@@ -17,7 +17,8 @@
     "min": "ደቂቃ",
     "hr": "ሰዓት",
     "dismiss": "ዝጋ",
-    "saving": "በማስቀመጥ ላይ..."
+    "saving": "በማስቀመጥ ላይ...",
+    "unlimited": "ያልተወሰነ"
   },
   "layout": {
     "footer": "© {{year}} ተራ - Tera by Easymaz. መብት የተጠበቀ ነው።"
@@ -199,6 +200,9 @@
     "goToLogin": "ወደ የንግድ መግቢያ ይሂዱ",
     "error": "ምዝገባ አልተሳካም። እባክዎ እንደገና ይሞክሩ።",
     "selectCategoryError": "እባክዎ የአገልግሎት ምድብ ይምረጡ",
+    "selectTierError": "ከማስገባትዎ በፊት እቅድ ይምረጡ",
+    "planSection": "እቅድዎን ይምረጡ",
+    "planSectionDesc": "ከፀደቁ በኋላ የሚመዘገቡበትን እቅድ ይምረጡ። በክፍያ ጊዜ አሁንም መቀየር ይችላሉ።",
     "validationError": "እባክዎ መረጃዎን ያረጋግጡና እንደገና ይሞክሩ",
     "bannerSelectedTier": "{{tier}} እቅድን መርጠዋል — {{price}} ብር / ወር። ምዝገባዎን ያጠናቁ፣ ከዚያ ገብተው በቻፓ ይክፈሉ።",
     "successYoureAllSet": "ሁሉም ነገር ተዘጋጅቷል!",
@@ -1027,7 +1031,10 @@
     "secureNote": "በቻፓ የደህንነት ክፍያ — በቴሌብር፣ በCBE ብር፣ በM-Pesa ወይም በባንክ መተግበሪያዎ ይክፈሉ።",
     "initError": "ክፍያ መጀመር አልተሳካም",
     "guarantee": "14 ቀን የገንዘብ መመለሻ ዋስትና። በ2 ሳምንት ውስጥ ሃሳብዎን ቀይረው ከሆነ ሙሉ መመለሻ እናደርጋለን።",
-    "refundNoteAfterPay": "ዛሬ ይከፍላሉ · በ14 ቀናት ውስጥ መመለስ ይቻላል"
+    "refundNoteAfterPay": "ዛሬ ይከፍላሉ · በ14 ቀናት ውስጥ መመለስ ይቻላል",
+    "selected": "ተመርጧል",
+    "monthShort": "ወር",
+    "apptsPerMonth": "ቀጠሮ / ወር"
   },
   "pricing": {
     "title": "ለኢትዮጵያ ንግዶች ቀላል እና ግልጽ ዋጋ",
@@ -1173,7 +1180,7 @@
     "providerFeature8": "ኢሜይል / ቅድሚያ ድጋፍ",
     "providerPricing": "ቀላል ወርሃዊ ጥቅሎች",
     "seeFullPricing": "ሙሉ የዋጋ ንጽጽር ይመልከቱ →",
-    "getStartedProvider": "ነፃ ሙከራዎን ይጀምሩ",
+    "getStartedProvider": "ንግድዎን ይመዝግቡ",
     "testimonialsTitle": "ደንበኞች ምን ይላሉ",
     "testimonial1": "\"5 ሰዓት አስቆጠበኝ!\"",
     "testimonial2": "\"ኤስኤምኤስ ማሳሰቢያ ደረሰኝ። ፍጹም!\"",

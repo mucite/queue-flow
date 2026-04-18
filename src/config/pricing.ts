@@ -65,4 +65,5 @@ export const TIERS: Record<TierKey, Tier> = {
 
 export const listTiers = (): Tier[] => [TIERS.STARTER, TIERS.GROWTH, TIERS.PRO];
 
-export const formatLimit = (n: number): string => (isUnlimited(n) ? 'Unlimited' : n.toLocaleString());
+export const formatLimit = (n: number, unlimitedLabel = 'Unlimited'): string =>
+    isUnlimited(n) ? unlimitedLabel : n.toLocaleString();
