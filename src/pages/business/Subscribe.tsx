@@ -87,6 +87,8 @@ export default function Subscribe() {
                 <div className="grid md:grid-cols-3 gap-4 mb-8">
                     {listTiers().map(tr => {
                         const unlimitedLabel = t('common.unlimited');
+                        const trLabel = t(`pricing.tier_${tr.key}_label`, tr.label);
+                        const trTarget = t(`pricing.tier_${tr.key}_target`, tr.target);
                         return (
                         <button
                             key={tr.key}
@@ -98,12 +100,12 @@ export default function Subscribe() {
                             }`}
                         >
                             <div className="flex items-center justify-between">
-                                <span className="text-lg font-black text-gray-900">{tr.label}</span>
+                                <span className="text-lg font-black text-gray-900">{trLabel}</span>
                                 {selectedTier === tr.key && (
                                     <span className="text-xs font-bold text-white bg-blue-600 px-2 py-0.5 rounded-full">{t('subscribe.selected', 'Selected')}</span>
                                 )}
                             </div>
-                            <div className="text-xs text-gray-500 mt-1">{tr.target}</div>
+                            <div className="text-xs text-gray-500 mt-1">{trTarget}</div>
                             <div className="mt-4">
                                 <span className="text-2xl font-black text-gray-900">{tr.priceEtb.toLocaleString()}</span>
                                 <span className="text-gray-500 text-sm"> ETB/{t('subscribe.monthShort', 'mo')}</span>

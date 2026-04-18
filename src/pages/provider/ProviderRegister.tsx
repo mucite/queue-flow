@@ -246,31 +246,35 @@ export default function ProviderRegister() {
                             {t('providerRegister.planSectionDesc', 'Pick the tier you\'ll subscribe to after approval. You can still change it at checkout.')}
                         </p>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            {listTiers().map(tier => (
-                                <button
-                                    key={tier.key}
-                                    type="button"
-                                    onClick={() => setChosenTier(tier.key)}
-                                    className={`text-left p-4 rounded-xl border-2 transition ${
-                                        chosenTier === tier.key
-                                            ? 'bg-emerald-50 border-emerald-500 shadow-md'
-                                            : 'bg-white border-gray-200 hover:border-emerald-300'
-                                    }`}
-                                >
-                                    <div className="flex items-center justify-between mb-1">
-                                        <span className="text-base font-black text-gray-900">{tier.label}</span>
-                                        {chosenTier === tier.key && (
-                                            <span className="text-[10px] font-bold text-white bg-emerald-600 px-2 py-0.5 rounded-full">
-                                                {t('subscribe.selected')}
-                                            </span>
-                                        )}
-                                    </div>
-                                    <div className="text-xs text-gray-500 mb-2">{tier.target}</div>
-                                    <div className="text-lg font-black text-gray-900">
-                                        {tier.priceEtb.toLocaleString()} <span className="text-xs font-semibold text-gray-500">ETB/{t('subscribe.monthShort')}</span>
-                                    </div>
-                                </button>
-                            ))}
+                            {listTiers().map(tier => {
+                                const tierLabel = t(`pricing.tier_${tier.key}_label`, tier.label);
+                                const tierTarget = t(`pricing.tier_${tier.key}_target`, tier.target);
+                                return (
+                                    <button
+                                        key={tier.key}
+                                        type="button"
+                                        onClick={() => setChosenTier(tier.key)}
+                                        className={`text-left p-4 rounded-xl border-2 transition ${
+                                            chosenTier === tier.key
+                                                ? 'bg-emerald-50 border-emerald-500 shadow-md'
+                                                : 'bg-white border-gray-200 hover:border-emerald-300'
+                                        }`}
+                                    >
+                                        <div className="flex items-center justify-between mb-1">
+                                            <span className="text-base font-black text-gray-900">{tierLabel}</span>
+                                            {chosenTier === tier.key && (
+                                                <span className="text-[10px] font-bold text-white bg-emerald-600 px-2 py-0.5 rounded-full">
+                                                    {t('subscribe.selected')}
+                                                </span>
+                                            )}
+                                        </div>
+                                        <div className="text-xs text-gray-500 mb-2">{tierTarget}</div>
+                                        <div className="text-lg font-black text-gray-900">
+                                            {tier.priceEtb.toLocaleString()} <span className="text-xs font-semibold text-gray-500">ETB/{t('subscribe.monthShort')}</span>
+                                        </div>
+                                    </button>
+                                );
+                            })}
                         </div>
                     </div>
 

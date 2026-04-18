@@ -1051,7 +1051,21 @@
     "support": "Support",
     "choosePlan": "Choose this plan",
     "getStarted": "Get started",
-    "guarantee": "14-day money-back guarantee — full refund if it's not working out"
+    "guarantee": "14-day money-back guarantee — full refund if it's not working out",
+    "badgeMostPopular": "Most Popular",
+    "badgeForScale": "For Scale",
+    "tier_STARTER_label": "Starter",
+    "tier_STARTER_target": "Solo clinic, small salon",
+    "tier_GROWTH_label": "Growth",
+    "tier_GROWTH_target": "Mid clinic, spa, driving school",
+    "tier_PRO_label": "Pro",
+    "tier_PRO_target": "Multi-branch, hospital, bank",
+    "analytics_basic": "Basic",
+    "analytics_standard": "Standard",
+    "analytics_advanced": "Advanced",
+    "support_email": "Email",
+    "support_priority_email": "Priority email",
+    "support_dedicated_am": "Dedicated account manager"
   },
   "paymentSuccess": {
     "verifying": "Verifying Payment...",
@@ -1080,7 +1094,11 @@
     "refundConfirm": "This will cancel your subscription and refund your payment in full. Continue?",
     "refundSuccess": "Refund requested. We will process it within 1–2 business days and contact you.",
     "refundWindowClosed": "The 14-day refund window has passed.",
-    "refunding": "Requesting refund..."
+    "refunding": "Requesting refund...",
+    "currentPlan": "Current plan",
+    "endsOn": "Ends on {{date}}",
+    "renewsOn": "Renews on {{date}}",
+    "scheduledChange": "Scheduled change to {{tier}} at next renewal"
   },
   "profile": {
     "title": "Profile Settings",

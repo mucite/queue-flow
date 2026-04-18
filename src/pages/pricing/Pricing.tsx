@@ -9,10 +9,16 @@ const HIGHLIGHT: Record<string, string> = {
     PRO: 'border-purple-500',
 };
 
-const BADGE: Record<string, { label: string; color: string } | null> = {
+const BADGE_COLOR: Record<string, string | null> = {
     STARTER: null,
-    GROWTH: { label: 'Most Popular', color: 'bg-blue-500 text-white' },
-    PRO: { label: 'For Scale', color: 'bg-purple-500 text-white' },
+    GROWTH: 'bg-blue-500 text-white',
+    PRO: 'bg-purple-500 text-white',
+};
+
+const BADGE_KEY: Record<string, string | null> = {
+    STARTER: null,
+    GROWTH: 'pricing.badgeMostPopular',
+    PRO: 'pricing.badgeForScale',
 };
 
 function FeatureRow({ label, value }: { label: string; value: string }) {
@@ -30,18 +36,23 @@ function PlanCard({ tier }: { tier: Tier }) {
     const ctaHref = role === 'PROVIDER'
         ? `/provider/subscribe?tier=${tier.key}`
         : `/provider/register?tier=${tier.key}`;
-    const badge = BADGE[tier.key];
+    const badgeColor = BADGE_COLOR[tier.key];
+    const badgeKey = BADGE_KEY[tier.key];
     const unlimitedLabel = t('common.unlimited');
+    const tierLabel = t(`pricing.tier_${tier.key}_label`, tier.label);
+    const tierTarget = t(`pricing.tier_${tier.key}_target`, tier.target);
+    const analyticsLabel = t(`pricing.analytics_${tier.analyticsLevel}`, tier.analyticsLevel);
+    const supportLabel = t(`pricing.support_${tier.supportLevel}`, tier.supportLevel.replace('_', ' '));
 
     return (
         <div className={`relative bg-white rounded-2xl border-2 p-6 shadow-sm flex flex-col ${HIGHLIGHT[tier.key]}`}>
-            {badge && (
-                <span className={`absolute -top-3 left-6 px-3 py-1 rounded-full text-xs font-bold ${badge.color}`}>
-                    {badge.label}
+            {badgeKey && badgeColor && (
+                <span className={`absolute -top-3 left-6 px-3 py-1 rounded-full text-xs font-bold ${badgeColor}`}>
+                    {t(badgeKey)}
                 </span>
             )}
-            <h3 className="text-2xl font-black text-gray-900">{tier.label}</h3>
-            <p className="text-sm text-gray-500 mt-1">{tier.target}</p>
+            <h3 className="text-2xl font-black text-gray-900">{tierLabel}</h3>
+            <p className="text-sm text-gray-500 mt-1">{tierTarget}</p>
             <div className="mt-6">
                 <span className="text-4xl font-black text-gray-900">{tier.priceEtb.toLocaleString()}</span>
                 <span className="text-gray-500 font-medium"> ETB / {t('pricing.month', 'month')}</span>
@@ -53,8 +64,8 @@ function PlanCard({ tier }: { tier: Tier }) {
                 <FeatureRow label={t('pricing.monthlyAppts', 'Monthly appointments')} value={formatLimit(tier.monthlyAppointments, unlimitedLabel)} />
                 <FeatureRow label={t('pricing.telegram', 'Telegram Mini App')} value={tier.telegramMiniApp ? '✓' : '—'} />
                 <FeatureRow label={t('pricing.priorityReminders', 'Priority SMS reminders')} value={tier.priorityReminders ? '✓' : '—'} />
-                <FeatureRow label={t('pricing.analytics', 'Analytics')} value={tier.analyticsLevel} />
-                <FeatureRow label={t('pricing.support', 'Support')} value={tier.supportLevel.replace('_', ' ')} />
+                <FeatureRow label={t('pricing.analytics', 'Analytics')} value={analyticsLabel} />
+                <FeatureRow label={t('pricing.support', 'Support')} value={supportLabel} />
             </ul>
             <Link
                 to={ctaHref}

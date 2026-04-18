@@ -1051,7 +1051,21 @@
     "support": "ድጋፍ",
     "choosePlan": "ይህን እቅድ ይምረጡ",
     "getStarted": "ይጀምሩ",
-    "guarantee": "14 ቀን የገንዘብ መመለሻ ዋስትና — የማይሠራ ከሆነ ሙሉ መመለሻ"
+    "guarantee": "14 ቀን የገንዘብ መመለሻ ዋስትና — የማይሠራ ከሆነ ሙሉ መመለሻ",
+    "badgeMostPopular": "በጣም ተመራጭ",
+    "badgeForScale": "ለትላልቅ ንግዶች",
+    "tier_STARTER_label": "ስታርተር",
+    "tier_STARTER_target": "ነጠላ ክሊኒክ፣ ትንሽ ሳሎን",
+    "tier_GROWTH_label": "ግሮውዝ",
+    "tier_GROWTH_target": "መካከለኛ ክሊኒክ፣ ስፓ፣ የሹፍርና ትምህርት ቤት",
+    "tier_PRO_label": "ፕሮ",
+    "tier_PRO_target": "ባለብዙ ቅርንጫፍ፣ ሆስፒታል፣ ባንክ",
+    "analytics_basic": "መሠረታዊ",
+    "analytics_standard": "መደበኛ",
+    "analytics_advanced": "የላቀ",
+    "support_email": "ኢሜይል",
+    "support_priority_email": "ቅድሚያ የሚሰጠው ኢሜይል",
+    "support_dedicated_am": "ግላዊ የመለያ አስተዳዳሪ"
   },
   "paymentSuccess": {
     "verifying": "ክፍያ በማረጋገጥ ላይ...",
@@ -1080,7 +1094,11 @@
     "refundConfirm": "ይህ የደንበኝነት ምዝገባዎን ያቋርጣል እና ክፍያዎን ሙሉ በሙሉ ይመልሳል። ይቀጥሉ?",
     "refundSuccess": "መመለሻው ተጠይቋል። በ1–2 የስራ ቀናት ውስጥ እናስተካክላለን እና እናገኝዎታለን።",
     "refundWindowClosed": "የ14 ቀን የመመለሻ ጊዜ አልፏል።",
-    "refunding": "መመለሻ እየተጠየቀ..."
+    "refunding": "መመለሻ እየተጠየቀ...",
+    "currentPlan": "የአሁኑ ፕላን",
+    "endsOn": "በ{{date}} ያበቃል",
+    "renewsOn": "በ{{date}} ይታደሳል",
+    "scheduledChange": "በሚቀጥለው ዕድሳት ወደ {{tier}} ይቀየራል"
   },
   "profile": {
     "title": "የመገለጫ ቅንብሮች",

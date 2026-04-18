@@ -135,9 +135,11 @@ export default function ProviderSubscription() {
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div>
-                        <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Current plan</div>
+                        <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">{t('subscription.currentPlan', 'Current plan')}</div>
                         <div className="flex items-center gap-3">
-                            <h3 className="text-3xl font-black text-gray-900">{tier?.label || '—'}</h3>
+                            <h3 className="text-3xl font-black text-gray-900">
+                                {tier ? t(`pricing.tier_${tier.key}_label`, tier.label) : '—'}
+                            </h3>
                             {sub && (
                                 <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${statusStyles[sub.status]}`}>
                                     {statusLabels[sub.status]}
@@ -146,17 +148,21 @@ export default function ProviderSubscription() {
                         </div>
                         {tier && (
                             <div className="text-sm text-gray-600 mt-1">
-                                {tier.priceEtb.toLocaleString()} ETB / month · {tier.target}
+                                {tier.priceEtb.toLocaleString()} ETB / {t('pricing.month', 'month')} · {t(`pricing.tier_${tier.key}_target`, tier.target)}
                             </div>
                         )}
                         {sub?.status === 'ACTIVE' && periodEnd && (
                             <div className="text-sm text-gray-600 mt-2">
-                                {sub.cancelAtPeriodEnd ? `Ends on ${periodEnd}` : `Renews on ${periodEnd}`}
+                                {sub.cancelAtPeriodEnd
+                                    ? t('subscription.endsOn', { date: periodEnd })
+                                    : t('subscription.renewsOn', { date: periodEnd })}
                             </div>
                         )}
                         {sub?.scheduledTierChange && (
                             <div className="text-sm text-amber-700 mt-2">
-                                Scheduled change to {TIERS[sub.scheduledTierChange]?.label} at next renewal
+                                {t('subscription.scheduledChange', {
+                                    tier: t(`pricing.tier_${sub.scheduledTierChange}_label`, TIERS[sub.scheduledTierChange]?.label),
+                                })}
                             </div>
                         )}
                         {refund?.eligible && refund.eligibleUntil && (
