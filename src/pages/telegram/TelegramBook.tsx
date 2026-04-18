@@ -121,7 +121,7 @@ export default function TelegramBook() {
         setLoadingServices(true);
         setError('');
         try {
-            const { data } = await api.get('/services', { params: { subCity, limit: 50 } });
+            const { data } = await api.get('/services', { params: { subCity, limit: 50, telegramOnly: true } });
             const list: Service[] = Array.isArray(data?.items) ? data.items
                 : Array.isArray(data) ? data : [];
             setServices(list);
