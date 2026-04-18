@@ -206,7 +206,8 @@
     "successItemPayment": "Log in and complete your subscription payment to activate",
     "successItemQueues": "Start managing queues right after payment",
     "successItemAdmin": "Admin will review your services in parallel",
-    "continueToCheckout": "Continue to Checkout"
+    "continueToCheckout": "Continue to Checkout",
+    "bannerGuarantee": "Protected by our 14-day money-back guarantee"
   },
   "providerDashboard": {
     "title": "Provider Dashboard",
@@ -1024,7 +1025,9 @@
     "total": "Total",
     "payWithChapa": "Pay with Chapa",
     "secureNote": "Secure payment via Chapa — pay with Telebirr, CBE Birr, M-Pesa, or your bank app.",
-    "initError": "Failed to start checkout"
+    "initError": "Failed to start checkout",
+    "guarantee": "14-day money-back guarantee. Change your mind within 2 weeks and we refund in full.",
+    "refundNoteAfterPay": "Paying today · refundable within 14 days"
   },
   "pricing": {
     "title": "Simple, predictable pricing for Ethiopian businesses",
@@ -1040,7 +1043,8 @@
     "analytics": "Analytics",
     "support": "Support",
     "choosePlan": "Choose this plan",
-    "getStarted": "Get started"
+    "getStarted": "Get started",
+    "guarantee": "14-day money-back guarantee — full refund if it's not working out"
   },
   "paymentSuccess": {
     "verifying": "Verifying Payment...",
@@ -1063,7 +1067,13 @@
   },
   "subscription": {
     "cannotChangePriceActive": "Cannot change price for active paid subscription. Current subscription ({{amount}} ETB) is active until {{expiryDate}} ({{daysRemaining}} days remaining). Price changes are only allowed within 1 day of expiration.",
-    "scheduledDowngradeInfo": "Downgrade to {{tier}} scheduled for {{date}}. Provider will continue to use {{currentTier}} features until then ({{daysRemaining}} days remaining)."
+    "scheduledDowngradeInfo": "Downgrade to {{tier}} scheduled for {{date}}. Provider will continue to use {{currentTier}} features until then ({{daysRemaining}} days remaining).",
+    "refundEligibleUntil": "Refund eligible until {{date}}",
+    "requestRefund": "Request refund",
+    "refundConfirm": "This will cancel your subscription and refund your payment in full. Continue?",
+    "refundSuccess": "Refund requested. We will process it within 1–2 business days and contact you.",
+    "refundWindowClosed": "The 14-day refund window has passed.",
+    "refunding": "Requesting refund..."
   },
   "profile": {
     "title": "Profile Settings",

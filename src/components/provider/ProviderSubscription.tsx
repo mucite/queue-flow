@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import axiosInstance from '../../api/axios';
 import { TIERS, formatLimit, type TierKey } from '../../config/pricing';
 
@@ -16,6 +17,14 @@ interface Subscription {
     trialEndsAt?: string;
     cancelAtPeriodEnd?: boolean;
     scheduledTierChange?: TierKey;
+    firstPaidAt?: string;
+    refundedAt?: string;
+}
+
+interface RefundInfo {
+    windowDays: number;
+    eligible: boolean;
+    eligibleUntil?: string;
 }
 
 const statusStyles: Record<Subscription['status'], string> = {
@@ -35,12 +44,15 @@ const statusLabels: Record<Subscription['status'], string> = {
 };
 
 export default function ProviderSubscription() {
+    const { t } = useTranslation();
     const [sub, setSub] = useState<Subscription | null>(null);
     const [active, setActive] = useState(false);
     const [usage, setUsage] = useState<Usage | null>(null);
+    const [refund, setRefund] = useState<RefundInfo | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [cancelling, setCancelling] = useState(false);
+    const [refunding, setRefunding] = useState(false);
     const [message, setMessage] = useState('');
 
     const load = async () => {
@@ -50,6 +62,7 @@ export default function ProviderSubscription() {
             setSub(res.data?.subscription || null);
             setActive(!!res.data?.active);
             setUsage(res.data?.usage || null);
+            setRefund(res.data?.refund || null);
         } catch (err: any) {
             setError(err?.response?.data?.message || 'Failed to load subscription');
         } finally {
@@ -71,6 +84,22 @@ export default function ProviderSubscription() {
             setError(err?.response?.data?.message || 'Failed to cancel');
         } finally {
             setCancelling(false);
+        }
+    };
+
+    const handleRequestRefund = async () => {
+        if (!confirm(t('subscription.refundConfirm'))) return;
+        setRefunding(true);
+        setMessage('');
+        setError('');
+        try {
+            await axiosInstance.post('/subscriptions/request-refund');
+            setMessage(t('subscription.refundSuccess'));
+            await load();
+        } catch (err: any) {
+            setError(err?.response?.data?.message || t('subscription.refundWindowClosed'));
+        } finally {
+            setRefunding(false);
         }
     };
 
@@ -137,6 +166,13 @@ export default function ProviderSubscription() {
                                 Scheduled change to {TIERS[sub.scheduledTierChange]?.label} at next renewal
                             </div>
                         )}
+                        {refund?.eligible && refund.eligibleUntil && (
+                            <div className="text-sm text-emerald-700 mt-2 font-semibold">
+                                🛡️ {t('subscription.refundEligibleUntil', {
+                                    date: new Date(refund.eligibleUntil).toLocaleDateString(),
+                                })}
+                            </div>
+                        )}
                     </div>
                     <div className="flex flex-col sm:flex-row gap-2">
                         <Link
@@ -152,6 +188,15 @@ export default function ProviderSubscription() {
                                 className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg text-sm font-semibold hover:bg-gray-50 disabled:opacity-50"
                             >
                                 Cancel at period end
+                            </button>
+                        )}
+                        {refund?.eligible && (
+                            <button
+                                onClick={handleRequestRefund}
+                                disabled={refunding}
+                                className="px-4 py-2 border-2 border-emerald-300 text-emerald-700 bg-emerald-50 rounded-lg text-sm font-bold hover:bg-emerald-100 disabled:opacity-50"
+                            >
+                                🛡️ {refunding ? t('subscription.refunding') : t('subscription.requestRefund')}
                             </button>
                         )}
                     </div>

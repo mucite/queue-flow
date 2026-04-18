@@ -206,7 +206,8 @@
     "successItemPayment": "ለማስጀመር ገብተው የደንበኝነት ምዝገባ ክፍያዎን ያጠናቅቁ",
     "successItemQueues": "ክፍያ ከተፈጸመ በኋላ ተርታዎችን ማስተዳደር ይጀምሩ",
     "successItemAdmin": "ስራ አስኪያጁ አገልግሎቶችዎን በተመሳሳይ ጊዜ ይመረምራል",
-    "continueToCheckout": "ወደ ክፍያ ይቀጥሉ"
+    "continueToCheckout": "ወደ ክፍያ ይቀጥሉ",
+    "bannerGuarantee": "በ14 ቀን የገንዘብ መመለሻ ዋስትና የተጠበቀ"
   },
   "providerDashboard": {
     "title": "የአገልግሎት ሰጪ ዳሽቦርድ",
@@ -1024,7 +1025,9 @@
     "total": "ጠቅላላ",
     "payWithChapa": "በቻፓ ይክፈሉ",
     "secureNote": "በቻፓ የደህንነት ክፍያ — በቴሌብር፣ በCBE ብር፣ በM-Pesa ወይም በባንክ መተግበሪያዎ ይክፈሉ።",
-    "initError": "ክፍያ መጀመር አልተሳካም"
+    "initError": "ክፍያ መጀመር አልተሳካም",
+    "guarantee": "14 ቀን የገንዘብ መመለሻ ዋስትና። በ2 ሳምንት ውስጥ ሃሳብዎን ቀይረው ከሆነ ሙሉ መመለሻ እናደርጋለን።",
+    "refundNoteAfterPay": "ዛሬ ይከፍላሉ · በ14 ቀናት ውስጥ መመለስ ይቻላል"
   },
   "pricing": {
     "title": "ለኢትዮጵያ ንግዶች ቀላል እና ግልጽ ዋጋ",
@@ -1040,7 +1043,8 @@
     "analytics": "ትንታኔ",
     "support": "ድጋፍ",
     "choosePlan": "ይህን እቅድ ይምረጡ",
-    "getStarted": "ይጀምሩ"
+    "getStarted": "ይጀምሩ",
+    "guarantee": "14 ቀን የገንዘብ መመለሻ ዋስትና — የማይሠራ ከሆነ ሙሉ መመለሻ"
   },
   "paymentSuccess": {
     "verifying": "ክፍያ በማረጋገጥ ላይ...",
@@ -1063,7 +1067,13 @@
   },
   "subscription": {
     "cannotChangePriceActive": "ለንቁ የተከፈለ ደንበኝነት ዋጋ መቀየር አይቻልም። የአሁኑ ደንበኝነት ({{amount}} ብር) እስከ {{expiryDate}} ({{daysRemaining}} ቀናት ይቀራሉ) ንቁ ነው። የዋጋ ለውጦች ከማብቃታቸው 1 ቀን በፊት ብቻ ይፈቀዳሉ።",
-    "scheduledDowngradeInfo": "ወደ {{tier}} መቀነስ ለ{{date}} ቀጠሮ ተይዟል። አቅራቢው እስከዚያ ድረስ {{currentTier}} ባህሪያትን መጠቀም ይቀጥላል ({{daysRemaining}} ቀናት ይቀራሉ)።"
+    "scheduledDowngradeInfo": "ወደ {{tier}} መቀነስ ለ{{date}} ቀጠሮ ተይዟል። አቅራቢው እስከዚያ ድረስ {{currentTier}} ባህሪያትን መጠቀም ይቀጥላል ({{daysRemaining}} ቀናት ይቀራሉ)።",
+    "refundEligibleUntil": "እስከ {{date}} ድረስ መመለሻ ማግኘት ይቻላል",
+    "requestRefund": "መመለሻ ይጠይቁ",
+    "refundConfirm": "ይህ የደንበኝነት ምዝገባዎን ያቋርጣል እና ክፍያዎን ሙሉ በሙሉ ይመልሳል። ይቀጥሉ?",
+    "refundSuccess": "መመለሻው ተጠይቋል። በ1–2 የስራ ቀናት ውስጥ እናስተካክላለን እና እናገኝዎታለን።",
+    "refundWindowClosed": "የ14 ቀን የመመለሻ ጊዜ አልፏል።",
+    "refunding": "መመለሻ እየተጠየቀ..."
   },
   "profile": {
     "title": "የመገለጫ ቅንብሮች",

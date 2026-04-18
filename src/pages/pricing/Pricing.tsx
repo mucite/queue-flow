@@ -81,6 +81,9 @@ export default function Pricing() {
                     <p className="mt-4 text-lg text-gray-600 max-w-2xl mx-auto">
                         {t('pricing.subtitle', 'Booking is free for your customers. You pay one flat monthly fee — no per-booking fees, no commissions.')}
                     </p>
+                    <p className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full">
+                        🛡️ {t('pricing.guarantee')}
+                    </p>
                 </div>
 
                 <div className="grid md:grid-cols-3 gap-6">
