@@ -62,6 +62,20 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
         typeof p === 'string' ? p : p.businessName || `${p.firstName} ${p.fatherName}`;
     const providerId = (p: Provider | string) => typeof p === 'string' ? p : p._id;
 
+    const recompute = async (sub: Subscription) => {
+        if (!confirm(`Replay completed payments to fix the Active-until date for ${providerName(sub.providerId)}?`)) return;
+        try {
+            setLoading(true);
+            await axiosInstance.post(`/subscriptions/admin/recompute/${providerId(sub.providerId)}`);
+            onSuccess('Subscription recomputed from payment history');
+            await load();
+        } catch (err: any) {
+            onError(err.response?.data?.message || 'Failed to recompute subscription');
+        } finally {
+            setLoading(false);
+        }
+    };
+
     const recordManual = async () => {
         if (!manualFor) return;
         try {
@@ -127,6 +141,13 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
                                                 className="px-3 py-1.5 text-sm font-bold rounded-lg bg-green-600 text-white hover:bg-green-700"
                                             >
                                                 Manual Payment
+                                            </button>
+                                            <button
+                                                onClick={() => recompute(sub)}
+                                                className="px-3 py-1.5 text-sm font-bold rounded-lg border-2 border-blue-300 text-blue-700 bg-blue-50 hover:bg-blue-100"
+                                                title="Replay completed payments to fix inflated Active-until date"
+                                            >
+                                                Recompute
                                             </button>
                                         </div>
                                     </div>
