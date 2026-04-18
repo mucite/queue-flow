@@ -40,7 +40,7 @@ interface StaffProfile {
 
 export default function StaffQueue() {
     const { t, i18n } = useTranslation();
-    const today = new Date().toISOString().split('T')[0];
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Addis_Ababa' }).format(new Date());
     const [appointments, setAppointments] = useState<Appointment[]>([]);
     const [error, setError] = useState('');
     const [staffProfile, setStaffProfile] = useState<StaffProfile | null>(null);
