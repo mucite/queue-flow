@@ -107,6 +107,7 @@ export default function BookAppointment() {
     const [selectedSubcity, setSelectedSubcity] = useState('');
     const [selectedArea, setSelectedArea] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('');
+    const [serviceSearch, setServiceSearch] = useState('');
     const [serviceId, setServiceId] = useState('');
     const [date, setDate] = useState('');
     const [selectedTime, setSelectedTime] = useState('');
@@ -156,15 +157,23 @@ export default function BookAppointment() {
     }, [serviceId, services]);
 
     const filteredGroupedServices = useMemo(() => {
-        if (!selectedArea) return groupedServices;
+        const q = serviceSearch.trim().toLowerCase();
+        const matchesSearch = (s: Service) => {
+            if (!q) return true;
+            const hay = [s.name, s.area, s.landmark, s.branch, s.providerName, s.address]
+                .filter(Boolean)
+                .join(' ')
+                .toLowerCase();
+            return hay.includes(q);
+        };
+        const matchesArea = (s: Service) => !selectedArea || (s.area || '') === selectedArea;
         return groupedServices
-            .map(cat => ({
-                ...cat,
-                services: cat.services.filter(s => (s.area || '') === selectedArea),
-                count: cat.services.filter(s => (s.area || '') === selectedArea).length
-            }))
+            .map(cat => {
+                const filtered = cat.services.filter(s => matchesArea(s) && matchesSearch(s));
+                return { ...cat, services: filtered, count: filtered.length };
+            })
             .filter(cat => cat.services.length > 0);
-    }, [groupedServices, selectedArea]);
+    }, [groupedServices, selectedArea, serviceSearch]);
 
     const nextStep = () => {
         setError('');
@@ -697,12 +706,38 @@ export default function BookAppointment() {
                         <div className="space-y-4">
                             <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t('bookAppointment.chooseService')}</label>
 
+                            <div className="relative">
+                                <svg className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                                <input
+                                    type="text"
+                                    value={serviceSearch}
+                                    onChange={e => setServiceSearch(e.target.value)}
+                                    placeholder={t('bookAppointment.searchServicesPlaceholder', 'Search services, branches, landmarks...')}
+                                    autoComplete="off"
+                                    className="w-full pl-10 pr-10 py-3 rounded-xl border-2 border-gray-100 bg-white text-sm focus:outline-none focus:border-blue-400 transition-all"
+                                />
+                                {serviceSearch && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setServiceSearch('')}
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                                        aria-label={t('common.clear', 'Clear')}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                    </button>
+                                )}
+                            </div>
+
                             {filteredGroupedServices.length > 0 ? (
                                 <div className="space-y-3">
                                     {filteredGroupedServices.map((category: ServiceCategory) => {
                                         const categoryInfo = CATEGORY_INFO[category._id] || CATEGORY_INFO['OTHER'];
                                         const categoryLabel = i18n.language === 'am' ? categoryInfo.labelAm : categoryInfo.label;
-                                        const isExpanded = selectedCategory === category._id;
+                                        const isExpanded = serviceSearch.trim() ? true : selectedCategory === category._id;
 
                                         return (
                                             <div key={category._id} className="border-2 border-gray-100 rounded-2xl overflow-hidden transition-all">

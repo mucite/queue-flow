@@ -53,10 +53,6 @@ export default function TelegramApp() {
                     sessionStorage.setItem('tg_token', data.token);
                     sessionStorage.setItem('tg_role', data.role);
 
-                    // If there's a pending payment from a previous session, resume the pending flow
-                    const pendingPaymentId = localStorage.getItem('tg_pending_payment');
-
-                    // Check for active appointment first (webhook may have already processed)
                     try {
                         const { data: appts } = await api.get('/appointments', {
                             params: { status: 'WAITING,SCHEDULED,SERVING', limit: 1 },
@@ -65,19 +61,9 @@ export default function TelegramApp() {
                             ? appts.items.length > 0
                             : Array.isArray(appts) && appts.length > 0;
 
-                        if (hasActive) {
-                            // Appointment found — payment was processed; clear any stale pending flags
-                            localStorage.removeItem('tg_pending_payment');
-                            localStorage.removeItem('tg_pending_deadline');
-                            navigate('/tg/status', { replace: true });
-                        } else if (pendingPaymentId) {
-                            // No appointment yet but payment was initiated — poll for confirmation
-                            navigate('/tg/pending', { replace: true });
-                        } else {
-                            navigate('/tg/book', { replace: true });
-                        }
+                        navigate(hasActive ? '/tg/status' : '/tg/book', { replace: true });
                     } catch {
-                        navigate(pendingPaymentId ? '/tg/pending' : '/tg/book', { replace: true });
+                        navigate('/tg/book', { replace: true });
                     }
                 } else if (data.requiresPhone) {
                     navigate('/tg/login', {

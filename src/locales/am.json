@@ -18,7 +18,8 @@
     "hr": "ሰዓት",
     "dismiss": "ዝጋ",
     "saving": "በማስቀመጥ ላይ...",
-    "unlimited": "ያልተወሰነ"
+    "unlimited": "ያልተወሰነ",
+    "clear": "አጽዳ"
   },
   "layout": {
     "footer": "© {{year}} ተራ - Tera by Easymaz. መብት የተጠበቀ ነው።"
@@ -384,6 +385,7 @@
     "optional": "አማራጭ",
     "nextStep": "ቀጣይ ደረጃ",
     "chooseService": "አገልግሎት ይምረጡ",
+    "searchServicesPlaceholder": "አገልግሎት፣ ቅርንጫፍ ወይም ምልክት ይፈልጉ...",
     "minutesShort": "ደቂቃ",
     "feeLabel": "ዋጋ: {{fee}} {{currency}}",
     "noServices": "ለዚህ ምርጫ አገልግሎት የለም።",

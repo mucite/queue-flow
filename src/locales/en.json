@@ -18,7 +18,8 @@
     "hr": "hr",
     "dismiss": "Dismiss",
     "saving": "Saving...",
-    "unlimited": "Unlimited"
+    "unlimited": "Unlimited",
+    "clear": "Clear"
   },
   "layout": {
     "footer": "© {{year}} ተራ - Tera by Easymaz. All rights reserved."
@@ -384,6 +385,7 @@
     "optional": "optional",
     "nextStep": "Next Step",
     "chooseService": "Choose a Service",
+    "searchServicesPlaceholder": "Search services, branches, landmarks...",
     "minutesShort": "mins",
     "feeLabel": "Fee: {{fee}} {{currency}}",
     "noServices": "No services available for this selection.",

@@ -93,6 +93,7 @@ export default function TelegramBook() {
     const [step, setStep] = useState<Step>('subcity');
     const [selectedSubcity, setSelectedSubcity] = useState('');
     const [selectedArea, setSelectedArea] = useState('');
+    const [areaSearchQuery, setAreaSearchQuery] = useState('');
     const [searchQuery, setSearchQuery] = useState('');
     const [services, setServices] = useState<Service[]>([]);
     const [loadingServices, setLoadingServices] = useState(false);
@@ -150,6 +151,13 @@ export default function TelegramBook() {
         [...new Set(services.map(s => s.area).filter(Boolean))].sort() as string[],
         [services]
     );
+
+    // Areas filtered by the area search query (case-insensitive substring, works for en + am)
+    const filteredAreas = useMemo(() => {
+        const q = areaSearchQuery.trim().toLowerCase();
+        if (!q) return areas;
+        return areas.filter(a => a.toLowerCase().includes(q));
+    }, [areas, areaSearchQuery]);
 
     // Services filtered by selected area and search query (name/area/landmark)
     const filteredServices = useMemo(() => {
@@ -233,7 +241,7 @@ export default function TelegramBook() {
         const goBack = () => {
             twa?.HapticFeedback.impactOccurred('light');
             setError('');
-            if (step === 'area') setStep('subcity');
+            if (step === 'area') { setAreaSearchQuery(''); setStep('subcity'); }
             else if (step === 'service') { setSearchQuery(''); setStep('area'); }
             else if (step === 'datetime') setStep('service');
             else if (step === 'confirm') setStep('datetime');
@@ -318,7 +326,7 @@ export default function TelegramBook() {
             const gregStr = `${greg.getFullYear()}-${String(greg.getMonth() + 1).padStart(2, '0')}-${String(greg.getDate()).padStart(2, '0')}`;
             const appointmentDate = createEthiopianDateTime(gregStr, selectedTime);
 
-            const { data } = await api.post('/telegram/book', {
+            await api.post('/telegram/book', {
                 serviceId: selectedService._id,
                 appointmentDate,
                 ...(selectedService.requireIdVerification && {
@@ -328,20 +336,8 @@ export default function TelegramBook() {
                 }),
             });
 
-            // Store paymentId + deadline so the pending screen can detect expiry without polling
-            if (data.paymentId) {
-                localStorage.setItem('tg_pending_payment', data.paymentId);
-                if (data.reservedUntil) {
-                    localStorage.setItem('tg_pending_deadline', String(new Date(data.reservedUntil).getTime()));
-                }
-            }
-
             twa?.HapticFeedback.notificationOccurred('success');
-            if (data.chapaCheckoutUrl) {
-                twa?.openLink(data.chapaCheckoutUrl);
-            }
-            // Navigate to the pending page (polls payment status, then goes to /tg/status on confirmation)
-            navigate('/tg/pending', { replace: true });
+            navigate('/tg/status', { replace: true });
         } catch (e: any) {
             twa?.HapticFeedback.notificationOccurred('error');
             setError(translateBookingError(e?.response?.data?.message || ''));
@@ -452,6 +448,7 @@ export default function TelegramBook() {
                                     setSelectedSubcity(sc.nameEn);
                                     setSelectedArea('');
                                     setSearchQuery('');
+                                    setAreaSearchQuery('');
                                     setStep('area');
                                 }}
                             >
@@ -474,18 +471,33 @@ export default function TelegramBook() {
                         )}
                         {!loadingServices && services.length > 0 && (
                             <>
+                                {areas.length > 0 && (
+                                    <input
+                                        type="text"
+                                        value={areaSearchQuery}
+                                        onChange={e => setAreaSearchQuery(e.target.value)}
+                                        placeholder={s.searchAreas}
+                                        style={{
+                                            width: '100%', boxSizing: 'border-box',
+                                            padding: '10px 14px', borderRadius: 10, border: `1px solid ${hint}40`,
+                                            backgroundColor: secondaryBg, color: text, fontSize: 14,
+                                            marginBottom: 12, outline: 'none',
+                                        }}
+                                    />
+                                )}
                                 <div
                                     style={card()}
                                     onClick={() => {
                                         twa?.HapticFeedback.selectionChanged();
                                         setSelectedArea('');
                                         setSearchQuery('');
+                                        setAreaSearchQuery('');
                                         setStep('service');
                                     }}
                                 >
                                     <div style={{ fontWeight: 600 }}>{s.allAreas}</div>
                                 </div>
-                                {areas.map(a => (
+                                {filteredAreas.map(a => (
                                     <div
                                         key={a}
                                         style={card()}
@@ -493,12 +505,16 @@ export default function TelegramBook() {
                                             twa?.HapticFeedback.selectionChanged();
                                             setSelectedArea(a);
                                             setSearchQuery('');
+                                            setAreaSearchQuery('');
                                             setStep('service');
                                         }}
                                     >
                                         <div style={{ fontWeight: 600 }}>{a}</div>
                                     </div>
                                 ))}
+                                {areaSearchQuery && filteredAreas.length === 0 && (
+                                    <p style={{ color: hint, textAlign: 'center', paddingTop: 16, fontSize: 13 }}>{s.noAreasMatch}</p>
+                                )}
                             </>
                         )}
                     </>
