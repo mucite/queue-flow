@@ -1019,6 +1019,22 @@
     "secureNote": "Secure payment via Chapa — pay with Telebirr, CBE Birr, M-Pesa, or your bank app.",
     "initError": "Failed to start checkout"
   },
+  "pricing": {
+    "title": "Simple, predictable pricing for Ethiopian businesses",
+    "subtitle": "Booking is free for your customers. You pay one flat monthly fee — no per-booking fees, no commissions.",
+    "footer": "All prices in ETB. Paid via Chapa. Cancel anytime — keeps running through the period you already paid for.",
+    "month": "month",
+    "staff": "Staff",
+    "services": "Services",
+    "branches": "Branches",
+    "monthlyAppts": "Monthly appointments",
+    "telegram": "Telegram Mini App",
+    "priorityReminders": "Priority SMS reminders",
+    "analytics": "Analytics",
+    "support": "Support",
+    "choosePlan": "Choose this plan",
+    "getStarted": "Get started"
+  },
   "paymentSuccess": {
     "verifying": "Verifying Payment...",
     "pleaseWait": "Please wait while we confirm your payment",
