@@ -182,6 +182,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         serviceId: '',
         status: ''
     });
+    const [appointmentsRefreshKey, setAppointmentsRefreshKey] = useState(0);
 
     const [profileForm, setProfileForm] = useState({
         subCity: '',
@@ -379,18 +380,26 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
             // Cleanup: abort request when component unmounts or filter changes
             abortController.abort();
         };
-    }, [appointmentFilter.date, appointmentFilter.serviceId, appointmentFilter.status]);
+    }, [appointmentFilter.date, appointmentFilter.serviceId, appointmentFilter.status, appointmentsRefreshKey]);
 
-    // SSE connection
+    // SSE connection — refetch appointments when provider-scoped events arrive
     useEffect(() => {
         const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
         const events = new EventSource(`${baseUrl}/events`, { withCredentials: true });
+
+        const bumpRefresh = () => setAppointmentsRefreshKey(k => k + 1);
+        events.addEventListener('provider-appointment-created', bumpRefresh);
+        events.addEventListener('provider-appointment-updated', bumpRefresh);
 
         events.onerror = (error) => {
             console.error('SSE connection error:', error);
         };
 
-        return () => events.close();
+        return () => {
+            events.removeEventListener('provider-appointment-created', bumpRefresh);
+            events.removeEventListener('provider-appointment-updated', bumpRefresh);
+            events.close();
+        };
     }, []);
 
     // Helper functions
