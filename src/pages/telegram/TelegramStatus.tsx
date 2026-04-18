@@ -1,8 +1,39 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
-import { useTgLang } from '../../hooks/useTgLang';
-import { formatEthiopianDateTime } from '../../utils/ethiopian';
+import { useTgLang, type TgStrings } from '../../hooks/useTgLang';
+import {
+    formatEthiopianDateOnly,
+    standardToEthiopianTime,
+    formatEthiopianTimeWithPeriod,
+} from '../../utils/ethiopian';
+
+function formatAppointmentTime(iso: string, lang: 'en' | 'am'): string {
+    if (!iso) return '—';
+    try {
+        const parts = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Africa/Addis_Ababa',
+            hour: '2-digit', minute: '2-digit', hour12: false,
+        }).formatToParts(new Date(iso));
+        const hour = Number(parts.find(p => p.type === 'hour')?.value ?? 0);
+        const minute = Number(parts.find(p => p.type === 'minute')?.value ?? 0);
+        const eth = standardToEthiopianTime(hour, minute);
+        return formatEthiopianTimeWithPeriod(eth.hour, eth.minute, eth.period, lang);
+    } catch {
+        return new Date(iso).toLocaleTimeString();
+    }
+}
+
+function buildLocation(appt: Appointment, s: TgStrings): string {
+    const woreda = appt.woreda || appt.serviceId?.woreda;
+    const parts = [
+        appt.serviceId?.area,
+        appt.serviceId?.landmark,
+        appt.subCity || appt.serviceId?.subCity,
+        woreda ? s.woreda(woreda) : null,
+    ].filter(Boolean);
+    return parts.join(' · ');
+}
 
 interface Appointment {
     _id: string;
@@ -15,6 +46,13 @@ interface Appointment {
     woreda?: string;
     serviceId?: {
         name: string;
+        providerName?: string;
+        area?: string;
+        landmark?: string;
+        address?: string;
+        mapUrl?: string;
+        subCity?: string;
+        woreda?: string;
     };
     userId?: {
         firstName?: string;
@@ -314,27 +352,62 @@ export default function TelegramStatus() {
                                         </div>
                                     )}
 
-                                    {/* Appointment details */}
+                                    {/* Appointment details — Queue (above), Date, Time, Location */}
                                     <div style={{ padding: '14px 20px' }}>
                                         {appt.serviceId?.name && (
-                                            <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 4 }}>{appt.serviceId.name}</div>
+                                            <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 2 }}>{appt.serviceId.name}</div>
                                         )}
                                         {appt.providerName && (
-                                            <div style={{ fontSize: 12, color: hint, marginBottom: 2 }}>{appt.providerName}</div>
+                                            <div style={{ fontSize: 12, color: hint, marginBottom: 10 }}>{appt.providerName}</div>
                                         )}
-                                        {(appt.subCity || appt.woreda) && (
-                                            <div style={{ fontSize: 12, color: hint, marginBottom: 2 }}>
-                                                📍 {[appt.subCity, appt.woreda && s.woreda(appt.woreda)].filter(Boolean).join(', ')}
+
+                                        <div style={{ display: 'grid', gap: 8, fontSize: 13, color: text }}>
+                                            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+                                                <span style={{ fontSize: 14 }}>📅</span>
+                                                <div style={{ flex: 1 }}>
+                                                    <div style={{ fontSize: 11, color: hint, textTransform: 'uppercase', letterSpacing: 0.5 }}>{s.dateConfirmLabel}</div>
+                                                    <div style={{ fontWeight: 600 }}>{formatEthiopianDateOnly(appt.appointmentDate, lang)}</div>
+                                                </div>
                                             </div>
-                                        )}
-                                        <div style={{ fontSize: 12, color: hint, marginBottom: appt.assignedDeskNumber ? 2 : 0 }}>
-                                            📅 {formatEthiopianDateTime(appt.appointmentDate, lang)}
+                                            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+                                                <span style={{ fontSize: 14 }}>🕐</span>
+                                                <div style={{ flex: 1 }}>
+                                                    <div style={{ fontSize: 11, color: hint, textTransform: 'uppercase', letterSpacing: 0.5 }}>{s.timeConfirmLabel}</div>
+                                                    <div style={{ fontWeight: 600 }}>{formatAppointmentTime(appt.appointmentDate, lang)}</div>
+                                                </div>
+                                            </div>
+                                            {buildLocation(appt, s) && (
+                                                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+                                                    <span style={{ fontSize: 14 }}>📍</span>
+                                                    <div style={{ flex: 1, minWidth: 0 }}>
+                                                        <div style={{ fontSize: 11, color: hint, textTransform: 'uppercase', letterSpacing: 0.5 }}>{s.locationLabel}</div>
+                                                        <div style={{ fontWeight: 600, wordBreak: 'break-word' }}>{buildLocation(appt, s)}</div>
+                                                        {appt.serviceId?.address && (
+                                                            <div style={{ fontSize: 12, color: hint, marginTop: 2 }}>{appt.serviceId.address}</div>
+                                                        )}
+                                                        {appt.serviceId?.mapUrl && (
+                                                            <a
+                                                                href={appt.serviceId.mapUrl}
+                                                                target="_blank"
+                                                                rel="noreferrer"
+                                                                onClick={(e) => { e.stopPropagation(); twa?.openLink?.(appt.serviceId!.mapUrl!); }}
+                                                                style={{ display: 'inline-block', marginTop: 4, fontSize: 12, color: btnColor, textDecoration: 'none', fontWeight: 600 }}>
+                                                                🗺️ {s.openInMaps}
+                                                            </a>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            )}
+                                            {appt.assignedDeskNumber && (
+                                                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+                                                    <span style={{ fontSize: 14 }}>🏧</span>
+                                                    <div style={{ flex: 1 }}>
+                                                        <div style={{ fontSize: 11, color: hint, textTransform: 'uppercase', letterSpacing: 0.5 }}>{s.counterLabel}</div>
+                                                        <div style={{ fontWeight: 600 }}>{appt.assignedDeskNumber}</div>
+                                                    </div>
+                                                </div>
+                                            )}
                                         </div>
-                                        {appt.assignedDeskNumber && (
-                                            <div style={{ fontSize: 12, color: hint }}>
-                                                🏧 {s.counterLabel}: {appt.assignedDeskNumber}
-                                            </div>
-                                        )}
                                     </div>
 
                                     {/* Verification card (expanded) */}
@@ -375,11 +448,9 @@ export default function TelegramStatus() {
                                                 {([
                                                     appt.serviceId?.name ? { label: s.serviceLabel, value: appt.serviceId.name } : null,
                                                     appt.providerName ? { label: s.providerLabel, value: appt.providerName } : null,
-                                                    { label: s.dateConfirmLabel, value: formatEthiopianDateTime(appt.appointmentDate, lang) },
-                                                    (appt.subCity || appt.woreda) ? {
-                                                        label: s.locationLabel,
-                                                        value: [appt.subCity, appt.woreda && s.woreda(appt.woreda)].filter(Boolean).join(', ')
-                                                    } : null,
+                                                    { label: s.dateConfirmLabel, value: formatEthiopianDateOnly(appt.appointmentDate, lang) },
+                                                    { label: s.timeConfirmLabel, value: formatAppointmentTime(appt.appointmentDate, lang) },
+                                                    buildLocation(appt, s) ? { label: s.locationLabel, value: buildLocation(appt, s) } : null,
                                                     appt.assignedDeskNumber ? { label: s.counterLabel, value: String(appt.assignedDeskNumber) } : null,
                                                     { label: s.statusLabel, value: cfg.label, valueColor: cfg.color },
                                                 ] as ({ label: string; value: string; valueColor?: string } | null)[]).filter((r): r is { label: string; value: string; valueColor?: string } => r !== null).map((row, i, arr) => (
@@ -455,11 +526,16 @@ export default function TelegramStatus() {
                                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
                                                     <div style={{ flex: 1, minWidth: 0 }}>
                                                         {appt.serviceId?.name && (
-                                                            <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 2 }}>{appt.serviceId.name}</div>
+                                                            <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>{appt.serviceId.name}</div>
                                                         )}
                                                         <div style={{ fontSize: 12, color: hint }}>
-                                                            📅 {formatEthiopianDateTime(appt.appointmentDate, lang)}
+                                                            📅 {formatEthiopianDateOnly(appt.appointmentDate, lang)} · 🕐 {formatAppointmentTime(appt.appointmentDate, lang)}
                                                         </div>
+                                                        {buildLocation(appt, s) && (
+                                                            <div style={{ fontSize: 12, color: hint, marginTop: 2 }}>
+                                                                📍 {buildLocation(appt, s)}
+                                                            </div>
+                                                        )}
                                                     </div>
                                                     <span style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 20, backgroundColor: cfg.color, color: '#fff', fontSize: 11, fontWeight: 600 }}>
                                                         {cfg.emoji} {cfg.label}
