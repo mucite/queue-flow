@@ -3,6 +3,9 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import axiosInstance from '../../api/axios';
 import { TIERS, formatLimit, type TierKey } from '../../config/pricing';
+import { extractEthiopianDate, type BackendDateResponse } from '../../utils/dateResponse';
+
+type DateLike = string | BackendDateResponse | null | undefined;
 
 interface Usage {
     appointmentsThisMonth: number;
@@ -13,16 +16,16 @@ interface Usage {
 interface Subscription {
     tier: TierKey;
     status: 'ACTIVE' | 'PAST_DUE' | 'CANCELLED' | 'EXPIRED';
-    currentPeriodEnd?: string;
+    currentPeriodEnd?: DateLike;
     scheduledTierChange?: TierKey;
-    firstPaidAt?: string;
-    refundedAt?: string;
+    firstPaidAt?: DateLike;
+    refundedAt?: DateLike;
 }
 
 interface RefundInfo {
     windowDays: number;
     eligible: boolean;
-    eligibleUntil?: string;
+    eligibleUntil?: DateLike;
 }
 
 const statusStyles: Record<Subscription['status'], string> = {
@@ -33,7 +36,8 @@ const statusStyles: Record<Subscription['status'], string> = {
 };
 
 export default function ProviderSubscription() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const lang = (i18n.language === 'am' ? 'am' : 'en') as 'am' | 'en';
 
     const statusLabels: Record<Subscription['status'], string> = {
         ACTIVE: t('subscription.statusActive'),
@@ -89,11 +93,7 @@ export default function ProviderSubscription() {
     }
 
     const tier = sub ? TIERS[sub.tier] : null;
-    const fmtDate = (v: string | Date | undefined): string | null => {
-        if (!v) return null;
-        const d = new Date(v);
-        return isNaN(d.getTime()) ? null : d.toLocaleDateString();
-    };
+    const fmtDate = (v: DateLike): string | null => extractEthiopianDate(v, lang);
     const periodEnd = fmtDate(sub?.currentPeriodEnd);
 
     const usageRow = (label: string, value: number, limit: number) => {

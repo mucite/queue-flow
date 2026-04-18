@@ -4,9 +4,11 @@ import axiosInstance from '../../api/axios';
 import Layout from '../../components/layout/Layout';
 import { useTranslation } from 'react-i18next';
 import { listTiers, formatLimit, TIERS, type TierKey } from '../../config/pricing';
+import { toDateObject, extractEthiopianDate } from '../../utils/dateResponse';
 
 export default function Subscribe() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const lang = (i18n.language === 'am' ? 'am' : 'en') as 'am' | 'en';
     const [searchParams] = useSearchParams();
     const preselected = (searchParams.get('tier') as TierKey) || null;
 
@@ -35,19 +37,18 @@ export default function Subscribe() {
     const tier = TIERS[selectedTier];
     const total = tier.priceEtb * months;
 
+    const periodEndDateObj = toDateObject(activeSub?.currentPeriodEnd);
     const subActive = !!activeSub
         && (activeSub.status === 'ACTIVE' || activeSub.status === 'PAST_DUE')
         && !activeSub.refundedAt
-        && activeSub.currentPeriodEnd
-        && new Date(activeSub.currentPeriodEnd).getTime() > Date.now();
+        && !!periodEndDateObj
+        && periodEndDateObj.getTime() > Date.now();
     const currentTierPrice = subActive ? (TIERS[activeSub.tier as TierKey]?.priceEtb ?? 0) : 0;
     const isDowngrade = subActive
         && tier.priceEtb > 0
         && currentTierPrice > 0
         && tier.priceEtb < currentTierPrice;
-    const periodEndDate = activeSub?.currentPeriodEnd
-        ? new Date(activeSub.currentPeriodEnd).toLocaleDateString()
-        : '';
+    const periodEndDate = extractEthiopianDate(activeSub?.currentPeriodEnd, lang) ?? '';
 
     const handleSubscribe = async () => {
         setError('');
@@ -100,7 +101,7 @@ export default function Subscribe() {
                         </div>
                         <div className="text-blue-800 mt-1">
                             {t('subscribe.status', 'Status')}: {activeSub.status}
-                            {activeSub.currentPeriodEnd && ` · ${t('subscribe.renewsOn', 'renews')} ${new Date(activeSub.currentPeriodEnd).toLocaleDateString()}`}
+                            {periodEndDate && ` · ${t('subscribe.renewsOn', 'renews')} ${periodEndDate}`}
                         </div>
                         {usage && (
                             <div className="text-xs text-blue-700 mt-2">

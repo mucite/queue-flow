@@ -1,6 +1,8 @@
 import { memo, useEffect, useState } from 'react';
 import axiosInstance from '../../api/axios';
 import { TIERS, listAllTiers, type TierKey } from '../../config/pricing';
+import { extractEthiopianDate, type BackendDateResponse } from '../../utils/dateResponse';
+import { useTranslation } from 'react-i18next';
 
 interface Provider {
     _id: string;
@@ -11,13 +13,15 @@ interface Provider {
     businessName?: string;
 }
 
+type DateLike = string | BackendDateResponse | null | undefined;
+
 interface Subscription {
     _id: string;
     providerId: Provider | string;
     tier: TierKey;
     status: 'ACTIVE' | 'PAST_DUE' | 'CANCELLED' | 'EXPIRED';
-    currentPeriodStart?: string;
-    currentPeriodEnd?: string;
+    currentPeriodStart?: DateLike;
+    currentPeriodEnd?: DateLike;
     scheduledTierChange?: TierKey;
 }
 
@@ -34,6 +38,8 @@ const statusColor: Record<string, string> = {
 };
 
 const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess }: Props) {
+    const { i18n } = useTranslation();
+    const lang = (i18n.language === 'am' ? 'am' : 'en') as 'am' | 'en';
     const [subs, setSubs] = useState<Subscription[]>([]);
     const [loading, setLoading] = useState(false);
 
@@ -131,7 +137,10 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
                                                 </span>
                                             </div>
                                             <div className="text-sm text-gray-600">
-                                                {sub.currentPeriodEnd && <>Active until: {new Date(sub.currentPeriodEnd).toLocaleDateString()}</>}
+                                                {(() => {
+                                                    const formatted = extractEthiopianDate(sub.currentPeriodEnd, lang);
+                                                    return formatted ? <>Active until: {formatted}</> : null;
+                                                })()}
                                                 {sub.scheduledTierChange && <span className="ml-2 text-blue-600 font-semibold">→ {sub.scheduledTierChange} next period</span>}
                                             </div>
                                         </div>

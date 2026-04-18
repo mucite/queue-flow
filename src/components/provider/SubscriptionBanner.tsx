@@ -2,15 +2,19 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import axiosInstance from '../../api/axios';
+import { toDateObject, type BackendDateResponse } from '../../utils/dateResponse';
+
+type DateLike = string | BackendDateResponse | null | undefined;
 
 interface Sub {
     status: 'ACTIVE' | 'PAST_DUE' | 'CANCELLED' | 'EXPIRED';
-    currentPeriodEnd?: string;
+    currentPeriodEnd?: DateLike;
 }
 
-const daysUntil = (iso?: string): number | null => {
-    if (!iso) return null;
-    const ms = new Date(iso).getTime() - Date.now();
+const daysUntil = (v: DateLike): number | null => {
+    const d = toDateObject(v);
+    if (!d) return null;
+    const ms = d.getTime() - Date.now();
     if (!Number.isFinite(ms)) return null;
     return Math.ceil(ms / (1000 * 60 * 60 * 24));
 };
