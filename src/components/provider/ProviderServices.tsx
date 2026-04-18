@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import EthiopianTimeInput from '../ui/EthiopianTimeInput';
 import Select from '../ui/Select';
-import { useProviderDashboard } from '../../contexts/ProviderDashboardContext';
+import { useProviderDashboard, ID_TYPE_LABELS, type IdType } from '../../contexts/ProviderDashboardContext';
 
 interface BreakPeriod {
     startTime: string;
@@ -13,7 +13,8 @@ interface BreakPeriod {
 }
 
 const ProviderServices = memo(function ProviderServices() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const lang = (i18n.language?.startsWith('am') ? 'am' : 'en') as 'am' | 'en';
     const {
         services,
         addServiceForm,
@@ -32,6 +33,8 @@ const ProviderServices = memo(function ProviderServices() {
         copyUnifiedUrl,
         openConfirm,
         toggleDaySelection,
+        toggleAcceptedIdType,
+        allIdTypes,
         unifiedDisplayUrl,
         setEditingServiceId,
         addBreakPeriod,
@@ -130,6 +133,26 @@ const ProviderServices = memo(function ProviderServices() {
                                     value={editForm.address}
                                     onChange={e => handleEditChange('address', e.target.value)}
                                     required
+                                />
+                                <div className="grid sm:grid-cols-2 gap-3">
+                                    <input
+                                        className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold"
+                                        placeholder={t('providerDashboard.areaPlaceholder')}
+                                        value={editForm.area}
+                                        onChange={e => handleEditChange('area', e.target.value)}
+                                    />
+                                    <input
+                                        className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold"
+                                        placeholder={t('providerDashboard.landmarkPlaceholder')}
+                                        value={editForm.landmark}
+                                        onChange={e => handleEditChange('landmark', e.target.value)}
+                                    />
+                                </div>
+                                <input
+                                    className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold"
+                                    placeholder={t('providerDashboard.mapUrlPlaceholder')}
+                                    value={editForm.mapUrl}
+                                    onChange={e => handleEditChange('mapUrl', e.target.value)}
                                 />
                                 <div className="grid sm:grid-cols-2 gap-4">
                                     <input
@@ -272,6 +295,51 @@ const ProviderServices = memo(function ProviderServices() {
                                     )}
                                 </div>
 
+                                <div className="border-2 border-purple-100 rounded-xl p-4 bg-purple-50/40">
+                                    <label className="flex items-start gap-3 cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            checked={editForm.requireIdVerification}
+                                            onChange={e => handleEditChange('requireIdVerification', e.target.checked)}
+                                            className="mt-1 h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                                        />
+                                        <span>
+                                            <div className="text-sm font-semibold text-gray-900">
+                                                {t('providerDashboard.requireIdTitle', 'Require ID at check-in')}
+                                            </div>
+                                            <div className="text-xs text-gray-600 mt-0.5">
+                                                {t('providerDashboard.requireIdHelp', 'Customer must present a matching ID when they arrive. Blocks bots and resale scams.')}
+                                            </div>
+                                        </span>
+                                    </label>
+                                    {editForm.requireIdVerification && (
+                                        <div className="mt-3 ml-7">
+                                            <div className="text-xs font-semibold text-gray-500 mb-2">
+                                                {t('providerDashboard.acceptedIdsLabel', 'Accepted IDs')}
+                                            </div>
+                                            <div className="flex flex-wrap gap-2">
+                                                {allIdTypes.map((idType: IdType) => {
+                                                    const selected = editForm.acceptedIdTypes.includes(idType);
+                                                    return (
+                                                        <button
+                                                            key={idType}
+                                                            type="button"
+                                                            onClick={() => handleEditChange('acceptedIdTypes', toggleAcceptedIdType(editForm.acceptedIdTypes, idType))}
+                                                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
+                                                                selected
+                                                                    ? 'bg-purple-600 text-white border-purple-600'
+                                                                    : 'bg-white text-gray-600 border-gray-200 hover:border-purple-300'
+                                                            }`}
+                                                        >
+                                                            {ID_TYPE_LABELS[idType][lang]}
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+
                                 <div className="flex gap-2">
                                     <button type="submit" className="flex-1 bg-green-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-green-700">
                                         Save Changes
@@ -287,13 +355,32 @@ const ProviderServices = memo(function ProviderServices() {
                                     <div>
                                         <h4 className="text-lg font-bold text-gray-900">{service.name}</h4>
                                         <p className="text-sm text-gray-600">{service.address}</p>
+                                        {(service.area || service.landmark) && (
+                                            <p className="text-xs text-gray-700 mt-0.5">
+                                                {service.area && <span className="font-semibold">{service.area}</span>}
+                                                {service.area && service.landmark && <span> — </span>}
+                                                {service.landmark && <span>{service.landmark}</span>}
+                                            </p>
+                                        )}
                                         <p className="text-xs text-gray-500">
                                             {service.subCity} • W{service.woreda}
+                                            {service.mapUrl && (
+                                                <> · <a href={service.mapUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline font-semibold">📍 {t('providerDashboard.openInMaps')}</a></>
+                                            )}
                                         </p>
                                         <p className="text-xs text-gray-500 mt-1">
                                             {service.deskCount} desk{service.deskCount !== 1 ? 's' : ''} • {service.slotInterval} min slots
                                             {service.maxWalkInsPerDay != null && ` • Walk-in cap: ${service.maxWalkInsPerDay}/day`}
                                         </p>
+                                        {service.requireIdVerification && (
+                                            <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 bg-purple-50 border border-purple-200 rounded-lg text-[11px] font-semibold text-purple-700">
+                                                <span>🪪</span>
+                                                <span>{t('providerDashboard.requiresIdBadge', 'Requires ID')}:</span>
+                                                <span>
+                                                    {(service.acceptedIdTypes || []).map(idType => ID_TYPE_LABELS[idType as IdType]?.[lang]).filter(Boolean).join(' · ')}
+                                                </span>
+                                            </div>
+                                        )}
                                         {service.breakPeriods && service.breakPeriods.length > 0 && (
                                             <div className="mt-2 text-xs text-gray-600">
                                                 <div className="font-semibold">{t('providerDashboard.breakPeriodsLabel')}</div>
@@ -370,6 +457,26 @@ const ProviderServices = memo(function ProviderServices() {
                             value={addServiceForm.address}
                             onChange={e => handleAddServiceChange('address', e.target.value)}
                             required
+                        />
+                        <div className="grid sm:grid-cols-2 gap-3">
+                            <input
+                                className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
+                                placeholder={t('providerDashboard.areaPlaceholder')}
+                                value={addServiceForm.area}
+                                onChange={e => handleAddServiceChange('area', e.target.value)}
+                            />
+                            <input
+                                className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
+                                placeholder={t('providerDashboard.landmarkPlaceholder')}
+                                value={addServiceForm.landmark}
+                                onChange={e => handleAddServiceChange('landmark', e.target.value)}
+                            />
+                        </div>
+                        <input
+                            className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
+                            placeholder={t('providerDashboard.mapUrlPlaceholder')}
+                            value={addServiceForm.mapUrl}
+                            onChange={e => handleAddServiceChange('mapUrl', e.target.value)}
                         />
                         <div className="grid sm:grid-cols-2 gap-4">
                             <input
@@ -508,6 +615,51 @@ const ProviderServices = memo(function ProviderServices() {
                                             </button>
                                         </div>
                                     ))}
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="border-2 border-purple-100 rounded-xl p-4 bg-purple-50/40">
+                            <label className="flex items-start gap-3 cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    checked={addServiceForm.requireIdVerification}
+                                    onChange={e => handleAddServiceChange('requireIdVerification', e.target.checked)}
+                                    className="mt-1 h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                                />
+                                <span>
+                                    <div className="text-sm font-semibold text-gray-900">
+                                        {t('providerDashboard.requireIdTitle', 'Require ID at check-in')}
+                                    </div>
+                                    <div className="text-xs text-gray-600 mt-0.5">
+                                        {t('providerDashboard.requireIdHelp', 'Customer must present a matching ID when they arrive. Blocks bots and resale scams.')}
+                                    </div>
+                                </span>
+                            </label>
+                            {addServiceForm.requireIdVerification && (
+                                <div className="mt-3 ml-7">
+                                    <div className="text-xs font-semibold text-gray-500 mb-2">
+                                        {t('providerDashboard.acceptedIdsLabel', 'Accepted IDs')}
+                                    </div>
+                                    <div className="flex flex-wrap gap-2">
+                                        {allIdTypes.map((idType: IdType) => {
+                                            const selected = addServiceForm.acceptedIdTypes.includes(idType);
+                                            return (
+                                                <button
+                                                    key={idType}
+                                                    type="button"
+                                                    onClick={() => handleAddServiceChange('acceptedIdTypes', toggleAcceptedIdType(addServiceForm.acceptedIdTypes, idType))}
+                                                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
+                                                        selected
+                                                            ? 'bg-purple-600 text-white border-purple-600'
+                                                            : 'bg-white text-gray-600 border-gray-200 hover:border-purple-300'
+                                                    }`}
+                                                >
+                                                    {ID_TYPE_LABELS[idType][lang]}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
                                 </div>
                             )}
                         </div>

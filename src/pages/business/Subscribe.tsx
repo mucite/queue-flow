@@ -148,7 +148,7 @@ export default function Subscribe() {
                         {loading ? t('common.loading', 'Loading...') : t('subscribe.payWithChapa', 'Pay with Chapa')}
                     </button>
                     <p className="text-xs text-gray-500 text-center mt-3">
-                        {t('subscribe.secureNote', 'Secure payment via Chapa. You can pay by telebirr, card, or bank app.')}
+                        {t('subscribe.secureNote', 'Secure payment via Chapa — pay with Telebirr, CBE Birr, M-Pesa, or your bank app.')}
                     </p>
                 </div>
             </div>

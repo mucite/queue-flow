@@ -22,9 +22,9 @@ import {
     type EthiopianDate,
 } from '../../utils/ethiopian';
 
-type Step = 'subcity' | 'woreda' | 'service' | 'datetime' | 'confirm';
+type Step = 'subcity' | 'area' | 'service' | 'datetime' | 'confirm';
 
-const STEPS: Step[] = ['subcity', 'woreda', 'service', 'datetime', 'confirm'];
+const STEPS: Step[] = ['subcity', 'area', 'service', 'datetime', 'confirm'];
 
 interface BreakPeriod {
     startTime: string;
@@ -34,11 +34,26 @@ interface BreakPeriod {
     daysOfWeek?: number[]; // 0=Sun … 6=Sat
 }
 
+type IdType = 'FAYDA' | 'KEBELE' | 'PASSPORT' | 'DRIVER_LICENSE';
+
+const ID_TYPE_LABELS: Record<IdType, { en: string; am: string; hint: string }> = {
+    FAYDA: { en: 'Fayda (National Digital ID)', am: 'ፋይዳ (ብሔራዊ ዲጂታል መታወቂያ)', hint: '12-digit FAN' },
+    KEBELE: { en: 'Kebele ID', am: 'የቀበሌ መታወቂያ', hint: 'Residence ID card number' },
+    PASSPORT: { en: 'Passport', am: 'ፓስፖርት', hint: 'Passport number' },
+    DRIVER_LICENSE: { en: "Driver's License", am: 'የመንጃ ፈቃድ', hint: 'License number' },
+};
+
 interface Service {
     _id: string;
     name: string;
     subCity: string;
     woreda?: string;
+    area?: string;
+    landmark?: string;
+    mapUrl?: string;
+    address?: string;
+    branch?: string;
+    providerName?: string;
     startTime?: string;
     endTime?: string;
     slotDuration?: number;
@@ -46,6 +61,8 @@ interface Service {
     deskCount?: number;
     availableDays?: number[]; // 0=Sun, 1=Mon … 6=Sat; default [1,2,3,4,5,6]
     breakPeriods?: BreakPeriod[];
+    requireIdVerification?: boolean;
+    acceptedIdTypes?: IdType[];
 }
 
 function parseAvailabilityData(appointments: { appointmentDate: string }[]): Record<string, Record<string, number>> {
@@ -75,7 +92,7 @@ export default function TelegramBook() {
 
     const [step, setStep] = useState<Step>('subcity');
     const [selectedSubcity, setSelectedSubcity] = useState('');
-    const [selectedWoreda, setSelectedWoreda] = useState('');
+    const [selectedArea, setSelectedArea] = useState('');
     const [searchQuery, setSearchQuery] = useState('');
     const [services, setServices] = useState<Service[]>([]);
     const [loadingServices, setLoadingServices] = useState(false);
@@ -84,6 +101,9 @@ export default function TelegramBook() {
     const [selectedTime, setSelectedTime] = useState('');
     const [booking, setBooking] = useState(false);
     const [error, setError] = useState('');
+    const [idType, setIdType] = useState<IdType | ''>('');
+    const [idNumber, setIdNumber] = useState('');
+    const [idHolderName, setIdHolderName] = useState('');
     const [bookedSlotsByDate, setBookedSlotsByDate] = useState<Record<string, Record<string, number>>>({});
     const [loadingSlots, setLoadingSlots] = useState(false);
     const [clockTick, setClockTick] = useState(0); // ticks every minute to expire past slots
@@ -125,20 +145,24 @@ export default function TelegramBook() {
         }
     }, []);
 
-    // Unique woredas extracted from loaded services
-    const woredas = useMemo(() =>
-        [...new Set(services.map(s => s.woreda).filter(Boolean))].sort() as string[],
+    // Unique areas (neighborhoods) extracted from loaded services
+    const areas = useMemo(() =>
+        [...new Set(services.map(s => s.area).filter(Boolean))].sort() as string[],
         [services]
     );
 
-    // Services filtered by selected woreda and search query
-    const filteredServices = useMemo(() =>
-        services.filter(s =>
-            (!selectedWoreda || s.woreda === selectedWoreda) &&
-            (!searchQuery || s.name.toLowerCase().includes(searchQuery.toLowerCase()))
-        ),
-        [services, selectedWoreda, searchQuery]
-    );
+    // Services filtered by selected area and search query (name/area/landmark)
+    const filteredServices = useMemo(() => {
+        const q = searchQuery.toLowerCase().trim();
+        return services.filter(s => {
+            const matchesArea = !selectedArea || (s.area || '') === selectedArea;
+            const matchesSearch = !q
+                || s.name.toLowerCase().includes(q)
+                || (s.area || '').toLowerCase().includes(q)
+                || (s.landmark || '').toLowerCase().includes(q);
+            return matchesArea && matchesSearch;
+        });
+    }, [services, selectedArea, searchQuery]);
 
     const getAvailableTimeSlots = useCallback((d: EthiopianDate | null) => {
         if (!selectedService || !d) return [];
@@ -209,8 +233,8 @@ export default function TelegramBook() {
         const goBack = () => {
             twa?.HapticFeedback.impactOccurred('light');
             setError('');
-            if (step === 'woreda') setStep('subcity');
-            else if (step === 'service') { setSearchQuery(''); setStep('woreda'); }
+            if (step === 'area') setStep('subcity');
+            else if (step === 'service') { setSearchQuery(''); setStep('area'); }
             else if (step === 'datetime') setStep('service');
             else if (step === 'confirm') setStep('datetime');
         };
@@ -222,7 +246,7 @@ export default function TelegramBook() {
     useEffect(() => {
         const btn = twa?.MainButton;
         if (!btn) return;
-        if (step === 'subcity' || step === 'woreda' || step === 'service') {
+        if (step === 'subcity' || step === 'area' || step === 'service') {
             btn.hide();
             if (submitRef.current) btn.offClick(submitRef.current);
             submitRef.current = null;
@@ -271,6 +295,22 @@ export default function TelegramBook() {
 
     const handleBook = async () => {
         if (!selectedService || !selectedDate || !selectedTime) return;
+
+        if (selectedService.requireIdVerification) {
+            if (!idType) {
+                setError(lang === 'am' ? 'የመታወቂያ ዓይነት ይምረጡ።' : 'Please select an ID type.');
+                return;
+            }
+            if (!idNumber.trim()) {
+                setError(lang === 'am' ? 'የመታወቂያ ቁጥር ያስገቡ።' : 'Please enter your ID number.');
+                return;
+            }
+            if (!idHolderName.trim()) {
+                setError(lang === 'am' ? 'በመታወቂያው ላይ ያለ ስም ያስገቡ።' : 'Please enter the name exactly as printed on the ID.');
+                return;
+            }
+        }
+
         setBooking(true);
         setError('');
         try {
@@ -281,6 +321,11 @@ export default function TelegramBook() {
             const { data } = await api.post('/telegram/book', {
                 serviceId: selectedService._id,
                 appointmentDate,
+                ...(selectedService.requireIdVerification && {
+                    idType,
+                    idNumber: idNumber.trim(),
+                    idHolderName: idHolderName.trim(),
+                }),
             });
 
             // Store paymentId + deadline so the pending screen can detect expiry without polling
@@ -405,9 +450,9 @@ export default function TelegramBook() {
                                 onClick={() => {
                                     twa?.HapticFeedback.selectionChanged();
                                     setSelectedSubcity(sc.nameEn);
-                                    setSelectedWoreda('');
+                                    setSelectedArea('');
                                     setSearchQuery('');
-                                    setStep('woreda');
+                                    setStep('area');
                                 }}
                             >
                                 <div style={{ fontWeight: 600 }}>{lang === 'am' ? sc.nameAm : sc.nameEn}</div>
@@ -417,30 +462,45 @@ export default function TelegramBook() {
                     </>
                 )}
 
-                {/* ── Step: Woreda ── */}
-                {step === 'woreda' && (
+                {/* ── Step: Area (neighborhood) ── */}
+                {step === 'area' && (
                     <>
-                        <h2 style={{ margin: '0 0 6px', fontSize: 20, fontWeight: 700 }}>{s.selectWoreda}</h2>
+                        <h2 style={{ margin: '0 0 6px', fontSize: 20, fontWeight: 700 }}>{s.selectArea}</h2>
                         <p style={{ margin: '0 0 20px', color: hint, fontSize: 14 }}>{selectedSubcity}</p>
                         {loadingServices && <p style={{ color: hint }}>{s.loadingServices}</p>}
                         {error && <p style={{ color: '#e53935', fontSize: 13 }}>{error}</p>}
-                        {!loadingServices && woredas.length === 0 && !error && (
+                        {!loadingServices && services.length === 0 && !error && (
                             <p style={{ color: hint, textAlign: 'center', paddingTop: 24 }}>{s.noServices}</p>
                         )}
-                        {woredas.map(w => (
-                            <div
-                                key={w}
-                                style={card()}
-                                onClick={() => {
-                                    twa?.HapticFeedback.selectionChanged();
-                                    setSelectedWoreda(w);
-                                    setSearchQuery('');
-                                    setStep('service');
-                                }}
-                            >
-                                <div style={{ fontWeight: 600 }}>{s.woreda(w)}</div>
-                            </div>
-                        ))}
+                        {!loadingServices && services.length > 0 && (
+                            <>
+                                <div
+                                    style={card()}
+                                    onClick={() => {
+                                        twa?.HapticFeedback.selectionChanged();
+                                        setSelectedArea('');
+                                        setSearchQuery('');
+                                        setStep('service');
+                                    }}
+                                >
+                                    <div style={{ fontWeight: 600 }}>{s.allAreas}</div>
+                                </div>
+                                {areas.map(a => (
+                                    <div
+                                        key={a}
+                                        style={card()}
+                                        onClick={() => {
+                                            twa?.HapticFeedback.selectionChanged();
+                                            setSelectedArea(a);
+                                            setSearchQuery('');
+                                            setStep('service');
+                                        }}
+                                    >
+                                        <div style={{ fontWeight: 600 }}>{a}</div>
+                                    </div>
+                                ))}
+                            </>
+                        )}
                     </>
                 )}
 
@@ -448,7 +508,7 @@ export default function TelegramBook() {
                 {step === 'service' && (
                     <>
                         <h2 style={{ margin: '0 0 6px', fontSize: 20, fontWeight: 700 }}>{s.selectService}</h2>
-                        <p style={{ margin: '0 0 16px', color: hint, fontSize: 14 }}>{selectedSubcity} · {s.woreda(selectedWoreda)}</p>
+                        <p style={{ margin: '0 0 16px', color: hint, fontSize: 14 }}>{selectedSubcity}{selectedArea ? ` · ${selectedArea}` : ''}</p>
 
                         {/* Search bar */}
                         <input
@@ -479,6 +539,12 @@ export default function TelegramBook() {
                                     setSelectedDate(null);
                                     setSelectedTime('');
                                     setBookedSlotsByDate({});
+                                    const defaultId = svc.requireIdVerification
+                                        ? (svc.acceptedIdTypes?.[0] || 'FAYDA')
+                                        : '';
+                                    setIdType(defaultId);
+                                    setIdNumber('');
+                                    setIdHolderName('');
                                     setStep('datetime');
                                     void loadAvailability(svc._id);
                                 }}
@@ -494,14 +560,36 @@ export default function TelegramBook() {
                                         {s.free}
                                     </span>
                                 </div>
+                                {(svc.area || svc.landmark) && (
+                                    <div style={{ fontSize: 12, color: hint, marginTop: 4 }}>
+                                        {svc.area && <span style={{ fontWeight: 600, color: fg }}>{svc.area}</span>}
+                                        {svc.area && svc.landmark && <span> — </span>}
+                                        {svc.landmark && <span>{svc.landmark}</span>}
+                                    </div>
+                                )}
+                                {svc.mapUrl && (
+                                    <a
+                                        href={svc.mapUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        onClick={e => e.stopPropagation()}
+                                        style={{
+                                            display: 'inline-block', marginTop: 6,
+                                            fontSize: 12, fontWeight: 700,
+                                            color: btnColor, textDecoration: 'none'
+                                        }}
+                                    >
+                                        📍 {s.openInMaps}
+                                    </a>
+                                )}
                             </div>
                         ))}
                         {showFallbackButton && (
                             <button
                                 style={{ background: 'none', border: 'none', color: btnColor, cursor: 'pointer', fontSize: 14, padding: '12px 0' }}
-                                onClick={() => { setSearchQuery(''); setStep('woreda'); }}
+                                onClick={() => { setSearchQuery(''); setStep('area'); }}
                             >
-                                ← {s.selectWoreda}
+                                ← {s.selectArea}
                             </button>
                         )}
                     </>
@@ -596,7 +684,7 @@ export default function TelegramBook() {
                         <div style={{ ...card(), cursor: 'default', padding: '20px', marginBottom: 0 }}>
                             {[
                                 { label: s.serviceLabel, value: selectedService.name },
-                                { label: s.locationLabel, value: [selectedSubcity, selectedService.woreda && s.woreda(selectedService.woreda)].filter(Boolean).join(', ') },
+                                { label: s.locationLabel, value: [selectedSubcity, selectedService.area, selectedService.landmark].filter(Boolean).join(' · ') },
                                 { label: s.dateConfirmLabel, value: `${getEthiopianMonthName(selectedDate.month, lang)} ${selectedDate.day}, ${selectedDate.year}` },
                                 { label: s.timeConfirmLabel, value: (() => { const [h, m] = selectedTime.split(':').map(Number); const et = standardToEthiopianTime(h, m); return formatEthiopianTimeWithPeriod(et.hour, et.minute, et.period, lang); })() },
                             ].map((row, i, arr) => (
@@ -614,6 +702,74 @@ export default function TelegramBook() {
                                 </div>
                             ))}
                         </div>
+
+                        {selectedService.requireIdVerification && (
+                            <div style={{
+                                marginTop: 16, padding: 16, borderRadius: 12,
+                                border: '2px solid #a855f722', backgroundColor: '#a855f70d',
+                            }}>
+                                <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>
+                                    🪪 {lang === 'am' ? 'መታወቂያ ያስፈልጋል' : 'ID verification required'}
+                                </div>
+                                <div style={{ fontSize: 12, color: hint, marginBottom: 12 }}>
+                                    {lang === 'am'
+                                        ? 'ቀጠሮውን መያዝ እና በአገልግሎት ቀን ትክክለኛ መታወቂያ ማቅረብ አለብዎት።'
+                                        : 'You must present the matching ID when you arrive.'}
+                                </div>
+
+                                <div style={{ fontSize: 12, fontWeight: 600, color: hint, marginBottom: 6 }}>
+                                    {lang === 'am' ? 'የመታወቂያ ዓይነት' : 'ID type'}
+                                </div>
+                                <div style={{ display: 'grid', gap: 8, gridTemplateColumns: 'repeat(2, 1fr)', marginBottom: 12 }}>
+                                    {(selectedService.acceptedIdTypes?.length ? selectedService.acceptedIdTypes : (['FAYDA', 'KEBELE'] as IdType[])).map(opt => (
+                                        <button
+                                            key={opt}
+                                            type="button"
+                                            onClick={() => { twa?.HapticFeedback.selectionChanged(); setIdType(opt); }}
+                                            style={{
+                                                padding: '10px 8px', borderRadius: 10, fontSize: 12, fontWeight: 600,
+                                                border: '1px solid ' + (idType === opt ? btnColor : 'rgba(0,0,0,0.1)'),
+                                                backgroundColor: idType === opt ? btnColor : secondaryBg,
+                                                color: idType === opt ? btnText : text,
+                                                cursor: 'pointer',
+                                            }}
+                                        >
+                                            {ID_TYPE_LABELS[opt][lang]}
+                                        </button>
+                                    ))}
+                                </div>
+
+                                <div style={{ fontSize: 12, fontWeight: 600, color: hint, marginBottom: 6 }}>
+                                    {lang === 'am' ? 'የመታወቂያ ቁጥር' : 'ID number'}
+                                </div>
+                                <input
+                                    type="text"
+                                    value={idNumber}
+                                    onChange={e => setIdNumber(e.target.value)}
+                                    placeholder={idType ? ID_TYPE_LABELS[idType as IdType]?.hint : ''}
+                                    style={{
+                                        width: '100%', boxSizing: 'border-box', padding: '10px 12px',
+                                        borderRadius: 10, border: '1px solid rgba(0,0,0,0.1)',
+                                        fontSize: 14, backgroundColor: secondaryBg, color: text, marginBottom: 12,
+                                    }}
+                                />
+
+                                <div style={{ fontSize: 12, fontWeight: 600, color: hint, marginBottom: 6 }}>
+                                    {lang === 'am' ? 'በመታወቂያው ላይ ያለ ስም' : 'Name on ID'}
+                                </div>
+                                <input
+                                    type="text"
+                                    value={idHolderName}
+                                    onChange={e => setIdHolderName(e.target.value)}
+                                    placeholder={lang === 'am' ? 'እንደመታወቂያው ልክ' : 'Exactly as printed'}
+                                    style={{
+                                        width: '100%', boxSizing: 'border-box', padding: '10px 12px',
+                                        borderRadius: 10, border: '1px solid rgba(0,0,0,0.1)',
+                                        fontSize: 14, backgroundColor: secondaryBg, color: text,
+                                    }}
+                                />
+                            </div>
+                        )}
 
                         {error && <p style={{ color: '#e53935', fontSize: 13, marginTop: 12 }}>{error}</p>}
 

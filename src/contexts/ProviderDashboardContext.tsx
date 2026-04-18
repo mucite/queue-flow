@@ -12,6 +12,15 @@ interface BreakPeriod {
     daysOfWeek?: number[]; // 0=Sunday, 1=Monday, ..., 6=Saturday
 }
 
+export type IdType = 'FAYDA' | 'KEBELE' | 'PASSPORT' | 'DRIVER_LICENSE';
+
+export const ID_TYPE_LABELS: Record<IdType, { en: string; am: string }> = {
+    FAYDA: { en: 'Fayda (National Digital ID)', am: 'ፋይዳ (ብሔራዊ ዲጂታል መታወቂያ)' },
+    KEBELE: { en: 'Kebele ID', am: 'የቀበሌ መታወቂያ' },
+    PASSPORT: { en: 'Passport', am: 'ፓስፖርት' },
+    DRIVER_LICENSE: { en: "Driver's License", am: 'የመንጃ ፈቃድ' }
+};
+
 interface Service {
     _id: string;
     name: string;
@@ -21,6 +30,9 @@ interface Service {
     deskCount?: number;
     slotInterval?: number;
     address?: string;
+    area?: string;
+    landmark?: string;
+    mapUrl?: string;
     status: 'PENDING' | 'ACTIVE';
     publicSlug?: string;
     availableDays?: number[];
@@ -28,7 +40,11 @@ interface Service {
     endTime?: string;
     breakPeriods?: BreakPeriod[];
     maxWalkInsPerDay?: number;
+    requireIdVerification?: boolean;
+    acceptedIdTypes?: IdType[];
 }
+
+const ALL_ID_TYPES: IdType[] = ['FAYDA', 'KEBELE', 'PASSPORT', 'DRIVER_LICENSE'];
 
 interface StaffMember {
     _id: string;
@@ -85,7 +101,7 @@ interface ProviderDashboardContextType {
     staff: StaffMember[];
     appointments: Appointment[];
     profile: ProviderProfile | null;
-    activeTab: 'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'PROFILE';
+    activeTab: 'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'SUBSCRIPTION' | 'NO_SHOW_POLICY' | 'NO_SHOW_RECORDS' | 'PROFILE';
 
     // Forms
     profileForm: any;
@@ -117,14 +133,16 @@ interface ProviderDashboardContextType {
     unifiedDisplayUrl: string;
 
     // Handlers
-    setActiveTab: (tab: 'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'PROFILE') => void;
+    setActiveTab: (tab: 'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'SUBSCRIPTION' | 'NO_SHOW_POLICY' | 'NO_SHOW_RECORDS' | 'PROFILE') => void;
     handleProfileChange: (key: string, value: string) => void;
     handleSaveProfile: (e: React.FormEvent) => Promise<void>;
     handleAddService: (e: React.FormEvent) => Promise<void>;
-    handleAddServiceChange: (key: string, value: string | number[]) => void;
+    handleAddServiceChange: (key: string, value: string | number[] | boolean | IdType[]) => void;
     openEditService: (service: Service) => void;
     handleUpdateService: (e: React.FormEvent) => Promise<void>;
-    handleEditChange: (key: string, value: string | number[]) => void;
+    handleEditChange: (key: string, value: string | number[] | boolean | IdType[]) => void;
+    toggleAcceptedIdType: (current: IdType[], value: IdType) => IdType[];
+    allIdTypes: IdType[];
     copyDisplayUrl: (service: Service) => Promise<void>;
     copyUnifiedUrl: (type: 'PUBLIC' | 'KIOSK') => Promise<void>;
     handleCreateStaff: (e: React.FormEvent) => Promise<void>;
@@ -156,7 +174,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
     const [staff, setStaff] = useState<StaffMember[]>([]);
     const [appointments, setAppointments] = useState<Appointment[]>([]);
     const [profile, setProfile] = useState<ProviderProfile | null>(null);
-    const [activeTab, setActiveTab] = useState<'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'PROFILE'>('OVERVIEW');
+    const [activeTab, setActiveTab] = useState<'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'SUBSCRIPTION' | 'NO_SHOW_POLICY' | 'NO_SHOW_RECORDS' | 'PROFILE'>('OVERVIEW');
 
     const [appointmentFilter, setAppointmentFilter] = useState({
         date: new Date().toISOString().split('T')[0],
@@ -177,10 +195,15 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         slotInterval: '',
         maxWalkInsPerDay: '',
         address: '',
+        area: '',
+        landmark: '',
+        mapUrl: '',
         availableDays: [1, 2, 3, 4, 5, 6] as number[],
         startTime: '08:00',
         endTime: '17:00',
-        breakPeriods: [] as BreakPeriod[]
+        breakPeriods: [] as BreakPeriod[],
+        requireIdVerification: false,
+        acceptedIdTypes: ['FAYDA', 'KEBELE'] as IdType[]
     });
 
     const [editingServiceId, setEditingServiceId] = useState<string | null>(null);
@@ -192,10 +215,15 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         slotInterval: '',
         maxWalkInsPerDay: '',
         address: '',
+        area: '',
+        landmark: '',
+        mapUrl: '',
         availableDays: [1, 2, 3, 4, 5, 6] as number[],
         startTime: '08:00',
         endTime: '17:00',
-        breakPeriods: [] as BreakPeriod[]
+        breakPeriods: [] as BreakPeriod[],
+        requireIdVerification: false,
+        acceptedIdTypes: ['FAYDA', 'KEBELE'] as IdType[]
     });
 
     const [staffForm, setStaffForm] = useState({
@@ -447,8 +475,14 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         }
     };
 
-    const handleAddServiceChange = (key: string, value: string | number[]) => {
+    const handleAddServiceChange = (key: string, value: string | number[] | boolean | IdType[]) => {
         setAddServiceForm(prev => ({ ...prev, [key]: value }));
+    };
+
+    const toggleAcceptedIdType = (current: IdType[], value: IdType) => {
+        return current.includes(value)
+            ? current.filter(type => type !== value)
+            : [...current, value];
     };
 
     const handleAddService = async (e: React.FormEvent) => {
@@ -472,10 +506,15 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
                 slotInterval: Number(addServiceForm.slotInterval),
                 ...(addServiceForm.maxWalkInsPerDay !== '' && { maxWalkInsPerDay: Number(addServiceForm.maxWalkInsPerDay) }),
                 address: addServiceForm.address,
+                area: addServiceForm.area,
+                landmark: addServiceForm.landmark,
+                mapUrl: addServiceForm.mapUrl,
                 availableDays: addServiceForm.availableDays,
                 startTime: addServiceForm.startTime,
                 endTime: addServiceForm.endTime,
-                breakPeriods: addServiceForm.breakPeriods
+                breakPeriods: addServiceForm.breakPeriods,
+                requireIdVerification: addServiceForm.requireIdVerification,
+                acceptedIdTypes: addServiceForm.requireIdVerification ? addServiceForm.acceptedIdTypes : []
             });
             const createdService = res.data as Service;
             setServices(current => [createdService, ...current]);
@@ -488,10 +527,15 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
                 slotInterval: '',
                 maxWalkInsPerDay: '',
                 address: '',
+                area: '',
+                landmark: '',
+                mapUrl: '',
                 availableDays: [1, 2, 3, 4, 5, 6],
                 startTime: '08:00',
                 endTime: '17:00',
-                breakPeriods: []
+                breakPeriods: [],
+                requireIdVerification: false,
+                acceptedIdTypes: ['FAYDA', 'KEBELE']
             });
         } catch (err: unknown) {
             let message = t('providerDashboard.addServiceError');
@@ -512,14 +556,21 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
             slotInterval: String(service.slotInterval || 30),
             maxWalkInsPerDay: service.maxWalkInsPerDay != null ? String(service.maxWalkInsPerDay) : '',
             address: service.address || '',
+            area: service.area || '',
+            landmark: service.landmark || '',
+            mapUrl: service.mapUrl || '',
             availableDays: service.availableDays || [1, 2, 3, 4, 5, 6],
             startTime: service.startTime || '08:00',
             endTime: service.endTime || '17:00',
-            breakPeriods: service.breakPeriods || []
+            breakPeriods: service.breakPeriods || [],
+            requireIdVerification: service.requireIdVerification ?? false,
+            acceptedIdTypes: (service.acceptedIdTypes && service.acceptedIdTypes.length > 0)
+                ? service.acceptedIdTypes
+                : ['FAYDA', 'KEBELE']
         });
     };
 
-    const handleEditChange = (key: string, value: string | number[]) => {
+    const handleEditChange = (key: string, value: string | number[] | boolean | IdType[]) => {
         setEditForm(prev => ({ ...prev, [key]: value }));
     };
 
@@ -537,9 +588,12 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
             return;
         }
         try {
-            const payload: Record<string, string | number | number[] | BreakPeriod[]> = {
+            const payload: Record<string, string | number | number[] | BreakPeriod[] | boolean | IdType[]> = {
                 name: editForm.name,
-                address: editForm.address
+                address: editForm.address,
+                area: editForm.area,
+                landmark: editForm.landmark,
+                mapUrl: editForm.mapUrl
             };
             payload.deskCount = Number(editForm.deskCount);
             payload.slotInterval = Number(editForm.slotInterval);
@@ -548,6 +602,8 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
             payload.startTime = editForm.startTime;
             payload.endTime = editForm.endTime;
             payload.breakPeriods = editForm.breakPeriods;
+            payload.requireIdVerification = editForm.requireIdVerification;
+            payload.acceptedIdTypes = editForm.requireIdVerification ? editForm.acceptedIdTypes : [];
             const res = await axiosInstance.patch(`/providers/me/services/${editingServiceId}`, payload);
             setServices(current => current.map(s => (s._id === editingServiceId ? res.data : s)));
             setServiceSuccess(t('providerDashboard.updateServiceSuccess'));
@@ -888,6 +944,8 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         handleConfirm,
         toggleDaySelection,
         toggleServiceSelection,
+        toggleAcceptedIdType,
+        allIdTypes: ALL_ID_TYPES,
         setEditingServiceId,
         setEditingStaffId,
         setAppointmentStatusFilter: (status: string) => setAppointmentFilter(prev => ({ ...prev, status })),

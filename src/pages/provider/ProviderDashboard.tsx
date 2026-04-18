@@ -7,6 +7,10 @@ import ProviderOverview from '../../components/provider/ProviderOverview';
 import ProviderServices from '../../components/provider/ProviderServices';
 import ProviderAppointments from '../../components/provider/ProviderAppointments';
 import ProviderStaff from '../../components/provider/ProviderStaff';
+import ProviderSubscription from '../../components/provider/ProviderSubscription';
+import SubscriptionBanner from '../../components/provider/SubscriptionBanner';
+import ProviderNoShowPolicy from '../../components/provider/ProviderNoShowPolicy';
+import ProviderNoShowRecords from '../../components/provider/ProviderNoShowRecords';
 import ProviderProfile from '../../components/shared/ProviderProfile';
 import { ProviderDashboardProvider, useProviderDashboard } from '../../contexts/ProviderDashboardContext';
 
@@ -27,7 +31,7 @@ function ProviderDashboardContent() {
         const tabParam = searchParams.get('tab');
         if (tabParam) {
             const upperTab = tabParam.toUpperCase();
-            if (['OVERVIEW', 'SERVICES', 'APPOINTMENTS', 'STAFF', 'PROFILE'].includes(upperTab)) {
+            if (['OVERVIEW', 'SERVICES', 'APPOINTMENTS', 'STAFF', 'SUBSCRIPTION', 'NO_SHOW_POLICY', 'NO_SHOW_RECORDS', 'PROFILE'].includes(upperTab)) {
                 setActiveTab(upperTab as any);
             }
         }
@@ -47,12 +51,17 @@ function ProviderDashboardContent() {
                         </Link>
                     </div>
 
+                    <SubscriptionBanner />
+
                     <div className="flex flex-wrap gap-2 border-b border-gray-200 pb-2">
                         {([
                             { key: 'OVERVIEW', label: 'Overview', icon: '📊' },
                             { key: 'SERVICES', label: 'Services', icon: '🏢' },
                             { key: 'APPOINTMENTS', label: 'Appointments', icon: '📅' },
                             { key: 'STAFF', label: 'Staff', icon: '👥' },
+                            { key: 'SUBSCRIPTION', label: 'Subscription', icon: '💳' },
+                            { key: 'NO_SHOW_POLICY', label: 'No-show policy', icon: '📏' },
+                            { key: 'NO_SHOW_RECORDS', label: 'No-shows & blocks', icon: '🚫' },
                             { key: 'PROFILE', label: 'Profile', icon: '⚙️' }
                         ] as const).map(tab => (
                             <button
@@ -81,6 +90,9 @@ function ProviderDashboardContent() {
                     {activeTab === 'SERVICES' && <ProviderServices />}
                     {activeTab === 'APPOINTMENTS' && <ProviderAppointments />}
                     {activeTab === 'STAFF' && <ProviderStaff />}
+                    {activeTab === 'SUBSCRIPTION' && <ProviderSubscription />}
+                    {activeTab === 'NO_SHOW_POLICY' && <ProviderNoShowPolicy />}
+                    {activeTab === 'NO_SHOW_RECORDS' && <ProviderNoShowRecords />}
                 </>
             </div>
 

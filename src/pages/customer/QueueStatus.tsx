@@ -26,7 +26,24 @@ interface Appointment {
     woreda: string;
     assignedDeskNumber?: number;
     cancelledByRole?: 'CUSTOMER' | 'PROVIDER' | 'ADMIN' | 'SYSTEM' | 'STAFF';
+    idType?: 'FAYDA' | 'KEBELE' | 'PASSPORT' | 'DRIVER_LICENSE';
+    idNumber?: string;
+    idHolderName?: string;
 }
+
+const ID_TYPE_LABEL: Record<'FAYDA' | 'KEBELE' | 'PASSPORT' | 'DRIVER_LICENSE', { en: string; am: string }> = {
+    FAYDA: { en: 'Fayda', am: 'ፋይዳ' },
+    KEBELE: { en: 'Kebele ID', am: 'የቀበሌ መታወቂያ' },
+    PASSPORT: { en: 'Passport', am: 'ፓስፖርት' },
+    DRIVER_LICENSE: { en: "Driver's License", am: 'የመንጃ ፈቃድ' }
+};
+
+const maskIdNumber = (raw?: string) => {
+    if (!raw) return '';
+    const value = raw.trim();
+    if (value.length <= 4) return value;
+    return `•••• ${value.slice(-4)}`;
+};
 
 export default function QueueStatus() {
     const { t, i18n } = useTranslation();
@@ -347,6 +364,34 @@ export default function QueueStatus() {
                                                             </span>
                                                         </div>
                                                     </div>
+                                                    {a.idType && a.idNumber && (
+                                                        <div className="bg-purple-50 border-2 border-purple-200 rounded-lg p-3 mb-2 text-xs">
+                                                            <div className="text-[10px] uppercase tracking-wider text-purple-700 font-bold mb-1.5">
+                                                                {t('queueStatus.verificationCard.idPresented', 'ID Presented')}
+                                                            </div>
+                                                            <div className="space-y-1">
+                                                                <div className="flex justify-between items-start">
+                                                                    <span className="text-gray-600">{t('queueStatus.verificationCard.idTypeLabel', 'Type')}</span>
+                                                                    <span className="font-bold text-gray-900">
+                                                                        {ID_TYPE_LABEL[a.idType][i18n.language === 'am' ? 'am' : 'en']}
+                                                                    </span>
+                                                                </div>
+                                                                {a.idHolderName && (
+                                                                    <div className="flex justify-between items-start">
+                                                                        <span className="text-gray-600">{t('queueStatus.verificationCard.idHolder', 'Holder')}</span>
+                                                                        <span className="font-bold text-gray-900 text-right">{a.idHolderName}</span>
+                                                                    </div>
+                                                                )}
+                                                                <div className="flex justify-between items-start">
+                                                                    <span className="text-gray-600">{t('queueStatus.verificationCard.idNumber', 'ID No.')}</span>
+                                                                    <span className="font-mono font-bold text-gray-900">{maskIdNumber(a.idNumber)}</span>
+                                                                </div>
+                                                            </div>
+                                                            <div className="mt-2 text-[10px] text-purple-700 italic">
+                                                                {t('queueStatus.verificationCard.idStaffNote', 'Staff must verify the physical ID matches this record before serving.')}
+                                                            </div>
+                                                        </div>
+                                                    )}
                                                     <div className="bg-amber-50 border border-amber-200 rounded-lg p-2 text-xs text-amber-800">
                                                         <strong>{t('queueStatus.verificationCard.forStaff')}</strong> {t('queueStatus.verificationCard.staffNote')}
                                                     </div>
@@ -581,6 +626,34 @@ export default function QueueStatus() {
                                                                             </span>
                                                                         </div>
                                                                     </div>
+                                                                    {a.idType && a.idNumber && (
+                                                                        <div className="bg-purple-50 border-2 border-purple-200 rounded-lg p-3 mb-3 text-xs">
+                                                                            <div className="text-[10px] uppercase tracking-wider text-purple-700 font-bold mb-1.5">
+                                                                                {t('queueStatus.verificationCard.idPresented', 'ID Presented')}
+                                                                            </div>
+                                                                            <div className="space-y-1">
+                                                                                <div className="flex justify-between items-start">
+                                                                                    <span className="text-gray-600">{t('queueStatus.verificationCard.idTypeLabel', 'Type')}</span>
+                                                                                    <span className="font-bold text-gray-900">
+                                                                                        {ID_TYPE_LABEL[a.idType][i18n.language === 'am' ? 'am' : 'en']}
+                                                                                    </span>
+                                                                                </div>
+                                                                                {a.idHolderName && (
+                                                                                    <div className="flex justify-between items-start">
+                                                                                        <span className="text-gray-600">{t('queueStatus.verificationCard.idHolder', 'Holder')}</span>
+                                                                                        <span className="font-bold text-gray-900 text-right">{a.idHolderName}</span>
+                                                                                    </div>
+                                                                                )}
+                                                                                <div className="flex justify-between items-start">
+                                                                                    <span className="text-gray-600">{t('queueStatus.verificationCard.idNumber', 'ID No.')}</span>
+                                                                                    <span className="font-mono font-bold text-gray-900">{maskIdNumber(a.idNumber)}</span>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div className="mt-2 text-[10px] text-purple-700 italic">
+                                                                                {t('queueStatus.verificationCard.idStaffNote', 'Staff must verify the physical ID matches this record before serving.')}
+                                                                            </div>
+                                                                        </div>
+                                                                    )}
                                                                     <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800">
                                                                         <strong>{t('queueStatus.verificationCard.forStaff')}</strong> {t('queueStatus.verificationCard.staffNote')}
                                                                     </div>

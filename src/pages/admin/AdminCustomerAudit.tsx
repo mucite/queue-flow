@@ -51,8 +51,10 @@ const AdminCustomerAudit = () => {
                         <ul className="text-sm text-green-800 space-y-1">
                             <li>• {t('customerAudit.activities.register')}</li>
                             <li>• {t('customerAudit.activities.login')}</li>
+                            <li>• {t('customerAudit.activities.phoneVerified')}</li>
                             <li>• {t('customerAudit.activities.appointmentCreate')}</li>
                             <li>• {t('customerAudit.activities.appointmentCancel')}</li>
+                            <li>• {t('customerAudit.activities.appointmentMiss')}</li>
                         </ul>
                     </div>
 

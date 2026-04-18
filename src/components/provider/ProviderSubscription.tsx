@@ -11,19 +11,27 @@ interface Usage {
 
 interface Subscription {
     tier: TierKey;
-    status: 'TRIAL' | 'ACTIVE' | 'PAST_DUE' | 'CANCELLED' | 'EXPIRED';
+    status: 'TRIALING' | 'ACTIVE' | 'PAST_DUE' | 'CANCELLED' | 'EXPIRED';
     currentPeriodEnd?: string;
     trialEndsAt?: string;
     cancelAtPeriodEnd?: boolean;
-    scheduledTier?: TierKey;
+    scheduledTierChange?: TierKey;
 }
 
 const statusStyles: Record<Subscription['status'], string> = {
-    TRIAL: 'bg-indigo-100 text-indigo-800',
+    TRIALING: 'bg-indigo-100 text-indigo-800',
     ACTIVE: 'bg-emerald-100 text-emerald-800',
     PAST_DUE: 'bg-amber-100 text-amber-800',
     CANCELLED: 'bg-gray-200 text-gray-700',
     EXPIRED: 'bg-red-100 text-red-800',
+};
+
+const statusLabels: Record<Subscription['status'], string> = {
+    TRIALING: 'TRIAL',
+    ACTIVE: 'ACTIVE',
+    PAST_DUE: 'PAST DUE',
+    CANCELLED: 'CANCELLED',
+    EXPIRED: 'EXPIRED',
 };
 
 export default function ProviderSubscription() {
@@ -107,7 +115,7 @@ export default function ProviderSubscription() {
                             <h3 className="text-3xl font-black text-gray-900">{tier?.label || '—'}</h3>
                             {sub && (
                                 <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${statusStyles[sub.status]}`}>
-                                    {sub.status}
+                                    {statusLabels[sub.status]}
                                 </span>
                             )}
                         </div>
@@ -116,7 +124,7 @@ export default function ProviderSubscription() {
                                 {tier.priceEtb.toLocaleString()} ETB / month · {tier.target}
                             </div>
                         )}
-                        {sub?.status === 'TRIAL' && trialEnd && (
+                        {sub?.status === 'TRIALING' && trialEnd && (
                             <div className="text-sm text-indigo-700 mt-2">Trial ends {trialEnd}</div>
                         )}
                         {sub?.status === 'ACTIVE' && periodEnd && (
@@ -124,9 +132,9 @@ export default function ProviderSubscription() {
                                 {sub.cancelAtPeriodEnd ? `Ends on ${periodEnd}` : `Renews on ${periodEnd}`}
                             </div>
                         )}
-                        {sub?.scheduledTier && (
+                        {sub?.scheduledTierChange && (
                             <div className="text-sm text-amber-700 mt-2">
-                                Scheduled change to {TIERS[sub.scheduledTier]?.label} at next renewal
+                                Scheduled change to {TIERS[sub.scheduledTierChange]?.label} at next renewal
                             </div>
                         )}
                     </div>

@@ -42,7 +42,8 @@ const T = {
         phonePlaceholder: '09xxxxxxxx',
 
         // TelegramBook
-        selectArea: 'Select Area',
+        selectArea: 'Select Neighborhood',
+        allAreas: 'All neighborhoods',
         chooseSubcity: 'Choose your subcity in Addis Ababa',
         selectService: 'Select Service',
         loadingServices: 'Loading services...',
@@ -65,6 +66,7 @@ const T = {
         loadingSlots: 'Loading available slots...',
         serviceLoadError: 'Failed to load services. Please try again.',
         free: 'Free',
+        openInMaps: 'Open in Maps',
 
         // Telegram re-link / unlink
         relinkTitle: 'Account Linked to Another Telegram',
@@ -157,7 +159,8 @@ const T = {
         phonePlaceholder: '09xxxxxxxx',
 
         // TelegramBook
-        selectArea: 'አካባቢ ምረጥ',
+        selectArea: 'ሰፈር ይምረጡ',
+        allAreas: 'ሁሉም ሰፈሮች',
         chooseSubcity: 'ክፍለ ከተማዎን ይምረጡ',
         selectService: 'አገልግሎት ምረጥ',
         loadingServices: 'አገልግሎቶችን በመጫን ላይ...',
@@ -180,6 +183,7 @@ const T = {
         loadingSlots: 'ሰዓቶችን በመጫን ላይ...',
         serviceLoadError: 'አገልግሎቶችን ማምጣት አልተቻለም። ዳግም ይሞክሩ።',
         free: 'ነፃ',
+        openInMaps: 'ካርታ ይክፈቱ',
 
         // Telegram re-link / unlink
         relinkTitle: 'ቴሌግራም ለሌላ መለያ ተያይዟል',

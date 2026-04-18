@@ -5,7 +5,7 @@ import {
     CheckCircle,
     XCircle,
     Search,
-    CreditCard,
+    CalendarCheck,
     Bell,
     ArrowRight,
     Users,
@@ -230,7 +230,7 @@ export default function Landing() {
                             },
                             {
                                 num: '2',
-                                icon: CreditCard,
+                                icon: CalendarCheck,
                                 title: t('landing.step2Title', 'Confirm Booking'),
                                 desc: t('landing.step2Desc', 'Get your queue number — no payment needed')
                             },
@@ -268,7 +268,7 @@ export default function Landing() {
                             { icon: Landmark, name: t('landing.passport', 'Passport') },
                             { icon: Banknote, name: t('landing.banks', 'Banks') },
                             { icon: Hospital, name: t('landing.hospitals', 'Hospitals') },
-                            { icon: ShieldCheck, name: t('landing.id', 'ID Card') },
+                            { icon: ShieldCheck, name: t('landing.id', 'Fayda & IDs') },
                             { icon: FileText, name: t('landing.license', 'License') },
                             { icon: Building2, name: t('landing.kebele', 'Kebele') }
                         ].map((service, i) => (

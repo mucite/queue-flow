@@ -170,7 +170,7 @@ export default function ProviderRegister() {
                                     <p className="font-semibold mb-2">🚀 <strong>You're all set!</strong></p>
                                     <ul className="space-y-1 text-emerald-800 text-sm">
                                         <li>✓ You now have access to your dashboard immediately</li>
-                                        <li>✓ Start with a free trial — no card required</li>
+                                        <li>✓ Start with a free trial — no payment details required</li>
                                         <li>✓ Start managing queues right away</li>
                                         <li>✓ Admin will review your services and enable them soon</li>
                                     </ul>

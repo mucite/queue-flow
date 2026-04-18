@@ -26,12 +26,25 @@ interface BreakPeriod {
     daysOfWeek?: number[]; // 0=Sunday, 1=Monday, ..., 6=Saturday
 }
 
+type IdType = 'FAYDA' | 'KEBELE' | 'PASSPORT' | 'DRIVER_LICENSE';
+
+const ID_TYPE_LABELS: Record<IdType, { en: string; am: string; hint: string }> = {
+    FAYDA: { en: 'Fayda (National Digital ID)', am: 'ፋይዳ (ብሔራዊ ዲጂታል መታወቂያ)', hint: '12-digit FAN' },
+    KEBELE: { en: 'Kebele ID', am: 'የቀበሌ መታወቂያ', hint: 'Residence ID card number' },
+    PASSPORT: { en: 'Passport', am: 'ፓስፖርት', hint: 'Passport number' },
+    DRIVER_LICENSE: { en: "Driver's License", am: 'የመንጃ ፈቃድ', hint: 'License number' },
+};
+
 interface Service {
     _id: string;
     name: string;
     subCity?: string;
     subcity?: string;
     woreda?: string;
+    area?: string;
+    landmark?: string;
+    mapUrl?: string;
+    address?: string;
     providerName?: string;
     branch?: string;
     category?: string;
@@ -41,6 +54,8 @@ interface Service {
     startTime?: string;
     endTime?: string;
     breakPeriods?: BreakPeriod[];
+    requireIdVerification?: boolean;
+    acceptedIdTypes?: IdType[];
 }
 
 interface ServiceCategory {
@@ -90,7 +105,7 @@ export default function BookAppointment() {
     const { data: services = [], error: servicesError } = useServices();
 
     const [selectedSubcity, setSelectedSubcity] = useState('');
-    const [selectedWoreda, setSelectedWoreda] = useState('');
+    const [selectedArea, setSelectedArea] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('');
     const [serviceId, setServiceId] = useState('');
     const [date, setDate] = useState('');
@@ -108,6 +123,9 @@ export default function BookAppointment() {
     const [loadingServices, setLoadingServices] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [clockTick, setClockTick] = useState(0); // ticks every minute to expire past slots
+    const [idType, setIdType] = useState<IdType | ''>('');
+    const [idNumber, setIdNumber] = useState('');
+    const [idHolderName, setIdHolderName] = useState('');
 
     // Tick every minute so past time slots auto-disappear without waiting for a poll
     useEffect(() => {
@@ -123,19 +141,30 @@ export default function BookAppointment() {
         return uniqueSubcities.sort();
     }, [services]);
 
-    const woredas = useMemo(() => {
+    const areas = useMemo(() => {
         let filtered = services;
         if (selectedSubcity) {
             filtered = filtered.filter((s: Service) => getSubcity(s) === selectedSubcity);
         }
-        const uniqueWoredas = Array.from(new Set(filtered.map((s: Service) => s.woreda).filter(Boolean))) as string[];
-        return uniqueWoredas.sort();
+        const unique = Array.from(new Set(filtered.map((s: Service) => s.area).filter(Boolean))) as string[];
+        return unique.sort();
     }, [services, selectedSubcity]);
 
     const selectedService = useMemo(() => {
         if (!serviceId || services.length === 0) return null;
         return services.find((s: Service) => s._id === serviceId) || null;
     }, [serviceId, services]);
+
+    const filteredGroupedServices = useMemo(() => {
+        if (!selectedArea) return groupedServices;
+        return groupedServices
+            .map(cat => ({
+                ...cat,
+                services: cat.services.filter(s => (s.area || '') === selectedArea),
+                count: cat.services.filter(s => (s.area || '') === selectedArea).length
+            }))
+            .filter(cat => cat.services.length > 0);
+    }, [groupedServices, selectedArea]);
 
     const nextStep = () => {
         setError('');
@@ -144,11 +173,6 @@ export default function BookAppointment() {
         if (step === 1) {
             if (!selectedSubcity) {
                 setError(t('bookAppointment.selectSubcityError', 'Please select a subcity'));
-                alertRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                return;
-            }
-            if (!selectedWoreda) {
-                setError(t('bookAppointment.selectWoredaError', 'Please select a woreda'));
                 alertRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 return;
             }
@@ -178,19 +202,18 @@ export default function BookAppointment() {
 
     const handleSubcityChange = (value: string) => {
         setSelectedSubcity(value);
-        setSelectedWoreda('');
+        setSelectedArea('');
         setSelectedCategory('');
         setServiceId('');
         setSelectedTime('');
         setGroupedServices([]);
     };
 
-    const handleWoredaChange = (value: string) => {
-        setSelectedWoreda(value);
+    const handleAreaChange = (value: string) => {
+        setSelectedArea(value);
         setSelectedCategory('');
         setServiceId('');
         setSelectedTime('');
-        setGroupedServices([]);
     };
 
     const handleCategoryChange = (category: string) => {
@@ -208,14 +231,13 @@ export default function BookAppointment() {
 
     // Fetch grouped services by category
     const fetchGroupedServices = useCallback(async (advanceStep = false) => {
-        if (!selectedSubcity || !selectedWoreda) return;
+        if (!selectedSubcity) return;
 
         setLoadingServices(true);
         try {
             const response = await axiosInstance.get('/services', {
                 params: {
                     subCity: selectedSubcity,
-                    woreda: selectedWoreda,
                     groupByCategory: true,
                     onlyActive: true
                 }
@@ -231,7 +253,7 @@ export default function BookAppointment() {
         } finally {
             setLoadingServices(false);
         }
-    }, [selectedSubcity, selectedWoreda, t]);
+    }, [selectedSubcity, t]);
 
     useEffect(() => {
         axiosInstance.get('/users/me')
@@ -258,7 +280,7 @@ export default function BookAppointment() {
             // Batch state updates together to avoid cascading renders
             queueMicrotask(() => {
                 setSelectedSubcity(draft.selectedSubcity || '');
-                setSelectedWoreda(draft.selectedWoreda || '');
+                setSelectedArea(draft.selectedArea || '');
                 setSelectedCategory(draft.selectedCategory || '');
                 setServiceId(draft.serviceId || '');
                 setDate(draft.date || '');
@@ -266,7 +288,7 @@ export default function BookAppointment() {
                 const restoredStep = draft.date ? 3 : draft.serviceId ? 2 : 1;
                 setStep(restoredStep);
                 // Re-fetch grouped services if we're on step 2 or 3
-                if (restoredStep >= 2 && draft.selectedSubcity && draft.selectedWoreda) {
+                if (restoredStep >= 2 && draft.selectedSubcity) {
                     fetchGroupedServices();
                 }
             });
@@ -428,7 +450,7 @@ export default function BookAppointment() {
         e.preventDefault();
         setError('');
 
-        if (!selectedSubcity || !selectedWoreda || !serviceId) {
+        if (!selectedSubcity || !serviceId) {
             setError(t('bookAppointment.requiredFields'));
             alertRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
             return;
@@ -443,6 +465,24 @@ export default function BookAppointment() {
             setError(t('bookAppointment.selectTimeError'));
             alertRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
             return;
+        }
+
+        if (selectedService?.requireIdVerification) {
+            if (!idType) {
+                setError(t('bookAppointment.idTypeRequired', 'Please choose which ID you will present.'));
+                alertRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+            if (idNumber.trim().length < 4) {
+                setError(t('bookAppointment.idNumberRequired', 'Please enter your ID number.'));
+                alertRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+            if (idHolderName.trim().length < 2) {
+                setError(t('bookAppointment.idHolderRequired', 'Please enter the name exactly as it appears on the ID.'));
+                alertRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
         }
 
         if (!phoneVerified) {
@@ -465,6 +505,11 @@ export default function BookAppointment() {
                 appointmentDate,
                 estimatedTravelMinutes: travelTime,
                 turnstileToken,
+                ...(selectedService?.requireIdVerification ? {
+                    idType,
+                    idNumber: idNumber.trim(),
+                    idHolderName: idHolderName.trim(),
+                } : {}),
             });
 
             const appointmentId = response.data?._id;
@@ -475,10 +520,15 @@ export default function BookAppointment() {
             let message = t('bookAppointment.bookError');
 
             if (axios.isAxiosError(err)) {
-                if (err.response?.data?.message) {
+                const code = err.response?.data?.error;
+                if (code === 'CUSTOMER_BLOCKED') {
+                    message = t('bookAppointment.customerBlocked', 'You are temporarily blocked from booking with this business due to repeated no-shows. Please contact the business to resolve.');
+                } else if (code === 'TIER_LIMIT_REACHED') {
+                    message = t('bookAppointment.tierLimitReached', 'This business has reached its monthly appointment limit. Please try again next month or pick another provider.');
+                } else if (err.response?.data?.message) {
                     message = err.response.data.message;
-                } else if (err.response?.data?.error) {
-                    message = err.response.data.error;
+                } else if (code) {
+                    message = code;
                 } else if (err.message) {
                     message = err.message;
                 }
@@ -581,48 +631,51 @@ export default function BookAppointment() {
                             </div>
                         </div>
 
-                        {/* Woreda pills — only shown after subcity is picked */}
-                        <div className="space-y-3">
-                            <label className={`text-xs font-bold uppercase tracking-wider ml-1 transition-colors ${!selectedSubcity ? 'text-gray-300' : 'text-gray-400'}`}>
-                                {t('bookAppointment.woredaLabel')}
-                            </label>
-                            {!selectedSubcity ? (
-                                <div className="flex items-center gap-2 px-4 py-5 rounded-2xl border-2 border-dashed border-gray-100 text-gray-300 text-sm font-medium justify-center">
-                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    </svg>
-                                    {t('bookAppointment.selectSubcityFirst', 'Select a subcity first')}
-                                </div>
-                            ) : (
-                                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                                    {woredas.map(w => {
-                                        const isSelected = selectedWoreda === w;
+                        {/* Area pills — only shown after subcity is picked, optional narrow-down */}
+                        {selectedSubcity && areas.length > 0 && (
+                            <div className="space-y-3">
+                                <label className="text-xs font-bold uppercase tracking-wider ml-1 text-gray-400">
+                                    {t('bookAppointment.areaLabel', 'Neighborhood')} <span className="font-normal text-gray-300">({t('bookAppointment.optional', 'optional')})</span>
+                                </label>
+                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => handleAreaChange('')}
+                                        className={`px-3 py-2.5 rounded-xl border-2 text-sm font-bold text-center transition-all active:scale-95 ${
+                                            selectedArea === ''
+                                                ? 'border-blue-500 bg-blue-500 text-white shadow-md shadow-blue-100'
+                                                : 'border-gray-100 bg-white text-gray-700 hover:border-blue-200 hover:bg-blue-50/40'
+                                        }`}
+                                    >
+                                        {t('bookAppointment.allAreas', 'All areas')}
+                                    </button>
+                                    {areas.map(a => {
+                                        const isSelected = selectedArea === a;
                                         return (
                                             <button
-                                                key={w}
+                                                key={a}
                                                 type="button"
-                                                onClick={() => handleWoredaChange(w)}
+                                                onClick={() => handleAreaChange(a)}
                                                 className={`px-3 py-2.5 rounded-xl border-2 text-sm font-bold text-center transition-all active:scale-95 ${
                                                     isSelected
                                                         ? 'border-blue-500 bg-blue-500 text-white shadow-md shadow-blue-100'
                                                         : 'border-gray-100 bg-white text-gray-700 hover:border-blue-200 hover:bg-blue-50/40'
                                                 }`}
                                             >
-                                                {w}
+                                                {a}
                                             </button>
                                         );
                                     })}
                                 </div>
-                            )}
-                        </div>
+                            </div>
+                        )}
 
                         <div className="flex justify-end pt-6 border-t border-gray-50 mt-8">
                             <button
                                 onClick={nextStep}
-                                disabled={!selectedSubcity || !selectedWoreda || loadingServices}
+                                disabled={!selectedSubcity || loadingServices}
                                 className={`px-10 py-4 rounded-xl font-bold shadow-lg transition-all active:scale-95 flex items-center gap-2 ${
-                                    selectedSubcity && selectedWoreda && !loadingServices
+                                    selectedSubcity && !loadingServices
                                         ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-200'
                                         : 'bg-gray-200 text-gray-400 cursor-not-allowed'
                                 }`}
@@ -644,9 +697,9 @@ export default function BookAppointment() {
                         <div className="space-y-4">
                             <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t('bookAppointment.chooseService')}</label>
 
-                            {groupedServices.length > 0 ? (
+                            {filteredGroupedServices.length > 0 ? (
                                 <div className="space-y-3">
-                                    {groupedServices.map((category: ServiceCategory) => {
+                                    {filteredGroupedServices.map((category: ServiceCategory) => {
                                         const categoryInfo = CATEGORY_INFO[category._id] || CATEGORY_INFO['OTHER'];
                                         const categoryLabel = i18n.language === 'am' ? categoryInfo.labelAm : categoryInfo.label;
                                         const isExpanded = selectedCategory === category._id;
@@ -698,6 +751,24 @@ export default function BookAppointment() {
                                                                 <div className="text-sm text-gray-500 mt-1 flex items-center">
                                                                     <span className="mr-2">📍</span> {s.providerName}
                                                                 </div>
+                                                                {(s.area || s.landmark) && (
+                                                                    <div className="text-sm text-gray-700 mt-1">
+                                                                        {s.area && <span className="font-semibold">{s.area}</span>}
+                                                                        {s.area && s.landmark && <span className="text-gray-400"> — </span>}
+                                                                        {s.landmark && <span>{s.landmark}</span>}
+                                                                    </div>
+                                                                )}
+                                                                {s.mapUrl && (
+                                                                    <a
+                                                                        href={s.mapUrl}
+                                                                        target="_blank"
+                                                                        rel="noopener noreferrer"
+                                                                        onClick={e => e.stopPropagation()}
+                                                                        className="inline-flex items-center gap-1 mt-2 text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline"
+                                                                    >
+                                                                        📍 {t('bookAppointment.openInMaps', 'Open in Maps')}
+                                                                    </a>
+                                                                )}
                                                                 <div className="flex flex-wrap gap-2 mt-3">
                                                                     {s.slotInterval && (
                                                                         <div className="inline-flex items-center text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">
@@ -935,6 +1006,96 @@ export default function BookAppointment() {
                                 />
                             </div>
                         )}
+
+                        {selectedService?.requireIdVerification && (
+                            <div className="bg-gradient-to-br from-white to-purple-50/30 rounded-2xl p-5 shadow-sm border border-purple-100/50 space-y-4">
+                                <div>
+                                    <div className="flex items-center gap-2 mb-1">
+                                        <span className="text-lg">🪪</span>
+                                        <h3 className="font-bold text-gray-900 text-sm">
+                                            {t('bookAppointment.idRequiredTitle', 'ID verification required')}
+                                        </h3>
+                                    </div>
+                                    <p className="text-xs text-gray-600 leading-relaxed">
+                                        {t('bookAppointment.idRequiredHelp', 'This business requires a valid ID at check-in. The appointment will be bound to the ID holder — it cannot be transferred or sold.')}
+                                    </p>
+                                </div>
+
+                                <div className="space-y-2">
+                                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+                                        {t('bookAppointment.idTypeLabel', 'Which ID will you bring?')}
+                                    </label>
+                                    <div className="grid grid-cols-2 gap-2">
+                                        {(selectedService.acceptedIdTypes && selectedService.acceptedIdTypes.length > 0
+                                            ? selectedService.acceptedIdTypes
+                                            : (['FAYDA', 'KEBELE'] as IdType[])
+                                        ).map((type) => {
+                                            const label = ID_TYPE_LABELS[type];
+                                            const isSelected = idType === type;
+                                            return (
+                                                <button
+                                                    key={type}
+                                                    type="button"
+                                                    onClick={() => setIdType(type)}
+                                                    className={`p-3 rounded-xl text-left text-sm font-semibold border-2 transition-all ${
+                                                        isSelected
+                                                            ? 'border-purple-500 bg-purple-50 text-purple-900 shadow-sm'
+                                                            : 'border-gray-100 bg-white text-gray-700 hover:border-purple-200'
+                                                    }`}
+                                                >
+                                                    <div>{i18n.language === 'am' ? label.am : label.en}</div>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+
+                                {idType && (
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label className="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-1">
+                                                {t('bookAppointment.idNumberLabel', 'ID number')}
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={idNumber}
+                                                onChange={(e) => setIdNumber(e.target.value)}
+                                                placeholder={ID_TYPE_LABELS[idType].hint}
+                                                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-200"
+                                                autoComplete="off"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-1">
+                                                {t('bookAppointment.idHolderLabel', 'Name as on ID')}
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={idHolderName}
+                                                onChange={(e) => setIdHolderName(e.target.value)}
+                                                placeholder={t('bookAppointment.idHolderPlaceholder', 'Full name exactly as printed')}
+                                                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-200"
+                                                autoComplete="off"
+                                            />
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        <div className={`flex items-center gap-2 text-xs font-semibold px-3 py-2 rounded-lg w-fit ${phoneVerified ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : 'bg-amber-50 text-amber-700 border border-amber-100'}`}>
+                            {phoneVerified ? (
+                                <>
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                    {t('bookAppointment.phoneVerifiedBadge', 'Phone verified')}
+                                </>
+                            ) : (
+                                <>
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                    {t('bookAppointment.phoneNotVerifiedBadge', "We'll verify your phone before confirming")}
+                                </>
+                            )}
+                        </div>
 
                         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 pt-6 border-t border-gray-50 mt-10">
                             <div className="text-xs text-gray-500 max-w-xs">

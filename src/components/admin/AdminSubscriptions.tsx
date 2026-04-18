@@ -15,11 +15,11 @@ interface Subscription {
     _id: string;
     providerId: Provider | string;
     tier: TierKey;
-    status: 'TRIAL' | 'ACTIVE' | 'PAST_DUE' | 'CANCELLED' | 'EXPIRED';
+    status: 'TRIALING' | 'ACTIVE' | 'PAST_DUE' | 'CANCELLED' | 'EXPIRED';
     currentPeriodStart?: string;
     currentPeriodEnd?: string;
     cancelAtPeriodEnd?: boolean;
-    pendingTier?: TierKey;
+    scheduledTierChange?: TierKey;
 }
 
 interface Props {
@@ -28,7 +28,7 @@ interface Props {
 }
 
 const statusColor: Record<string, string> = {
-    TRIAL: 'bg-amber-100 text-amber-700',
+    TRIALING: 'bg-amber-100 text-amber-700',
     ACTIVE: 'bg-green-100 text-green-700',
     PAST_DUE: 'bg-orange-100 text-orange-700',
     CANCELLED: 'bg-gray-100 text-gray-700',
@@ -144,7 +144,7 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
                                             <div className="text-sm text-gray-600">
                                                 {sub.currentPeriodEnd && <>Renews: {new Date(sub.currentPeriodEnd).toLocaleDateString()}</>}
                                                 {sub.cancelAtPeriodEnd && <span className="ml-2 text-orange-600 font-semibold">Cancelling at period end</span>}
-                                                {sub.pendingTier && <span className="ml-2 text-blue-600 font-semibold">→ {sub.pendingTier} next period</span>}
+                                                {sub.scheduledTierChange && <span className="ml-2 text-blue-600 font-semibold">→ {sub.scheduledTierChange} next period</span>}
                                             </div>
                                         </div>
                                         <div className="flex gap-2 flex-wrap">
