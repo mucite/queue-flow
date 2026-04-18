@@ -60,6 +60,7 @@ function PlanCard({ tier }: { tier: Tier }) {
             <ul className="mt-6 flex-1">
                 <FeatureRow label={t('pricing.staff', 'Staff')} value={formatLimit(tier.maxStaff, unlimitedLabel)} />
                 <FeatureRow label={t('pricing.services', 'Services')} value={formatLimit(tier.maxServices, unlimitedLabel)} />
+                <FeatureRow label={t('pricing.branches', 'Branches')} value={formatLimit(tier.maxBranches, unlimitedLabel)} />
                 <FeatureRow label={t('pricing.monthlyAppts', 'Monthly appointments')} value={formatLimit(tier.monthlyAppointments, unlimitedLabel)} />
                 <FeatureRow label={t('pricing.telegram', 'Telegram Mini App')} value={tier.telegramMiniApp ? '✓' : '—'} />
                 <FeatureRow label={t('pricing.priorityReminders', 'Priority SMS reminders')} value={tier.priorityReminders ? '✓' : '—'} />
@@ -80,13 +81,53 @@ function PlanCard({ tier }: { tier: Tier }) {
     );
 }
 
+function EnterpriseCard() {
+    const { t } = useTranslation();
+    const perks = [
+        t('pricing.entMultibranch', 'Multi-branch rollup dashboard'),
+        t('pricing.entAM', 'Dedicated account manager with direct phone line'),
+        t('pricing.entOnsite', 'On-site onboarding and staff training'),
+        t('pricing.entSLA', '99.9% uptime SLA with credits'),
+        t('pricing.entExport', 'Data export and API access'),
+        t('pricing.entContract', 'Custom contract terms, annual invoicing'),
+    ];
+    return (
+        <div className="relative bg-gray-900 rounded-2xl border-2 border-gray-900 p-6 shadow-sm flex flex-col text-white">
+            <span className="absolute -top-3 left-6 px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-gray-900">
+                {t('pricing.badgeEnterprise', 'For scale')}
+            </span>
+            <h3 className="text-2xl font-black">{t('pricing.tier_ENTERPRISE_label', 'Enterprise')}</h3>
+            <p className="text-sm text-gray-300 mt-1">{t('pricing.tier_ENTERPRISE_target', 'Multi-branch banks, hospitals, chains')}</p>
+            <div className="mt-6">
+                <span className="text-4xl font-black">{t('pricing.custom', 'Custom')}</span>
+                <div className="text-gray-300 font-medium mt-1 text-sm">{t('pricing.enterpriseContactNote', 'Priced by size and needs')}</div>
+            </div>
+            <p className="text-sm text-gray-200 mt-6 font-semibold">{t('pricing.entEverythingInPro', 'Everything in PRO, plus:')}</p>
+            <ul className="mt-3 flex-1 space-y-2 text-sm text-gray-100">
+                {perks.map(p => (
+                    <li key={p} className="flex items-start gap-2">
+                        <span className="text-amber-400">✓</span>
+                        <span>{p}</span>
+                    </li>
+                ))}
+            </ul>
+            <a
+                href="mailto:sales@easymaz.com"
+                className="mt-6 w-full text-center py-3 rounded-xl font-bold transition bg-amber-400 text-gray-900 hover:bg-amber-300"
+            >
+                {t('pricing.talkToSales', 'Talk to sales')}
+            </a>
+        </div>
+    );
+}
+
 export default function Pricing() {
     const { t } = useTranslation();
     const tiers = listTiers();
 
     return (
         <Layout>
-            <div className="max-w-6xl mx-auto px-4 py-12">
+            <div className="max-w-7xl mx-auto px-4 py-12">
                 <div className="text-center mb-12">
                     <h1 className="text-4xl md:text-5xl font-black text-gray-900">
                         {t('pricing.title', 'Simple, predictable pricing for Ethiopian businesses')}
@@ -99,8 +140,9 @@ export default function Pricing() {
                     </p>
                 </div>
 
-                <div className="grid md:grid-cols-3 gap-6">
+                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
                     {tiers.map(tier => <PlanCard key={tier.key} tier={tier} />)}
+                    <EnterpriseCard />
                 </div>
 
                 <div className="mt-12 text-center text-sm text-gray-500">
