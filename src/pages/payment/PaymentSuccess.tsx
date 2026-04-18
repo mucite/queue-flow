@@ -33,7 +33,7 @@ export default function PaymentSuccess() {
 
         const checkStatus = async () => {
             try {
-                const response = await axiosInstance.get(`/subscriptions/payment-status/${paymentId}`);
+                const response = await axiosInstance.get(`/subscriptions/payment/${paymentId}`);
                 if (cancelled) return;
                 const data = response.data as SubscriptionPaymentStatus;
 
