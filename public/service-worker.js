@@ -14,8 +14,8 @@
  * - Cache-first strategy for static assets
  */
 
-const CACHE_NAME = 'queueflow-v1';
-const API_CACHE_NAME = 'queueflow-api-v1';
+const CACHE_NAME = 'queueflow-v2';
+const API_CACHE_NAME = 'queueflow-api-v2';
 
 console.log('[ServiceWorker] Loading with cache policy: ONLY public queue display + static assets');
 
