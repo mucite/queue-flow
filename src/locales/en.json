@@ -1052,7 +1052,11 @@
     "refundNoteAfterPay": "Paying today · refundable within 14 days",
     "selected": "Selected",
     "monthShort": "mo",
-    "apptsPerMonth": "appts / month"
+    "apptsPerMonth": "appts / month",
+    "downgradeWarning": "This is lower than your current plan. You can't pay for it now — your current plan is still active until {{date}}.",
+    "scheduleDowngrade": "Schedule downgrade for next period",
+    "scheduleDowngradeSuccess": "Downgrade scheduled. Takes effect on {{date}}.",
+    "scheduleDowngradeError": "Could not schedule downgrade"
   },
   "pricing": {
     "title": "Simple, predictable pricing for Ethiopian businesses",

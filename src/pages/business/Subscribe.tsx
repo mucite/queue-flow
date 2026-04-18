@@ -17,6 +17,7 @@ export default function Subscribe() {
 
     const [activeSub, setActiveSub] = useState<any>(null);
     const [usage, setUsage] = useState<any>(null);
+    const [scheduleMsg, setScheduleMsg] = useState('');
 
     useEffect(() => {
         axiosInstance.get('/subscriptions/me')
@@ -34,8 +35,23 @@ export default function Subscribe() {
     const tier = TIERS[selectedTier];
     const total = tier.priceEtb * months;
 
+    const subActive = !!activeSub
+        && (activeSub.status === 'ACTIVE' || activeSub.status === 'PAST_DUE')
+        && !activeSub.refundedAt
+        && activeSub.currentPeriodEnd
+        && new Date(activeSub.currentPeriodEnd).getTime() > Date.now();
+    const currentTierPrice = subActive ? (TIERS[activeSub.tier as TierKey]?.priceEtb ?? 0) : 0;
+    const isDowngrade = subActive
+        && tier.priceEtb > 0
+        && currentTierPrice > 0
+        && tier.priceEtb < currentTierPrice;
+    const periodEndDate = activeSub?.currentPeriodEnd
+        ? new Date(activeSub.currentPeriodEnd).toLocaleDateString()
+        : '';
+
     const handleSubscribe = async () => {
         setError('');
+        setScheduleMsg('');
         setLoading(true);
         try {
             const res = await axiosInstance.post('/subscriptions/initialize', {
@@ -47,6 +63,22 @@ export default function Subscribe() {
         } catch (err: any) {
             console.error('Subscription init failed:', err);
             setError(err.response?.data?.message || t('subscribe.initError', 'Failed to start checkout'));
+            setLoading(false);
+        }
+    };
+
+    const handleScheduleDowngrade = async () => {
+        setError('');
+        setScheduleMsg('');
+        setLoading(true);
+        try {
+            await axiosInstance.post('/subscriptions/schedule-tier-change', { tier: selectedTier });
+            setScheduleMsg(t('subscribe.scheduleDowngradeSuccess', { date: periodEndDate }));
+            const refreshed = await axiosInstance.get('/subscriptions/me');
+            setActiveSub(refreshed.data?.subscription || null);
+        } catch (err: any) {
+            setError(err.response?.data?.message || t('subscribe.scheduleDowngradeError'));
+        } finally {
             setLoading(false);
         }
     };
@@ -81,6 +113,18 @@ export default function Subscribe() {
                 {error && (
                     <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6 text-sm font-medium">
                         {error}
+                    </div>
+                )}
+
+                {scheduleMsg && (
+                    <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl mb-6 text-sm font-medium">
+                        {scheduleMsg}
+                    </div>
+                )}
+
+                {isDowngrade && (
+                    <div className="bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 rounded-xl mb-6 text-sm">
+                        {t('subscribe.downgradeWarning', { date: periodEndDate })}
                     </div>
                 )}
 
@@ -150,11 +194,17 @@ export default function Subscribe() {
                     </div>
 
                     <button
-                        onClick={handleSubscribe}
+                        onClick={isDowngrade ? handleScheduleDowngrade : handleSubscribe}
                         disabled={loading}
-                        className="mt-6 w-full bg-green-600 text-white py-4 rounded-xl font-bold hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition"
+                        className={`mt-6 w-full text-white py-4 rounded-xl font-bold disabled:bg-gray-300 disabled:cursor-not-allowed transition ${
+                            isDowngrade ? 'bg-amber-600 hover:bg-amber-700' : 'bg-green-600 hover:bg-green-700'
+                        }`}
                     >
-                        {loading ? t('common.loading', 'Loading...') : t('subscribe.payWithChapa', 'Pay with Chapa')}
+                        {loading
+                            ? t('common.loading', 'Loading...')
+                            : isDowngrade
+                                ? t('subscribe.scheduleDowngrade')
+                                : t('subscribe.payWithChapa', 'Pay with Chapa')}
                     </button>
                     <div className="mt-3 flex items-center justify-center gap-2 text-sm font-semibold text-emerald-700">
                         🛡️ {t('subscribe.guarantee')}

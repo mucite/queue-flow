@@ -1052,7 +1052,11 @@
     "refundNoteAfterPay": "ዛሬ ይከፍላሉ · በ14 ቀናት ውስጥ መመለስ ይቻላል",
     "selected": "ተመርጧል",
     "monthShort": "ወር",
-    "apptsPerMonth": "ቀጠሮ / ወር"
+    "apptsPerMonth": "ቀጠሮ / ወር",
+    "downgradeWarning": "ይህ ከአሁኑ ፕላንዎ ያነሰ ነው። አሁን ሊከፍሉት አይችሉም — የአሁኑ ፕላንዎ እስከ {{date}} ድረስ ንቁ ነው።",
+    "scheduleDowngrade": "ለቀጣይ ዑደት ዝቅ ማድረግን ያቅዱ",
+    "scheduleDowngradeSuccess": "ዝቅ ማድረግ ታቅዷል። በ{{date}} ተግባራዊ ይሆናል።",
+    "scheduleDowngradeError": "ዝቅ ማድረግ ማቀድ አልተሳካም"
   },
   "pricing": {
     "title": "ለኢትዮጵያ ንግዶች ቀላል እና ግልጽ ዋጋ",
