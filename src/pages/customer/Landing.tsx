@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import Header from '../../components/layout/Header';
 import Footer from '../../components/layout/Footer';
-import { PRICING } from '../../config/pricing';
+import { TIERS } from '../../config/pricing';
 
 export default function Landing() {
     const { t } = useTranslation();
@@ -88,13 +88,13 @@ export default function Landing() {
                         </p>
                         <p className="text-sm text-gray-500 flex items-center justify-center gap-2 flex-wrap">
                             <span className="flex items-center gap-1">
-                                <CreditCard className="w-4 h-4" />
-                                {PRICING.bookingFee} birr
+                                <CheckCircle className="w-4 h-4 text-emerald-600" />
+                                {t('landing.free', 'Free for customers')}
                             </span>
                             <span>•</span>
                             <span className="flex items-center gap-1">
                                 <Clock className="w-4 h-4" />
-                                Takes 30 seconds
+                                {t('landing.quick', 'Takes 30 seconds')}
                             </span>
                         </p>
 
@@ -135,7 +135,7 @@ export default function Landing() {
                                 {t('landing.providerBannerTitle', 'For Service Providers')}
                             </h3>
                             <p className="text-blue-100">
-                                {t('landing.providerBannerDesc', 'FREE appointment software, forever. {{bookingFee}} BR per booking, {{noShowFee}} BR if missed. No hidden fees.', { bookingFee: PRICING.bookingFee, noShowFee: PRICING.noShowFee })}
+                                {t('landing.providerBannerDesc', 'Give your customers a modern booking experience. Plans from {{starter}} ETB/mo. Cancel anytime.', { starter: TIERS.STARTER.priceEtb.toLocaleString() })}
                             </p>
                         </div>
                         <button
@@ -231,8 +231,8 @@ export default function Landing() {
                             {
                                 num: '2',
                                 icon: CreditCard,
-                                title: t('landing.step2Title', 'Pay {{bookingFee}} Birr', { bookingFee: PRICING.bookingFee }),
-                                desc: t('landing.step2Desc', 'Get queue number')
+                                title: t('landing.step2Title', 'Confirm Booking'),
+                                desc: t('landing.step2Desc', 'Get your queue number — no payment needed')
                             },
                             {
                                 num: '3',
@@ -290,15 +290,11 @@ export default function Landing() {
                             {t('landing.providerMainTitle', 'For Service Providers')}
                         </h2>
                         <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                            {t('landing.providerMainDesc', 'FREE appointment software, forever. No subscriptions, no hidden fees.')}
+                            {t('landing.providerMainDesc', 'Flat monthly pricing. No per-booking fees, no commissions. Pick the plan that fits your business.')}
                         </p>
                     </div>
 
-                    {/* Free Model Banner - REMOVED FOR CLEANER DESIGN */}
-
-                    {/* Features Grid */}
                     <div className="grid md:grid-cols-2 gap-8 mb-12">
-                        {/* How It Works */}
                         <div className="bg-white rounded-2xl p-8 shadow-lg border-2 border-gray-200">
                             <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
                                 <div className="w-8 h-8 bg-emerald-600 rounded-lg flex items-center justify-center text-white font-bold">✓</div>
@@ -306,14 +302,14 @@ export default function Landing() {
                             </h3>
                             <ul className="space-y-4">
                                 {[
-                                    t('landing.providerFeature1', 'Unlimited service locations'),
-                                    t('landing.providerFeature2', 'Unlimited appointments/month'),
-                                    t('landing.providerFeature3', 'Multiple service desks'),
-                                    t('landing.providerFeature4', 'Queue tracking & management'),
-                                    t('landing.providerFeature5', 'SMS notifications'),
-                                    t('landing.providerFeature6', 'No-show penalties (prevents abuse)'),
-                                    t('landing.providerFeature7', 'Email support'),
-                                    t('landing.providerFeature8', 'Accessible 24/7/365')
+                                    t('landing.providerFeature1', 'Online booking page for customers'),
+                                    t('landing.providerFeature2', 'Queue & appointment management'),
+                                    t('landing.providerFeature3', 'Staff and multi-desk support'),
+                                    t('landing.providerFeature4', 'SMS reminders to reduce no-shows'),
+                                    t('landing.providerFeature5', 'Customer block controls for repeat no-shows'),
+                                    t('landing.providerFeature6', 'Telegram Mini App (Growth & Pro)'),
+                                    t('landing.providerFeature7', 'Analytics & reports'),
+                                    t('landing.providerFeature8', 'Email / priority support')
                                 ].map((item, i) => (
                                     <li key={i} className="flex items-start gap-3">
                                         <CheckCircle className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
@@ -323,38 +319,41 @@ export default function Landing() {
                             </ul>
                         </div>
 
-                        {/* Pricing & Penalties */}
                         <div className="bg-white rounded-2xl p-8 shadow-lg border-2 border-blue-200">
                             <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
                                 <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">$</div>
-                                {t('landing.providerPricing', 'How Pricing Works')}
+                                {t('landing.providerPricing', 'Simple Monthly Plans')}
                             </h3>
-                            <div className="space-y-5">
-                                <div className="bg-emerald-50 rounded-lg p-4 border-l-4 border-emerald-600">
-                                    <div className="text-sm text-emerald-600 font-bold uppercase mb-1">{t('landing.perBooking', 'Per Booking')}</div>
-                                    <div className="text-2xl font-black text-emerald-900">{PRICING.bookingFee} ETB</div>
-                                    <p className="text-sm text-emerald-700 mt-1">{t('landing.bookingDesc', 'Charged only when customer books')}</p>
-                                </div>
-                                <div className="bg-red-50 rounded-lg p-4 border-l-4 border-red-600">
-                                    <div className="text-sm text-red-600 font-bold uppercase mb-1">{t('landing.noShowPenalty', 'No-Show Penalty')}</div>
-                                    <div className="text-2xl font-black text-red-900">{PRICING.noShowFee} ETB <span className="text-sm text-gray-600 font-normal">({PRICING.noShowProviderShare} for you)</span></div>
-                                    <p className="text-sm text-red-700 mt-1">{t('landing.noShowDesc', 'Customer pays {{noShowFee}} ETB if missed, you get {{providerShare}} ETB', { noShowFee: PRICING.noShowFee, providerShare: PRICING.noShowProviderShare })}</p>
-                                </div>
-                                <div className="bg-blue-50 rounded-lg p-4">
-                                    <p className="text-sm text-blue-900"><strong>{t('landing.transparentPricing', 'Transparent & Fair:')}</strong> {t('landing.pricingNote', 'No hidden fees, no surprise costs. You always know exactly what you owe.')}</p>
-                                </div>
+                            <div className="space-y-4">
+                                {[TIERS.STARTER, TIERS.GROWTH, TIERS.PRO].map(tier => (
+                                    <div key={tier.key} className="flex items-center justify-between p-4 rounded-lg border border-gray-100 bg-gray-50">
+                                        <div>
+                                            <div className="font-bold text-gray-900">{tier.label}</div>
+                                            <div className="text-xs text-gray-500">{tier.target}</div>
+                                        </div>
+                                        <div className="text-right">
+                                            <div className="text-xl font-black text-gray-900">{tier.priceEtb.toLocaleString()}</div>
+                                            <div className="text-xs text-gray-500">ETB / month</div>
+                                        </div>
+                                    </div>
+                                ))}
+                                <button
+                                    onClick={() => navigate('/pricing')}
+                                    className="w-full text-center text-sm font-bold text-blue-600 hover:text-blue-700 py-2"
+                                >
+                                    {t('landing.seeFullPricing', 'See full pricing comparison →')}
+                                </button>
                             </div>
                         </div>
                     </div>
 
-                    {/* CTA */}
                     <div className="text-center">
                         <button
                             onClick={() => navigate('/provider/register')}
                             className="group relative bg-gradient-to-r from-emerald-600 to-emerald-500 text-white px-12 py-5 rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl transition-all hover:scale-[1.02] inline-flex items-center gap-2"
                         >
                             <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 rounded-2xl"></div>
-                            <span className="relative">{t('landing.getStartedProvider', 'Get Started - It\'s Free')} <ArrowRight className="w-5 h-5 inline ml-2" /></span>
+                            <span className="relative">{t('landing.getStartedProvider', 'Start your free trial')} <ArrowRight className="w-5 h-5 inline ml-2" /></span>
                         </button>
                     </div>
                 </div>

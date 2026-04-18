@@ -1,14 +1,68 @@
-/**
- * Frontend mirror of service-queue/src/config/env.ts pricing constants.
- * Keep in sync with backend DEFAULT_BOOKING_FEE, NO_SHOW_FEE, PROVIDER_NO_SHOW_SHARE.
- */
-export const PRICING = {
-    /** ETB charged when a customer books — mirrors DEFAULT_BOOKING_FEE */
-    bookingFee: 15,
+export type TierKey = 'STARTER' | 'GROWTH' | 'PRO';
 
-    /** ETB charged to customer when they miss an appointment — mirrors NO_SHOW_FEE */
-    noShowFee: 25,
+export interface Tier {
+    key: TierKey;
+    label: string;
+    priceEtb: number;
+    target: string;
+    maxStaff: number;
+    maxServices: number;
+    maxBranches: number;
+    monthlyAppointments: number;
+    telegramMiniApp: boolean;
+    priorityReminders: boolean;
+    analyticsLevel: 'basic' | 'standard' | 'advanced';
+    supportLevel: 'email' | 'priority_email' | 'dedicated_am';
+}
 
-    /** ETB the provider receives from a no-show penalty — mirrors PROVIDER_NO_SHOW_SHARE */
-    noShowProviderShare: 20,
-} as const;
+export const UNLIMITED = -1;
+export const isUnlimited = (n: number) => n === UNLIMITED;
+
+export const TIERS: Record<TierKey, Tier> = {
+    STARTER: {
+        key: 'STARTER',
+        label: 'Starter',
+        priceEtb: 2500,
+        target: 'Solo clinic, small salon',
+        maxStaff: 2,
+        maxServices: 2,
+        maxBranches: 1,
+        monthlyAppointments: 500,
+        telegramMiniApp: false,
+        priorityReminders: false,
+        analyticsLevel: 'basic',
+        supportLevel: 'email',
+    },
+    GROWTH: {
+        key: 'GROWTH',
+        label: 'Growth',
+        priceEtb: 5500,
+        target: 'Mid clinic, spa, driving school',
+        maxStaff: 6,
+        maxServices: 8,
+        maxBranches: 1,
+        monthlyAppointments: 2000,
+        telegramMiniApp: true,
+        priorityReminders: false,
+        analyticsLevel: 'standard',
+        supportLevel: 'priority_email',
+    },
+    PRO: {
+        key: 'PRO',
+        label: 'Pro',
+        priceEtb: 12000,
+        target: 'Multi-branch, hospital, bank',
+        maxStaff: UNLIMITED,
+        maxServices: UNLIMITED,
+        maxBranches: UNLIMITED,
+        monthlyAppointments: UNLIMITED,
+        telegramMiniApp: true,
+        priorityReminders: true,
+        analyticsLevel: 'advanced',
+        supportLevel: 'dedicated_am',
+    },
+};
+
+export const listTiers = (): Tier[] => [TIERS.STARTER, TIERS.GROWTH, TIERS.PRO];
+
+export const formatLimit = (n: number): string => (isUnlimited(n) ? 'Unlimited' : n.toLocaleString());

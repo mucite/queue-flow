@@ -1,0 +1,157 @@
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import axiosInstance from '../../api/axios';
+import Layout from '../../components/layout/Layout';
+import { useTranslation } from 'react-i18next';
+import { listTiers, formatLimit, TIERS, type TierKey } from '../../config/pricing';
+
+export default function Subscribe() {
+    const { t } = useTranslation();
+    const [searchParams] = useSearchParams();
+    const preselected = (searchParams.get('tier') as TierKey) || null;
+
+    const [selectedTier, setSelectedTier] = useState<TierKey>(preselected && TIERS[preselected] ? preselected : 'GROWTH');
+    const [months, setMonths] = useState(1);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
+
+    const [activeSub, setActiveSub] = useState<any>(null);
+    const [usage, setUsage] = useState<any>(null);
+
+    useEffect(() => {
+        axiosInstance.get('/subscriptions/me')
+            .then(res => {
+                setActiveSub(res.data?.subscription || null);
+                setUsage(res.data?.usage || null);
+            })
+            .catch(err => console.error('Failed to load subscription:', err));
+    }, []);
+
+    const tier = TIERS[selectedTier];
+    const total = tier.priceEtb * months;
+
+    const handleSubscribe = async () => {
+        setError('');
+        setLoading(true);
+        try {
+            const res = await axiosInstance.post('/subscriptions/initialize', {
+                tier: selectedTier,
+                months,
+            });
+            localStorage.setItem('pendingSubscriptionPaymentId', res.data.paymentId);
+            window.location.href = res.data.chapaCheckoutUrl;
+        } catch (err: any) {
+            console.error('Subscription init failed:', err);
+            setError(err.response?.data?.message || t('subscribe.initError', 'Failed to start checkout'));
+            setLoading(false);
+        }
+    };
+
+    return (
+        <Layout>
+            <div className="max-w-5xl mx-auto px-4 py-10">
+                <h1 className="text-3xl font-black text-gray-900 mb-2">
+                    {t('subscribe.title', 'Choose your plan')}
+                </h1>
+                <p className="text-gray-600 mb-8">
+                    {t('subscribe.subtitle', 'Pick a tier and duration. Payment is handled securely by Chapa.')}
+                </p>
+
+                {activeSub && (
+                    <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-8 text-sm">
+                        <div className="font-bold text-blue-900">
+                            {t('subscribe.currentPlan', 'Current plan')}: {TIERS[activeSub.tier as TierKey]?.label || activeSub.tier}
+                        </div>
+                        <div className="text-blue-800 mt-1">
+                            {t('subscribe.status', 'Status')}: {activeSub.status}
+                            {activeSub.currentPeriodEnd && ` · ${t('subscribe.renewsOn', 'renews')} ${new Date(activeSub.currentPeriodEnd).toLocaleDateString()}`}
+                        </div>
+                        {usage && (
+                            <div className="text-xs text-blue-700 mt-2">
+                                {t('subscribe.usage', 'This month')}: {usage.appointmentsThisMonth ?? 0} {t('subscribe.appointments', 'appointments')} · {usage.staffCount ?? 0} {t('subscribe.staff', 'staff')} · {usage.serviceCount ?? 0} {t('subscribe.services', 'services')}
+                            </div>
+                        )}
+                    </div>
+                )}
+
+                {error && (
+                    <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6 text-sm font-medium">
+                        {error}
+                    </div>
+                )}
+
+                <div className="grid md:grid-cols-3 gap-4 mb-8">
+                    {listTiers().map(t => (
+                        <button
+                            key={t.key}
+                            onClick={() => setSelectedTier(t.key)}
+                            className={`text-left p-5 rounded-2xl border-2 transition ${
+                                selectedTier === t.key
+                                    ? 'border-blue-600 bg-blue-50/40 shadow-md'
+                                    : 'border-gray-200 bg-white hover:border-blue-300'
+                            }`}
+                        >
+                            <div className="flex items-center justify-between">
+                                <span className="text-lg font-black text-gray-900">{t.label}</span>
+                                {selectedTier === t.key && (
+                                    <span className="text-xs font-bold text-white bg-blue-600 px-2 py-0.5 rounded-full">Selected</span>
+                                )}
+                            </div>
+                            <div className="text-xs text-gray-500 mt-1">{t.target}</div>
+                            <div className="mt-4">
+                                <span className="text-2xl font-black text-gray-900">{t.priceEtb.toLocaleString()}</span>
+                                <span className="text-gray-500 text-sm"> ETB/mo</span>
+                            </div>
+                            <ul className="mt-3 text-xs text-gray-600 space-y-1">
+                                <li>{formatLimit(t.maxStaff)} staff</li>
+                                <li>{formatLimit(t.maxServices)} services</li>
+                                <li>{formatLimit(t.monthlyAppointments)} appts / month</li>
+                            </ul>
+                        </button>
+                    ))}
+                </div>
+
+                <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+                    <div className="flex flex-col md:flex-row gap-6 md:items-center md:justify-between">
+                        <div>
+                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider">
+                                {t('subscribe.durationLabel', 'Duration')}
+                            </label>
+                            <div className="flex gap-2 mt-2">
+                                {[1, 3, 6, 12].map(m => (
+                                    <button
+                                        key={m}
+                                        onClick={() => setMonths(m)}
+                                        className={`px-4 py-2 rounded-lg text-sm font-bold border-2 transition ${
+                                            months === m
+                                                ? 'border-blue-600 bg-blue-600 text-white'
+                                                : 'border-gray-200 bg-white text-gray-700 hover:border-blue-300'
+                                        }`}
+                                    >
+                                        {m} {m === 1 ? t('subscribe.month', 'month') : t('subscribe.months', 'months')}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="text-right">
+                            <div className="text-xs text-gray-500">{t('subscribe.total', 'Total')}</div>
+                            <div className="text-3xl font-black text-gray-900">{total.toLocaleString()} ETB</div>
+                            <div className="text-xs text-gray-500 mt-1">{tier.priceEtb.toLocaleString()} × {months}</div>
+                        </div>
+                    </div>
+
+                    <button
+                        onClick={handleSubscribe}
+                        disabled={loading}
+                        className="mt-6 w-full bg-green-600 text-white py-4 rounded-xl font-bold hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition"
+                    >
+                        {loading ? t('common.loading', 'Loading...') : t('subscribe.payWithChapa', 'Pay with Chapa')}
+                    </button>
+                    <p className="text-xs text-gray-500 text-center mt-3">
+                        {t('subscribe.secureNote', 'Secure payment via Chapa. You can pay by telebirr, card, or bank app.')}
+                    </p>
+                </div>
+            </div>
+        </Layout>
+    );
+}

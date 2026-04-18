@@ -51,13 +51,12 @@ export default function AdminAuditPage() {
                         Customer Activity
                     </h3>
                     <p className="text-sm text-gray-600 mb-3">
-                        Monitor customer registrations, logins, appointments, and wallet activities
+                        Monitor customer registrations, logins, and appointment actions
                     </p>
                     <ul className="text-xs text-gray-500 space-y-1">
                         <li>✓ Registration tracking</li>
                         <li>✓ Login monitoring</li>
                         <li>✓ Appointment actions</li>
-                        <li>✓ Wallet transactions</li>
                     </ul>
                 </Link>
 

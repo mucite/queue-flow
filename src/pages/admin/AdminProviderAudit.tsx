@@ -56,7 +56,6 @@ const AdminProviderAudit = () => {
                             <li>• {t('providerAudit.activities.staffCreate')}</li>
                             <li>• {t('providerAudit.activities.staffUpdate')}</li>
                             <li>• {t('providerAudit.activities.staffDelete')}</li>
-                            <li>• {t('providerAudit.activities.payoutRequest')}</li>
                         </ul>
                     </div>
 
@@ -68,7 +67,6 @@ const AdminProviderAudit = () => {
                             <li>• {t('providerAudit.compliancePoints.patterns')}</li>
                             <li>• {t('providerAudit.compliancePoints.failed')}</li>
                             <li>• {t('providerAudit.compliancePoints.policies')}</li>
-                            <li>• {t('providerAudit.compliancePoints.payouts')}</li>
                         </ul>
                     </div>
                 </div>

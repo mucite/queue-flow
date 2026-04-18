@@ -10,7 +10,6 @@ interface Appointment {
     status: 'WAITING' | 'SERVING' | 'SCHEDULED' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW';
     appointmentDate: string;
     assignedDeskNumber?: number;
-    bookingFee?: number;
     providerName?: string;
     subCity?: string;
     woreda?: string;
@@ -33,7 +32,6 @@ export default function TelegramStatus() {
     const [appointments, setAppointments] = useState<Appointment[] | undefined>(undefined);
     const [expandedId, setExpandedId] = useState<string | null>(null);
     const [cancelTarget, setCancelTarget] = useState<Appointment | null>(null);
-    const [cancelIsToday, setCancelIsToday] = useState(false);
     const [cancelling, setCancelling] = useState(false);
     const [notice, setNotice] = useState('');
     const [error, setError] = useState('');
@@ -239,40 +237,28 @@ export default function TelegramStatus() {
                 {error && <div style={{ color: '#e53935', fontSize: 13, marginBottom: 14 }}>{error}</div>}
 
                 {/* Cancel confirm dialog */}
-                {cancelTarget && (() => {
-                    const isFree = cancelTarget.bookingFee === 0;
-                    const dialogTitle = isFree ? s.cancelFreeTitle
-                        : cancelIsToday ? s.cancelSameDayTitle
-                        : s.cancelFutureDayTitle;
-                    const dialogBody = isFree ? s.cancelFreeBody
-                        : cancelIsToday ? s.cancelSameDayBody(cancelTarget.bookingFee ?? 0)
-                        : s.cancelFutureDayBody(cancelTarget.bookingFee ?? 0);
-                    const accentColor = isFree ? '#6b7280' : cancelIsToday ? '#d97706' : '#2563eb';
-                    const bgColor = isFree ? '#f3f4f6' : cancelIsToday ? '#fffbeb' : '#eff6ff';
-                    return (
-                        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: 20 }}>
-                            <div style={{ backgroundColor: bg, borderRadius: 16, padding: 24, maxWidth: 320, width: '100%' }}>
-                                <p style={{ margin: '0 0 12px', fontSize: 15, fontWeight: 600, textAlign: 'center' }}>{s.cancelConfirm}</p>
-                                <div style={{ backgroundColor: bgColor, border: `1px solid ${accentColor}40`, borderRadius: 10, padding: '12px 14px', marginBottom: 20 }}>
-                                    <div style={{ fontSize: 13, fontWeight: 700, color: accentColor, marginBottom: 4 }}>{dialogTitle}</div>
-                                    <div style={{ fontSize: 13, color: accentColor, lineHeight: 1.5 }}>{dialogBody}</div>
-                                </div>
-                                <div style={{ display: 'flex', gap: 10 }}>
-                                    <button
-                                        style={{ flex: 1, padding: '12px', borderRadius: 10, border: 'none', backgroundColor: '#e53935', color: '#fff', fontWeight: 600, cursor: cancelling ? 'not-allowed' : 'pointer', opacity: cancelling ? 0.6 : 1 }}
-                                        onClick={handleCancelConfirm} disabled={cancelling}>
-                                        {s.yes}
-                                    </button>
-                                    <button
-                                        style={{ flex: 1, padding: '12px', borderRadius: 10, border: 'none', backgroundColor: secondaryBg, color: text, fontWeight: 600, cursor: 'pointer' }}
-                                        onClick={() => setCancelTarget(null)} disabled={cancelling}>
-                                        {s.no}
-                                    </button>
-                                </div>
+                {cancelTarget && (
+                    <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: 20 }}>
+                        <div style={{ backgroundColor: bg, borderRadius: 16, padding: 24, maxWidth: 320, width: '100%' }}>
+                            <p style={{ margin: '0 0 12px', fontSize: 15, fontWeight: 600, textAlign: 'center' }}>{s.cancelConfirm}</p>
+                            <div style={{ backgroundColor: '#eff6ff', border: '1px solid #2563eb40', borderRadius: 10, padding: '12px 14px', marginBottom: 20 }}>
+                                <div style={{ fontSize: 13, color: '#2563eb', lineHeight: 1.5 }}>{s.cancelConfirmBody}</div>
+                            </div>
+                            <div style={{ display: 'flex', gap: 10 }}>
+                                <button
+                                    style={{ flex: 1, padding: '12px', borderRadius: 10, border: 'none', backgroundColor: '#e53935', color: '#fff', fontWeight: 600, cursor: cancelling ? 'not-allowed' : 'pointer', opacity: cancelling ? 0.6 : 1 }}
+                                    onClick={handleCancelConfirm} disabled={cancelling}>
+                                    {s.yes}
+                                </button>
+                                <button
+                                    style={{ flex: 1, padding: '12px', borderRadius: 10, border: 'none', backgroundColor: secondaryBg, color: text, fontWeight: 600, cursor: 'pointer' }}
+                                    onClick={() => setCancelTarget(null)} disabled={cancelling}>
+                                    {s.no}
+                                </button>
                             </div>
                         </div>
-                    );
-                })()}
+                    </div>
+                )}
 
                 {/* No appointments */}
                 {appointments.length === 0 ? (
@@ -396,7 +382,6 @@ export default function TelegramStatus() {
                                                     } : null,
                                                     appt.assignedDeskNumber ? { label: s.counterLabel, value: String(appt.assignedDeskNumber) } : null,
                                                     { label: s.statusLabel, value: cfg.label, valueColor: cfg.color },
-                                                    (appt.bookingFee && appt.bookingFee > 0) ? { label: s.bookingFeePaid, value: s.paid, valueColor: '#16a34a' } : null,
                                                 ] as ({ label: string; value: string; valueColor?: string } | null)[]).filter((r): r is { label: string; value: string; valueColor?: string } => r !== null).map((row, i, arr) => (
                                                     <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', paddingBottom: i < arr.length - 1 ? 10 : 0, marginBottom: i < arr.length - 1 ? 10 : 0, borderBottom: i < arr.length - 1 ? '1px solid #f3f4f6' : 'none', fontSize: 13 }}>
                                                         <span style={{ color: '#6b7280', flexShrink: 0, marginRight: 12 }}>{row.label}</span>
@@ -429,10 +414,6 @@ export default function TelegramStatus() {
                                                 style={{ padding: '10px 16px', borderRadius: 10, border: 'none', backgroundColor: secondaryBg, color: '#e53935', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
                                                 onClick={() => {
                                                     twa?.HapticFeedback.impactOccurred('light');
-                                                    const EAT_OFFSET = 3 * 60 * 60 * 1000;
-                                                    const todayEAT = new Date(Date.now() + EAT_OFFSET).toISOString().split('T')[0];
-                                                    const apptDay = appt.appointmentDate.split('T')[0];
-                                                    setCancelIsToday(todayEAT === apptDay);
                                                     setCancelTarget(appt);
                                                 }}>
                                                 {s.cancelBtn}

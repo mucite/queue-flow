@@ -56,13 +56,6 @@ interface ProviderProfile {
     businessName?: string;
     providerSubCity?: string;
     providerWoreda?: string;
-    payoutMethod?: 'BANK' | 'MOBILE';
-    payoutAccountName?: string;
-    payoutAccountNumber?: string;
-    payoutBankName?: string;
-    payoutMobileName?: string;
-    payoutMobilePhone?: string;
-    payoutMobileProvider?: string;
 }
 
 interface Appointment {
@@ -173,14 +166,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
 
     const [profileForm, setProfileForm] = useState({
         subCity: '',
-        woreda: '',
-        payoutMethod: '',
-        payoutAccountName: '',
-        payoutAccountNumber: '',
-        payoutBankName: '',
-        payoutMobileName: '',
-        payoutMobilePhone: '',
-        payoutMobileProvider: ''
+        woreda: ''
     });
 
     const [addServiceForm, setAddServiceForm] = useState({
@@ -279,14 +265,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
             setProfile(profileRes.data);
             setProfileForm({
                 subCity: profileRes.data?.providerSubCity || '',
-                woreda: profileRes.data?.providerWoreda || '',
-                payoutMethod: profileRes.data?.payoutMethod || '',
-                payoutAccountName: profileRes.data?.payoutAccountName || '',
-                payoutAccountNumber: profileRes.data?.payoutAccountNumber || '',
-                payoutBankName: profileRes.data?.payoutBankName || '',
-                payoutMobileName: profileRes.data?.payoutMobileName || '',
-                payoutMobilePhone: profileRes.data?.payoutMobilePhone || '',
-                payoutMobileProvider: profileRes.data?.payoutMobileProvider || ''
+                woreda: profileRes.data?.providerWoreda || ''
             });
         }).catch(err => {
             console.error('Initial load error:', err);
@@ -441,14 +420,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         try {
             const res = await axiosInstance.patch('/providers/me/profile', {
                 subCity: profileForm.subCity,
-                woreda: profileForm.woreda,
-                payoutMethod: profileForm.payoutMethod || undefined,
-                payoutAccountName: profileForm.payoutAccountName || undefined,
-                payoutAccountNumber: profileForm.payoutAccountNumber || undefined,
-                payoutBankName: profileForm.payoutBankName || undefined,
-                payoutMobileName: profileForm.payoutMobileName || undefined,
-                payoutMobilePhone: profileForm.payoutMobilePhone || undefined,
-                payoutMobileProvider: profileForm.payoutMobileProvider || undefined
+                woreda: profileForm.woreda
             });
             setProfile(res.data);
             setProfileSuccess(t('providerDashboard.profileSuccess'));

@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useState, useEffect, memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Calendar, List, Wallet, LogOut, LayoutDashboard, ClipboardList, Shield, Menu, X } from 'lucide-react';
+import { Calendar, List, LogOut, LayoutDashboard, ClipboardList, Shield, Menu, X, CreditCard } from 'lucide-react';
 import LanguageSwitcher from '../ui/LanguageSwitcher';
 import axiosInstance from '../../api/axios';
 import { getDefaultRoute } from '../../utils/auth';
@@ -76,7 +76,6 @@ const Navbar = memo(function Navbar() {
                 return [
                     { to: '/book', label: t('navbar.bookAppointment'), icon: Calendar },
                     { to: '/status', label: t('navbar.queueStatus'), icon: List },
-                    { to: '/wallet', label: t('navbar.wallet'), icon: Wallet }
                 ];
             case 'STAFF':
                 return [
@@ -84,7 +83,8 @@ const Navbar = memo(function Navbar() {
                 ];
             case 'PROVIDER':
                 return [
-                    { to: '/provider', label: t('navbar.providerDashboard'), icon: LayoutDashboard }
+                    { to: '/provider', label: t('navbar.providerDashboard'), icon: LayoutDashboard },
+                    { to: '/provider/subscribe', label: t('navbar.subscription', 'Subscription'), icon: CreditCard },
                 ];
             case 'ADMIN':
                 return [

@@ -1,0 +1,171 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import axiosInstance from '../../api/axios';
+import { TIERS, formatLimit, type TierKey } from '../../config/pricing';
+
+interface Usage {
+    appointmentsThisMonth: number;
+    staffCount: number;
+    serviceCount: number;
+}
+
+interface Subscription {
+    tier: TierKey;
+    status: 'TRIAL' | 'ACTIVE' | 'PAST_DUE' | 'CANCELLED' | 'EXPIRED';
+    currentPeriodEnd?: string;
+    trialEndsAt?: string;
+    cancelAtPeriodEnd?: boolean;
+    scheduledTier?: TierKey;
+}
+
+const statusStyles: Record<Subscription['status'], string> = {
+    TRIAL: 'bg-indigo-100 text-indigo-800',
+    ACTIVE: 'bg-emerald-100 text-emerald-800',
+    PAST_DUE: 'bg-amber-100 text-amber-800',
+    CANCELLED: 'bg-gray-200 text-gray-700',
+    EXPIRED: 'bg-red-100 text-red-800',
+};
+
+export default function ProviderSubscription() {
+    const [sub, setSub] = useState<Subscription | null>(null);
+    const [active, setActive] = useState(false);
+    const [usage, setUsage] = useState<Usage | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+    const [cancelling, setCancelling] = useState(false);
+    const [message, setMessage] = useState('');
+
+    const load = async () => {
+        try {
+            setLoading(true);
+            const res = await axiosInstance.get('/subscriptions/me');
+            setSub(res.data?.subscription || null);
+            setActive(!!res.data?.active);
+            setUsage(res.data?.usage || null);
+        } catch (err: any) {
+            setError(err?.response?.data?.message || 'Failed to load subscription');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => { load(); }, []);
+
+    const handleCancelAtPeriodEnd = async () => {
+        if (!confirm('Your plan will not renew after the current period. Continue?')) return;
+        setCancelling(true);
+        setMessage('');
+        try {
+            await axiosInstance.post('/subscriptions/cancel-at-period-end');
+            setMessage('Your plan will not renew after the current period.');
+            await load();
+        } catch (err: any) {
+            setError(err?.response?.data?.message || 'Failed to cancel');
+        } finally {
+            setCancelling(false);
+        }
+    };
+
+    if (loading) {
+        return <div className="flex justify-center p-12"><div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600" /></div>;
+    }
+
+    const tier = sub ? TIERS[sub.tier] : null;
+    const periodEnd = sub?.currentPeriodEnd ? new Date(sub.currentPeriodEnd).toLocaleDateString() : null;
+    const trialEnd = sub?.trialEndsAt ? new Date(sub.trialEndsAt).toLocaleDateString() : null;
+
+    const usageRow = (label: string, value: number, limit: number) => {
+        const pct = limit === -1 ? 0 : Math.min(100, Math.round((value / Math.max(1, limit)) * 100));
+        return (
+            <div>
+                <div className="flex justify-between text-sm mb-1">
+                    <span className="text-gray-700 font-medium">{label}</span>
+                    <span className="text-gray-900 font-semibold">{value.toLocaleString()} / {formatLimit(limit)}</span>
+                </div>
+                {limit !== -1 && (
+                    <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                        <div
+                            className={`h-full rounded-full ${pct >= 90 ? 'bg-red-500' : pct >= 75 ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                            style={{ width: `${pct}%` }}
+                        />
+                    </div>
+                )}
+            </div>
+        );
+    };
+
+    return (
+        <div className="space-y-6">
+            {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{error}</div>}
+            {message && <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl text-sm">{message}</div>}
+
+            <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div>
+                        <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Current plan</div>
+                        <div className="flex items-center gap-3">
+                            <h3 className="text-3xl font-black text-gray-900">{tier?.label || '—'}</h3>
+                            {sub && (
+                                <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${statusStyles[sub.status]}`}>
+                                    {sub.status}
+                                </span>
+                            )}
+                        </div>
+                        {tier && (
+                            <div className="text-sm text-gray-600 mt-1">
+                                {tier.priceEtb.toLocaleString()} ETB / month · {tier.target}
+                            </div>
+                        )}
+                        {sub?.status === 'TRIAL' && trialEnd && (
+                            <div className="text-sm text-indigo-700 mt-2">Trial ends {trialEnd}</div>
+                        )}
+                        {sub?.status === 'ACTIVE' && periodEnd && (
+                            <div className="text-sm text-gray-600 mt-2">
+                                {sub.cancelAtPeriodEnd ? `Ends on ${periodEnd}` : `Renews on ${periodEnd}`}
+                            </div>
+                        )}
+                        {sub?.scheduledTier && (
+                            <div className="text-sm text-amber-700 mt-2">
+                                Scheduled change to {TIERS[sub.scheduledTier]?.label} at next renewal
+                            </div>
+                        )}
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                        <Link
+                            to="/provider/subscribe"
+                            className="inline-flex items-center justify-center px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-bold hover:bg-blue-700 transition"
+                        >
+                            {active ? 'Upgrade / renew' : 'Subscribe now'}
+                        </Link>
+                        {sub?.status === 'ACTIVE' && !sub.cancelAtPeriodEnd && (
+                            <button
+                                onClick={handleCancelAtPeriodEnd}
+                                disabled={cancelling}
+                                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg text-sm font-semibold hover:bg-gray-50 disabled:opacity-50"
+                            >
+                                Cancel at period end
+                            </button>
+                        )}
+                    </div>
+                </div>
+            </div>
+
+            {tier && usage && (
+                <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                    <h4 className="font-bold text-gray-900 mb-4">Usage this month</h4>
+                    <div className="space-y-4">
+                        {usageRow('Appointments this month', usage.appointmentsThisMonth, tier.monthlyAppointments)}
+                        {usageRow('Staff', usage.staffCount, tier.maxStaff)}
+                        {usageRow('Services', usage.serviceCount, tier.maxServices)}
+                    </div>
+                </div>
+            )}
+
+            {!active && (
+                <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900">
+                    Your subscription is not active. New bookings and staff/service creation are blocked until you renew.
+                </div>
+            )}
+        </div>
+    );
+}

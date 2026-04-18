@@ -43,7 +43,6 @@ interface Service {
     endTime?: string;
     slotDuration?: number;
     slotInterval?: number;
-    bookingFee?: number;
     deskCount?: number;
     availableDays?: number[]; // 0=Sun, 1=Mon … 6=Sat; default [1,2,3,4,5,6]
     breakPeriods?: BreakPeriod[];
@@ -87,7 +86,6 @@ export default function TelegramBook() {
     const [error, setError] = useState('');
     const [bookedSlotsByDate, setBookedSlotsByDate] = useState<Record<string, Record<string, number>>>({});
     const [loadingSlots, setLoadingSlots] = useState(false);
-    const [userDebt, setUserDebt] = useState(0);
     const [clockTick, setClockTick] = useState(0); // ticks every minute to expire past slots
 
     const submitRef = useRef<(() => void) | null>(null);
@@ -96,11 +94,6 @@ export default function TelegramBook() {
     useEffect(() => {
         const id = setInterval(() => setClockTick(t => t + 1), 60_000);
         return () => clearInterval(id);
-    }, []);
-
-    // Fetch outstanding debt once on mount
-    useEffect(() => {
-        api.get('/wallet/debt').then(r => setUserDebt(r.data?.walletDebt || 0)).catch(() => {});
     }, []);
 
     const loadServices = useCallback(async (subCity: string) => {
@@ -495,10 +488,10 @@ export default function TelegramBook() {
                                     <span style={{
                                         fontSize: 11, fontWeight: 700, flexShrink: 0,
                                         padding: '3px 8px', borderRadius: 8,
-                                        backgroundColor: svc.bookingFee && svc.bookingFee > 0 ? `${btnColor}22` : '#10b98122',
-                                        color: svc.bookingFee && svc.bookingFee > 0 ? btnColor : '#10b981',
+                                        backgroundColor: '#10b98122',
+                                        color: '#10b981',
                                     }}>
-                                        {svc.bookingFee && svc.bookingFee > 0 ? `${svc.bookingFee} ETB` : s.free}
+                                        {s.free}
                                     </span>
                                 </div>
                             </div>
@@ -606,7 +599,6 @@ export default function TelegramBook() {
                                 { label: s.locationLabel, value: [selectedSubcity, selectedService.woreda && s.woreda(selectedService.woreda)].filter(Boolean).join(', ') },
                                 { label: s.dateConfirmLabel, value: `${getEthiopianMonthName(selectedDate.month, lang)} ${selectedDate.day}, ${selectedDate.year}` },
                                 { label: s.timeConfirmLabel, value: (() => { const [h, m] = selectedTime.split(':').map(Number); const et = standardToEthiopianTime(h, m); return formatEthiopianTimeWithPeriod(et.hour, et.minute, et.period, lang); })() },
-                                { label: s.bookingFeeLabel, value: selectedService.bookingFee && selectedService.bookingFee > 0 ? `${selectedService.bookingFee} ETB` : s.free },
                             ].map((row, i, arr) => (
                                 <div
                                     key={row.label}
@@ -621,27 +613,6 @@ export default function TelegramBook() {
                                     <span style={{ fontSize: 14, fontWeight: 600, textAlign: 'right', maxWidth: '60%' }}>{row.value}</span>
                                 </div>
                             ))}
-                        </div>
-
-                        {userDebt > 0 && (
-                            <div style={{ marginTop: 14, backgroundColor: '#fff8e1', border: '1px solid #f59e0b', borderRadius: 12, padding: '12px 14px' }}>
-                                <div style={{ fontSize: 13, fontWeight: 700, color: '#92400e', marginBottom: 4 }}>
-                                    ⚠️ {s.debtWarningTitle}
-                                </div>
-                                <div style={{ fontSize: 13, color: '#78350f', lineHeight: 1.5 }}>
-                                    {s.debtWarningMessage(
-                                        userDebt,
-                                        selectedService?.bookingFee ?? 0,
-                                        userDebt + (selectedService?.bookingFee ?? 0)
-                                    )}
-                                </div>
-                            </div>
-                        )}
-
-                        <div style={{ marginTop: 14, backgroundColor: secondaryBg, borderRadius: 10, padding: '10px 14px' }}>
-                            <div style={{ fontSize: 12, color: hint, lineHeight: 1.5 }}>
-                                ℹ️ {s.cancelPolicyNote}
-                            </div>
                         </div>
 
                         {error && <p style={{ color: '#e53935', fontSize: 13, marginTop: 12 }}>{error}</p>}

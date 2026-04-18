@@ -64,13 +64,7 @@ const T = {
         noSlotsAvailable: 'No available time slots for this day.',
         loadingSlots: 'Loading available slots...',
         serviceLoadError: 'Failed to load services. Please try again.',
-        bookingFeeLabel: 'Booking Fee',
         free: 'Free',
-
-        // Debt warning on confirm step
-        debtWarningTitle: 'Outstanding Debt',
-        debtWarningMessage: (debt: number, fee: number, total: number) =>
-            `You have ${debt} ETB outstanding from a previous cancellation. Booking fee: ${fee} ETB. Total charge: ${total} ETB.`,
 
         // Telegram re-link / unlink
         relinkTitle: 'Account Linked to Another Telegram',
@@ -89,23 +83,6 @@ const T = {
         errServiceUnavailable: 'This service is currently unavailable.',
         errBookingFailed: 'Booking failed. Please try again.',
 
-        // TelegramPaymentPending
-        paymentPendingTitle: 'Payment Processing',
-        paymentPendingBody: 'Waiting for your payment to be confirmed...',
-        paymentConfirmed: 'Payment confirmed! Loading your booking...',
-        paymentFailed: 'Payment failed or expired. Please try booking again.',
-        checkNow: 'Check Now',
-        backToBook: 'Back to Booking',
-
-        // TelegramPaymentSuccess (Chapa return page)
-        chapaReturnTitle: 'Payment Submitted',
-        chapaReturnBody: 'Your payment has been received and is being processed.',
-        processingPayment: 'Processing your booking... Opening webapp in:',
-        returnNow: 'Return Now',
-        redirecting: 'Opening webapp to show confirmation...',
-        returnToTelegram: 'Return to Telegram',
-        autoRedirect: (countdown: number) => `Auto-redirecting in ${countdown}s`,
-
         // TelegramStatus
         myAppointment: 'My Appointments',
         refresh: 'Refresh ↻',
@@ -118,23 +95,15 @@ const T = {
         hideDetails: 'Hide',
         cancelBtn: 'Cancel',
         cancelConfirm: 'Cancel this appointment?',
-        cancelSameDayTitle: 'No Refund — Same-Day Cancellation',
-        cancelSameDayBody: (fee: number) => `Your ${fee} ETB booking fee is non-refundable for same-day cancellations.`,
-        cancelFutureDayTitle: 'Full Refund',
-        cancelFutureDayBody: (fee: number) => `Your ${fee} ETB booking fee will be refunded in full.`,
-        cancelFreeTitle: 'Cancel Walk-In Booking',
-        cancelFreeBody: 'This is a free booking — no fee involved.',
+        cancelConfirmBody: 'Your appointment will be removed from the queue. You can rebook anytime.',
         yes: 'Yes, Cancel',
         no: 'No',
         providerLabel: 'Provider',
         counterLabel: 'Counter',
         bookingIdLabel: 'Booking ID',
-        bookingFeePaid: 'Booking Fee',
-        paid: 'Paid ✓',
         customerNameLabel: 'Customer',
         forStaffNote: 'Show this screen to the staff member at the counter.',
         cancelSuccess: 'Appointment cancelled.',
-        cancelPolicyNote: 'Cancel before the appointment day for a full refund. Same-day cancellations are non-refundable.',
 
         // Status chip labels
         statusLabel: 'Status',
@@ -210,13 +179,7 @@ const T = {
         noSlotsAvailable: 'ለዚህ ቀን ምንም ሰዓት አልተገኘም።',
         loadingSlots: 'ሰዓቶችን በመጫን ላይ...',
         serviceLoadError: 'አገልግሎቶችን ማምጣት አልተቻለም። ዳግም ይሞክሩ።',
-        bookingFeeLabel: 'ክፍያ',
         free: 'ነፃ',
-
-        // Debt warning on confirm step
-        debtWarningTitle: 'ያልተከፈለ ዕዳ',
-        debtWarningMessage: (debt: number, fee: number, total: number) =>
-            `ከቀድሞ ሰርዝ ${debt} ብር ዕዳ አለዎት። የቀጠሮ ክፍያ: ${fee} ብር። ጠቅላላ: ${total} ብር።`,
 
         // Telegram re-link / unlink
         relinkTitle: 'ቴሌግራም ለሌላ መለያ ተያይዟል',
@@ -235,23 +198,6 @@ const T = {
         errServiceUnavailable: 'ይህ አገልግሎት አሁን አይገኝም።',
         errBookingFailed: 'ቀጠሮ አልተያዘም። እባክዎ ዳግም ይሞክሩ።',
 
-        // TelegramPaymentPending
-        paymentPendingTitle: 'ክፍያ እየሰራ ነው',
-        paymentPendingBody: 'ክፍያዎ ሲረጋገጥ እየጠበቅን ነው...',
-        paymentConfirmed: 'ክፍያ ተረጋግጧል! ቀጠሮዎን በመጫን ላይ...',
-        paymentFailed: 'ክፍያ አልተሳካም። እባክዎ ዳግም ያስይዙ።',
-        checkNow: 'አሁን ፈትሽ',
-        backToBook: 'ወደ ቀጠሮ ይሂዱ',
-
-        // TelegramPaymentSuccess (Chapa return page)
-        chapaReturnTitle: 'ክፍያ ተልኳል',
-        chapaReturnBody: 'ክፍያዎ ተቀብሏል እና እየሰራ ነው።',
-        processingPayment: 'ቀጠሮዎን እየመዘገበ... ዌብ መተግበሪያ በ:',
-        returnNow: 'አሁን ተመለስ',
-        redirecting: 'ማረጋገጫ ለማሳየት ዌብ መተግበሪያ በመክፈት ላይ...',
-        returnToTelegram: 'ወደ ቴሌግራም ተመለስ',
-        autoRedirect: (countdown: number) => `በ${countdown}ሰ ራስ-አዝዋር`,
-
         // TelegramStatus
         myAppointment: 'ቀጠሮዎቼ',
         refresh: 'አድስ ↻',
@@ -264,23 +210,15 @@ const T = {
         hideDetails: 'ደብቅ',
         cancelBtn: 'ሰርዝ',
         cancelConfirm: 'ይህን ቀጠሮ ሰርዝ?',
-        cancelSameDayTitle: 'ተመላሽ የለም — ዛሬ ሰርዝ',
-        cancelSameDayBody: (fee: number) => `${fee} ብር የቀጠሮ ክፍያ ዛሬ ከሰረዙ ይቀጣሉ።`,
-        cancelFutureDayTitle: 'ሙሉ ተመላሽ',
-        cancelFutureDayBody: (fee: number) => `${fee} ብር ሙሉ ወደ መለያዎ ይመለሳል።`,
-        cancelFreeTitle: 'ነፃ ቀጠሮ ሰርዝ',
-        cancelFreeBody: 'ይህ ነፃ ቀጠሮ ነው — ምንም ክፍያ አይቀጣም።',
+        cancelConfirmBody: 'ቀጠሮዎ ከተራ ይወጣል። በማንኛውም ጊዜ ዳግም ማስያዝ ይችላሉ።',
         yes: 'አዎ፣ ሰርዝ',
         no: 'አይ',
         providerLabel: 'አቅራቢ',
         counterLabel: 'ካውንቴር',
         bookingIdLabel: 'መለያ',
-        bookingFeePaid: 'ክፍያ',
-        paid: 'ተከፍሏል ✓',
         customerNameLabel: 'ደንበኛ',
         forStaffNote: 'ይህን ስክሪን ካውንቴር ላይ ለሰራተኛ ያሳዩ።',
         cancelSuccess: 'ቀጠሮ ተሰርዟል።',
-        cancelPolicyNote: 'የቀጠሮ ቀን ከመድረሱ በፊት ከሰረዙ ሙሉ ተመላሽ ያገኛሉ። ዛሬ ከሰረዙ ተመላሽ አይደረግም።',
 
         // Status chip labels
         statusLabel: 'ሁኔታ',

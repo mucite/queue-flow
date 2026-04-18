@@ -6,8 +6,6 @@ import { useTranslation } from 'react-i18next';
 import Select from '../../components/ui/Select';
 import { getSubCityOptions } from '../../data/subcities';
 import { formatPhoneInput } from '../../utils/phoneValidation';
-import { getEthiopianBankNames } from '../../data/banks';
-import { getMobilePaymentProviderNames } from '../../data/mobilePayment';
 import { getWoredaNumbers } from '../../data/locations';
 import { validateBusinessRegistration } from '../../utils/validation';
 
@@ -53,16 +51,7 @@ export default function ProviderRegister() {
 
         // Service Configuration
         deskCount: '',
-        slotInterval: '',
-
-        // Payout Information
-        payoutMethod: '',
-        payoutAccountName: '',
-        payoutAccountNumber: '',
-        payoutBankName: '',
-        payoutMobileName: '',
-        payoutMobilePhone: '',
-        payoutMobileProvider: ''
+        slotInterval: ''
     });
 
     const [error, setError] = useState('');
@@ -73,8 +62,6 @@ export default function ProviderRegister() {
     const currentLanguage = i18n.language as 'en' | 'am';
     const subcityOptions = getSubCityOptions(currentLanguage);
     const woredaOptions = getWoredaNumbers();
-    const ethiopianBanks = getEthiopianBankNames();
-    const mobilePaymentProviders = getMobilePaymentProviderNames();
 
     const handleChange = (key: string, value: string) => {
         const normalized = ['businessName', 'areaName'].includes(key) ? value.toUpperCase() : value;
@@ -88,10 +75,6 @@ export default function ProviderRegister() {
     const handleLicenseChange = (value: string) => {
         const digitsOnly = value.replace(/\D/g, '').slice(0, 10);
         setForm(prev => ({ ...prev, licenseNumber: digitsOnly }));
-    };
-
-    const handleMobilePayoutPhoneChange = (value: string) => {
-        setForm(prev => ({ ...prev, payoutMobilePhone: formatPhoneInput(value) }));
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -143,14 +126,7 @@ export default function ProviderRegister() {
                 woreda: form.woreda,
                 serviceList: form.serviceList,
                 deskCount: Number(form.deskCount),
-                slotInterval: Number(form.slotInterval),
-                payoutMethod: form.payoutMethod || undefined,
-                payoutAccountName: form.payoutAccountName || undefined,
-                payoutAccountNumber: form.payoutAccountNumber || undefined,
-                payoutBankName: form.payoutBankName || undefined,
-                payoutMobileName: form.payoutMobileName || undefined,
-                payoutMobilePhone: form.payoutMobilePhone || undefined,
-                payoutMobileProvider: form.payoutMobileProvider || undefined
+                slotInterval: Number(form.slotInterval)
             });
 
             setSuccess(t('providerRegister.successMessage'));
@@ -194,8 +170,8 @@ export default function ProviderRegister() {
                                     <p className="font-semibold mb-2">🚀 <strong>You're all set!</strong></p>
                                     <ul className="space-y-1 text-emerald-800 text-sm">
                                         <li>✓ You now have access to your dashboard immediately</li>
+                                        <li>✓ Start with a free trial — no card required</li>
                                         <li>✓ Start managing queues right away</li>
-                                        <li>✓ We earn 10 ETB per booking • You keep 100%</li>
                                         <li>✓ Admin will review your services and enable them soon</li>
                                     </ul>
                                 </div>
@@ -401,94 +377,6 @@ export default function ProviderRegister() {
                                     ))}
                                 </div>
                             </div>
-                        </div>
-                    </div>
-
-                    {/* Payout Information */}
-                    <div className="space-y-3">
-                        <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wide">{t('providerRegister.payoutInfo', 'Payout Information')}</h3>
-                        <div className="space-y-4">
-                            <div>
-                                <label className="block text-xs font-semibold text-gray-600 mb-2">{t('providerRegister.payoutMethod')}</label>
-                                <div className="flex gap-3">
-                                    <button
-                                        type="button"
-                                        onClick={() => handleChange('payoutMethod', 'BANK')}
-                                        className={`flex-1 px-4 py-3 rounded-xl text-sm font-semibold border-2 transition ${
-                                            form.payoutMethod === 'BANK'
-                                                ? 'bg-emerald-600 text-white border-emerald-600'
-                                                : 'bg-white text-gray-700 border-gray-200 hover:border-gray-300'
-                                        }`}
-                                    >
-                                        {t('providerRegister.payoutBank')}
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => handleChange('payoutMethod', 'MOBILE')}
-                                        className={`flex-1 px-4 py-3 rounded-xl text-sm font-semibold border-2 transition ${
-                                            form.payoutMethod === 'MOBILE'
-                                                ? 'bg-emerald-600 text-white border-emerald-600'
-                                                : 'bg-white text-gray-700 border-gray-200 hover:border-gray-300'
-                                        }`}
-                                    >
-                                        {t('providerRegister.payoutMobile')}
-                                    </button>
-                                </div>
-                            </div>
-                            {form.payoutMethod === 'BANK' && (
-                                <div className="grid sm:grid-cols-2 gap-4">
-                                    <input
-                                        className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none"
-                                        placeholder={t('providerRegister.bankAccountName')}
-                                        value={form.payoutAccountName}
-                                        onChange={e=>handleChange('payoutAccountName', e.target.value)}
-                                        required
-                                    />
-                                    <input
-                                        className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none"
-                                        placeholder={t('providerRegister.bankAccountNumber')}
-                                        value={form.payoutAccountNumber}
-                                        onChange={e=>handleChange('payoutAccountNumber', e.target.value)}
-                                        required
-                                    />
-                                    <div className="sm:col-span-2">
-                                        <Select
-                                            value={form.payoutBankName}
-                                            onChange={(value) => handleChange('payoutBankName', value)}
-                                            options={ethiopianBanks.map(bank => ({ value: bank, label: bank }))}
-                                            placeholder={t('providerDashboard.selectBank', 'Select Bank')}
-                                        />
-                                    </div>
-                                </div>
-                            )}
-                            {form.payoutMethod === 'MOBILE' && (
-                                <div className="grid sm:grid-cols-2 gap-4">
-                                    <input
-                                        className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none"
-                                        placeholder={t('providerRegister.mobileFullName')}
-                                        value={form.payoutMobileName}
-                                        onChange={e=>handleChange('payoutMobileName', e.target.value)}
-                                        required
-                                    />
-                                    <input
-                                        className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none"
-                                        placeholder={t('providerRegister.mobilePhone')}
-                                        value={form.payoutMobilePhone}
-                                        onChange={e=>handleMobilePayoutPhoneChange(e.target.value)}
-                                        inputMode="numeric"
-                                        maxLength={10}
-                                        required
-                                    />
-                                    <div className="sm:col-span-2">
-                                        <Select
-                                            value={form.payoutMobileProvider}
-                                            onChange={(value) => handleChange('payoutMobileProvider', value)}
-                                            options={mobilePaymentProviders.map(provider => ({ value: provider, label: provider }))}
-                                            placeholder={t('providerDashboard.selectProvider', 'Select Provider')}
-                                        />
-                                    </div>
-                                </div>
-                            )}
                         </div>
                     </div>
 

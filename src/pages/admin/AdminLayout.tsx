@@ -10,16 +10,11 @@ export default function AdminLayout() {
     const { t } = useTranslation();
     const location = useLocation();
 
-    // Determine active section based on current route
     const getActiveSection = () => {
         const path = location.pathname;
         if (path.includes('/admin/providers')) return 'PROVIDERS';
         if (path.includes('/admin/services')) return 'SERVICES';
-        if (path.includes('/admin/payouts')) return 'PAYOUTS';
-        if (path.includes('/admin/platform')) return 'PLATFORM';
-        if (path.includes('/admin/money')) return 'MONEY';
-        if (path.includes('/admin/tax-reports')) return 'TAX_REPORTS';
-        if (path.includes('/admin/disputes')) return 'DISPUTES';
+        if (path.includes('/admin/subscriptions')) return 'SUBSCRIPTIONS';
         if (path.includes('/admin/users')) return 'USERS';
         if (path.includes('/admin/security')) return 'SECURITY';
         if (path.includes('/admin/audit')) return 'AUDIT';
@@ -32,11 +27,7 @@ export default function AdminLayout() {
         { key: 'OVERVIEW', path: '/admin', label: t('adminDashboard.menu.overview'), icon: '📊' },
         { key: 'PROVIDERS', path: '/admin/providers', label: t('adminDashboard.menu.providers'), icon: '🏢' },
         { key: 'SERVICES', path: '/admin/services', label: 'Services', icon: '🛎️' },
-        { key: 'PAYOUTS', path: '/admin/payouts', label: t('adminDashboard.menu.payouts'), icon: '💰' },
-        { key: 'PLATFORM', path: '/admin/platform', label: t('adminDashboard.menu.platform'), icon: '📈' },
-        { key: 'MONEY', path: '/admin/money', label: 'Money Monitor', icon: '💵' },
-        { key: 'TAX_REPORTS', path: '/admin/tax-reports', label: t('adminDashboard.menu.taxReports') || 'Tax Reports', icon: '🧾' },
-        { key: 'DISPUTES', path: '/admin/disputes', label: 'Disputes', icon: '⚖️' },
+        { key: 'SUBSCRIPTIONS', path: '/admin/subscriptions', label: 'Subscriptions', icon: '💳' },
         { key: 'USERS', path: '/admin/users', label: t('adminDashboard.menu.users'), icon: '👥' },
         { key: 'SECURITY', path: '/admin/security', label: t('adminDashboard.menu.security'), icon: '🔒' },
         { key: 'AUDIT', path: '/admin/audit', label: 'Audit', icon: '📋' }

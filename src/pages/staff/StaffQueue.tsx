@@ -26,7 +26,6 @@ interface Appointment {
     woreda: string;
     assignedDeskNumber?: number;
     paymentMethod?: string;
-    bookingFee?: number;
 }
 
 interface StaffProfile {
@@ -210,9 +209,8 @@ export default function StaffQueue() {
         return formatEthiopianDateTime(isoString, i18n.language as 'en' | 'am');
     };
 
-    // Check if appointment is staff-assisted (walk-in, free) and can be cancelled by staff
     const canStaffCancel = (appointment: Appointment) => {
-        return appointment.paymentMethod === 'WALK_IN_ASSISTED' && appointment.bookingFee === 0;
+        return appointment.paymentMethod === 'WALK_IN_ASSISTED';
     };
 
     const updateStatusOptimistic = async (id: string, nextStatus: Appointment['status'], endpoint: string) => {

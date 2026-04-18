@@ -1,0 +1,96 @@
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import Layout from '../../components/layout/Layout';
+import { listTiers, formatLimit, type Tier } from '../../config/pricing';
+
+const HIGHLIGHT: Record<string, string> = {
+    STARTER: 'border-gray-200',
+    GROWTH: 'border-blue-500 ring-2 ring-blue-500',
+    PRO: 'border-purple-500',
+};
+
+const BADGE: Record<string, { label: string; color: string } | null> = {
+    STARTER: null,
+    GROWTH: { label: 'Most Popular', color: 'bg-blue-500 text-white' },
+    PRO: { label: 'For Scale', color: 'bg-purple-500 text-white' },
+};
+
+function FeatureRow({ label, value }: { label: string; value: string }) {
+    return (
+        <li className="flex justify-between text-sm py-2 border-b border-gray-100 last:border-0">
+            <span className="text-gray-600">{label}</span>
+            <span className="font-semibold text-gray-900">{value}</span>
+        </li>
+    );
+}
+
+function PlanCard({ tier }: { tier: Tier }) {
+    const { t } = useTranslation();
+    const role = localStorage.getItem('role');
+    const ctaHref = role === 'PROVIDER' ? `/provider/subscribe?tier=${tier.key}` : '/provider/register';
+    const badge = BADGE[tier.key];
+
+    return (
+        <div className={`relative bg-white rounded-2xl border-2 p-6 shadow-sm flex flex-col ${HIGHLIGHT[tier.key]}`}>
+            {badge && (
+                <span className={`absolute -top-3 left-6 px-3 py-1 rounded-full text-xs font-bold ${badge.color}`}>
+                    {badge.label}
+                </span>
+            )}
+            <h3 className="text-2xl font-black text-gray-900">{tier.label}</h3>
+            <p className="text-sm text-gray-500 mt-1">{tier.target}</p>
+            <div className="mt-6">
+                <span className="text-4xl font-black text-gray-900">{tier.priceEtb.toLocaleString()}</span>
+                <span className="text-gray-500 font-medium"> ETB / {t('pricing.month', 'month')}</span>
+            </div>
+            <ul className="mt-6 flex-1">
+                <FeatureRow label={t('pricing.staff', 'Staff')} value={formatLimit(tier.maxStaff)} />
+                <FeatureRow label={t('pricing.services', 'Services')} value={formatLimit(tier.maxServices)} />
+                <FeatureRow label={t('pricing.branches', 'Branches')} value={formatLimit(tier.maxBranches)} />
+                <FeatureRow label={t('pricing.monthlyAppts', 'Monthly appointments')} value={formatLimit(tier.monthlyAppointments)} />
+                <FeatureRow label={t('pricing.telegram', 'Telegram Mini App')} value={tier.telegramMiniApp ? '✓' : '—'} />
+                <FeatureRow label={t('pricing.priorityReminders', 'Priority SMS reminders')} value={tier.priorityReminders ? '✓' : '—'} />
+                <FeatureRow label={t('pricing.analytics', 'Analytics')} value={tier.analyticsLevel} />
+                <FeatureRow label={t('pricing.support', 'Support')} value={tier.supportLevel.replace('_', ' ')} />
+            </ul>
+            <Link
+                to={ctaHref}
+                className={`mt-6 w-full text-center py-3 rounded-xl font-bold transition ${
+                    tier.key === 'GROWTH'
+                        ? 'bg-blue-600 text-white hover:bg-blue-700'
+                        : 'border-2 border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white'
+                }`}
+            >
+                {role === 'PROVIDER' ? t('pricing.choosePlan', 'Choose this plan') : t('pricing.getStarted', 'Get started')}
+            </Link>
+        </div>
+    );
+}
+
+export default function Pricing() {
+    const { t } = useTranslation();
+    const tiers = listTiers();
+
+    return (
+        <Layout>
+            <div className="max-w-6xl mx-auto px-4 py-12">
+                <div className="text-center mb-12">
+                    <h1 className="text-4xl md:text-5xl font-black text-gray-900">
+                        {t('pricing.title', 'Simple, predictable pricing for Ethiopian businesses')}
+                    </h1>
+                    <p className="mt-4 text-lg text-gray-600 max-w-2xl mx-auto">
+                        {t('pricing.subtitle', 'Booking is free for your customers. You pay one flat monthly fee — no per-booking fees, no commissions.')}
+                    </p>
+                </div>
+
+                <div className="grid md:grid-cols-3 gap-6">
+                    {tiers.map(tier => <PlanCard key={tier.key} tier={tier} />)}
+                </div>
+
+                <div className="mt-12 text-center text-sm text-gray-500">
+                    <p>{t('pricing.footer', 'All prices in ETB. Paid via Chapa. Cancel anytime — keeps running through the period you already paid for.')}</p>
+                </div>
+            </div>
+        </Layout>
+    );
+}

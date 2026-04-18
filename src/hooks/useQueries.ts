@@ -57,68 +57,6 @@ export function useAppointments(filters: AppointmentFilters = {}) {
 }
 
 // ============================================================================
-// WALLET
-// ============================================================================
-
-export function useWalletDebt(page = 1, limit = 5) {
-  return useQuery({
-    queryKey: ['wallet', 'debt', page, limit],
-    queryFn: async () => {
-      const res = await axiosInstance.get('/wallet/debt', {
-        params: { page, limit }
-      });
-      return res.data;
-    },
-    staleTime: 10000, // 10s - Financial data should be fresh + SSE invalidates on changes
-  });
-}
-
-export function useWalletTransactions(page = 1, limit = 5) {
-  return useQuery({
-    queryKey: ['wallet', 'transactions', page, limit],
-    queryFn: async () => {
-      const res = await axiosInstance.get('/wallet/transactions', {
-        params: { page, limit }
-      });
-      return res.data;
-    },
-    staleTime: 10000, // 10s - Financial data should be fresh + SSE invalidates on changes
-  });
-}
-
-// ============================================================================
-// DISPUTES
-// ============================================================================
-
-export function useDisputes() {
-  return useQuery({
-    queryKey: ['disputes', 'me'],
-    queryFn: async () => {
-      const res = await axiosInstance.get('/disputes/me');
-      return res.data;
-    },
-    staleTime: 15000, // 15s - Users want to see dispute status updates quickly
-  });
-}
-
-export function useAdminDisputes(statusFilter?: string, page = 1) {
-  return useQuery({
-    queryKey: ['admin', 'disputes', statusFilter, page],
-    queryFn: async () => {
-      const res = await axiosInstance.get('/disputes', {
-        params: {
-          status: statusFilter || undefined,
-          page,
-          limit: 10
-        }
-      });
-      return res.data;
-    },
-    staleTime: 10000, // 10s - Admins need to see new disputes quickly
-  });
-}
-
-// ============================================================================
 // PROVIDER DATA
 // ============================================================================
 

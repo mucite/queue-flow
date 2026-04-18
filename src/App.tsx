@@ -10,7 +10,10 @@ import MaintenanceMode from './components/system/MaintenanceMode';
 const Landing = lazy(() => import('./pages/customer/Landing'));
 const BookAppointment = lazy(() => import('./pages/customer/BookAppointment'));
 const QueueStatus = lazy(() => import('./pages/customer/QueueStatus'));
-const Wallet = lazy(() => import('./pages/customer/Wallet'));
+
+// Marketing / subscription pages
+const Pricing = lazy(() => import('./pages/pricing/Pricing'));
+const Subscribe = lazy(() => import('./pages/business/Subscribe'));
 
 // Auth pages
 const Login = lazy(() => import('./pages/auth/Login'));
@@ -26,11 +29,7 @@ const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
 const AdminOverviewPage = lazy(() => import('./pages/admin/sections/AdminOverviewPage'));
 const AdminProvidersPage = lazy(() => import('./pages/admin/sections/AdminProvidersPage'));
 const AdminServicesPage = lazy(() => import('./pages/admin/sections/AdminServicesPage'));
-const AdminPayoutsPage = lazy(() => import('./pages/admin/sections/AdminPayoutsPage'));
-const AdminPlatformPage = lazy(() => import('./pages/admin/sections/AdminPlatformPage'));
-const AdminMoneyPage = lazy(() => import('./pages/admin/sections/AdminMoneyPage'));
-const AdminTaxReportsPage = lazy(() => import('./pages/admin/sections/AdminTaxReportsPage'));
-const AdminDisputesPage = lazy(() => import('./pages/admin/sections/AdminDisputesPage'));
+const AdminSubscriptionsPage = lazy(() => import('./pages/admin/sections/AdminSubscriptionsPage'));
 const AdminUsersPage = lazy(() => import('./pages/admin/sections/AdminUsersPage'));
 const AdminSecurityPage = lazy(() => import('./pages/admin/sections/AdminSecurityPage'));
 const AdminAuditPage = lazy(() => import('./pages/admin/sections/AdminAuditPage'));
@@ -57,8 +56,6 @@ const TelegramApp = lazy(() => import('./pages/telegram/TelegramApp'));
 const TelegramLogin = lazy(() => import('./pages/telegram/TelegramLogin'));
 const TelegramBook = lazy(() => import('./pages/telegram/TelegramBook'));
 const TelegramStatus = lazy(() => import('./pages/telegram/TelegramStatus'));
-const TelegramPaymentPending = lazy(() => import('./pages/telegram/TelegramPaymentPending'));
-const TelegramPaymentSuccess = lazy(() => import('./pages/telegram/TelegramPaymentSuccess'));
 
 // Loading fallback component
 const LoadingFallback = () => (
@@ -110,14 +107,13 @@ function App() {
                     <Route path="/display/:serviceId" element={<QueueDisplay />} />
                     <Route path="/payment-success" element={<PaymentSuccess />} />
                     <Route path="/provider/register" element={<ProviderRegister />} />
+                    <Route path="/pricing" element={<Pricing />} />
 
                     {/* Telegram Mini App routes — always accessible, self-contained auth */}
                     <Route path="/tg" element={<TelegramApp />} />
                     <Route path="/tg/login" element={<TelegramLogin />} />
                     <Route path="/tg/book" element={<TelegramBook />} />
                     <Route path="/tg/status" element={<TelegramStatus />} />
-                    <Route path="/tg/pending" element={<TelegramPaymentPending />} />
-                    <Route path="/tg/payment-success" element={<TelegramPaymentSuccess />} />
 
                     {!isAuthenticated ? (
                         <>
@@ -147,7 +143,6 @@ function App() {
                                     <Route path="/book" element={<BookAppointment />} />
                                     <Route path="/queue" element={<QueueStatus />} />
                                     <Route path="/status" element={<QueueStatus />} />
-                                    <Route path="/wallet" element={<Wallet />} />
                                 </>
                             )}
                             {role === 'STAFF' && <Route path="/staff" element={<StaffQueue />} />}
@@ -157,11 +152,7 @@ function App() {
                                         <Route index element={<AdminOverviewPage />} />
                                         <Route path="providers" element={<AdminProvidersPage />} />
                                         <Route path="services" element={<AdminServicesPage />} />
-                                        <Route path="payouts" element={<AdminPayoutsPage />} />
-                                        <Route path="platform" element={<AdminPlatformPage />} />
-                                        <Route path="money" element={<AdminMoneyPage />} />
-                                        <Route path="tax-reports" element={<AdminTaxReportsPage />} />
-                                        <Route path="disputes" element={<AdminDisputesPage />} />
+                                        <Route path="subscriptions" element={<AdminSubscriptionsPage />} />
                                         <Route path="users" element={<AdminUsersPage />} />
                                         <Route path="security" element={<AdminSecurityPage />} />
                                         <Route path="audit" element={<AdminAuditPage />} />
@@ -176,6 +167,7 @@ function App() {
                                     <Route path="/provider" element={<ProviderDashboard />} />
                                     <Route path="/provider/dashboard" element={<ProviderDashboard />} />
                                     <Route path="/provider/audit/staff" element={<ProviderStaffAudit />} />
+                                    <Route path="/provider/subscribe" element={<Subscribe />} />
                                 </>
                             )}
                             <Route path="*" element={<Navigate to={getDefaultRoute(role)} replace />} />

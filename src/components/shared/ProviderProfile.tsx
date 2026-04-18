@@ -2,8 +2,6 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import axiosInstance from '../../api/axios';
 import Select from '../ui/Select';
-import { ETHIOPIAN_BANKS } from '../../data/banks';
-import { MOBILE_MONEY_PROVIDERS } from '../../data/mobilePayment';
 import { WOREDA_OPTIONS } from '../../data/locations';
 import { getSubCityOptions } from '../../data/subcities';
 
@@ -19,13 +17,6 @@ interface ProviderProfileData {
     buildingName?: string;
     providerSubCity?: string;
     providerWoreda?: string;
-    payoutMethod?: 'BANK' | 'MOBILE';
-    payoutAccountName?: string;
-    payoutAccountNumber?: string;
-    payoutBankName?: string;
-    payoutMobileName?: string;
-    payoutMobilePhone?: string;
-    payoutMobileProvider?: string;
 }
 
 
@@ -41,7 +32,6 @@ export default function ProviderProfile() {
     const [success, setSuccess] = useState('');
     const [editMode, setEditMode] = useState(false);
     const [formData, setFormData] = useState<Partial<ProviderProfileData>>({});
-    const [mobilePhoneError, setMobilePhoneError] = useState('');
 
     useEffect(() => {
         fetchProfile();
@@ -63,47 +53,18 @@ export default function ProviderProfile() {
         }
     };
 
-    const validateMobilePhone = (phone: string): boolean => {
-        // Ethiopian phone number validation: must start with 09 or 07 and be exactly 10 digits
-        const phoneRegex = /^(09|07)\d{8}$/;
-        return phoneRegex.test(phone);
-    };
-
     const handleSave = async () => {
         try {
             setSaving(true);
             setError('');
             setSuccess('');
-            setMobilePhoneError('');
 
-            // Validate mobile phone if mobile money is selected - REQUIRED field
-            if (formData.payoutMethod === 'MOBILE') {
-                if (!formData.payoutMobilePhone) {
-                    setMobilePhoneError(t('login.phoneError') || 'Phone number is required');
-                    setSaving(false);
-                    return;
-                }
-                if (!validateMobilePhone(formData.payoutMobilePhone)) {
-                    setMobilePhoneError(t('login.phoneError') || 'Phone number must start with 09 or 07 and be 10 digits long');
-                    setSaving(false);
-                    return;
-                }
-            }
-
-            // Transform formData to match backend expectations
             const payload = {
                 email: formData.email,
                 address: formData.address,
                 buildingName: formData.buildingName,
                 subCity: formData.providerSubCity,
-                woreda: formData.providerWoreda,
-                payoutMethod: formData.payoutMethod,
-                payoutAccountName: formData.payoutAccountName,
-                payoutAccountNumber: formData.payoutAccountNumber,
-                payoutBankName: formData.payoutBankName,
-                payoutMobileName: formData.payoutMobileName,
-                payoutMobilePhone: formData.payoutMobilePhone,
-                payoutMobileProvider: formData.payoutMobileProvider
+                woreda: formData.providerWoreda
             };
 
             await axiosInstance.patch('/providers/me/profile', payload);
@@ -125,23 +86,6 @@ export default function ProviderProfile() {
         setFormData(profile || {});
         setEditMode(false);
         setError('');
-        setMobilePhoneError('');
-    };
-
-    const handleMobilePhoneChange = (value: string) => {
-        // Only allow numeric input
-        const numericValue = value.replace(/[^0-9]/g, '');
-        setFormData({ ...formData, payoutMobilePhone: numericValue });
-
-        // Clear error when user starts typing
-        if (mobilePhoneError) {
-            setMobilePhoneError('');
-        }
-
-        // Validate after typing - show error if format is invalid
-        if (numericValue && numericValue.length === 10 && !validateMobilePhone(numericValue)) {
-            setMobilePhoneError(t('login.phoneError') || 'Phone number must start with 09 or 07 and be 10 digits long');
-        }
     };
 
     if (loading) {
@@ -322,137 +266,6 @@ export default function ProviderProfile() {
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
                         />
                     </div>
-                </div>
-            </div>
-
-            {/* Payout Configuration */}
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                    {t('profile.payoutConfig') || 'Payout Configuration'}
-                </h3>
-                <div className="space-y-4">
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                            {t('profile.payoutMethod') || 'Payout Method'}
-                        </label>
-                        <div className="flex gap-4">
-                            <label className="flex items-center">
-                                <input
-                                    type="radio"
-                                    value="BANK"
-                                    checked={formData.payoutMethod === 'BANK'}
-                                    onChange={(e) => setFormData({ ...formData, payoutMethod: e.target.value as 'BANK' | 'MOBILE' })}
-                                    disabled={!editMode}
-                                    className="mr-2"
-                                />
-                                <span>{t('profile.bankTransfer') || 'Bank Transfer'}</span>
-                            </label>
-                            <label className="flex items-center">
-                                <input
-                                    type="radio"
-                                    value="MOBILE"
-                                    checked={formData.payoutMethod === 'MOBILE'}
-                                    onChange={(e) => setFormData({ ...formData, payoutMethod: e.target.value as 'BANK' | 'MOBILE' })}
-                                    disabled={!editMode}
-                                    className="mr-2"
-                                />
-                                <span>{t('profile.mobileMoney') || 'Mobile Money'}</span>
-                            </label>
-                        </div>
-                    </div>
-
-                    {formData.payoutMethod === 'BANK' && (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
-                                    {t('profile.bankName') || 'Bank Name'}
-                                </label>
-                                <Select
-                                    value={formData.payoutBankName || ''}
-                                    onChange={(value: string) => setFormData({ ...formData, payoutBankName: value })}
-                                    options={ETHIOPIAN_BANKS}
-                                    placeholder="Select bank..."
-                                    disabled={!editMode}
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    {t('profile.accountName') || 'Account Name'}
-                                </label>
-                                <input
-                                    type="text"
-                                    value={formData.payoutAccountName || ''}
-                                    onChange={(e) => setFormData({ ...formData, payoutAccountName: e.target.value })}
-                                    disabled={!editMode}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
-                                />
-                            </div>
-                            <div className="md:col-span-2">
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    {t('profile.accountNumber') || 'Account Number'}
-                                </label>
-                                <input
-                                    type="text"
-                                    value={formData.payoutAccountNumber || ''}
-                                    onChange={(e) => setFormData({ ...formData, payoutAccountNumber: e.target.value })}
-                                    disabled={!editMode}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
-                                />
-                            </div>
-                        </div>
-                    )}
-
-                    {formData.payoutMethod === 'MOBILE' && (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
-                                    {t('profile.mobileProvider') || 'Mobile Money Provider'}
-                                </label>
-                                <Select
-                                    value={formData.payoutMobileProvider || ''}
-                                    onChange={(value: string) => setFormData({ ...formData, payoutMobileProvider: value })}
-                                    options={MOBILE_MONEY_PROVIDERS}
-                                    placeholder="Select provider..."
-                                    disabled={!editMode}
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    {t('profile.accountName') || 'Account Name'}
-                                </label>
-                                <input
-                                    type="text"
-                                    value={formData.payoutMobileName || ''}
-                                    onChange={(e) => setFormData({ ...formData, payoutMobileName: e.target.value })}
-                                    disabled={!editMode}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
-                                />
-                            </div>
-                            <div className="md:col-span-2">
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    {t('profile.mobilePhone') || 'Mobile Number'} <span className="text-red-500">*</span>
-                                </label>
-                                <input
-                                    type="text"
-                                    inputMode="numeric"
-                                    value={formData.payoutMobilePhone || ''}
-                                    onChange={(e) => handleMobilePhoneChange(e.target.value)}
-                                    disabled={!editMode}
-                                    placeholder="0912345678"
-                                    maxLength={10}
-                                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-500 ${
-                                        mobilePhoneError ? 'border-red-300 focus:border-red-500' : 'border-gray-300 focus:border-blue-500'
-                                    }`}
-                                />
-                                {mobilePhoneError && (
-                                    <p className="mt-1 text-sm text-red-600">{mobilePhoneError}</p>
-                                )}
-                                <p className="mt-1 text-xs text-gray-500">
-                                    {t('profile.mobilePhoneHint') || 'Ethiopian phone number (e.g., 0912345678 or 0712345678)'}
-                                </p>
-                            </div>
-                        </div>
-                    )}
                 </div>
             </div>
 

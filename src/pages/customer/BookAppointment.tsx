@@ -36,7 +36,6 @@ interface Service {
     branch?: string;
     category?: string;
     slotInterval?: number; // in minutes
-    bookingFee?: number;
     deskCount?: number;
     availableDays?: number[];
     startTime?: string;
@@ -86,8 +85,6 @@ function parseAvailabilityData(appointments: { appointmentDate: string }[]): Rec
 
 export default function BookAppointment() {
     const { t, i18n } = useTranslation();
-    const noShowFee = Number(import.meta.env.VITE_NO_SHOW_FEE || 25);
-    const defaultBookingFee = Number(import.meta.env.VITE_BOOKING_FEE || 15);
 
     // Use TanStack Query for services (cached & deduplicated)
     const { data: services = [], error: servicesError } = useServices();
@@ -101,7 +98,6 @@ export default function BookAppointment() {
     const [travelTime, setTravelTime] = useState(60); // Default: 60 minutes (1 hour) - typical for Addis Ababa subcity/woreda travel
     const [bookedSlotsByDate, setBookedSlotsByDate] = useState<Record<string, Record<string, number>>>({});
     const [error, setError] = useState('');
-    const [userDebt, setUserDebt] = useState(0);
     const [step, setStep] = useState(1);
     const [groupedServices, setGroupedServices] = useState<ServiceCategory[]>([]);
     const [turnstileToken, setTurnstileToken] = useState<string>('');
@@ -110,6 +106,7 @@ export default function BookAppointment() {
     const [phoneVerified, setPhoneVerified] = useState(false);
     const [showTurnstile, setShowTurnstile] = useState(false);
     const [loadingServices, setLoadingServices] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
     const [clockTick, setClockTick] = useState(0); // ticks every minute to expire past slots
 
     // Tick every minute so past time slots auto-disappear without waiting for a poll
@@ -236,16 +233,13 @@ export default function BookAppointment() {
         }
     }, [selectedSubcity, selectedWoreda, t]);
 
-    // Fetch wallet debt and user profile in parallel
     useEffect(() => {
-        Promise.all([
-            axiosInstance.get('/wallet/debt'),
-            axiosInstance.get('/users/me')
-        ]).then(([debtRes, userRes]) => {
-            setUserDebt(debtRes.data?.walletDebt || 0);
-            setUserPhone(userRes.data?.phone || '');
-            setPhoneVerified(userRes.data?.phoneVerified || false);
-        }).catch(err => console.error('Failed to load initial data:', err));
+        axiosInstance.get('/users/me')
+            .then(userRes => {
+                setUserPhone(userRes.data?.phone || '');
+                setPhoneVerified(userRes.data?.phoneVerified || false);
+            })
+            .catch(err => console.error('Failed to load profile:', err));
     }, []);
 
     // Handle services loading error
@@ -425,12 +419,9 @@ export default function BookAppointment() {
     }, [date, selectedTime, step, showTurnstile]);
 
     const handleOTPVerificationSuccess = async () => {
-        // Close modal and update verification status
         setShowOTPModal(false);
         setPhoneVerified(true);
-
-        // Proceed to payment after successful verification
-        await proceedToPayment();
+        await submitBooking();
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -454,50 +445,36 @@ export default function BookAppointment() {
             return;
         }
 
-        // Check if phone verification is required
         if (!phoneVerified) {
             setShowOTPModal(true);
             return;
         }
 
-        // Proceed with payment
-        await proceedToPayment();
+        await submitBooking();
     };
 
-    const proceedToPayment = async () => {
+    const submitBooking = async () => {
         setError('');
+        setSubmitting(true);
 
         try {
-            // Create proper ISO datetime in Ethiopian timezone
             const appointmentDate = createEthiopianDateTime(date, selectedTime);
 
-            // Initialize Chapa payment
-            const response = await axiosInstance.post('/payments/initialize-payment', {
+            const response = await axiosInstance.post('/appointments', {
                 serviceId,
                 appointmentDate,
-                providerName: selectedService?.providerName || '',
-                subCity: selectedSubcity,
-                woreda: selectedWoreda,
-                slotInterval: selectedService?.slotInterval || 30,
                 estimatedTravelMinutes: travelTime,
-                turnstileToken // Bot protection token
+                turnstileToken,
             });
 
-            const data = response.data;
-
-            // Save payment ID to check status later
-            localStorage.setItem('pendingPaymentId', data.paymentId);
+            const appointmentId = response.data?._id;
             localStorage.removeItem('bookingDraft');
-
-            // Redirect to Chapa checkout
-            window.location.href = data.chapaCheckoutUrl;
-
+            window.location.href = appointmentId ? `/queue?highlight=${appointmentId}` : '/queue';
         } catch (err: unknown) {
             console.error('Booking error:', err);
             let message = t('bookAppointment.bookError');
 
             if (axios.isAxiosError(err)) {
-                // Extract error message from response
                 if (err.response?.data?.message) {
                     message = err.response.data.message;
                 } else if (err.response?.data?.error) {
@@ -511,7 +488,6 @@ export default function BookAppointment() {
                 message = err;
             }
 
-            // Map known backend error messages to translations
             if (message.toLowerCase().includes('already have an') && message.toLowerCase().includes('appointment')) {
                 message = t('bookAppointment.duplicateAppointmentError');
             }
@@ -519,11 +495,12 @@ export default function BookAppointment() {
             setError(message);
             alertRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
-            // Check if slot is already booked - refresh availability
             if (message.toLowerCase().includes('slot is already booked') && serviceId) {
                 axiosInstance.get(`/appointments/availability?serviceId=${serviceId}`)
                     .then(res => setBookedSlotsByDate(parseAvailabilityData(res.data)));
             }
+        } finally {
+            setSubmitting(false);
         }
     };
 
@@ -559,25 +536,6 @@ export default function BookAppointment() {
                 {error && (
                     <div ref={alertRef} className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl relative mb-6 text-sm font-medium" role="alert">
                         {error}
-                    </div>
-                )}
-
-                {userDebt > 0 && step === 3 && (
-                    <div className="bg-amber-50 border border-amber-200 text-amber-700 px-4 py-3 rounded-xl mb-6 text-sm font-medium">
-                        <div className="flex items-start gap-2">
-                            <span className="text-lg">⚠️</span>
-                            <div>
-                                <div className="font-bold mb-1">{t('bookAppointment.debtWarning.title')}</div>
-                                <div>
-                                    {t('bookAppointment.debtWarning.message', {
-                                        debt: userDebt,
-                                        bookingFee: selectedService?.bookingFee ?? defaultBookingFee,
-                                        total: userDebt + (selectedService?.bookingFee ?? defaultBookingFee),
-                                        currency: t('common.birr')
-                                    })}
-                                </div>
-                            </div>
-                        </div>
                     </div>
                 )}
 
@@ -746,11 +704,9 @@ export default function BookAppointment() {
                                                                             ⏱ {s.slotInterval} {t('bookAppointment.minutesShort')}
                                                                         </div>
                                                                     )}
-                                                                    {s.bookingFee && s.bookingFee > 0 && (
-                                                                        <div className="inline-flex items-center text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg">
-                                                                            {t('bookAppointment.feeLabel', { fee: s.bookingFee, currency: t('common.birr') })}
-                                                                        </div>
-                                                                    )}
+                                                                    <div className="inline-flex items-center text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg">
+                                                                        {t('bookAppointment.freeLabel', 'Free to book')}
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                         ))}
@@ -982,11 +938,7 @@ export default function BookAppointment() {
 
                         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 pt-6 border-t border-gray-50 mt-10">
                             <div className="text-xs text-gray-500 max-w-xs">
-                                {t('bookAppointment.policyNote', {
-                                    bookingFee: selectedService?.bookingFee ?? defaultBookingFee,
-                                    noShowFee,
-                                    currency: t('common.birr')
-                                })}
+                                {t('bookAppointment.freePolicyNote', 'Booking is free. Please arrive on time — repeated no-shows may lead the business to temporarily block your bookings.')}
                             </div>
                             <div className="flex items-center gap-3">
                                 <button type="button" onClick={prevStep} className="text-gray-400 hover:text-gray-600 font-bold px-6 py-2 transition-colors">
@@ -994,10 +946,10 @@ export default function BookAppointment() {
                                 </button>
                                 <button
                                     type="submit"
-                                    disabled={!date || !selectedTime || (isTurnstileEnabled && !turnstileToken)}
-                                    className={`px-10 py-4 rounded-xl font-bold shadow-lg transition-all active:scale-95 ${date && selectedTime && (!isTurnstileEnabled || turnstileToken) ? 'bg-green-600 text-white hover:bg-green-700 shadow-green-100' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
+                                    disabled={!date || !selectedTime || submitting || (isTurnstileEnabled && !turnstileToken)}
+                                    className={`px-10 py-4 rounded-xl font-bold shadow-lg transition-all active:scale-95 ${date && selectedTime && !submitting && (!isTurnstileEnabled || turnstileToken) ? 'bg-green-600 text-white hover:bg-green-700 shadow-green-100' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
                                 >
-                                    {t('bookAppointment.proceedToPayment')}
+                                    {submitting ? t('common.loading', 'Loading...') : t('bookAppointment.confirmBooking', 'Confirm Booking')}
                                 </button>
                             </div>
                         </div>
