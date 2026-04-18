@@ -47,7 +47,7 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
     const load = async () => {
         try {
             setLoading(true);
-            const res = await axiosInstance.get('/subscriptions/admin/list');
+            const res = await axiosInstance.get('/subscriptions/admin/all');
             setSubs(res.data?.items || []);
         } catch (err: any) {
             console.error(err);
