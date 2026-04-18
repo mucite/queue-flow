@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Layout from '../../components/layout/Layout';
 import AuditLog from '../../components/system/AuditLog';
@@ -6,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 
 const AdminCustomerAudit = () => {
     const { t } = useTranslation();
-    const [showFilters, setShowFilters] = useState(true);
     const navigate = useNavigate();
 
     return (
@@ -26,15 +24,6 @@ const AdminCustomerAudit = () => {
                     <p className="text-gray-600">
                         {t('customerAudit.subtitle')}
                     </p>
-                </div>
-
-                <div className="mb-6 flex gap-4">
-                    <button
-                        onClick={() => setShowFilters(!showFilters)}
-                        className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                    >
-                        {showFilters ? t('customerAudit.hideFilters') : t('customerAudit.showFilters')}
-                    </button>
                 </div>
 
                 <AuditLog
