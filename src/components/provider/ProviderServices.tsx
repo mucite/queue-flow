@@ -1,8 +1,10 @@
-import { memo } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import EthiopianTimeInput from '../ui/EthiopianTimeInput';
 import Select from '../ui/Select';
 import { useProviderDashboard, ID_TYPE_LABELS, type IdType } from '../../contexts/ProviderDashboardContext';
+import axiosInstance from '../../api/axios';
+import { TIERS, isUnlimited, type TierKey } from '../../config/pricing';
 
 interface BreakPeriod {
     startTime: string;
@@ -52,6 +54,29 @@ const ProviderServices = memo(function ProviderServices() {
         { value: 0, label: t('providerDashboard.sunday') }
     ];
 
+    const existingBranches = Array.from(
+        new Set(
+            services
+                .map(s => (s.branch || '').trim())
+                .filter(Boolean)
+        )
+    ).sort();
+
+    const [tierKey, setTierKey] = useState<TierKey>('STARTER');
+    useEffect(() => {
+        axiosInstance.get('/subscriptions/me')
+            .then(res => {
+                const sub = res.data?.subscription;
+                const active = sub?.status === 'ACTIVE' && sub?.currentPeriodEnd && new Date(sub.currentPeriodEnd).getTime() > Date.now();
+                setTierKey(active ? (sub.tier as TierKey) : 'STARTER');
+            })
+            .catch(() => setTierKey('STARTER'));
+    }, []);
+    const tier = TIERS[tierKey];
+    const branchCapLabel = isUnlimited(tier.maxBranches)
+        ? t('common.unlimited', 'Unlimited')
+        : String(tier.maxBranches);
+
     const slotIntervalOptions = [
         { value: '15', label: '15 minutes' },
         { value: '20', label: '20 minutes' },
@@ -62,6 +87,11 @@ const ProviderServices = memo(function ProviderServices() {
 
     return (
         <div className="space-y-6">
+            {existingBranches.length > 0 && (
+                <datalist id="existing-branches">
+                    {existingBranches.map(b => <option key={b} value={b} />)}
+                </datalist>
+            )}
             {/* Service Success/Error Messages */}
             {serviceError && (
                 <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm font-medium">
@@ -102,6 +132,34 @@ const ProviderServices = memo(function ProviderServices() {
                             {copiedUnifiedLink === 'KIOSK' ? '✓ Copied Kiosk Link' : 'Copy Kiosk Display Link'}
                         </button>
                     </div>
+                </div>
+            )}
+
+            {/* Branches Summary */}
+            {services.length > 0 && (
+                <div className="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
+                    <div className="flex items-center justify-between">
+                        <div className="text-sm font-semibold text-gray-700">
+                            {t('providerDashboard.branchesUsed', 'Branches')}
+                            <span className="ml-2 text-gray-500 font-normal">
+                                {existingBranches.length} / {branchCapLabel}
+                            </span>
+                        </div>
+                        {existingBranches.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5 justify-end">
+                                {existingBranches.map(b => (
+                                    <span key={b} className="px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100">
+                                        🏢 {b}
+                                    </span>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                    {!isUnlimited(tier.maxBranches) && existingBranches.length >= tier.maxBranches && (
+                        <p className="text-[11px] text-amber-700 mt-2">
+                            {t('providerDashboard.branchCapHit', 'You have reached your branch limit. Upgrade your plan to add more.')}
+                        </p>
+                    )}
                 </div>
             )}
 
@@ -154,6 +212,7 @@ const ProviderServices = memo(function ProviderServices() {
                                         placeholder={t('providerDashboard.branchPlaceholder')}
                                         value={editForm.branch}
                                         onChange={e => handleEditChange('branch', e.target.value)}
+                                        list="existing-branches"
                                     />
                                     <p className="text-[11px] text-gray-500 mt-1">{t('providerDashboard.branchHelper')}</p>
                                 </div>
@@ -487,6 +546,7 @@ const ProviderServices = memo(function ProviderServices() {
                                 placeholder={t('providerDashboard.branchPlaceholder')}
                                 value={addServiceForm.branch}
                                 onChange={e => handleAddServiceChange('branch', e.target.value)}
+                                list="existing-branches"
                             />
                             <p className="text-[11px] text-gray-500 mt-1">{t('providerDashboard.branchHelper')}</p>
                         </div>

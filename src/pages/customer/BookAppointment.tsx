@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import axiosInstance from '../../api/axios';
 import axios from 'axios';
 import Layout from '../../components/layout/Layout';
@@ -769,9 +769,26 @@ export default function BookAppointment() {
                                                 {/* Services List (Expandable) */}
                                                 {isExpanded && (
                                                     <div className="p-4 bg-white space-y-3 border-t border-gray-100">
-                                                        {category.services.map((s: Service) => (
+                                                        {(() => {
+                                                            const svcs: Service[] = category.services;
+                                                            const branches = Array.from(new Set(svcs.map(s => (s.branch || '').trim()).filter(Boolean)));
+                                                            const multiBranch = branches.length >= 2;
+                                                            const sorted = multiBranch
+                                                                ? [...svcs].sort((a, b) => (a.branch || '\uFFFF').localeCompare(b.branch || '\uFFFF'))
+                                                                : svcs;
+                                                            let prevBranch: string | null = null;
+                                                            return sorted.map((s: Service) => {
+                                                                const b = (s.branch || '').trim();
+                                                                const showHeader = multiBranch && b !== (prevBranch ?? '\uFFFE');
+                                                                prevBranch = b;
+                                                                return (
+                                                                    <Fragment key={s._id}>
+                                                                        {showHeader && (
+                                                                            <div className="px-1 pt-2 pb-0.5 text-xs font-bold text-gray-500 uppercase tracking-wide">
+                                                                                🏢 {b || t('bookAppointment.otherBranch', 'Other')}
+                                                                            </div>
+                                                                        )}
                                                             <div
-                                                                key={s._id}
                                                                 onClick={() => handleServiceChange(s._id)}
                                                                 className={`p-4 border-2 rounded-xl cursor-pointer transition-all ${
                                                                     serviceId === s._id
@@ -821,7 +838,10 @@ export default function BookAppointment() {
                                                                     </div>
                                                                 </div>
                                                             </div>
-                                                        ))}
+                                                                    </Fragment>
+                                                                );
+                                                            });
+                                                        })()}
                                                     </div>
                                                 )}
                                             </div>
