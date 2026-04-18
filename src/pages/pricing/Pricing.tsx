@@ -112,7 +112,7 @@ function EnterpriseCard() {
                 ))}
             </ul>
             <a
-                href="mailto:sales@easymaz.com"
+                href="mailto:info@easymaz.com"
                 className="mt-6 w-full text-center py-3 rounded-xl font-bold transition bg-amber-400 text-gray-900 hover:bg-amber-300"
             >
                 {t('pricing.talkToSales', 'Talk to sales')}
