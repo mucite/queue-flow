@@ -106,7 +106,12 @@ export default function ProviderSubscription() {
     }
 
     const tier = sub ? TIERS[sub.tier] : null;
-    const periodEnd = sub?.currentPeriodEnd ? new Date(sub.currentPeriodEnd).toLocaleDateString() : null;
+    const fmtDate = (v: string | Date | undefined): string | null => {
+        if (!v) return null;
+        const d = new Date(v);
+        return isNaN(d.getTime()) ? null : d.toLocaleDateString();
+    };
+    const periodEnd = fmtDate(sub?.currentPeriodEnd);
 
     const usageRow = (label: string, value: number, limit: number) => {
         const pct = limit === -1 ? 0 : Math.min(100, Math.round((value / Math.max(1, limit)) * 100));
@@ -152,9 +157,9 @@ export default function ProviderSubscription() {
                                 {tier.priceEtb.toLocaleString()} ETB / {t('pricing.month', 'month')} · {t(`pricing.tier_${tier.key}_target`, tier.target)}
                             </div>
                         )}
-                        {sub?.status === 'ACTIVE' && periodEnd && (
+                        {sub && periodEnd && (sub.status === 'ACTIVE' || sub.status === 'CANCELLED' || sub.status === 'PAST_DUE') && (
                             <div className="text-sm text-gray-600 mt-2">
-                                {sub.cancelAtPeriodEnd
+                                {sub.status !== 'ACTIVE' || sub.cancelAtPeriodEnd
                                     ? t('subscription.endsOn', { date: periodEnd })
                                     : t('subscription.renewsOn', { date: periodEnd })}
                             </div>
@@ -166,13 +171,16 @@ export default function ProviderSubscription() {
                                 })}
                             </div>
                         )}
-                        {refund?.eligible && refund.eligibleUntil && (
-                            <div className="text-sm text-emerald-700 mt-2 font-semibold">
-                                🛡️ {t('subscription.refundEligibleUntil', {
-                                    date: new Date(refund.eligibleUntil).toLocaleDateString(),
-                                })}
-                            </div>
-                        )}
+                        {(() => {
+                            if (!refund?.eligible) return null;
+                            const formatted = fmtDate(refund.eligibleUntil);
+                            if (!formatted) return null;
+                            return (
+                                <div className="text-sm text-emerald-700 mt-2 font-semibold">
+                                    🛡️ {t('subscription.refundEligibleUntil', { date: formatted })}
+                                </div>
+                            );
+                        })()}
                     </div>
                     <div className="flex flex-col sm:flex-row gap-2">
                         <Link
