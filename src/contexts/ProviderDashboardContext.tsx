@@ -33,6 +33,7 @@ interface Service {
     area?: string;
     landmark?: string;
     mapUrl?: string;
+    branch?: string;
     status: 'PENDING' | 'ACTIVE';
     publicSlug?: string;
     availableDays?: number[];
@@ -191,6 +192,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         name: '',
         subCity: '',
         woreda: '',
+        branch: '',
         deskCount: '',
         slotInterval: '',
         maxWalkInsPerDay: '',
@@ -211,6 +213,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         name: '',
         subCity: '',
         woreda: '',
+        branch: '',
         deskCount: '',
         slotInterval: '',
         maxWalkInsPerDay: '',
@@ -502,6 +505,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
                 name: addServiceForm.name,
                 subCity: profile?.providerSubCity || '',
                 woreda: profile?.providerWoreda || '',
+                ...(addServiceForm.branch.trim() && { branch: addServiceForm.branch.trim() }),
                 deskCount: Number(addServiceForm.deskCount),
                 slotInterval: Number(addServiceForm.slotInterval),
                 ...(addServiceForm.maxWalkInsPerDay !== '' && { maxWalkInsPerDay: Number(addServiceForm.maxWalkInsPerDay) }),
@@ -523,6 +527,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
                 name: '',
                 subCity: profile?.providerSubCity || '',
                 woreda: profile?.providerWoreda || '',
+                branch: '',
                 deskCount: '',
                 slotInterval: '',
                 maxWalkInsPerDay: '',
@@ -552,6 +557,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
             name: service.name || '',
             subCity: service.subCity || '',
             woreda: service.woreda || '',
+            branch: service.branch || '',
             deskCount: String(service.deskCount || 1),
             slotInterval: String(service.slotInterval || 30),
             maxWalkInsPerDay: service.maxWalkInsPerDay != null ? String(service.maxWalkInsPerDay) : '',
@@ -593,7 +599,8 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
                 address: editForm.address,
                 area: editForm.area,
                 landmark: editForm.landmark,
-                mapUrl: editForm.mapUrl
+                mapUrl: editForm.mapUrl,
+                branch: editForm.branch.trim(),
             };
             payload.deskCount = Number(editForm.deskCount);
             payload.slotInterval = Number(editForm.slotInterval);

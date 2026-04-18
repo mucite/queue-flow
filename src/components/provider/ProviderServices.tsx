@@ -148,6 +148,15 @@ const ProviderServices = memo(function ProviderServices() {
                                         onChange={e => handleEditChange('landmark', e.target.value)}
                                     />
                                 </div>
+                                <div>
+                                    <input
+                                        className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold"
+                                        placeholder={t('providerDashboard.branchPlaceholder')}
+                                        value={editForm.branch}
+                                        onChange={e => handleEditChange('branch', e.target.value)}
+                                    />
+                                    <p className="text-[11px] text-gray-500 mt-1">{t('providerDashboard.branchHelper')}</p>
+                                </div>
                                 <input
                                     className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold"
                                     placeholder={t('providerDashboard.mapUrlPlaceholder')}
@@ -471,6 +480,15 @@ const ProviderServices = memo(function ProviderServices() {
                                 value={addServiceForm.landmark}
                                 onChange={e => handleAddServiceChange('landmark', e.target.value)}
                             />
+                        </div>
+                        <div>
+                            <input
+                                className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
+                                placeholder={t('providerDashboard.branchPlaceholder')}
+                                value={addServiceForm.branch}
+                                onChange={e => handleAddServiceChange('branch', e.target.value)}
+                            />
+                            <p className="text-[11px] text-gray-500 mt-1">{t('providerDashboard.branchHelper')}</p>
                         </div>
                         <input
                             className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"

@@ -287,6 +287,8 @@
     "address": "Address / Location",
     "areaPlaceholder": "Neighborhood (e.g. Bole Atlas)",
     "landmarkPlaceholder": "Nearest landmark (e.g. behind Friendship Building)",
+    "branchPlaceholder": "Branch name (optional, e.g. Bole, Piassa)",
+    "branchHelper": "Leave blank for single-location. Use to group services under one branch.",
     "mapUrlPlaceholder": "Google Maps link (optional)",
     "openInMaps": "Open in Maps",
     "subCity": "Select subcity",
@@ -1080,7 +1082,7 @@
     "analytics_advanced": "Advanced",
     "support_email": "Email",
     "support_priority_email": "Priority email",
-    "support_dedicated_am": "Dedicated account manager (email)"
+    "support_dedicated_am": "Account manager (phone)"
   },
   "paymentSuccess": {
     "verifying": "Verifying Payment...",
