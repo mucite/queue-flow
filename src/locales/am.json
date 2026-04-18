@@ -1080,7 +1080,7 @@
     "analytics_advanced": "የላቀ",
     "support_email": "ኢሜይል",
     "support_priority_email": "ቅድሚያ የሚሰጠው ኢሜይል",
-    "support_dedicated_am": "ግላዊ የመለያ አስተዳዳሪ"
+    "support_dedicated_am": "ግላዊ የመለያ አስተዳዳሪ (በኢሜል)"
   },
   "paymentSuccess": {
     "verifying": "ክፍያ በማረጋገጥ ላይ...",

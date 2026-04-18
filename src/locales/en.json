@@ -1080,7 +1080,7 @@
     "analytics_advanced": "Advanced",
     "support_email": "Email",
     "support_priority_email": "Priority email",
-    "support_dedicated_am": "Dedicated account manager"
+    "support_dedicated_am": "Dedicated account manager (email)"
   },
   "paymentSuccess": {
     "verifying": "Verifying Payment...",
