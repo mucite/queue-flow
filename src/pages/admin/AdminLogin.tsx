@@ -37,6 +37,23 @@ export default function AdminLogin() {
         }
     }, [searchParams, setSearchParams, t]);
 
+    // Stash any post-login redirect target so it survives the TOTP / setup hop
+    useEffect(() => {
+        const next = searchParams.get('next');
+        if (next && next.startsWith('/')) {
+            sessionStorage.setItem('auth_next_url', next);
+        }
+    }, [searchParams]);
+
+    const consumeNextUrl = (userRole: string): string | null => {
+        const next = sessionStorage.getItem('auth_next_url');
+        if (next && userRole === 'PROVIDER') {
+            sessionStorage.removeItem('auth_next_url');
+            return next;
+        }
+        return null;
+    };
+
     const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setPhone(formatPhoneInput(e.target.value));
     };
@@ -108,8 +125,9 @@ export default function AdminLogin() {
             localStorage.setItem('role', userRole);
             window.dispatchEvent(new Event('auth-change'));
 
-            // Redirect based on role
-            navigate(getDefaultRoute(userRole));
+            // Honor post-register next= if present, otherwise default route for role
+            const nextUrl = consumeNextUrl(userRole);
+            navigate(nextUrl || getDefaultRoute(userRole));
         } catch (err: unknown) {
             const { message, translationKey } = handleLoginError(err);
 

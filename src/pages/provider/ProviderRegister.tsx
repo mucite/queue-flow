@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import axiosInstance from '../../api/axios';
 import Layout from '../../components/layout/Layout';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +8,7 @@ import { getSubCityOptions } from '../../data/subcities';
 import { formatPhoneInput } from '../../utils/phoneValidation';
 import { getWoredaNumbers } from '../../data/locations';
 import { validateBusinessRegistration } from '../../utils/validation';
+import { TIERS, type TierKey } from '../../config/pricing';
 
 // Service category options
 const SERVICE_CATEGORIES = [
@@ -27,6 +28,11 @@ const SERVICE_CATEGORIES = [
 
 export default function ProviderRegister() {
     const { t, i18n } = useTranslation();
+    const [searchParams] = useSearchParams();
+    const tierParam = searchParams.get('tier') as TierKey | null;
+    const selectedTier = tierParam && TIERS[tierParam] ? TIERS[tierParam] : null;
+    const nextUrl = selectedTier ? `/provider/subscribe?tier=${selectedTier.key}` : '/provider/subscribe';
+    const loginHref = `/admin/login?next=${encodeURIComponent(nextUrl)}`;
     const [form, setForm] = useState({
         // Business Information
         businessName: '',
@@ -151,7 +157,12 @@ export default function ProviderRegister() {
                 {/* Pricing Info Banner */}
                 <div className="rounded-xl p-4 mb-6 bg-blue-50 border-2 border-blue-200">
                     <p className="text-sm text-blue-900 font-medium">
-                        ✨ {t('providerRegister.bannerMessage')}
+                        ✨ {selectedTier
+                            ? t('providerRegister.bannerSelectedTier', {
+                                tier: selectedTier.label,
+                                price: selectedTier.priceEtb.toLocaleString(),
+                            })
+                            : t('providerRegister.bannerMessage')}
                     </p>
                 </div>
                 {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm font-medium">{error}</div>}
@@ -167,20 +178,20 @@ export default function ProviderRegister() {
                                 <h3 className="font-bold text-emerald-900 text-lg mb-2">{t('providerRegister.successTitle', 'Registration Submitted!')}</h3>
                                 <p className="text-emerald-800 text-sm mb-3">{success}</p>
                                 <div className="bg-white/60 rounded-lg p-3 text-sm text-emerald-900">
-                                    <p className="font-semibold mb-2">🚀 <strong>You're all set!</strong></p>
+                                    <p className="font-semibold mb-2">🚀 <strong>{t('providerRegister.successYoureAllSet')}</strong></p>
                                     <ul className="space-y-1 text-emerald-800 text-sm">
-                                        <li>✓ You now have access to your dashboard immediately</li>
-                                        <li>✓ Start with a free trial — no payment details required</li>
-                                        <li>✓ Start managing queues right away</li>
-                                        <li>✓ Admin will review your services and enable them soon</li>
+                                        <li>✓ {t('providerRegister.successItemPayment')}</li>
+                                        <li>✓ {t('providerRegister.successItemDashboard')}</li>
+                                        <li>✓ {t('providerRegister.successItemQueues')}</li>
+                                        <li>✓ {t('providerRegister.successItemAdmin')}</li>
                                     </ul>
                                 </div>
                                 <div className="mt-4">
                                     <a
-                                        href="/admin/login"
+                                        href={loginHref}
                                         className="inline-block px-4 py-2 bg-emerald-600 text-white rounded-lg font-semibold hover:bg-emerald-700 transition"
                                     >
-                                        {t('providerRegister.goToLogin', 'Go to Dashboard')}
+                                        {t('providerRegister.continueToCheckout')}
                                     </a>
                                 </div>
                             </div>

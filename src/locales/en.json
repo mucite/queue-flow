@@ -159,7 +159,7 @@
   "providerRegister": {
     "title": "Provider Registration",
     "subtitle": "Submit your service details for admin approval.",
-    "bannerMessage": "Start FREE Forever: No setup fees, no monthly costs, no subscriptions.",
+    "bannerMessage": "Flat monthly subscription via Chapa — pick a plan after registration. No per-booking fees, no commissions.",
     "businessInfo": "Business Information",
     "businessName": "Business Name",
     "licenseNumber": "Business License Number",
@@ -199,7 +199,14 @@
     "goToLogin": "Go to Business Login",
     "error": "Failed to register.",
     "selectCategoryError": "Please select a service category",
-    "validationError": "Please check your information and try again"
+    "validationError": "Please check your information and try again",
+    "bannerSelectedTier": "You've selected the {{tier}} plan — {{price}} ETB / month. Complete registration, then log in to pay via Chapa.",
+    "successYoureAllSet": "You're all set!",
+    "successItemDashboard": "You now have access to your dashboard after payment",
+    "successItemPayment": "Log in and complete your subscription payment to activate",
+    "successItemQueues": "Start managing queues right after payment",
+    "successItemAdmin": "Admin will review your services in parallel",
+    "continueToCheckout": "Continue to Checkout"
   },
   "providerDashboard": {
     "title": "Provider Dashboard",

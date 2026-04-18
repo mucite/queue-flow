@@ -54,7 +54,13 @@ export default function VerifyTOTP() {
             // Trigger auth change event
             window.dispatchEvent(new Event('auth-change'));
 
-            // Redirect based on role
+            // Honor post-register next= if present (PROVIDER subscribe flow)
+            const nextUrl = sessionStorage.getItem('auth_next_url');
+            if (nextUrl && nextUrl.startsWith('/') && userRole === 'PROVIDER') {
+                sessionStorage.removeItem('auth_next_url');
+                navigate(nextUrl);
+                return;
+            }
             navigate(getDefaultRoute(userRole));
         } catch (err: any) {
             const message = err.response?.data?.message || t('verifyTOTP.verificationFailed', 'Invalid authentication code');

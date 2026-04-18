@@ -159,7 +159,7 @@
   "providerRegister": {
     "title": "የአገልግሎት ሰጪ ምዝገባ",
     "subtitle": "ለአስተዳዳሪ ማረጋገጫ የአገልግሎት መረጃዎን ያቅርቡ።",
-    "bannerMessage": "በሙሉ ነጻ ይጀምሩ፡ ምንም ማስጀመሪያ ወጪ፣ ምንም ወርሃዊ ወጪ፣ ምንም ደንበኝነት ምዝገባ የለም።",
+    "bannerMessage": "በቻፓ የወር ዋጋ — ከምዝገባ በኋላ እቅድ ይምረጡ። በቦታ ማስያዝ ክፍያ የለም፣ ኮሚሽን የለም።",
     "businessInfo": "የንግድ መረጃ",
     "businessName": "የንግድ ድርጅት ስም",
     "licenseNumber": "የንግድ ፈቃድ ቁጥር",
@@ -199,7 +199,14 @@
     "goToLogin": "ወደ የንግድ መግቢያ ይሂዱ",
     "error": "ምዝገባ አልተሳካም። እባክዎ እንደገና ይሞክሩ።",
     "selectCategoryError": "እባክዎ የአገልግሎት ምድብ ይምረጡ",
-    "validationError": "እባክዎ መረጃዎን ያረጋግጡና እንደገና ይሞክሩ"
+    "validationError": "እባክዎ መረጃዎን ያረጋግጡና እንደገና ይሞክሩ",
+    "bannerSelectedTier": "{{tier}} እቅድን መርጠዋል — {{price}} ብር / ወር። ምዝገባዎን ያጠናቁ፣ ከዚያ ገብተው በቻፓ ይክፈሉ።",
+    "successYoureAllSet": "ሁሉም ነገር ተዘጋጅቷል!",
+    "successItemDashboard": "ከክፍያ በኋላ ወደ ዳሽቦርድዎ መድረስ ይችላሉ",
+    "successItemPayment": "ለማስጀመር ገብተው የደንበኝነት ምዝገባ ክፍያዎን ያጠናቅቁ",
+    "successItemQueues": "ክፍያ ከተፈጸመ በኋላ ተርታዎችን ማስተዳደር ይጀምሩ",
+    "successItemAdmin": "ስራ አስኪያጁ አገልግሎቶችዎን በተመሳሳይ ጊዜ ይመረምራል",
+    "continueToCheckout": "ወደ ክፍያ ይቀጥሉ"
   },
   "providerDashboard": {
     "title": "የአገልግሎት ሰጪ ዳሽቦርድ",
