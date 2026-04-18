@@ -612,6 +612,7 @@
     "publicUrl": "Public URL:",
     "kioskUrl": "Kiosk URL:",
     "copy": "Copy",
+    "copied": "Copied!",
     "includes": "Includes: {{services}}",
     "kioskNote": "Use kiosk on TV/tablet for auto refresh.",
     "noPublicUrl": "Public display code not set yet. Ask the provider to open the service and copy the public URL.",

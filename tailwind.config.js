@@ -6,6 +6,7 @@ export default {
         'slide-up': 'slideUp 0.3s ease-out',
         'bounce-slow': 'bounce 3s infinite',
         'float': 'float 6s ease-in-out infinite',
+        'fade-slide-up': 'fadeSlideUp 1.6s ease-out forwards',
       },
       keyframes: {
         slideUp: {
@@ -15,6 +16,12 @@ export default {
         float: {
           '0%, 100%': { transform: 'translateY(0px)' },
           '50%': { transform: 'translateY(-20px)' },
+        },
+        fadeSlideUp: {
+          '0%': { transform: 'translateY(4px)', opacity: '0' },
+          '15%': { transform: 'translateY(-4px)', opacity: '1' },
+          '85%': { transform: 'translateY(-4px)', opacity: '1' },
+          '100%': { transform: 'translateY(-10px)', opacity: '0' },
         },
       },
     },

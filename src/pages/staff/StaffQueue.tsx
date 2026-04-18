@@ -54,6 +54,7 @@ export default function StaffQueue() {
     const [showBookingModal, setShowBookingModal] = useState(false);
     const [showCalendar, setShowCalendar] = useState(false);
     const [selectedDate, setSelectedDate] = useState(today);
+    const [copiedField, setCopiedField] = useState<'public' | 'kiosk' | null>(null);
     const [cancelModal, setCancelModal] = useState<{ show: boolean; appointmentId: string | null; appointmentInfo: string }>({
         show: false,
         appointmentId: null,
@@ -293,7 +294,7 @@ export default function StaffQueue() {
         await fetchAppointments();
     };
 
-    const copyToClipboard = async (value: string) => {
+    const copyToClipboard = async (value: string, field?: 'public' | 'kiosk') => {
         if (!value) return;
         try {
             if (navigator.clipboard?.writeText) {
@@ -308,6 +309,10 @@ export default function StaffQueue() {
                 textarea.select();
                 document.execCommand('copy');
                 document.body.removeChild(textarea);
+            }
+            if (field) {
+                setCopiedField(field);
+                window.setTimeout(() => setCopiedField(curr => (curr === field ? null : curr)), 1600);
             }
         } catch (err) {
             console.error(err);
@@ -433,27 +438,51 @@ export default function StaffQueue() {
                         <h3 className="text-lg font-semibold mb-4">{t('staffQueue.queueDisplay')}</h3>
                         {combinedSlug ? (
                             <div className="space-y-4 text-sm text-gray-700">
-                                <div className="flex flex-wrap items-center gap-2">
+                                <div className="flex flex-wrap items-center gap-2 relative">
                                     <span className="font-semibold">{t('staffQueue.publicUrl')}</span>
-                                    <span className="text-gray-600 break-all">{queueDisplayUrl}</span>
                                     <button
                                         type="button"
-                                        onClick={() => copyToClipboard(queueDisplayUrl)}
+                                        onClick={() => copyToClipboard(queueDisplayUrl, 'public')}
+                                        title={t('staffQueue.copy')}
+                                        className={`text-gray-700 break-all text-left rounded-md px-2 py-1 -mx-2 transition border ${copiedField === 'public' ? 'bg-emerald-50 border-emerald-200' : 'border-transparent hover:bg-blue-50 hover:border-blue-100'}`}
+                                    >
+                                        {queueDisplayUrl}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => copyToClipboard(queueDisplayUrl, 'public')}
                                         className="text-xs font-semibold rounded-full border border-blue-100 px-2.5 py-1 text-blue-700 hover:border-blue-200"
                                     >
-                                        {t('staffQueue.copy')}
+                                        {copiedField === 'public' ? `✓ ${t('staffQueue.copied', 'Copied!')}` : t('staffQueue.copy')}
                                     </button>
+                                    {copiedField === 'public' && (
+                                        <span className="absolute -top-6 left-0 pointer-events-none text-xs font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full shadow-sm animate-fade-slide-up">
+                                            ✓ {t('staffQueue.copied', 'Copied!')}
+                                        </span>
+                                    )}
                                 </div>
-                                <div className="flex flex-wrap items-center gap-2">
+                                <div className="flex flex-wrap items-center gap-2 relative">
                                     <span className="font-semibold">{t('staffQueue.kioskUrl')}</span>
-                                    <span className="text-gray-600 break-all">{queueKioskUrl}</span>
                                     <button
                                         type="button"
-                                        onClick={() => copyToClipboard(queueKioskUrl)}
+                                        onClick={() => copyToClipboard(queueKioskUrl, 'kiosk')}
+                                        title={t('staffQueue.copy')}
+                                        className={`text-gray-700 break-all text-left rounded-md px-2 py-1 -mx-2 transition border ${copiedField === 'kiosk' ? 'bg-emerald-50 border-emerald-200' : 'border-transparent hover:bg-blue-50 hover:border-blue-100'}`}
+                                    >
+                                        {queueKioskUrl}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => copyToClipboard(queueKioskUrl, 'kiosk')}
                                         className="text-xs font-semibold rounded-full border border-blue-100 px-2.5 py-1 text-blue-700 hover:border-blue-200"
                                     >
-                                        {t('staffQueue.copy')}
+                                        {copiedField === 'kiosk' ? `✓ ${t('staffQueue.copied', 'Copied!')}` : t('staffQueue.copy')}
                                     </button>
+                                    {copiedField === 'kiosk' && (
+                                        <span className="absolute -top-6 left-0 pointer-events-none text-xs font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full shadow-sm animate-fade-slide-up">
+                                            ✓ {t('staffQueue.copied', 'Copied!')}
+                                        </span>
+                                    )}
                                 </div>
                                 {assignedServiceNames.length > 0 && (
                                     <div className="text-xs text-gray-500">{t('staffQueue.includes', { services: assignedServiceNames.join(', ') })}</div>
