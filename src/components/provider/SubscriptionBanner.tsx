@@ -6,7 +6,6 @@ import axiosInstance from '../../api/axios';
 interface Sub {
     status: 'ACTIVE' | 'PAST_DUE' | 'CANCELLED' | 'EXPIRED';
     currentPeriodEnd?: string;
-    cancelAtPeriodEnd?: boolean;
 }
 
 const daysUntil = (iso?: string): number | null => {
@@ -60,7 +59,7 @@ export default function SubscriptionBanner() {
         );
     }
 
-    if (sub.status === 'ACTIVE' && sub.cancelAtPeriodEnd && days !== null && days <= 7) {
+    if (sub.status === 'ACTIVE' && days !== null && days <= 7) {
         const planEndsText = days <= 0
             ? t('subscription.planEndsLessThanDay')
             : days === 1

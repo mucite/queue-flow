@@ -18,7 +18,6 @@ interface Subscription {
     status: 'ACTIVE' | 'PAST_DUE' | 'CANCELLED' | 'EXPIRED';
     currentPeriodStart?: string;
     currentPeriodEnd?: string;
-    cancelAtPeriodEnd?: boolean;
     scheduledTierChange?: TierKey;
 }
 
@@ -119,7 +118,6 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
                                             </div>
                                             <div className="text-sm text-gray-600">
                                                 {sub.currentPeriodEnd && <>Active until: {new Date(sub.currentPeriodEnd).toLocaleDateString()}</>}
-                                                {sub.cancelAtPeriodEnd && <span className="ml-2 text-orange-600 font-semibold">Cancelling at period end</span>}
                                                 {sub.scheduledTierChange && <span className="ml-2 text-blue-600 font-semibold">→ {sub.scheduledTierChange} next period</span>}
                                             </div>
                                         </div>

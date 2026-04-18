@@ -14,7 +14,6 @@ interface Subscription {
     tier: TierKey;
     status: 'ACTIVE' | 'PAST_DUE' | 'CANCELLED' | 'EXPIRED';
     currentPeriodEnd?: string;
-    cancelAtPeriodEnd?: boolean;
     scheduledTierChange?: TierKey;
     firstPaidAt?: string;
     refundedAt?: string;
@@ -49,7 +48,6 @@ export default function ProviderSubscription() {
     const [refund, setRefund] = useState<RefundInfo | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
-    const [cancelling, setCancelling] = useState(false);
     const [refunding, setRefunding] = useState(false);
     const [message, setMessage] = useState('');
 
@@ -69,21 +67,6 @@ export default function ProviderSubscription() {
     };
 
     useEffect(() => { load(); }, []);
-
-    const handleCancelAtPeriodEnd = async () => {
-        if (!confirm(t('subscription.cancelAtPeriodEndConfirm'))) return;
-        setCancelling(true);
-        setMessage('');
-        try {
-            await axiosInstance.post('/subscriptions/cancel-at-period-end');
-            setMessage(t('subscription.cancelAtPeriodEndSuccess'));
-            await load();
-        } catch (err: any) {
-            setError(err?.response?.data?.message || t('subscription.cancelError'));
-        } finally {
-            setCancelling(false);
-        }
-    };
 
     const handleRequestRefund = async () => {
         if (!confirm(t('subscription.refundConfirm'))) return;
@@ -159,9 +142,7 @@ export default function ProviderSubscription() {
                         )}
                         {sub && periodEnd && (sub.status === 'ACTIVE' || sub.status === 'CANCELLED' || sub.status === 'PAST_DUE') && (
                             <div className="text-sm text-gray-600 mt-2">
-                                {sub.status !== 'ACTIVE' || sub.cancelAtPeriodEnd
-                                    ? t('subscription.endsOn', { date: periodEnd })
-                                    : t('subscription.renewsOn', { date: periodEnd })}
+                                {t('subscription.renewsOn', { date: periodEnd })}
                             </div>
                         )}
                         {sub?.scheduledTierChange && (
@@ -189,15 +170,6 @@ export default function ProviderSubscription() {
                         >
                             {active ? t('subscription.upgradeOrRenew') : t('subscription.subscribeNow')}
                         </Link>
-                        {sub?.status === 'ACTIVE' && !sub.cancelAtPeriodEnd && (
-                            <button
-                                onClick={handleCancelAtPeriodEnd}
-                                disabled={cancelling}
-                                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg text-sm font-semibold hover:bg-gray-50 disabled:opacity-50"
-                            >
-                                {t('subscription.cancelAtPeriodEnd')}
-                            </button>
-                        )}
                         {refund?.eligible && (
                             <button
                                 onClick={handleRequestRefund}
