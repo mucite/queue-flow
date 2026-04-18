@@ -60,7 +60,6 @@ function PlanCard({ tier }: { tier: Tier }) {
             <ul className="mt-6 flex-1">
                 <FeatureRow label={t('pricing.staff', 'Staff')} value={formatLimit(tier.maxStaff, unlimitedLabel)} />
                 <FeatureRow label={t('pricing.services', 'Services')} value={formatLimit(tier.maxServices, unlimitedLabel)} />
-                <FeatureRow label={t('pricing.branches', 'Branches')} value={formatLimit(tier.maxBranches, unlimitedLabel)} />
                 <FeatureRow label={t('pricing.monthlyAppts', 'Monthly appointments')} value={formatLimit(tier.monthlyAppointments, unlimitedLabel)} />
                 <FeatureRow label={t('pricing.telegram', 'Telegram Mini App')} value={tier.telegramMiniApp ? '✓' : '—'} />
                 <FeatureRow label={t('pricing.priorityReminders', 'Priority SMS reminders')} value={tier.priorityReminders ? '✓' : '—'} />
