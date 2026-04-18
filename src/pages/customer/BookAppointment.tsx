@@ -1029,7 +1029,7 @@ export default function BookAppointment() {
                                         {(selectedService.acceptedIdTypes && selectedService.acceptedIdTypes.length > 0
                                             ? selectedService.acceptedIdTypes
                                             : (['FAYDA', 'KEBELE'] as IdType[])
-                                        ).map((type) => {
+                                        ).map((type: IdType) => {
                                             const label = ID_TYPE_LABELS[type];
                                             const isSelected = idType === type;
                                             return (

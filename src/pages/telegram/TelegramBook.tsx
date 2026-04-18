@@ -562,7 +562,7 @@ export default function TelegramBook() {
                                 </div>
                                 {(svc.area || svc.landmark) && (
                                     <div style={{ fontSize: 12, color: hint, marginTop: 4 }}>
-                                        {svc.area && <span style={{ fontWeight: 600, color: fg }}>{svc.area}</span>}
+                                        {svc.area && <span style={{ fontWeight: 600, color: text }}>{svc.area}</span>}
                                         {svc.area && svc.landmark && <span> — </span>}
                                         {svc.landmark && <span>{svc.landmark}</span>}
                                     </div>
