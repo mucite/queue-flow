@@ -291,6 +291,7 @@
     "branchHelper": "ለአንድ ቦታ ባዶ ይተዉ። አገልግሎቶችን በአንድ ቅርንጫፍ ለመሰብሰብ ይጠቀሙ።",
     "branchesUsed": "ቅርንጫፎች",
     "branchCapHit": "የቅርንጫፍ ገደቡ ደርሷል። ተጨማሪ ለመጨመር ዕቅዶን ያሳድጉ።",
+    "mainBranch": "ዋና",
     "mapUrlPlaceholder": "የጉግል ካርታ አድራሻ (አማራጭ)",
     "openInMaps": "ካርታ ይክፈቱ",
     "subCity": "ክፍለ ከተማ ይምረጡ",

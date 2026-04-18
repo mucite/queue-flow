@@ -291,6 +291,7 @@
     "branchHelper": "Leave blank for single-location. Use to group services under one branch.",
     "branchesUsed": "Branches",
     "branchCapHit": "You have reached your branch limit. Upgrade your plan to add more.",
+    "mainBranch": "Main",
     "mapUrlPlaceholder": "Google Maps link (optional)",
     "openInMaps": "Open in Maps",
     "subCity": "Select subcity",

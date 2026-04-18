@@ -61,6 +61,8 @@ const ProviderServices = memo(function ProviderServices() {
                 .filter(Boolean)
         )
     ).sort();
+    const hasUnlabeledBranch = services.some(s => !(s.branch || '').trim());
+    const branchesUsedCount = existingBranches.length + (hasUnlabeledBranch ? 1 : 0);
 
     const [tierKey, setTierKey] = useState<TierKey>('STARTER');
     useEffect(() => {
@@ -142,11 +144,16 @@ const ProviderServices = memo(function ProviderServices() {
                         <div className="text-sm font-semibold text-gray-700">
                             {t('providerDashboard.branchesUsed', 'Branches')}
                             <span className="ml-2 text-gray-500 font-normal">
-                                {existingBranches.length} / {branchCapLabel}
+                                {branchesUsedCount} / {branchCapLabel}
                             </span>
                         </div>
-                        {existingBranches.length > 0 && (
+                        {branchesUsedCount > 0 && (
                             <div className="flex flex-wrap gap-1.5 justify-end">
+                                {hasUnlabeledBranch && (
+                                    <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-gray-50 text-gray-600 border border-gray-200">
+                                        🏢 {t('providerDashboard.mainBranch', 'Main')}
+                                    </span>
+                                )}
                                 {existingBranches.map(b => (
                                     <span key={b} className="px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100">
                                         🏢 {b}
@@ -155,7 +162,7 @@ const ProviderServices = memo(function ProviderServices() {
                             </div>
                         )}
                     </div>
-                    {!isUnlimited(tier.maxBranches) && existingBranches.length >= tier.maxBranches && (
+                    {!isUnlimited(tier.maxBranches) && branchesUsedCount >= tier.maxBranches && (
                         <p className="text-[11px] text-amber-700 mt-2">
                             {t('providerDashboard.branchCapHit', 'You have reached your branch limit. Upgrade your plan to add more.')}
                         </p>
