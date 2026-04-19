@@ -566,6 +566,7 @@
     "counter": "Window",
     "selectDate": "Select Date",
     "refreshQueue": "Refresh Queue",
+    "viewOnlyMode": "View only — switch back to today to serve, miss, or release appointments.",
     "offlineDataWarning": "⚠️ Using offline data (READ-ONLY). Network required for operations.",
     "offlineVerification": {
       "title": "Offline Verification:",

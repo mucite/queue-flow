@@ -566,6 +566,7 @@
     "counter": "መስኮት",
     "selectDate": "ቀን ይምረጡ",
     "refreshQueue": "ወረፋ አድስ",
+    "viewOnlyMode": "ለመመልከት ብቻ — ደንበኞችን ለማገልገል፣ ለማሳለፍ ወይም ለመልቀቅ ወደ ዛሬ ይመለሱ።",
     "offlineDataWarning": "⚠️ ከመስመር ውጭ ውሂብ በመጠቀም ላይ (ለንባብ ብቻ)። ለድርጊቶች ኢንተርኔት ያስፈልጋል።",
     "offlineVerification": {
       "title": "ከመስመር ውጭ ማረጋገጫ፡",
