@@ -129,7 +129,8 @@ export default function ProviderNoShowRecords() {
                     {records.length === 0 ? (
                         <div className="p-8 text-center text-sm text-gray-500">{t('noShow.noRecords')}</div>
                     ) : (
-                        <table className="w-full text-sm">
+                        <div className="overflow-x-auto">
+                        <table className="w-full text-sm min-w-[640px]">
                             <thead className="bg-gray-50 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
                                 <tr>
                                     <th className="px-4 py-3">{t('noShow.headerCustomer')}</th>
@@ -167,6 +168,7 @@ export default function ProviderNoShowRecords() {
                                 ))}
                             </tbody>
                         </table>
+                        </div>
                     )}
                 </div>
             )}
@@ -187,7 +189,8 @@ export default function ProviderNoShowRecords() {
                         {blocks.length === 0 ? (
                             <div className="p-8 text-center text-sm text-gray-500">{onlyActive ? t('noShow.noActiveBlocks') : t('noShow.noBlocks')}</div>
                         ) : (
-                            <table className="w-full text-sm">
+                            <div className="overflow-x-auto">
+                            <table className="w-full text-sm min-w-[720px]">
                                 <thead className="bg-gray-50 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
                                     <tr>
                                         <th className="px-4 py-3">{t('noShow.headerCustomer')}</th>
@@ -230,6 +233,7 @@ export default function ProviderNoShowRecords() {
                                     })}
                                 </tbody>
                             </table>
+                            </div>
                         )}
                     </div>
                 </div>

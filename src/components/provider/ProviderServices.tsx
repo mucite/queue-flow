@@ -171,7 +171,7 @@ const ProviderServices = memo(function ProviderServices() {
             )}
 
             {/* Services List */}
-            <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm space-y-4">
+            <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
                 <h3 className="text-lg font-semibold">{t('providerDashboard.servicesTitle')}</h3>
                 {services.length === 0 ? (
                     <p className="text-sm text-gray-500">{t('providerDashboard.noServices')}</p>

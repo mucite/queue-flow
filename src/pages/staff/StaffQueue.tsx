@@ -343,26 +343,26 @@ export default function StaffQueue() {
                             {staffProfile?.staffRoleTitle ? ` • ${staffProfile.staffRoleTitle}` : ''}
                         </div>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
                         <div className="flex items-center gap-2">
-                            <label className="text-sm font-semibold text-gray-700">{t('staffQueue.selectDate')}:</label>
+                            <label className="text-sm font-semibold text-gray-700 shrink-0">{t('staffQueue.selectDate')}:</label>
                             <button
                                 type="button"
                                 onClick={() => setShowCalendar(true)}
-                                className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white hover:bg-gray-50 transition flex items-center gap-2"
+                                className="flex-1 sm:flex-none px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white hover:bg-gray-50 transition flex items-center gap-2"
                             >
-                                <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg className="w-4 h-4 text-gray-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                 </svg>
-                                <span>{formatDateTime(selectedDate).split(' at ')[0]}</span>
+                                <span className="truncate">{formatDateTime(selectedDate).split(' at ')[0]}</span>
                             </button>
                         </div>
                         <button
                             type="button"
                             onClick={fetchAppointments}
-                            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold flex items-center gap-2 transition"
+                            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold flex items-center justify-center gap-2 transition"
                         >
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                             </svg>
                             {t('staffQueue.refreshQueue')}
@@ -407,7 +407,7 @@ export default function StaffQueue() {
                     <div className="space-y-6">
                         <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
                             <h3 className="text-lg font-semibold mb-4">{t('staffQueue.stats.title', 'Today\'s Statistics')}</h3>
-                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+                            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                                 <div className="p-4 rounded-xl border border-gray-100 bg-gray-50 text-center">
                                     <div className="text-xs uppercase tracking-wider text-gray-400 font-bold">{t('staffQueue.stats.total')}</div>
                                     <div className="mt-2 text-2xl font-extrabold text-gray-900">{stats.total}</div>
@@ -603,8 +603,8 @@ export default function StaffQueue() {
                             )}
                         </div>
 
-                        <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
-                        <div className="grid lg:grid-cols-3 gap-4 mb-6">
+                        <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-sm">
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
                             <div className="lg:col-span-1 border border-gray-200 rounded-xl p-4 bg-gray-50">
                                 <div className="text-xs uppercase tracking-wider text-gray-500 font-bold">{t('staffQueue.nowServingSection')}</div>
                                 {serving ? (
@@ -627,13 +627,13 @@ export default function StaffQueue() {
                             <div className="lg:col-span-2 border border-gray-100 rounded-2xl p-4">
                                 <div className="flex flex-wrap items-center justify-between gap-3">
                                     <div className="text-xs uppercase tracking-wider text-gray-500 font-bold">{t('staffQueue.waitingQueue')}</div>
-                                    <div className="flex gap-2">
+                                    <div className="flex flex-wrap gap-2 w-full sm:w-auto">
                                         <button
                                             type="button"
                                             onClick={() => setShowBookingModal(true)}
                                             disabled={!onSiteBookingEnabled}
                                             title={!onSiteBookingEnabled ? t('staffQueue.onSiteBookingDisabled') : ''}
-                                            className={`px-4 py-2 rounded-lg text-sm font-bold ${
+                                            className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold ${
                                                 onSiteBookingEnabled
                                                     ? 'bg-green-600 text-white hover:bg-green-700'
                                                     : 'bg-gray-300 text-gray-500 cursor-not-allowed'
@@ -645,7 +645,7 @@ export default function StaffQueue() {
                                             type="button"
                                             onClick={serveNext}
                                             disabled={waitingList.length === 0 || Boolean(serving) || !isViewingToday}
-                                            className={`px-4 py-2 rounded-lg text-sm font-bold ${
+                                            className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold ${
                                                 waitingList.length === 0 || serving || !isViewingToday
                                                     ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
                                                     : 'bg-blue-600 text-white hover:bg-blue-700'
@@ -1047,7 +1047,7 @@ export default function StaffQueue() {
             {/* Cancel Confirmation Modal */}
             {cancelModal.show && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white rounded-lg max-w-md w-full p-6 shadow-xl">
+                    <div className="bg-white rounded-lg max-w-md w-full p-4 sm:p-6 shadow-xl max-h-[90vh] overflow-y-auto">
                         <h3 className="text-lg font-bold text-gray-900 mb-2">{t('staffQueue.cancelModal.title')}</h3>
                         <p className="text-sm text-gray-600 mb-4">{cancelModal.appointmentInfo}</p>
 
@@ -1107,7 +1107,7 @@ export default function StaffQueue() {
             {/* Ethiopian Calendar Modal */}
             {showCalendar && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white rounded-lg max-w-md w-full p-6 shadow-xl">
+                    <div className="bg-white rounded-lg max-w-md w-full p-4 sm:p-6 shadow-xl max-h-[90vh] overflow-y-auto">
                         <div className="flex items-center justify-between mb-4">
                             <h3 className="text-lg font-bold text-gray-900">{t('staffQueue.selectDate')}</h3>
                             <button

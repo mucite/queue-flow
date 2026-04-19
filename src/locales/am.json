@@ -222,6 +222,8 @@
     "totalAppointments": "ጠቅላላ ቀጠሮዎች",
     "staffMembers": "የሰራተኞች አባላት",
     "todayAppointments": "የዛሬ ቀጠሮዎች",
+    "todayWalkIns": "የዛሬ የበአካል ቀጠሮዎች",
+    "ofToday": "የዛሬ",
     "quickActions": "ፈጣን እርምጃዎች",
     "manageServices": "አገልግሎቶችን አስተዳድር",
     "addOrEditServices": "አገልግሎቶችዎን ያክሉ ወይም ያስተካክሉ",
@@ -437,10 +439,12 @@
     "idHolderRequired": "እባክዎ ስሙን በመታወቂያው ላይ በትክክል እንደተጻፈ ያስገቡ።"
   },
   "staffBooking": {
-    "title": "📝 ለዜጋ ያዙ (ነፃ)",
-    "subtitle": "በሰራተኛ የሚረዳ ቀጠሮ - ክፍያ አያስፈልግም",
-    "freeBanner": "✅ የእግረኛ ቀጠሮ፡ ነፃ",
-    "duplicateBooking": "⚠️ የድግግሞሽ ቀጠሮ",
+    "title": "በአካል ቀጠሮ",
+    "subtitle": "መተግበሪያውን መጠቀም ለማይችሉ ዜጎች በቦታው ላይ የሚሰጥ ቀጠሮ",
+    "freeBanner": "በመስመር ላይ መያዝ ለማይችሉ ዜጎች። ሲቻል መተግበሪያውን እንዲጠቀሙ ይርዷቸው።",
+    "needsAssistanceLabel": "ዜጋው ስማርት ስልክ የለውም / እገዛ ያስፈልገዋል",
+    "needsAssistanceHelp": "የበአካል ቀጠሮ መጠቀምን ለመከታተል ይረዳናል።",
+    "duplicateBooking": "የድግግሞሽ ቀጠሮ",
     "duplicateMessage": "ይህ ዜጋ ለዚህ አገልግሎት ቀድሞውንም ንቁ ቀጠሮ አለው",
     "checkingUser": "ተጠቃሚን በማረጋገጥ ላይ...",
     "phoneValidation": "በ09 ወይም 07 የሚጀምር 10 አኃዝ መሆን አለበት",
@@ -451,10 +455,10 @@
     "selectDate": "ቀን ይምረጡ",
     "selectTime": "ሰዓት ይምረጡ...",
     "selectDateFirst": "እባክዎ መጀመሪያ ቀን ይምረጡ",
-    "noSlots": "⚠️ ለዚህ ቀን ምንም ክፍት ሰዓት የለም",
+    "noSlots": "ለዚህ ቀን ምንም ክፍት ሰዓት የለም",
     "slotsAvailable": "{{count}} ክፍት ሰዓት(ቶች)",
-    "booking": "⏳ በማዘጋጀት ላይ...",
-    "bookButton": "✅ ቀጠሮ ያዙ",
+    "booking": "በማዘጋጀት ላይ...",
+    "bookButton": "ቀጠሮ ያዙ",
     "fields": {
       "phone": "ስልክ ቁጥር",
       "phonePlaceholder": "0911234567",
@@ -468,9 +472,9 @@
       "notes": "ማስታወሻዎች (አማራጭ)",
       "notesPlaceholder": "የእግረኛ ዜጋ፣ በሰራተኛ የተረዳ..."
     },
-    "walkInCapReached": "🚫 የዕለቱ የእግረኛ ገደብ {{limit}} ደርሷል። ዜጋው በመስመር ላይ እንዲያዝ ይጠይቁ።",
-    "writeOnPaper": "✍️ እነዚህን ዝርዝሮች ለዜጋው በወረቀት ይጻፉ፡",
-    "noSms": "📝 ምንም ኤስኤምኤስ አልተላከም (ወጪን ለመቀነስ)። የወረፋ ቁጥር፣ ቀን፣ ሰዓት፣ አገልግሎትን በወረቀት ይጻፉ።"
+    "walkInCapReached": "የዕለቱ የበአካል ቀጠሮ ገደብ {{limit}} ደርሷል። ዜጋው በመስመር ላይ እንዲያዝ ይጠይቁ።",
+    "writeOnPaper": "እነዚህን ዝርዝሮች ለዜጋው በወረቀት ይጻፉ፡",
+    "noSms": "ምንም ኤስኤምኤስ አልተላከም (ወጪን ለመቀነስ)። የወረፋ ቁጥር፣ ቀን፣ ሰዓት፣ አገልግሎትን በወረቀት ይጻፉ።"
   },
   "queueStatus": {
     "completed": "ተጠናቅቋል",
@@ -583,7 +587,7 @@
     "foundResults": "{{active}} ንቁ ቀጠሮዎች{{completed}}{{missed}} (ከ {{total}} ጠቅላላ) ተገኝተዋል",
     "completedCount": "፣ {{count}} ተጠናቅቀዋል",
     "missedCount": "፣ {{count}} አመልጠዋል",
-    "bookForCitizen": "📝 ለዜጋ አስይዝ",
+    "bookForCitizen": "በአካል ቀጠሮ",
     "noMatchingAppointments": "ከ \"{{query}}\" ጋር የሚዛመዱ ንቁ ቀጠሮዎች የሉም",
     "activeQueue": "ንቁ ወረፋ",
     "completedSection": "✓ ተጠናቅቋል",

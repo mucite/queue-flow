@@ -121,12 +121,12 @@ export default function ProviderSubscription() {
             {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{error}</div>}
             {message && <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl text-sm">{message}</div>}
 
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div>
                         <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">{t('subscription.currentPlan', 'Current plan')}</div>
                         <div className="flex items-center gap-3">
-                            <h3 className="text-3xl font-black text-gray-900">
+                            <h3 className="text-2xl sm:text-3xl font-black text-gray-900">
                                 {tier ? t(`pricing.tier_${tier.key}_label`, tier.label) : '—'}
                             </h3>
                             {sub && (
@@ -184,7 +184,7 @@ export default function ProviderSubscription() {
             </div>
 
             {tier && usage && (
-                <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
                     <h4 className="font-bold text-gray-900 mb-4">{t('subscription.usageThisMonth')}</h4>
                     <div className="space-y-4">
                         {usageRow(t('subscription.apptsThisMonth'), usage.appointmentsThisMonth, tier.monthlyAppointments)}

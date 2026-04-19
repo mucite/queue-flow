@@ -59,7 +59,8 @@ export default function StaffAssistedBookingModal({
         serviceId: '',
         appointmentDate: '',
         appointmentTime: '',
-        notes: ''
+        notes: '',
+        needsAssistance: false
     });
 
     // Fetch services on mount
@@ -217,7 +218,8 @@ export default function StaffAssistedBookingModal({
                 serviceId: services.length === 1 ? services[0]._id : '',
                 appointmentDate: '',
                 appointmentTime: '',
-                notes: ''
+                notes: '',
+                needsAssistance: false
             });
             setError('');
             setSuccess('');
@@ -341,7 +343,8 @@ export default function StaffAssistedBookingModal({
                 serviceId: formData.serviceId,
                 appointmentDate: formData.appointmentDate,
                 appointmentTime: formData.appointmentTime,
-                notes: formData.notes || undefined
+                notes: formData.notes || undefined,
+                needsAssistance: formData.needsAssistance
             });
 
             if (response.data.success) {
@@ -453,8 +456,8 @@ export default function StaffAssistedBookingModal({
             onClose={onClose}
             hideActions
         >
-            <div className="mb-3 bg-green-50 border border-green-300 rounded-lg p-2.5">
-                <p className="text-sm text-green-800"><strong>{t('staffBooking.freeBanner')}</strong></p>
+            <div className="mb-3 bg-blue-50 border border-blue-200 rounded-lg p-2.5">
+                <p className="text-sm text-blue-800">{t('staffBooking.freeBanner')}</p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -613,6 +616,21 @@ export default function StaffAssistedBookingModal({
                         rows={2}
                         className="w-full border-2 border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
                     />
+                </div>
+
+                {/* Needs Assistance checkbox */}
+                <div className="flex items-start gap-2">
+                    <input
+                        id="needsAssistance"
+                        type="checkbox"
+                        checked={formData.needsAssistance}
+                        onChange={(e) => setFormData(prev => ({ ...prev, needsAssistance: e.target.checked }))}
+                        className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    />
+                    <label htmlFor="needsAssistance" className="text-sm text-gray-700">
+                        <span className="font-medium">{t('staffBooking.needsAssistanceLabel')}</span>
+                        <span className="block text-xs text-gray-500">{t('staffBooking.needsAssistanceHelp')}</span>
+                    </label>
                 </div>
 
                 {/* Duplicate Booking Warning */}

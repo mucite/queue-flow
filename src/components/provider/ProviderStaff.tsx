@@ -136,7 +136,7 @@ const ProviderStaff = memo(function ProviderStaff() {
             )}
 
             {/* Staff List */}
-            <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm space-y-4">
+            <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
                 <h3 className="text-lg font-semibold">{t('providerDashboard.staffTitle')}</h3>
                 {staff.length === 0 ? (
                     <p className="text-sm text-gray-500">{t('providerDashboard.noStaff')}</p>
@@ -194,6 +194,10 @@ const ProviderStaff = memo(function ProviderStaff() {
                                         type="password"
                                         className={`w-full border ${editPasswordError ? 'border-red-500' : 'border-gray-200'} bg-white p-3 rounded-xl text-sm font-semibold`}
                                         placeholder={t('providerDashboard.newPassword')}
+                                        autoCapitalize="off"
+                                        autoCorrect="off"
+                                        spellCheck={false}
+                                        autoComplete="new-password"
                                         value={staffEditForm.password}
                                         onChange={e => {
                                             const value = e.target.value;
@@ -326,6 +330,10 @@ const ProviderStaff = memo(function ProviderStaff() {
                                 type="password"
                                 className={`w-full border ${addPasswordError ? 'border-red-500' : 'border-gray-200'} bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none`}
                                 placeholder={t('providerDashboard.password')}
+                                autoCapitalize="off"
+                                autoCorrect="off"
+                                spellCheck={false}
+                                autoComplete="new-password"
                                 value={staffForm.password}
                                 onChange={e => {
                                     const value = e.target.value;

@@ -85,7 +85,7 @@ const ProviderAppointments = memo(function ProviderAppointments() {
     return (
         <div className="space-y-6">
             {/* Stats Cards */}
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                 <div className="bg-white border-2 border-gray-200 rounded-xl p-4 text-center">
                     <div className="text-2xl font-bold text-gray-900">{stats.total}</div>
                     <div className="text-xs text-gray-600 mt-1">{t('providerDashboard.total')}</div>
@@ -113,8 +113,8 @@ const ProviderAppointments = memo(function ProviderAppointments() {
             </div>
 
             {/* Filters and Table */}
-            <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
-                <div className="flex items-center justify-between mb-4">
+            <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <h3 className="text-lg font-semibold">{t('providerDashboard.appointmentsList')}</h3>
                     {filteredAppointments.length > 0 && (
                         <div className="text-sm text-gray-600">
@@ -124,7 +124,7 @@ const ProviderAppointments = memo(function ProviderAppointments() {
                 </div>
 
                 {/* Filters */}
-                <div className="grid sm:grid-cols-3 gap-4 mb-6">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
                     <div>
                         <label className="block text-xs font-semibold text-gray-600 mb-2">
                             {t('providerDashboard.filterByDate', 'Filter by Date')}
@@ -180,7 +180,7 @@ const ProviderAppointments = memo(function ProviderAppointments() {
                         <p className="text-sm text-gray-400 mt-1">{t('providerDashboard.noAppointmentsDesc')}</p>
                     </div>
                 ) : (
-                    <div className="overflow-x-auto -mx-6 px-6">
+                    <div className="overflow-x-auto -mx-4 px-4 sm:-mx-6 sm:px-6">
                         <table className="w-full text-sm">
                             <thead>
                                 <tr className="border-b-2 border-gray-200">

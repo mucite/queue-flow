@@ -36,6 +36,10 @@ const ProviderOverview = memo(function ProviderOverview() {
     // Get today's appointments
     const today = new Date().toISOString().split('T')[0];
     const todayAppointments = appointments.filter(a => a.appointmentDate?.startsWith(today));
+    const todayWalkIns = todayAppointments.filter(a => !!a.assistedByStaff).length;
+    const walkInShare = todayAppointments.length > 0
+        ? Math.round((todayWalkIns / todayAppointments.length) * 100)
+        : 0;
 
     const stats = [
         {
@@ -69,41 +73,49 @@ const ProviderOverview = memo(function ProviderOverview() {
             icon: '📊',
             color: 'bg-orange-50 text-orange-700 border-orange-200',
             onClick: () => setActiveTab('APPOINTMENTS')
+        },
+        {
+            label: t('providerDashboard.todayWalkIns'),
+            value: todayWalkIns,
+            subValue: `${walkInShare}% ${t('providerDashboard.ofToday')}`,
+            icon: '🚶',
+            color: 'bg-teal-50 text-teal-700 border-teal-200',
+            onClick: () => setActiveTab('APPOINTMENTS')
         }
     ];
 
     return (
         <div className="space-y-6">
             {/* Welcome Section */}
-            <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-2xl p-6 shadow-lg">
-                <h2 className="text-2xl font-bold mb-2">{t('providerDashboard.welcomeBack')}</h2>
-                <p className="text-blue-100">{t('providerDashboard.overviewSubtitle')}</p>
+            <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-2xl p-4 sm:p-6 shadow-lg">
+                <h2 className="text-xl sm:text-2xl font-bold mb-2">{t('providerDashboard.welcomeBack')}</h2>
+                <p className="text-blue-100 text-sm sm:text-base">{t('providerDashboard.overviewSubtitle')}</p>
             </div>
 
             {/* Stats Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
                 {stats.map((stat, index) => (
                     <button
                         key={index}
                         onClick={stat.onClick}
-                        className={`${stat.color} border-2 rounded-2xl p-6 text-left transition-all hover:shadow-md hover:scale-105 cursor-pointer`}
+                        className={`${stat.color} border-2 rounded-2xl p-4 sm:p-6 text-left transition-all hover:shadow-md hover:scale-105 cursor-pointer`}
                     >
                         <div className="flex items-start justify-between mb-3">
-                            <span className="text-3xl">{stat.icon}</span>
+                            <span className="text-2xl sm:text-3xl">{stat.icon}</span>
                             <div className="text-right">
-                                <div className="text-3xl font-bold">{stat.value}</div>
+                                <div className="text-2xl sm:text-3xl font-bold">{stat.value}</div>
                                 <div className="text-xs opacity-75 mt-1">{stat.subValue}</div>
                             </div>
                         </div>
-                        <div className="text-sm font-semibold">{stat.label}</div>
+                        <div className="text-xs sm:text-sm font-semibold">{stat.label}</div>
                     </button>
                 ))}
             </div>
 
             {/* Quick Actions */}
-            <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+            <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-sm">
                 <h3 className="text-lg font-semibold mb-4">{t('providerDashboard.quickActions')}</h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                     <button
                         onClick={() => setActiveTab('SERVICES')}
                         className="flex items-center gap-3 p-4 bg-blue-50 border border-blue-200 rounded-xl hover:bg-blue-100 transition"
@@ -139,7 +151,7 @@ const ProviderOverview = memo(function ProviderOverview() {
 
             {/* Service Capacity Overview */}
             {totalServices > 0 && (
-                <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+                <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-sm">
                     <h3 className="text-lg font-semibold mb-4">{t('providerDashboard.serviceCapacity')}</h3>
                     <div className="space-y-3">
                         {services.slice(0, 5).map(service => (
@@ -191,7 +203,7 @@ const ProviderOverview = memo(function ProviderOverview() {
 
             {/* Recent Appointments */}
             {todayAppointments.length > 0 && (
-                <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+                <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-sm">
                     <h3 className="text-lg font-semibold mb-4">{t('providerDashboard.todayAppointments')}</h3>
                     <div className="space-y-2">
                         {todayAppointments.slice(0, 5).map(appointment => (

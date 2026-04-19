@@ -94,6 +94,9 @@ interface Appointment {
     subCity: string;
     woreda: string;
     assignedDeskNumber?: number;
+    assistedByStaff?: string;
+    needsAssistance?: boolean;
+    createdAt?: string;
 }
 
 interface ProviderDashboardContextType {

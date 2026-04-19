@@ -357,6 +357,10 @@ export default function ProviderRegister() {
                                 type="email"
                                 value={form.email}
                                 onChange={e=>handleChange('email', e.target.value)}
+                                autoCapitalize="off"
+                                autoCorrect="off"
+                                spellCheck={false}
+                                autoComplete="email"
                                 required
                             />
                             <input
@@ -365,6 +369,10 @@ export default function ProviderRegister() {
                                 type="password"
                                 value={form.password}
                                 onChange={e=>handleChange('password', e.target.value)}
+                                autoCapitalize="off"
+                                autoCorrect="off"
+                                spellCheck={false}
+                                autoComplete="new-password"
                                 minLength={6}
                                 required
                             />
