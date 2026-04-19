@@ -117,6 +117,9 @@ interface ProviderDashboardContextType {
     appointmentStatusFilter: string;
     appointmentServiceFilter: string;
     appointmentDateFilter: string;
+    appointmentPage: number;
+    appointmentLimit: number;
+    appointmentTotal: number;
 
     // Messages
     error: string;
@@ -162,6 +165,7 @@ interface ProviderDashboardContextType {
     setAppointmentStatusFilter: (status: string) => void;
     setAppointmentServiceFilter: (serviceId: string) => void;
     setAppointmentDateFilter: (date: string) => void;
+    setAppointmentPage: (page: number) => void;
     addBreakPeriod: (isEdit?: boolean) => void;
     removeBreakPeriod: (index: number, isEdit?: boolean) => void;
     updateBreakPeriod: (index: number, field: keyof BreakPeriod, value: string | number[], isEdit?: boolean) => void;
@@ -184,6 +188,9 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         serviceId: '',
         status: ''
     });
+    const APPOINTMENT_PAGE_LIMIT = 20;
+    const [appointmentPage, setAppointmentPageState] = useState(1);
+    const [appointmentTotal, setAppointmentTotal] = useState(0);
     const [appointmentsRefreshKey, setAppointmentsRefreshKey] = useState(0);
 
     const [profileForm, setProfileForm] = useState({
@@ -324,8 +331,10 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         if (appointmentFilter.date) params.append('date', appointmentFilter.date);
         if (appointmentFilter.serviceId) params.append('serviceId', appointmentFilter.serviceId);
         if (appointmentFilter.status) params.append('status', appointmentFilter.status);
+        params.append('page', String(appointmentPage));
+        params.append('limit', String(APPOINTMENT_PAGE_LIMIT));
 
-        const storageKey = `provider_appointments_${appointmentFilter.date}_${appointmentFilter.serviceId}_${appointmentFilter.status}`;
+        const storageKey = `provider_appointments_${appointmentFilter.date}_${appointmentFilter.serviceId}_${appointmentFilter.status}_p${appointmentPage}`;
 
         // Clean old localStorage
         try {
@@ -366,7 +375,9 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         axiosInstance.get(`/appointments?${params.toString()}`, { signal: abortController.signal })
             .then(res => {
                 const data = Array.isArray(res.data) ? res.data : (Array.isArray(res.data?.items) ? res.data.items : []);
+                const total = typeof res.data?.total === 'number' ? res.data.total : data.length;
                 setAppointments(data);
+                setAppointmentTotal(total);
                 const now = new Date();
                 localStorage.setItem(storageKey, JSON.stringify({ data, timestamp: now.toISOString() }));
             })
@@ -382,7 +393,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
             // Cleanup: abort request when component unmounts or filter changes
             abortController.abort();
         };
-    }, [appointmentFilter.date, appointmentFilter.serviceId, appointmentFilter.status, appointmentsRefreshKey]);
+    }, [appointmentFilter.date, appointmentFilter.serviceId, appointmentFilter.status, appointmentPage, appointmentsRefreshKey]);
 
     // SSE connection — refetch appointments when provider-scoped events arrive
     useEffect(() => {
@@ -931,6 +942,9 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         appointmentStatusFilter: appointmentFilter.status,
         appointmentServiceFilter: appointmentFilter.serviceId,
         appointmentDateFilter: appointmentFilter.date,
+        appointmentPage,
+        appointmentLimit: APPOINTMENT_PAGE_LIMIT,
+        appointmentTotal,
         error,
         profileError,
         profileSuccess,
@@ -967,9 +981,19 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         allIdTypes: ALL_ID_TYPES,
         setEditingServiceId,
         setEditingStaffId,
-        setAppointmentStatusFilter: (status: string) => setAppointmentFilter(prev => ({ ...prev, status })),
-        setAppointmentServiceFilter: (serviceId: string) => setAppointmentFilter(prev => ({ ...prev, serviceId })),
-        setAppointmentDateFilter: (date: string) => setAppointmentFilter(prev => ({ ...prev, date })),
+        setAppointmentStatusFilter: (status: string) => {
+            setAppointmentPageState(1);
+            setAppointmentFilter(prev => ({ ...prev, status }));
+        },
+        setAppointmentServiceFilter: (serviceId: string) => {
+            setAppointmentPageState(1);
+            setAppointmentFilter(prev => ({ ...prev, serviceId }));
+        },
+        setAppointmentDateFilter: (date: string) => {
+            setAppointmentPageState(1);
+            setAppointmentFilter(prev => ({ ...prev, date }));
+        },
+        setAppointmentPage: (page: number) => setAppointmentPageState(Math.max(1, page)),
         addBreakPeriod,
         removeBreakPeriod,
         updateBreakPeriod

@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { useMemo, memo } from 'react';
 import Select from '../ui/Select';
+import EthiopianDateInput from '../ui/EthiopianDateInput';
 import { useProviderDashboard } from '../../contexts/ProviderDashboardContext';
-import { formatEthiopianDateTime } from '../../utils/ethiopian';
+import { formatEthiopianDateTime, getTodayEthiopian } from '../../utils/ethiopian';
 
 const ProviderAppointments = memo(function ProviderAppointments() {
     const { t, i18n } = useTranslation();
@@ -28,29 +29,37 @@ const ProviderAppointments = memo(function ProviderAppointments() {
         appointmentStatusFilter,
         appointmentServiceFilter,
         appointmentDateFilter,
+        appointmentPage,
+        appointmentLimit,
+        appointmentTotal,
         setAppointmentStatusFilter,
         setAppointmentServiceFilter,
-        setAppointmentDateFilter
+        setAppointmentDateFilter,
+        setAppointmentPage
     } = useProviderDashboard();
 
-    // Filter appointments
-    const filteredAppointments = useMemo(() => {
-        return appointments.filter(apt => {
-            const statusMatch = !appointmentStatusFilter || apt.status === appointmentStatusFilter;
-            const serviceMatch = !appointmentServiceFilter || apt.serviceId._id === appointmentServiceFilter;
-            return statusMatch && serviceMatch;
-        });
-    }, [appointments, appointmentStatusFilter, appointmentServiceFilter]);
+    // Server already filters by date/service/status — avoid double-filtering client-side
+    const filteredAppointments = appointments;
 
-    // Statistics
+    // Statistics (page-scoped — server returns total separately)
     const stats = {
-        total: filteredAppointments.length,
+        total: appointmentTotal,
         waiting: filteredAppointments.filter(a => a.status === 'WAITING').length,
         serving: filteredAppointments.filter(a => a.status === 'SERVING').length,
         completed: filteredAppointments.filter(a => a.status === 'COMPLETED').length,
-        missed: filteredAppointments.filter(a => a.status === 'MISSED').length,
+        missed: filteredAppointments.filter(a => a.status === 'MISSED' || a.status === 'MISSED_TIMEOUT' || a.status === 'MISSED_EXPIRED').length,
         cancelled: filteredAppointments.filter(a => a.status === 'CANCELLED').length
     };
+
+    const totalPages = Math.max(1, Math.ceil(appointmentTotal / appointmentLimit));
+    const pageStart = appointmentTotal === 0 ? 0 : (appointmentPage - 1) * appointmentLimit + 1;
+    const pageEnd = Math.min(appointmentPage * appointmentLimit, appointmentTotal);
+
+    // Year range for date filter: 3 years back, 2 years forward (EC)
+    const filterYearRange = useMemo(() => {
+        const today = getTodayEthiopian();
+        return Array.from({ length: 6 }, (_, i) => today.year - 3 + i);
+    }, []);
 
     // Status options for filter
     const statusOptions = [
@@ -118,18 +127,21 @@ const ProviderAppointments = memo(function ProviderAppointments() {
                         <label className="block text-xs font-semibold text-gray-600 mb-2">
                             {t('providerDashboard.filterByDate', 'Filter by Date')}
                         </label>
-                        <div className="flex gap-2">
-                            <input
-                                type="date"
-                                value={appointmentDateFilter}
-                                onChange={(e) => setAppointmentDateFilter(e.target.value)}
-                                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            />
+                        <div className="flex gap-2 items-start">
+                            <div className="flex-1">
+                                <EthiopianDateInput
+                                    value={appointmentDateFilter}
+                                    onChange={setAppointmentDateFilter}
+                                    placeholder={t('providerDashboard.allDates', 'All dates')}
+                                    yearRange={filterYearRange}
+                                    allowHolidaySelection
+                                />
+                            </div>
                             {appointmentDateFilter && (
                                 <button
                                     type="button"
                                     onClick={() => setAppointmentDateFilter('')}
-                                    className="px-3 py-2 text-xs font-semibold text-gray-600 hover:text-gray-900 border border-gray-300 rounded-lg hover:bg-gray-50"
+                                    className="px-3 py-2 text-xs font-semibold text-gray-600 hover:text-gray-900 border border-gray-300 rounded-lg hover:bg-gray-50 whitespace-nowrap"
                                 >
                                     {t('providerDashboard.clear', 'Clear')}
                                 </button>
@@ -231,6 +243,36 @@ const ProviderAppointments = memo(function ProviderAppointments() {
                                 ))}
                             </tbody>
                         </table>
+                    </div>
+                )}
+
+                {/* Pagination */}
+                {appointmentTotal > 0 && (
+                    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mt-4 pt-4 border-t border-gray-100">
+                        <div className="text-sm text-gray-600">
+                            {t('providerDashboard.pageRange', { start: pageStart, end: pageEnd, total: appointmentTotal, defaultValue: '{{start}}–{{end}} of {{total}}' })}
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={() => setAppointmentPage(appointmentPage - 1)}
+                                disabled={appointmentPage <= 1}
+                                className="px-3 py-1.5 text-sm font-semibold text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                            >
+                                {t('providerDashboard.prev', 'Previous')}
+                            </button>
+                            <span className="text-sm text-gray-600 px-2">
+                                {t('providerDashboard.pageOf', { page: appointmentPage, total: totalPages, defaultValue: 'Page {{page}} of {{total}}' })}
+                            </span>
+                            <button
+                                type="button"
+                                onClick={() => setAppointmentPage(appointmentPage + 1)}
+                                disabled={appointmentPage >= totalPages}
+                                className="px-3 py-1.5 text-sm font-semibold text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                            >
+                                {t('providerDashboard.next', 'Next')}
+                            </button>
+                        </div>
                     </div>
                 )}
             </div>

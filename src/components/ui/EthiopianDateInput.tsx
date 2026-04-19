@@ -25,9 +25,11 @@ interface EthiopianDateInputProps {
     label?: string;
     placeholder?: string;
     shouldDisableDate?: (gregorianDate: string) => boolean;
+    yearRange?: number[]; // Optional custom year range; default = [today, today+1, today+2] in EC
+    allowHolidaySelection?: boolean; // Allow selecting holidays (for filters, not booking)
 }
 
-export default function EthiopianDateInput({ value, onChange, label, placeholder, shouldDisableDate }: EthiopianDateInputProps) {
+export default function EthiopianDateInput({ value, onChange, label, placeholder, shouldDisableDate, yearRange: yearRangeProp, allowHolidaySelection = false }: EthiopianDateInputProps) {
     const { i18n } = useTranslation();
     const currentLanguage = i18n.language as 'en' | 'am';
     const [isOpen, setIsOpen] = useState(false);
@@ -145,7 +147,7 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
         { num: 13, name: currentLanguage === 'am' ? 'ጳጉሜ'   : 'Pagume'   },
     ];
 
-    const yearRange = Array.from({ length: 3 }, (_, i) => todayEth.year + i);
+    const yearRange = yearRangeProp ?? Array.from({ length: 3 }, (_, i) => todayEth.year + i);
 
     const todayGregorianStr = toGregorianStr(todayEth.year, todayEth.month, todayEth.day);
     const isTodayDisabled = !!shouldDisableDate && shouldDisableDate(todayGregorianStr);
@@ -214,10 +216,11 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
                         {days.map(day => {
                             const holidayName = holidayMap[day];
                             const isHoliday = !!holidayName;
-                            let isDisabled = isHoliday;
+                            const holidayBlocks = isHoliday && !allowHolidaySelection;
+                            let isDisabled = holidayBlocks;
                             try {
                                 const gregStr = toGregorianStr(viewYear, viewMonth, day);
-                                isDisabled = isHoliday || (!!shouldDisableDate && shouldDisableDate(gregStr));
+                                isDisabled = holidayBlocks || (!!shouldDisableDate && shouldDisableDate(gregStr));
                             } catch {
                                 isDisabled = true;
                             }
@@ -240,15 +243,17 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
                                     title={isHoliday ? holidayName : undefined}
                                     className={`
                                         relative p-2 text-sm rounded transition font-medium
-                                        ${isHoliday
+                                        ${holidayBlocks
                                             ? 'bg-amber-50 text-amber-400 cursor-not-allowed'
                                             : isDisabled
                                                 ? 'text-gray-300 cursor-not-allowed'
                                                 : isSelected
                                                     ? 'bg-blue-600 text-white hover:bg-blue-700'
-                                                    : isToday
-                                                        ? 'border border-blue-400 text-blue-600 hover:bg-blue-50'
-                                                        : 'text-gray-700 hover:bg-blue-50'
+                                                    : isHoliday
+                                                        ? 'bg-amber-50 text-amber-700 hover:bg-amber-100'
+                                                        : isToday
+                                                            ? 'border border-blue-400 text-blue-600 hover:bg-blue-50'
+                                                            : 'text-gray-700 hover:bg-blue-50'
                                         }
                                     `}
                                 >
