@@ -27,8 +27,10 @@ const ProviderAppointments = memo(function ProviderAppointments() {
         services,
         appointmentStatusFilter,
         appointmentServiceFilter,
+        appointmentDateFilter,
         setAppointmentStatusFilter,
-        setAppointmentServiceFilter
+        setAppointmentServiceFilter,
+        setAppointmentDateFilter
     } = useProviderDashboard();
 
     // Filter appointments
@@ -111,7 +113,29 @@ const ProviderAppointments = memo(function ProviderAppointments() {
                 </div>
 
                 {/* Filters */}
-                <div className="grid sm:grid-cols-2 gap-4 mb-6">
+                <div className="grid sm:grid-cols-3 gap-4 mb-6">
+                    <div>
+                        <label className="block text-xs font-semibold text-gray-600 mb-2">
+                            {t('providerDashboard.filterByDate', 'Filter by Date')}
+                        </label>
+                        <div className="flex gap-2">
+                            <input
+                                type="date"
+                                value={appointmentDateFilter}
+                                onChange={(e) => setAppointmentDateFilter(e.target.value)}
+                                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            />
+                            {appointmentDateFilter && (
+                                <button
+                                    type="button"
+                                    onClick={() => setAppointmentDateFilter('')}
+                                    className="px-3 py-2 text-xs font-semibold text-gray-600 hover:text-gray-900 border border-gray-300 rounded-lg hover:bg-gray-50"
+                                >
+                                    {t('providerDashboard.clear', 'Clear')}
+                                </button>
+                            )}
+                        </div>
+                    </div>
                     <div>
                         <label className="block text-xs font-semibold text-gray-600 mb-2">
                             {t('providerDashboard.filterByStatus')}

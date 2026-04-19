@@ -20,7 +20,7 @@ interface Appointment {
         phone?: string;
     };
     queueNumber: number;
-    status: 'WAITING' | 'SERVING' | 'COMPLETED' | 'MISSED' | 'CANCELLED' | 'SCHEDULED';
+    status: 'WAITING' | 'SERVING' | 'COMPLETED' | 'MISSED' | 'MISSED_TIMEOUT' | 'MISSED_EXPIRED' | 'CANCELLED' | 'SCHEDULED';
     providerName: string;
     subCity: string;
     woreda: string;
@@ -195,7 +195,7 @@ export default function StaffQueue() {
         [filteredAppointments]
     );
     const missedList = useMemo(
-        () => filteredAppointments.filter(a => a.status === 'MISSED').sort((a, b) => b.queueNumber - a.queueNumber),
+        () => filteredAppointments.filter(a => ['MISSED', 'MISSED_TIMEOUT', 'MISSED_EXPIRED'].includes(a.status)).sort((a, b) => b.queueNumber - a.queueNumber),
         [filteredAppointments]
     );
     const stats = useMemo(() => ({
@@ -203,7 +203,7 @@ export default function StaffQueue() {
         waiting: filteredAppointments.filter(a => ['SCHEDULED', 'WAITING'].includes(a.status)).length,
         serving: filteredAppointments.filter(a => a.status === 'SERVING').length,
         completed: filteredAppointments.filter(a => a.status === 'COMPLETED').length,
-        missed: filteredAppointments.filter(a => a.status === 'MISSED').length
+        missed: filteredAppointments.filter(a => ['MISSED', 'MISSED_TIMEOUT', 'MISSED_EXPIRED'].includes(a.status)).length
     }), [filteredAppointments]);
 
     const formatDateTime = (isoString: string) => {
@@ -285,6 +285,16 @@ export default function StaffQueue() {
         } catch (err: unknown) {
             const message = axios.isAxiosError(err) ? err.response?.data?.message : '';
             setError(message || t('staffQueue.errors.requeueFailed'));
+        }
+    };
+    const reactivate = async (id: string) => {
+        setError('');
+        try {
+            await axiosInstance.patch(`/appointments/${id}/reactivate`);
+            await fetchAppointments();
+        } catch (err: unknown) {
+            const message = axios.isAxiosError(err) ? err.response?.data?.message : '';
+            setError(message || t('staffQueue.errors.reactivateFailed', 'Failed to reactivate appointment'));
         }
     };
     const serveNext = async () => {
@@ -779,10 +789,17 @@ export default function StaffQueue() {
                                         <div className="p-4 space-y-3 bg-red-50/30">
                                             {missedList.map(a => (
                                                 <div key={a._id} className="border border-red-200 rounded-lg p-3 bg-white">
-                                                    <div className="font-semibold text-sm">
-                                                        #{a.queueNumber} - {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
+                                                    <div className="flex items-start justify-between gap-2">
+                                                        <div>
+                                                            <div className="font-semibold text-sm">
+                                                                #{a.queueNumber} - {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
+                                                            </div>
+                                                            <div className="text-xs text-gray-600 mt-1">{a.serviceId?.name}</div>
+                                                        </div>
+                                                        <button onClick={() => reactivate(a._id)} className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-xs font-bold transition shrink-0">
+                                                            {t('staffQueue.buttons.reactivate', 'Reactivate')}
+                                                        </button>
                                                     </div>
-                                                    <div className="text-xs text-gray-600 mt-1">{a.serviceId?.name}</div>
                                                 </div>
                                             ))}
                                         </div>
@@ -960,6 +977,7 @@ export default function StaffQueue() {
                                                 <th className="border px-3 py-2 text-left">{t('staffQueue.customer')}</th>
                                                 <th className="border px-3 py-2 text-left">{t('staffQueue.service')}</th>
                                                 <th className="border px-3 py-2 text-center">{t('staffQueue.queueNumber')}</th>
+                                                <th className="border px-3 py-2 text-center">{t('staffQueue.actions')}</th>
                                             </tr>
                                             </thead>
                                             <tbody>
@@ -977,6 +995,11 @@ export default function StaffQueue() {
                                                     </td>
                                                     <td className="border px-3 py-2 text-sm">{a.serviceId?.name}</td>
                                                     <td className="border px-3 py-2 text-center font-bold text-red-600">#{a.queueNumber}</td>
+                                                    <td className="border px-3 py-2 text-center">
+                                                        <button onClick={() => reactivate(a._id)} className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm transition">
+                                                            {t('staffQueue.buttons.reactivate', 'Reactivate')}
+                                                        </button>
+                                                    </td>
                                                 </tr>
                                             ))}
                                             </tbody>

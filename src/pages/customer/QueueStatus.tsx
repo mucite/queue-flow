@@ -271,7 +271,7 @@ export default function QueueStatus() {
 
                                             const sectionItems = pagedAppointments.filter(app => {
                                                 const time = new Date(app.appointmentDate).getTime();
-                                                if (section === 'THIS_WEEK') return time >= monday.getTime() && time <= sunday.getTime();
+                                                if (section === 'THIS_WEEK') return time <= sunday.getTime();
                                                 if (section === 'NEXT_WEEK') return time >= nextMonday.getTime() && time <= nextSunday.getTime();
                                                 return time >= laterStart.getTime();
                                             });
@@ -486,7 +486,7 @@ export default function QueueStatus() {
 
                                             const sectionItems = pagedAppointments.filter(app => {
                                                 const time = new Date(app.appointmentDate).getTime();
-                                                if (section === 'THIS_WEEK') return time >= monday.getTime() && time <= sunday.getTime();
+                                                if (section === 'THIS_WEEK') return time <= sunday.getTime();
                                                 if (section === 'NEXT_WEEK') return time >= nextMonday.getTime() && time <= nextSunday.getTime();
                                                 return time >= laterStart.getTime();
                                             });

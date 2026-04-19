@@ -116,6 +116,7 @@ interface ProviderDashboardContextType {
     // Filters
     appointmentStatusFilter: string;
     appointmentServiceFilter: string;
+    appointmentDateFilter: string;
 
     // Messages
     error: string;
@@ -160,6 +161,7 @@ interface ProviderDashboardContextType {
     setEditingStaffId: (id: string | null) => void;
     setAppointmentStatusFilter: (status: string) => void;
     setAppointmentServiceFilter: (serviceId: string) => void;
+    setAppointmentDateFilter: (date: string) => void;
     addBreakPeriod: (isEdit?: boolean) => void;
     removeBreakPeriod: (index: number, isEdit?: boolean) => void;
     updateBreakPeriod: (index: number, field: keyof BreakPeriod, value: string | number[], isEdit?: boolean) => void;
@@ -178,7 +180,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
     const [activeTab, setActiveTab] = useState<'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'SUBSCRIPTION' | 'NO_SHOW_POLICY' | 'NO_SHOW_RECORDS' | 'PROFILE'>('OVERVIEW');
 
     const [appointmentFilter, setAppointmentFilter] = useState({
-        date: new Date().toISOString().split('T')[0],
+        date: '',
         serviceId: '',
         status: ''
     });
@@ -928,6 +930,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         staffEditForm,
         appointmentStatusFilter: appointmentFilter.status,
         appointmentServiceFilter: appointmentFilter.serviceId,
+        appointmentDateFilter: appointmentFilter.date,
         error,
         profileError,
         profileSuccess,
@@ -966,6 +969,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         setEditingStaffId,
         setAppointmentStatusFilter: (status: string) => setAppointmentFilter(prev => ({ ...prev, status })),
         setAppointmentServiceFilter: (serviceId: string) => setAppointmentFilter(prev => ({ ...prev, serviceId })),
+        setAppointmentDateFilter: (date: string) => setAppointmentFilter(prev => ({ ...prev, date })),
         addBreakPeriod,
         removeBreakPeriod,
         updateBreakPeriod
