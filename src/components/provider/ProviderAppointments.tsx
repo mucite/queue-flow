@@ -45,7 +45,7 @@ const ProviderAppointments = memo(function ProviderAppointments() {
     // Statistics (page-scoped — server returns total separately)
     const stats = {
         total: appointmentTotal,
-        waiting: filteredAppointments.filter(a => a.status === 'WAITING').length,
+        waiting: filteredAppointments.filter(a => a.status === 'WAITING' || a.status === 'SCHEDULED').length,
         serving: filteredAppointments.filter(a => a.status === 'SERVING').length,
         completed: filteredAppointments.filter(a => a.status === 'COMPLETED').length,
         missed: filteredAppointments.filter(a => a.status === 'MISSED' || a.status === 'MISSED_TIMEOUT' || a.status === 'MISSED_EXPIRED').length,
