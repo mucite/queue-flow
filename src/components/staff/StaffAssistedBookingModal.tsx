@@ -7,6 +7,8 @@ import { generateEthiopianTimeSlots, getCurrentEthiopianTime, formatEthiopianTim
 import { formatPhoneInput, isValidEthiopianPhone } from '../../utils/phoneValidation';
 import { useTranslation } from 'react-i18next';
 
+type IdType = 'FAYDA' | 'KEBELE' | 'PASSPORT' | 'DRIVER_LICENSE';
+
 interface Service {
     _id: string;
     name: string;
@@ -19,6 +21,9 @@ interface Service {
     breakPeriods?: Array<{ startTime: string; endTime: string }>;
     deskCount?: number;
     availableDays?: number[]; // 0=Sunday, 1=Monday, ..., 6=Saturday
+    requireIdVerification?: boolean;
+    acceptedIdTypes?: IdType[];
+    walkInBookingEnabled?: boolean;
 }
 
 interface StaffAssistedBookingModalProps {
@@ -60,7 +65,10 @@ export default function StaffAssistedBookingModal({
         appointmentDate: '',
         appointmentTime: '',
         notes: '',
-        needsAssistance: false
+        needsAssistance: false,
+        idType: '' as '' | IdType,
+        idNumber: '',
+        idHolderName: ''
     });
 
     // Fetch services on mount
@@ -219,7 +227,10 @@ export default function StaffAssistedBookingModal({
                 appointmentDate: '',
                 appointmentTime: '',
                 notes: '',
-                needsAssistance: false
+                needsAssistance: false,
+                idType: '',
+                idNumber: '',
+                idHolderName: ''
             });
             setError('');
             setSuccess('');
@@ -333,6 +344,21 @@ export default function StaffAssistedBookingModal({
             return;
         }
 
+        if (selectedService?.requireIdVerification) {
+            if (!formData.idType) {
+                setError(t('staffBooking.idTypeLabel') + ': ' + t('staffBooking.idTypePlaceholder'));
+                return;
+            }
+            if (!formData.idNumber.trim() || formData.idNumber.trim().length < 4) {
+                setError(t('staffBooking.idNumberLabel') + ': ' + t('staffBooking.idNumberPlaceholder'));
+                return;
+            }
+            if (!formData.idHolderName.trim() && !formData.citizenFirstName.trim()) {
+                setError(t('staffBooking.idHolderLabel') + ': ' + t('staffBooking.idHolderPlaceholder'));
+                return;
+            }
+        }
+
         setLoading(true);
 
         try {
@@ -344,7 +370,12 @@ export default function StaffAssistedBookingModal({
                 appointmentDate: formData.appointmentDate,
                 appointmentTime: formData.appointmentTime,
                 notes: formData.notes || undefined,
-                needsAssistance: formData.needsAssistance
+                needsAssistance: formData.needsAssistance,
+                ...(selectedService?.requireIdVerification && {
+                    idType: formData.idType,
+                    idNumber: formData.idNumber.trim(),
+                    idHolderName: formData.idHolderName.trim() || undefined
+                })
             });
 
             if (response.data.success) {
@@ -385,6 +416,10 @@ export default function StaffAssistedBookingModal({
                 setError(t('staffBooking.walkInCapReached', { limit: err.response.data.limit }));
                 return;
             }
+            if (err.response?.data?.error === 'WALK_IN_DISABLED') {
+                setError(t('staffBooking.walkInDisabled'));
+                return;
+            }
             // Check for duplicate booking error
             if (err.response?.data?.error === 'DUPLICATE_BOOKING' && err.response?.data?.existing) {
                 const existing = err.response.data.existing;
@@ -415,11 +450,19 @@ export default function StaffAssistedBookingModal({
         }
 
         if (field === 'serviceId') {
+            const nextService = services.find(s => s._id === value);
+            const accepted = nextService?.acceptedIdTypes || [];
+            const autoIdType: '' | IdType = (nextService?.requireIdVerification && accepted.length === 1)
+                ? accepted[0]
+                : '';
             setFormData(prev => ({
                 ...prev,
                 serviceId: value,
                 appointmentDate: prev.appointmentDate || getTodayGregorian(),
-                appointmentTime: ''
+                appointmentTime: '',
+                idType: autoIdType,
+                idNumber: '',
+                idHolderName: ''
             }));
             return;
         }
@@ -560,6 +603,66 @@ export default function StaffAssistedBookingModal({
                     )}
                 </div>
 
+                {/* ID Verification (service-controlled) */}
+                {selectedService?.requireIdVerification && (
+                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 space-y-3">
+                        <p className="text-xs font-semibold text-amber-900">🪪 {t('staffBooking.idRequiredBanner')}</p>
+                        <div>
+                            <label className="block text-sm font-semibold text-gray-700 mb-1">
+                                {t('staffBooking.idTypeLabel')} <span className="text-red-500">*</span>
+                            </label>
+                            <Select
+                                value={formData.idType}
+                                onChange={(value) => setFormData(prev => ({ ...prev, idType: value as IdType }))}
+                                options={(selectedService.acceptedIdTypes && selectedService.acceptedIdTypes.length > 0
+                                    ? selectedService.acceptedIdTypes
+                                    : (['FAYDA', 'KEBELE', 'PASSPORT', 'DRIVER_LICENSE'] as IdType[])
+                                ).map(type => ({
+                                    value: type,
+                                    label: t(`staffBooking.idTypes.${type}`)
+                                }))}
+                                placeholder={t('staffBooking.idTypePlaceholder')}
+                            />
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-1">
+                                    {t('staffBooking.idNumberLabel')} <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    value={formData.idNumber}
+                                    onChange={(e) => setFormData(prev => ({ ...prev, idNumber: e.target.value }))}
+                                    placeholder={t('staffBooking.idNumberPlaceholder')}
+                                    autoCapitalize="characters"
+                                    autoCorrect="off"
+                                    spellCheck={false}
+                                    className="w-full border-2 border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-1">
+                                    {t('staffBooking.idHolderLabel')}
+                                </label>
+                                <input
+                                    type="text"
+                                    value={formData.idHolderName}
+                                    onChange={(e) => setFormData(prev => ({ ...prev, idHolderName: e.target.value }))}
+                                    placeholder={t('staffBooking.idHolderPlaceholder')}
+                                    className="w-full border-2 border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* Walk-in disabled warning */}
+                {selectedService?.walkInBookingEnabled === false && (
+                    <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-800">
+                        {t('staffBooking.walkInDisabled')}
+                    </div>
+                )}
+
                 {/* Date & Time */}
                 <div className="grid grid-cols-2 gap-3">
                     <div>
@@ -679,7 +782,7 @@ export default function StaffAssistedBookingModal({
                     </button>
                     <button
                         type="submit"
-                        disabled={loading || !!success || !formData.citizenPhone || !formData.serviceId || !formData.appointmentDate || !formData.appointmentTime}
+                        disabled={loading || !!success || !formData.citizenPhone || !formData.serviceId || !formData.appointmentDate || !formData.appointmentTime || selectedService?.walkInBookingEnabled === false}
                         className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         {loading ? t('staffBooking.booking') : t('staffBooking.bookButton')}

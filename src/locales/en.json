@@ -300,6 +300,12 @@
     "woreda": "Select woreda",
     "deskCount": "Desk count",
     "selectSlotInterval": "Select slot interval",
+    "walkInEnabledLabel": "Allow walk-in booking for this service",
+    "walkInEnabledHelp": "When off, staff cannot create walk-in bookings and must direct citizens to book online.",
+    "walkInCapLabel": "Daily walk-in limit per staff",
+    "walkInCapHint": "(empty = default 20 · 0 = unlimited)",
+    "walkInCapTag": "Walk-in cap: {{cap}}/day per staff",
+    "walkInDisabledTag": "Walk-in disabled",
     "availableDays": "Available Days",
     "monday": "Monday",
     "tuesday": "Tuesday",
@@ -473,8 +479,22 @@
       "notesPlaceholder": "Walk-in citizen, assisted by staff..."
     },
     "walkInCapReached": "Daily walk-in limit of {{limit}} reached. Please ask the citizen to book online.",
+    "walkInDisabled": "This service does not accept walk-in bookings. Please ask the citizen to book online.",
     "writeOnPaper": "Write these details on paper for citizen:",
-    "noSms": "No SMS sent (cost saving). Write Queue #, Date, Time, Service on paper."
+    "noSms": "No SMS sent (cost saving). Write Queue #, Date, Time, Service on paper.",
+    "idRequiredBanner": "This service requires the citizen's ID to be recorded.",
+    "idTypeLabel": "ID Type",
+    "idTypePlaceholder": "Select ID type",
+    "idNumberLabel": "ID Number",
+    "idNumberPlaceholder": "Enter ID number",
+    "idHolderLabel": "Name on ID",
+    "idHolderPlaceholder": "Exactly as written on the ID",
+    "idTypes": {
+      "FAYDA": "Fayda (National ID)",
+      "KEBELE": "Kebele ID",
+      "PASSPORT": "Passport",
+      "DRIVER_LICENSE": "Driver's License"
+    }
   },
   "queueStatus": {
     "completed": "Completed",
@@ -1069,6 +1089,7 @@
     "subtitle": "Booking is free for your customers. You pay one flat monthly fee — no per-booking fees, no commissions.",
     "footer": "All prices in ETB. Paid via Chapa. Cancel anytime — keeps running through the period you already paid for.",
     "month": "month",
+    "currency": "ETB",
     "staff": "Staff",
     "services": "Services",
     "branches": "Branches",

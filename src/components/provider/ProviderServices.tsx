@@ -246,18 +246,34 @@ const ProviderServices = memo(function ProviderServices() {
                                         placeholder={t('providerDashboard.selectSlotInterval')}
                                     />
                                 </div>
-                                <div>
-                                    <label className="block text-xs font-semibold text-gray-500 mb-1">
-                                        Walk-in daily limit <span className="font-normal text-gray-400">(leave empty for unlimited)</span>
+                                <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-3">
+                                    <label className="flex items-start gap-2 cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                            checked={editForm.walkInBookingEnabled}
+                                            onChange={e => handleEditChange('walkInBookingEnabled', e.target.checked)}
+                                        />
+                                        <span className="text-sm">
+                                            <span className="font-semibold text-gray-800">{t('providerDashboard.walkInEnabledLabel')}</span>
+                                            <span className="block text-xs text-gray-500">{t('providerDashboard.walkInEnabledHelp')}</span>
+                                        </span>
                                     </label>
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold"
-                                        placeholder="e.g. 5"
-                                        value={editForm.maxWalkInsPerDay}
-                                        onChange={e => handleEditChange('maxWalkInsPerDay', e.target.value)}
-                                    />
+                                    {editForm.walkInBookingEnabled && (
+                                        <div>
+                                            <label className="block text-xs font-semibold text-gray-500 mb-1">
+                                                {t('providerDashboard.walkInCapLabel')} <span className="font-normal text-gray-400">{t('providerDashboard.walkInCapHint')}</span>
+                                            </label>
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold"
+                                                placeholder="20"
+                                                value={editForm.maxWalkInsPerDay}
+                                                onChange={e => handleEditChange('maxWalkInsPerDay', e.target.value)}
+                                            />
+                                        </div>
+                                    )}
                                 </div>
                                 <div>
                                     <div className="text-xs font-semibold text-gray-500 mb-2">{t('providerDashboard.availableDays')}</div>
@@ -445,7 +461,9 @@ const ProviderServices = memo(function ProviderServices() {
                                         </p>
                                         <p className="text-xs text-gray-500 mt-1">
                                             {service.deskCount} desk{service.deskCount !== 1 ? 's' : ''} • {service.slotInterval} min slots
-                                            {service.maxWalkInsPerDay != null && ` • Walk-in cap: ${service.maxWalkInsPerDay}/day`}
+                                            {service.walkInBookingEnabled === false
+                                                ? ` • ${t('providerDashboard.walkInDisabledTag')}`
+                                                : service.maxWalkInsPerDay != null && ` • ${t('providerDashboard.walkInCapTag', { cap: service.maxWalkInsPerDay })}`}
                                         </p>
                                         {service.requireIdVerification && (
                                             <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 bg-purple-50 border border-purple-200 rounded-lg text-[11px] font-semibold text-purple-700">
@@ -580,18 +598,34 @@ const ProviderServices = memo(function ProviderServices() {
                                 placeholder={t('providerDashboard.selectSlotInterval')}
                             />
                         </div>
-                        <div>
-                            <label className="block text-xs font-semibold text-gray-500 mb-1">
-                                Walk-in daily limit <span className="font-normal text-gray-400">(leave empty for unlimited)</span>
+                        <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-3">
+                            <label className="flex items-start gap-2 cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                    checked={addServiceForm.walkInBookingEnabled}
+                                    onChange={e => handleAddServiceChange('walkInBookingEnabled', e.target.checked)}
+                                />
+                                <span className="text-sm">
+                                    <span className="font-semibold text-gray-800">{t('providerDashboard.walkInEnabledLabel')}</span>
+                                    <span className="block text-xs text-gray-500">{t('providerDashboard.walkInEnabledHelp')}</span>
+                                </span>
                             </label>
-                            <input
-                                type="number"
-                                min="0"
-                                className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
-                                placeholder="e.g. 5"
-                                value={addServiceForm.maxWalkInsPerDay}
-                                onChange={e => handleAddServiceChange('maxWalkInsPerDay', e.target.value)}
-                            />
+                            {addServiceForm.walkInBookingEnabled && (
+                                <div>
+                                    <label className="block text-xs font-semibold text-gray-500 mb-1">
+                                        {t('providerDashboard.walkInCapLabel')} <span className="font-normal text-gray-400">{t('providerDashboard.walkInCapHint')}</span>
+                                    </label>
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
+                                        placeholder="20"
+                                        value={addServiceForm.maxWalkInsPerDay}
+                                        onChange={e => handleAddServiceChange('maxWalkInsPerDay', e.target.value)}
+                                    />
+                                </div>
+                            )}
                         </div>
                         <div>
                             <div className="text-xs font-semibold text-gray-500 mb-2">{t('providerDashboard.availableDays')}</div>

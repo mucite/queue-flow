@@ -40,6 +40,7 @@ interface Service {
     startTime?: string;
     endTime?: string;
     breakPeriods?: BreakPeriod[];
+    walkInBookingEnabled?: boolean;
     maxWalkInsPerDay?: number;
     requireIdVerification?: boolean;
     acceptedIdTypes?: IdType[];
@@ -208,6 +209,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         branch: '',
         deskCount: '',
         slotInterval: '',
+        walkInBookingEnabled: true,
         maxWalkInsPerDay: '',
         address: '',
         area: '',
@@ -229,6 +231,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         branch: '',
         deskCount: '',
         slotInterval: '',
+        walkInBookingEnabled: true,
         maxWalkInsPerDay: '',
         address: '',
         area: '',
@@ -533,6 +536,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
                 ...(addServiceForm.branch.trim() && { branch: addServiceForm.branch.trim() }),
                 deskCount: Number(addServiceForm.deskCount),
                 slotInterval: Number(addServiceForm.slotInterval),
+                walkInBookingEnabled: addServiceForm.walkInBookingEnabled,
                 ...(addServiceForm.maxWalkInsPerDay !== '' && { maxWalkInsPerDay: Number(addServiceForm.maxWalkInsPerDay) }),
                 address: addServiceForm.address,
                 area: addServiceForm.area,
@@ -555,6 +559,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
                 branch: '',
                 deskCount: '',
                 slotInterval: '',
+                walkInBookingEnabled: true,
                 maxWalkInsPerDay: '',
                 address: '',
                 area: '',
@@ -585,6 +590,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
             branch: service.branch || '',
             deskCount: String(service.deskCount || 1),
             slotInterval: String(service.slotInterval || 30),
+            walkInBookingEnabled: service.walkInBookingEnabled !== false,
             maxWalkInsPerDay: service.maxWalkInsPerDay != null ? String(service.maxWalkInsPerDay) : '',
             address: service.address || '',
             area: service.area || '',
@@ -629,7 +635,9 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
             };
             payload.deskCount = Number(editForm.deskCount);
             payload.slotInterval = Number(editForm.slotInterval);
+            payload.walkInBookingEnabled = editForm.walkInBookingEnabled;
             if (editForm.maxWalkInsPerDay !== '') payload.maxWalkInsPerDay = Number(editForm.maxWalkInsPerDay);
+            else payload.maxWalkInsPerDay = '';
             payload.availableDays = editForm.availableDays;
             payload.startTime = editForm.startTime;
             payload.endTime = editForm.endTime;

@@ -55,7 +55,7 @@ function PlanCard({ tier }: { tier: Tier }) {
             <p className="text-sm text-gray-500 mt-1">{tierTarget}</p>
             <div className="mt-6">
                 <span className="text-4xl font-black text-gray-900">{tier.priceEtb.toLocaleString()}</span>
-                <span className="text-gray-500 font-medium"> ETB / {t('pricing.month', 'month')}</span>
+                <span className="text-gray-500 font-medium"> {t('pricing.currency', 'ETB')} / {t('pricing.month', 'month')}</span>
             </div>
             <ul className="mt-6 flex-1">
                 <FeatureRow label={t('pricing.staff', 'Staff')} value={formatLimit(tier.maxStaff, unlimitedLabel)} />
