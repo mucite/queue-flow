@@ -89,7 +89,7 @@ interface Appointment {
         phone: string;
     };
     queueNumber: number;
-    status: 'WAITING' | 'SERVING' | 'COMPLETED' | 'MISSED' | 'MISSED_TIMEOUT' | 'MISSED_EXPIRED' | 'CANCELLED';
+    status: 'SCHEDULED' | 'WAITING' | 'SERVING' | 'COMPLETED' | 'MISSED' | 'MISSED_TIMEOUT' | 'MISSED_EXPIRED' | 'CANCELLED';
     providerName: string;
     subCity: string;
     woreda: string;
