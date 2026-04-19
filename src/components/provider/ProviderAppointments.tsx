@@ -12,6 +12,7 @@ const ProviderAppointments = memo(function ProviderAppointments() {
     // Helper function to get translated status label
     const getStatusLabel = (status: string) => {
         switch (status) {
+            case 'SCHEDULED': return t('providerDashboard.statusScheduled', 'Scheduled');
             case 'WAITING': return t('providerDashboard.statusWaiting');
             case 'SERVING': return t('providerDashboard.statusServing');
             case 'COMPLETED': return t('providerDashboard.statusCompleted');
@@ -64,6 +65,7 @@ const ProviderAppointments = memo(function ProviderAppointments() {
     // Status options for filter
     const statusOptions = [
         { value: '', label: t('providerDashboard.allStatuses') },
+        { value: 'SCHEDULED', label: t('providerDashboard.statusScheduled', 'Scheduled') },
         { value: 'WAITING', label: t('providerDashboard.statusWaiting') },
         { value: 'SERVING', label: t('providerDashboard.statusServing') },
         { value: 'COMPLETED', label: t('providerDashboard.statusCompleted') },
@@ -222,6 +224,8 @@ const ProviderAppointments = memo(function ProviderAppointments() {
                                                         ? 'bg-blue-100 text-blue-700'
                                                         : appointment.status === 'WAITING'
                                                         ? 'bg-yellow-100 text-yellow-700'
+                                                        : appointment.status === 'SCHEDULED'
+                                                        ? 'bg-purple-100 text-purple-700'
                                                         : (appointment.status === 'MISSED' || appointment.status === 'MISSED_TIMEOUT' || appointment.status === 'MISSED_EXPIRED')
                                                         ? 'bg-red-100 text-red-700'
                                                         : 'bg-gray-100 text-gray-700'
