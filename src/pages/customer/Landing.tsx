@@ -15,7 +15,11 @@ import {
     Hospital,
     Banknote,
     FileText,
-    ShieldCheck
+    ShieldCheck,
+    Stethoscope,
+    Scissors,
+    Car,
+    HelpCircle
 } from 'lucide-react';
 import Header from '../../components/layout/Header';
 import Footer from '../../components/layout/Footer';
@@ -164,7 +168,7 @@ export default function Landing() {
                                 <div className="w-10 h-10 bg-red-500 rounded-lg flex items-center justify-center">
                                     <XCircle className="w-5 h-5 text-white" />
                                 </div>
-                                <h3 className="text-xl font-bold text-gray-900">{t('landing.beforeTitle', 'Before ተራ')}</h3>
+                                <h3 className="text-xl font-bold text-gray-900">{t('landing.beforeTitle', 'Before Teraye')}</h3>
                             </div>
                             <ul className="space-y-3">
                                 {[
@@ -186,7 +190,7 @@ export default function Landing() {
                                 <div className="w-10 h-10 bg-emerald-600 rounded-lg flex items-center justify-center">
                                     <CheckCircle className="w-5 h-5 text-white" />
                                 </div>
-                                <h3 className="text-xl font-bold text-gray-900">{t('landing.afterTitle', 'With ተራ')}</h3>
+                                <h3 className="text-xl font-bold text-gray-900">{t('landing.afterTitle', 'With Teraye')}</h3>
                             </div>
                             <ul className="space-y-3 mb-4">
                                 {[
@@ -389,6 +393,67 @@ export default function Landing() {
                                 <p className="text-gray-700 italic mb-3">{testimonial.quote}</p>
                                 <p className="text-sm font-semibold text-gray-900">{testimonial.name}</p>
                             </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* Use Cases — SEO keyword-rich */}
+            <section className="py-16 px-4 sm:px-6 bg-white">
+                <div className="max-w-6xl mx-auto">
+                    <div className="text-center mb-12">
+                        <h2 className="text-3xl sm:text-4xl font-black text-gray-900 mb-3">
+                            {t('landing.useCasesTitle', 'Online appointment booking for every business in Ethiopia')}
+                        </h2>
+                        <p className="text-lg text-gray-600 max-w-3xl mx-auto">
+                            {t('landing.useCasesSubtitle', 'From Addis Ababa clinics to regional banks — Teraye handles queues and bookings for service providers across Ethiopia.')}
+                        </p>
+                    </div>
+                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        {[
+                            { icon: Stethoscope, title: t('landing.useCaseClinicTitle'), desc: t('landing.useCaseClinicDesc') },
+                            { icon: Hospital,    title: t('landing.useCaseHospitalTitle'), desc: t('landing.useCaseHospitalDesc') },
+                            { icon: Banknote,    title: t('landing.useCaseBankTitle'), desc: t('landing.useCaseBankDesc') },
+                            { icon: Scissors,    title: t('landing.useCaseSalonTitle'), desc: t('landing.useCaseSalonDesc') },
+                            { icon: Car,         title: t('landing.useCaseDrivingTitle'), desc: t('landing.useCaseDrivingDesc') },
+                            { icon: ShieldCheck, title: t('landing.useCaseGovTitle'), desc: t('landing.useCaseGovDesc') },
+                        ].map((u, i) => (
+                            <article key={i} className="bg-gray-50 border border-gray-200 rounded-xl p-6 hover:border-emerald-300 hover:shadow-md transition">
+                                <div className="w-11 h-11 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center mb-4">
+                                    <u.icon className="w-5 h-5" />
+                                </div>
+                                <h3 className="text-lg font-bold text-gray-900 mb-2">{u.title}</h3>
+                                <p className="text-sm text-gray-600 leading-relaxed">{u.desc}</p>
+                            </article>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* FAQ */}
+            <section className="py-16 px-4 sm:px-6 bg-gray-50">
+                <div className="max-w-3xl mx-auto">
+                    <div className="text-center mb-10">
+                        <div className="inline-flex items-center gap-2 text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full text-xs font-semibold mb-4">
+                            <HelpCircle className="w-4 h-4" />
+                            FAQ
+                        </div>
+                        <h2 className="text-3xl sm:text-4xl font-black text-gray-900 mb-3">
+                            {t('landing.faqTitle', 'Frequently asked questions')}
+                        </h2>
+                        <p className="text-gray-600">
+                            {t('landing.faqSubtitle', 'Everything you need to know about booking appointments in Ethiopia with Teraye.')}
+                        </p>
+                    </div>
+                    <div className="space-y-3">
+                        {[1, 2, 3, 4, 5].map((n) => (
+                            <details key={n} className="group bg-white rounded-xl border border-gray-200 px-5 py-4 open:shadow-md transition">
+                                <summary className="flex items-center justify-between cursor-pointer list-none">
+                                    <span className="font-bold text-gray-900 pr-4">{t(`landing.faq${n}Q`)}</span>
+                                    <ArrowRight className="w-4 h-4 text-gray-400 group-open:rotate-90 transition flex-shrink-0" />
+                                </summary>
+                                <p className="mt-3 text-gray-700 leading-relaxed text-sm">{t(`landing.faq${n}A`)}</p>
+                            </details>
                         ))}
                     </div>
                 </div>

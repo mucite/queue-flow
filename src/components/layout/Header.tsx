@@ -81,7 +81,7 @@ export default function Header() {
                             <span className="text-white font-bold text-xl sm:text-2xl">ተ</span>
                         </div>
                         <div>
-                            <div className="font-bold text-gray-900 text-base sm:text-lg leading-tight">ተራ - Tera</div>
+                            <div className="font-bold text-gray-900 text-base sm:text-lg leading-tight">ተራዬ - Teraye</div>
                             <div className="text-[9px] sm:text-[10px] text-emerald-600 font-medium hidden xs:block">by Easymaz</div>
                         </div>
                     </button>
@@ -195,7 +195,7 @@ export default function Header() {
                     {/* Footer */}
                     <div className="border-t border-gray-100 p-6">
                         <p className="text-xs text-gray-500 text-center">
-                            &copy; 2026 Tera by Easymaz
+                            &copy; 2026 Teraye by Easymaz
                         </p>
                     </div>
                 </div>

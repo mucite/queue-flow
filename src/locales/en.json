@@ -22,7 +22,7 @@
     "clear": "Clear"
   },
   "layout": {
-    "footer": "© {{year}} ተራ - Tera by Easymaz. All rights reserved."
+    "footer": "© {{year}} ተራዬ - Teraye by Easymaz. All rights reserved."
   },
   "calendar": {
     "selected": "Selected",
@@ -34,7 +34,7 @@
   },
   "login": {
     "title": "Welcome Back",
-    "subtitle": "Log in to your ተራ - Tera account",
+    "subtitle": "Log in to your ተራዬ - Teraye account",
     "phoneLabel": "Phone Number",
     "phonePlaceholder": "0911223344",
     "passwordLabel": "Password",
@@ -106,7 +106,7 @@
   },
   "register": {
     "title": "Create Account",
-    "subtitle": "Join ተራ - Tera for smart appointments",
+    "subtitle": "Join ተራዬ - Teraye for smart appointments",
     "firstNameLabel": "First Name",
     "firstNamePlaceholder": "First Name",
     "fatherNameLabel": "Father Name",
@@ -1265,19 +1265,19 @@
     "mobilePhoneHint": "Ethiopian phone number (e.g., 0912345678 or 0712345678)"
   },
   "pwaInstall": {
-    "title": "Install ተራ - Tera",
+    "title": "Install ተራዬ - Teraye",
     "quickAccess": "Get quick access from your home screen. Works offline!",
     "installApp": "Install App",
     "showMeHow": "Show me how",
     "notNow": "Not now",
     "gotIt": "Got it!",
-    "iosTitle": "Install ተራ - Tera on iOS",
+    "iosTitle": "Install ተራዬ - Teraye on iOS",
     "iosStep1Title": "Tap the Share button",
     "iosStep1Desc": "Look for the ⬆️ icon at the bottom of Safari",
     "iosStep2Title": "Scroll and tap \"Add to Home Screen\"",
     "iosStep2Desc": "Find the ➕ icon option in the menu",
     "iosStep3Title": "Tap \"Add\" to confirm",
-    "iosStep3Desc": "ተራ - Tera will appear on your home screen",
+    "iosStep3Desc": "ተራዬ - Teraye will appear on your home screen",
     "androidDesc": "Get quick access and work offline. Install now for the best experience!"
   },
   "landing": {
@@ -1298,11 +1298,11 @@
     "learnMoreProvider": "Learn More",
     "free": "Free for customers",
     "quick": "Takes 30 seconds",
-    "beforeTitle": "Before ተራ",
+    "beforeTitle": "Before Teraye",
     "pain1": "Wake up at 5 AM",
     "pain2": "Wait for hours",
     "pain3": "Lose 3-5 hours",
-    "afterTitle": "With ተራ",
+    "afterTitle": "With Teraye",
     "benefit1": "Book in 30 seconds",
     "benefit2": "Stay home",
     "benefit3": "Get SMS reminder",
@@ -1341,6 +1341,32 @@
     "testimonial1": "\"Saved me 5 hours!\"",
     "testimonial2": "\"Got SMS reminder. Perfect!\"",
     "testimonial3": "\"So simple to use.\"",
-    "footer": "Smart appointment booking for Ethiopia"
+    "footer": "Smart appointment booking for Ethiopia",
+    "useCasesTitle": "Online appointment booking for every business in Ethiopia",
+    "useCasesSubtitle": "From Addis Ababa clinics to regional banks — Teraye handles queues and bookings for service providers across Ethiopia.",
+    "useCaseClinicTitle": "Clinics & pediatricians",
+    "useCaseClinicDesc": "Let patients book consultations online instead of lining up at dawn. Reduce wait time and no-shows with SMS reminders in Amharic or English.",
+    "useCaseHospitalTitle": "Hospitals & specialty centers",
+    "useCaseHospitalDesc": "Manage multi-department queues, registration, pharmacy pickup and referrals from one dashboard — built for hospitals in Addis Ababa and regional cities.",
+    "useCaseBankTitle": "Banks & financial services",
+    "useCaseBankDesc": "Give customers a digital queue number before they arrive. Route them to the right teller, reduce lobby crowding, and track service times.",
+    "useCaseSalonTitle": "Salons, barbershops & spas",
+    "useCaseSalonDesc": "Accept bookings 24/7. Customers pick a stylist and time slot; you get reminders and a filled calendar without DMs.",
+    "useCaseDrivingTitle": "Driving schools",
+    "useCaseDrivingDesc": "Schedule lessons and theory tests per instructor. Students book their own slots; instructors see a clean daily plan.",
+    "useCaseGovTitle": "Government & ID services",
+    "useCaseGovDesc": "Handle Fayda ID, Kebele, passport renewal and license queues with online appointments and ID verification built in.",
+    "faqTitle": "Frequently asked questions",
+    "faqSubtitle": "Everything you need to know about booking appointments in Ethiopia with Teraye.",
+    "faq1Q": "How do I book an appointment online in Ethiopia?",
+    "faq1A": "Open teraye.com, pick the service you need (clinic, hospital, bank, salon, government office), choose a time slot, and confirm. Booking takes about 30 seconds and is free for customers.",
+    "faq2Q": "Is Teraye free for customers?",
+    "faq2A": "Yes. Booking appointments and joining queues on Teraye is always free for customers. Businesses pay a flat monthly subscription — there are no per-booking fees or commissions.",
+    "faq3Q": "Which businesses in Ethiopia can use Teraye?",
+    "faq3A": "Clinics, hospitals, dental offices, spas, salons, barbershops, driving schools, banks, government offices, Fayda and Kebele ID centers, passport offices, and any other service provider that manages appointments or queues.",
+    "faq4Q": "How much does Teraye cost for businesses?",
+    "faq4A": "Plans start at 2,500 ETB/month for Starter, 5,500 ETB for Growth, and 9,500 ETB for Pro. Enterprise pricing is custom. All plans include SMS reminders; Growth and above also include the Telegram Mini App.",
+    "faq5Q": "Can customers book in Amharic?",
+    "faq5A": "Yes. Teraye is fully bilingual — customers can book in Amharic or English. SMS reminders and the Telegram Mini App support both languages."
   }
 }

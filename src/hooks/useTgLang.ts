@@ -7,7 +7,7 @@ const STORAGE_KEY = 'tg_lang';
 const T = {
     en: {
         // Common
-        appName: 'Tera Queue',
+        appName: 'Teraye',
         langToggle: 'አማርኛ',
         logout: 'Logout',
 
@@ -126,7 +126,7 @@ const T = {
     },
     am: {
         // Common
-        appName: 'ተራ',
+        appName: 'ተራዬ',
         langToggle: 'English',
         logout: 'ውጣ',
 

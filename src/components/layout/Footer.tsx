@@ -45,7 +45,7 @@ const Footer = memo(function Footer() {
                         <div className="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-lg sm:rounded-xl flex items-center justify-center group-hover:shadow-lg transition-shadow">
                             <span className="text-white font-bold text-lg sm:text-xl">ተ</span>
                         </div>
-                        <span className="text-white font-bold text-base sm:text-lg">ተራ - Tera</span>
+                        <span className="text-white font-bold text-base sm:text-lg">ተራዬ - Teraye</span>
                     </button>
 
                     {/* Tagline */}

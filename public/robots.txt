@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /provider/dashboard
+Disallow: /customer/dashboard
+Disallow: /api/
+
+Sitemap: https://teraye.com/sitemap.xml

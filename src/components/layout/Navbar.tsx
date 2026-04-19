@@ -111,7 +111,7 @@ const Navbar = memo(function Navbar() {
                                 <span className="text-white font-bold text-xl sm:text-2xl">ተ</span>
                             </div>
                             <div className="flex flex-col leading-none">
-                                <span className="font-bold text-gray-900 text-base sm:text-lg">ተራ - Tera</span>
+                                <span className="font-bold text-gray-900 text-base sm:text-lg">ተራዬ - Teraye</span>
                                 <span className="text-[9px] sm:text-[10px] text-emerald-600 font-medium">by Easymaz</span>
                             </div>
                         </button>
@@ -239,7 +239,7 @@ const Navbar = memo(function Navbar() {
                     {/* Footer */}
                     <div className="border-t border-gray-100 p-4">
                         <p className="text-xs text-gray-500 text-center">
-                            &copy; 2026 Tera by Easymaz
+                            &copy; 2026 Teraye by Easymaz
                         </p>
                     </div>
                 </div>
