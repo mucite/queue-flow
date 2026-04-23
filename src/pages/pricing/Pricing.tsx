@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useCanonical } from '../../hooks/useCanonical';
 import Layout from '../../components/layout/Layout';
 import { listTiers, formatLimit, type Tier } from '../../config/pricing';
 
@@ -122,6 +123,7 @@ function EnterpriseCard() {
 }
 
 export default function Pricing() {
+    useCanonical('https://teraye.com/pricing');
     const { t } = useTranslation();
     const tiers = listTiers();
 

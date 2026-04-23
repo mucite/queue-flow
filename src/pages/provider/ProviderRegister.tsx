@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { useCanonical } from '../../hooks/useCanonical';
 import axiosInstance from '../../api/axios';
 import Layout from '../../components/layout/Layout';
 import { useTranslation } from 'react-i18next';
@@ -27,6 +28,7 @@ const SERVICE_CATEGORIES = [
 ];
 
 export default function ProviderRegister() {
+    useCanonical('https://teraye.com/provider/register');
     const { t, i18n } = useTranslation();
     const [searchParams] = useSearchParams();
     const tierParam = searchParams.get('tier') as TierKey | null;

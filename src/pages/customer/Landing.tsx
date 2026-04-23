@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useCanonical } from '../../hooks/useCanonical';
 import {
     Clock,
     CheckCircle,
@@ -26,6 +27,7 @@ import Footer from '../../components/layout/Footer';
 import { TIERS } from '../../config/pricing';
 
 export default function Landing() {
+    useCanonical('https://teraye.com/');
     const { t } = useTranslation();
     const navigate = useNavigate();
 
