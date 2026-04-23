@@ -1,8 +1,88 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useCanonical } from '../../hooks/useCanonical';
+import { usePageMeta } from '../../hooks/usePageMeta';
 import Layout from '../../components/layout/Layout';
 import { listTiers, formatLimit, type Tier } from '../../config/pricing';
+
+const PRICING_SCHEMA = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Pricing — ተራዬ Teraye | Appointment Booking for Ethiopian Businesses',
+    url: 'https://teraye.com/pricing',
+    description: 'Teraye plans start at 2,500 ETB/month for clinics, salons and small businesses in Addis Ababa. No commissions. SMS & Telegram reminders. Free for customers.',
+    mainEntity: {
+        '@type': 'ItemList',
+        name: 'Teraye pricing plans',
+        itemListElement: [
+            {
+                '@type': 'ListItem', position: 1,
+                item: {
+                    '@type': 'Offer',
+                    name: 'Starter',
+                    description: 'Up to 2 staff, 500 monthly appointments. Ideal for solo clinics and small salons in Addis Ababa.',
+                    price: '2500', priceCurrency: 'ETB',
+                    priceSpecification: { '@type': 'UnitPriceSpecification', price: '2500', priceCurrency: 'ETB', unitText: 'MONTH' },
+                    seller: { '@type': 'Organization', name: 'Teraye by Easymaz', url: 'https://teraye.com/' },
+                },
+            },
+            {
+                '@type': 'ListItem', position: 2,
+                item: {
+                    '@type': 'Offer',
+                    name: 'Growth',
+                    description: 'Up to 6 staff, 2,000 appointments/month. Telegram Mini App included. For mid-size clinics, spas and driving schools.',
+                    price: '5500', priceCurrency: 'ETB',
+                    priceSpecification: { '@type': 'UnitPriceSpecification', price: '5500', priceCurrency: 'ETB', unitText: 'MONTH' },
+                    seller: { '@type': 'Organization', name: 'Teraye by Easymaz', url: 'https://teraye.com/' },
+                },
+            },
+            {
+                '@type': 'ListItem', position: 3,
+                item: {
+                    '@type': 'Offer',
+                    name: 'Pro',
+                    description: 'Unlimited staff and appointments. Up to 5 branches. For multi-branch hospitals, banks and businesses in Ethiopia.',
+                    price: '12000', priceCurrency: 'ETB',
+                    priceSpecification: { '@type': 'UnitPriceSpecification', price: '12000', priceCurrency: 'ETB', unitText: 'MONTH' },
+                    seller: { '@type': 'Organization', name: 'Teraye by Easymaz', url: 'https://teraye.com/' },
+                },
+            },
+        ],
+    },
+};
+
+const FAQ_SCHEMA = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+        {
+            '@type': 'Question',
+            name: 'How much does appointment booking software cost in Ethiopia?',
+            acceptedAnswer: { '@type': 'Answer', text: 'Teraye starts at 2,500 ETB per month (Starter — solo clinic or small salon). Growth is 5,500 ETB/month for mid-size clinics, spas and driving schools. Pro is 12,000 ETB/month for multi-branch businesses. Booking is always free for customers.' },
+        },
+        {
+            '@type': 'Question',
+            name: 'Is booking free for customers?',
+            acceptedAnswer: { '@type': 'Answer', text: 'Yes — customers never pay to book. Businesses pay one flat monthly fee with no per-booking charges or commissions.' },
+        },
+        {
+            '@type': 'Question',
+            name: 'Can I pay with Telebirr, CBE Birr, or a bank card in Ethiopia?',
+            acceptedAnswer: { '@type': 'Answer', text: 'Yes. Subscriptions are paid in ETB via Chapa, which supports Telebirr, CBE Birr, and most Ethiopian bank cards. You receive a receipt and can cancel any time.' },
+        },
+        {
+            '@type': 'Question',
+            name: 'Can I cancel my Teraye subscription at any time?',
+            acceptedAnswer: { '@type': 'Answer', text: 'Yes — no contract required. Cancel from your dashboard at any time. Your account stays active through the period you already paid for.' },
+        },
+        {
+            '@type': 'Question',
+            name: 'Does Teraye work for clinics and hospitals in Addis Ababa?',
+            acceptedAnswer: { '@type': 'Answer', text: 'Yes. Teraye is built for clinics, hospitals, spas, salons, barbershops, driving schools, banks and government offices across Ethiopia, with full Amharic support and Telegram Mini App integration.' },
+        },
+    ],
+};
 
 const HIGHLIGHT: Record<string, string> = {
     STARTER: 'border-gray-200',
@@ -22,7 +102,15 @@ const BADGE_KEY: Record<string, string | null> = {
     PRO: 'pricing.badgeForScale',
 };
 
-function FeatureRow({ label, value }: { label: string; value: string }) {
+function Check() {
+    return <><span aria-hidden="true">✓</span><span className="sr-only">Yes</span></>;
+}
+
+function Dash() {
+    return <><span aria-hidden="true">—</span><span className="sr-only">No</span></>;
+}
+
+function FeatureRow({ label, value }: { label: string; value: ReactNode }) {
     return (
         <li className="flex justify-between text-sm py-2 border-b border-gray-100 last:border-0">
             <span className="text-gray-600">{label}</span>
@@ -44,11 +132,17 @@ function PlanCard({ tier }: { tier: Tier }) {
     const tierTarget = t(`pricing.tier_${tier.key}_target`, tier.target);
     const analyticsLabel = t(`pricing.analytics_${tier.analyticsLevel}`, tier.analyticsLevel);
     const supportLabel = t(`pricing.support_${tier.supportLevel}`, tier.supportLevel.replace('_', ' '));
+    const currency = t('pricing.currency', 'ETB');
+    const month = t('pricing.month', 'month');
+    const ctaLabel = role === 'PROVIDER' ? t('pricing.choosePlan', 'Choose this plan') : t('pricing.getStarted', 'Get started');
 
     return (
-        <div className={`relative bg-white rounded-2xl border-2 p-6 shadow-sm flex flex-col ${HIGHLIGHT[tier.key]}`}>
+        <article
+            className={`relative bg-white rounded-2xl border-2 p-6 shadow-sm flex flex-col ${HIGHLIGHT[tier.key]}`}
+            aria-label={`${tierLabel} — ${tier.priceEtb.toLocaleString()} ${currency} ${t('pricing.perMonth', 'per month')}`}
+        >
             {badgeKey && badgeColor && (
-                <span className={`absolute -top-3 left-6 px-3 py-1 rounded-full text-xs font-bold ${badgeColor}`}>
+                <span aria-hidden="true" className={`absolute -top-3 left-6 px-3 py-1 rounded-full text-xs font-bold ${badgeColor}`}>
                     {t(badgeKey)}
                 </span>
             )}
@@ -56,34 +150,36 @@ function PlanCard({ tier }: { tier: Tier }) {
             <p className="text-sm text-gray-500 mt-1">{tierTarget}</p>
             <div className="mt-6">
                 <span className="text-4xl font-black text-gray-900">{tier.priceEtb.toLocaleString()}</span>
-                <span className="text-gray-500 font-medium"> {t('pricing.currency', 'ETB')} / {t('pricing.month', 'month')}</span>
+                <span className="text-gray-500 font-medium"> {currency} / {month}</span>
             </div>
-            <ul className="mt-6 flex-1">
+            <ul className="mt-6 flex-1" aria-label={`${tierLabel} ${t('pricing.planFeatures', 'plan features')}`}>
                 <FeatureRow label={t('pricing.staff', 'Staff')} value={formatLimit(tier.maxStaff, unlimitedLabel)} />
                 <FeatureRow label={t('pricing.services', 'Services')} value={formatLimit(tier.maxServices, unlimitedLabel)} />
                 <FeatureRow label={t('pricing.branches', 'Branches')} value={formatLimit(tier.maxBranches, unlimitedLabel)} />
                 <FeatureRow label={t('pricing.monthlyAppts', 'Monthly appointments')} value={formatLimit(tier.monthlyAppointments, unlimitedLabel)} />
-                <FeatureRow label={t('pricing.telegram', 'Telegram Mini App')} value={tier.telegramMiniApp ? '✓' : '—'} />
-                <FeatureRow label={t('pricing.priorityReminders', 'Priority SMS reminders')} value={tier.priorityReminders ? '✓' : '—'} />
+                <FeatureRow label={t('pricing.telegram', 'Telegram Mini App')} value={tier.telegramMiniApp ? <Check /> : <Dash />} />
+                <FeatureRow label={t('pricing.priorityReminders', 'Priority SMS reminders')} value={tier.priorityReminders ? <Check /> : <Dash />} />
                 <FeatureRow label={t('pricing.analytics', 'Analytics')} value={analyticsLabel} />
                 <FeatureRow label={t('pricing.support', 'Support')} value={supportLabel} />
             </ul>
             <Link
                 to={ctaHref}
+                aria-label={`${ctaLabel} — ${tierLabel}`}
                 className={`mt-6 w-full text-center py-3 rounded-xl font-bold transition ${
                     tier.key === 'GROWTH'
                         ? 'bg-blue-600 text-white hover:bg-blue-700'
                         : 'border-2 border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white'
                 }`}
             >
-                {role === 'PROVIDER' ? t('pricing.choosePlan', 'Choose this plan') : t('pricing.getStarted', 'Get started')}
+                {ctaLabel}
             </Link>
-        </div>
+        </article>
     );
 }
 
 function EnterpriseCard() {
     const { t } = useTranslation();
+    const tierLabel = t('pricing.tier_ENTERPRISE_label', 'Enterprise');
     const perks = [
         t('pricing.entMultibranch', 'Multi-branch rollup dashboard'),
         t('pricing.entAM', 'Dedicated account manager with direct phone line'),
@@ -93,64 +189,113 @@ function EnterpriseCard() {
         t('pricing.entContract', 'Custom contract terms, annual invoicing'),
     ];
     return (
-        <div className="relative bg-gray-900 rounded-2xl border-2 border-gray-900 p-6 shadow-sm flex flex-col text-white">
-            <span className="absolute -top-3 left-6 px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-gray-900">
+        <article
+            className="relative bg-gray-900 rounded-2xl border-2 border-gray-900 p-6 shadow-sm flex flex-col text-white"
+            aria-label={`${tierLabel} — ${t('pricing.custom', 'Custom')} pricing`}
+        >
+            <span aria-hidden="true" className="absolute -top-3 left-6 px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-gray-900">
                 {t('pricing.badgeEnterprise', 'For scale')}
             </span>
-            <h3 className="text-2xl font-black">{t('pricing.tier_ENTERPRISE_label', 'Enterprise')}</h3>
+            <h3 className="text-2xl font-black">{tierLabel}</h3>
             <p className="text-sm text-gray-300 mt-1">{t('pricing.tier_ENTERPRISE_target', 'Multi-branch banks, hospitals, chains')}</p>
             <div className="mt-6">
                 <span className="text-4xl font-black">{t('pricing.custom', 'Custom')}</span>
                 <div className="text-gray-300 font-medium mt-1 text-sm">{t('pricing.enterpriseContactNote', 'Priced by size and needs')}</div>
             </div>
             <p className="text-sm text-gray-200 mt-6 font-semibold">{t('pricing.entEverythingInPro', 'Everything in PRO, plus:')}</p>
-            <ul className="mt-3 flex-1 space-y-2 text-sm text-gray-100">
+            <ul className="mt-3 flex-1 space-y-2 text-sm text-gray-100" aria-label={`${tierLabel} ${t('pricing.planFeatures', 'plan features')}`}>
                 {perks.map(p => (
                     <li key={p} className="flex items-start gap-2">
-                        <span className="text-amber-400">✓</span>
+                        <span aria-hidden="true" className="text-amber-400">✓</span>
                         <span>{p}</span>
                     </li>
                 ))}
             </ul>
             <a
                 href="mailto:info@easymaz.com"
+                aria-label={t('pricing.talkToSalesAria', 'Contact sales about Enterprise pricing')}
                 className="mt-6 w-full text-center py-3 rounded-xl font-bold transition bg-amber-400 text-gray-900 hover:bg-amber-300"
             >
                 {t('pricing.talkToSales', 'Talk to sales')}
             </a>
-        </div>
+        </article>
     );
 }
 
 export default function Pricing() {
-    useCanonical('https://teraye.com/pricing');
+    usePageMeta({
+        title: 'ዋጋ · Pricing — ተራዬ Teraye | Appointment Booking for Ethiopian Businesses | ቀጠሮ ስርዓት',
+        description: 'Teraye plans start at 2,500 ETB/month for clinics, salons and small businesses in Addis Ababa. Unlimited bookings. No commissions. SMS & Telegram reminders. Free for customers. 14-day guarantee.',
+        canonical: 'https://teraye.com/pricing',
+        structuredData: [PRICING_SCHEMA, FAQ_SCHEMA],
+    });
     const { t } = useTranslation();
     const tiers = listTiers();
 
+    const faqs = [
+        {
+            q: t('pricing.faq1Q', 'How much does appointment booking software cost in Ethiopia?'),
+            a: t('pricing.faq1A', 'Teraye starts at 2,500 ETB/month (Starter — solo clinic or small salon). Growth is 5,500 ETB/month for mid-size clinics, spas and driving schools. Pro is 12,000 ETB/month for multi-branch businesses. Booking is always free for customers.'),
+        },
+        {
+            q: t('pricing.faq2Q', 'Is booking free for customers?'),
+            a: t('pricing.faq2A', 'Yes — customers never pay to book. Businesses pay one flat monthly fee with no per-booking charges or commissions.'),
+        },
+        {
+            q: t('pricing.faq3Q', 'Can I pay with Telebirr, CBE Birr, or a bank card?'),
+            a: t('pricing.faq3A', 'Yes. Subscriptions are paid in ETB via Chapa, supporting Telebirr, CBE Birr, and most Ethiopian bank cards. You receive a receipt and can cancel any time.'),
+        },
+        {
+            q: t('pricing.faq4Q', 'Can I cancel at any time?'),
+            a: t('pricing.faq4A', 'Yes — no contract required. Cancel from your dashboard any time. Your account stays active through the period you already paid for.'),
+        },
+        {
+            q: t('pricing.faq5Q', 'Does Teraye work for clinics and hospitals in Addis Ababa?'),
+            a: t('pricing.faq5A', 'Yes. Teraye is built for clinics, hospitals, spas, salons, barbershops, driving schools, banks and government offices across Ethiopia, with full Amharic support and Telegram Mini App integration.'),
+        },
+    ];
+
     return (
         <Layout>
-            <div className="max-w-7xl mx-auto px-4 py-12">
-                <div className="text-center mb-12">
-                    <h1 className="text-4xl md:text-5xl font-black text-gray-900">
-                        {t('pricing.title', 'Simple, predictable pricing for Ethiopian businesses')}
-                    </h1>
-                    <p className="mt-4 text-lg text-gray-600 max-w-2xl mx-auto">
-                        {t('pricing.subtitle', 'Booking is free for your customers. You pay one flat monthly fee — no per-booking fees, no commissions.')}
-                    </p>
-                    <p className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full">
-                        🛡️ {t('pricing.guarantee')}
-                    </p>
-                </div>
+            <main>
+                <div className="max-w-7xl mx-auto px-4 py-12">
+                    <header className="text-center mb-12">
+                        <h1 className="text-4xl md:text-5xl font-black text-gray-900">
+                            {t('pricing.title', 'Simple, predictable pricing for Ethiopian businesses')}
+                        </h1>
+                        <p className="mt-4 text-lg text-gray-600 max-w-2xl mx-auto">
+                            {t('pricing.subtitle', 'Booking is free for your customers. You pay one flat monthly fee — no per-booking fees, no commissions.')}
+                        </p>
+                        <p className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full">
+                            <span aria-hidden="true">🛡️</span> {t('pricing.guarantee')}
+                        </p>
+                    </header>
 
-                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    {tiers.map(tier => <PlanCard key={tier.key} tier={tier} />)}
-                    <EnterpriseCard />
-                </div>
+                    <section aria-label={t('pricing.plansLabel', 'Pricing plans')}>
+                        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                            {tiers.map(tier => <PlanCard key={tier.key} tier={tier} />)}
+                            <EnterpriseCard />
+                        </div>
+                        <p className="mt-8 text-center text-sm text-gray-500">
+                            {t('pricing.footer', 'All prices in ETB. Paid via Chapa. Cancel anytime — keeps running through the period you already paid for.')}
+                        </p>
+                    </section>
 
-                <div className="mt-12 text-center text-sm text-gray-500">
-                    <p>{t('pricing.footer', 'All prices in ETB. Paid via Chapa. Cancel anytime — keeps running through the period you already paid for.')}</p>
+                    <section aria-labelledby="pricing-faq-heading" className="mt-20 max-w-3xl mx-auto">
+                        <h2 id="pricing-faq-heading" className="text-2xl font-black text-gray-900 mb-8 text-center">
+                            {t('pricing.faqHeading', 'Common questions about Teraye pricing')}
+                        </h2>
+                        <dl className="space-y-6">
+                            {faqs.map((faq, i) => (
+                                <div key={i} className="border-b border-gray-200 pb-6 last:border-0">
+                                    <dt className="font-semibold text-gray-900 mb-2">{faq.q}</dt>
+                                    <dd className="text-gray-600 leading-relaxed">{faq.a}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                    </section>
                 </div>
-            </div>
+            </main>
         </Layout>
     );
 }

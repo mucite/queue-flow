@@ -1127,7 +1127,22 @@
     "analytics_advanced": "Advanced",
     "support_email": "Email",
     "support_priority_email": "Priority email",
-    "support_dedicated_am": "Account manager (phone)"
+    "support_dedicated_am": "Account manager (phone)",
+    "perMonth": "per month",
+    "planFeatures": "plan features",
+    "plansLabel": "Pricing plans",
+    "talkToSalesAria": "Contact sales about Enterprise pricing",
+    "faqHeading": "Common questions about Teraye pricing",
+    "faq1Q": "How much does appointment booking software cost in Ethiopia?",
+    "faq1A": "Teraye starts at 2,500 ETB/month (Starter — solo clinic or small salon). Growth is 5,500 ETB/month for mid-size clinics, spas and driving schools. Pro is 12,000 ETB/month for multi-branch businesses. Booking is always free for customers.",
+    "faq2Q": "Is booking free for customers?",
+    "faq2A": "Yes — customers never pay to book. Businesses pay one flat monthly fee with no per-booking charges or commissions.",
+    "faq3Q": "Can I pay with Telebirr, CBE Birr, or a bank card?",
+    "faq3A": "Yes. Subscriptions are paid in ETB via Chapa, supporting Telebirr, CBE Birr, and most Ethiopian bank cards. You receive a receipt and can cancel any time.",
+    "faq4Q": "Can I cancel at any time?",
+    "faq4A": "Yes — no contract required. Cancel from your dashboard any time. Your account stays active through the period you already paid for.",
+    "faq5Q": "Does Teraye work for clinics and hospitals in Addis Ababa?",
+    "faq5A": "Yes. Teraye is built for clinics, hospitals, spas, salons, barbershops, driving schools, banks and government offices across Ethiopia, with full Amharic support and Telegram Mini App integration."
   },
   "paymentSuccess": {
     "verifying": "Verifying Payment...",
