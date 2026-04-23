@@ -343,6 +343,9 @@ export default function Landing() {
                                         </div>
                                     </div>
                                 ))}
+                                <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-center">
+                                    {t('landing.setupFeeNote', '★ Setup fee: 500–800 birr (collect before setup day) — applies to all tiers')}
+                                </p>
                                 <button
                                     onClick={() => navigate('/pricing')}
                                     className="w-full text-center text-sm font-bold text-blue-600 hover:text-blue-700 py-2"
