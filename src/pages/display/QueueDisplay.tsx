@@ -480,21 +480,25 @@ export default function QueueDisplay() {
 
     const layout = getResponsiveLayout(upNext.length, hasServing && hasWaiting);
 
-    // Serving card sizes: horizontal layout (number → window side by side)
+    // Serving card sizes — horizontal layout, optimised for 1–6 simultaneous counters
     const getServingCardStyle = (servingCount: number, bothExist: boolean) => {
         if (bothExist) {
-            if (servingCount <= 2) return { num: 'text-[5.5rem]', arrow: 'text-5xl', label: 'text-xl', pad: 'px-6 py-4' };
-            if (servingCount <= 4) return { num: 'text-[4.5rem]', arrow: 'text-4xl', label: 'text-lg', pad: 'px-4 py-3' };
-            if (servingCount <= 6) return { num: 'text-[3.5rem]', arrow: 'text-3xl', label: 'text-base', pad: 'px-3 py-3' };
-            if (servingCount <= 12) return { num: 'text-[2.5rem]', arrow: 'text-2xl', label: 'text-sm', pad: 'px-2 py-2' };
-            return { num: 'text-[2rem]', arrow: 'text-xl', label: 'text-xs', pad: 'px-2 py-2' };
+            // Screen split ~50/50 with waiting; keep numbers big but not huge
+            if (servingCount <= 2) return { num: 'text-[5rem]',   arrow: 'text-4xl', label: 'text-lg',  pad: 'px-6 py-5' };
+            if (servingCount <= 3) return { num: 'text-[4.5rem]', arrow: 'text-4xl', label: 'text-base', pad: 'px-5 py-4' };
+            if (servingCount <= 4) return { num: 'text-[4rem]',   arrow: 'text-3xl', label: 'text-sm',  pad: 'px-4 py-4' };
+            if (servingCount <= 6) return { num: 'text-[3.5rem]', arrow: 'text-3xl', label: 'text-sm',  pad: 'px-4 py-3' };
+            if (servingCount <= 9) return { num: 'text-[2.8rem]', arrow: 'text-2xl', label: 'text-xs',  pad: 'px-3 py-3' };
+            return                        { num: 'text-[2.2rem]', arrow: 'text-xl',  label: 'text-xs',  pad: 'px-2 py-2' };
         }
-        if (servingCount <= 1) return { num: 'text-[9rem]', arrow: 'text-8xl', label: 'text-3xl', pad: 'px-10 py-8' };
-        if (servingCount <= 2) return { num: 'text-[7rem]', arrow: 'text-7xl', label: 'text-2xl', pad: 'px-8 py-6' };
-        if (servingCount <= 4) return { num: 'text-[6rem]', arrow: 'text-6xl', label: 'text-xl', pad: 'px-6 py-5' };
-        if (servingCount <= 6) return { num: 'text-[5rem]', arrow: 'text-5xl', label: 'text-lg', pad: 'px-5 py-4' };
-        if (servingCount <= 12) return { num: 'text-[3.5rem]', arrow: 'text-4xl', label: 'text-base', pad: 'px-4 py-3' };
-        return { num: 'text-[2.5rem]', arrow: 'text-3xl', label: 'text-sm', pad: 'px-3 py-2' };
+        // Full screen: numbers as large as possible
+        if (servingCount <= 1) return { num: 'text-[10rem]', arrow: 'text-8xl', label: 'text-3xl', pad: 'px-12 py-10' };
+        if (servingCount <= 2) return { num: 'text-[8rem]',  arrow: 'text-7xl', label: 'text-2xl', pad: 'px-10 py-8' };
+        if (servingCount <= 3) return { num: 'text-[7rem]',  arrow: 'text-6xl', label: 'text-2xl', pad: 'px-8 py-6' };
+        if (servingCount <= 4) return { num: 'text-[6rem]',  arrow: 'text-5xl', label: 'text-xl',  pad: 'px-7 py-5' };
+        if (servingCount <= 6) return { num: 'text-[5rem]',  arrow: 'text-4xl', label: 'text-lg',  pad: 'px-6 py-5' };
+        if (servingCount <= 9) return { num: 'text-[4rem]',  arrow: 'text-3xl', label: 'text-base', pad: 'px-5 py-4' };
+        return                        { num: 'text-[3rem]',  arrow: 'text-2xl', label: 'text-sm',  pad: 'px-4 py-3' };
     };
 
     return (
@@ -547,41 +551,47 @@ export default function QueueDisplay() {
 
                 {/* NOW SERVING */}
                 {hasServing ? (
-                    <div className={`flex flex-col gap-3 ${hasWaiting ? 'flex-shrink-0' : 'flex-1 min-h-0'}`}>
-                        <h2 className={`text-center font-black text-emerald-400 ${hasWaiting ? 'text-4xl' : 'text-6xl'}`}>
+                    <div className={`flex flex-col gap-3 ${hasWaiting ? 'flex-[0_0_48%]' : 'flex-1 min-h-0'}`}>
+                        <h2 className={`text-center font-black text-emerald-400 flex-shrink-0 ${hasWaiting ? 'text-4xl' : 'text-6xl'}`}>
                             ተጠርተዋል &nbsp;•&nbsp; NOW SERVING
                         </h2>
-                        <div className={`rounded-3xl bg-slate-800/50 border-4 border-emerald-500 p-4 ${!hasWaiting ? 'flex-1' : ''}`}>
+                        <div className={`rounded-3xl bg-slate-900/80 border-2 border-slate-700 p-4 ${!hasWaiting ? 'flex-1' : ''}`}>
                             <div className={`grid h-full gap-4 ${
                                 displayServing.length <= 1 ? 'grid-cols-1' :
-                                displayServing.length <= 2 ? 'grid-cols-1 lg:grid-cols-2' :
+                                displayServing.length <= 2 ? 'grid-cols-2' :
+                                displayServing.length <= 3 ? 'grid-cols-3' :
                                 displayServing.length <= 4 ? 'grid-cols-2' :
-                                displayServing.length <= 6 ? 'grid-cols-2 lg:grid-cols-3' :
-                                displayServing.length <= 12 ? 'grid-cols-3 lg:grid-cols-4 xl:grid-cols-6' :
-                                'grid-cols-4 lg:grid-cols-5 xl:grid-cols-6'
+                                displayServing.length <= 6 ? 'grid-cols-3' :
+                                displayServing.length <= 9 ? 'grid-cols-3' :
+                                'grid-cols-4'
                             }`}>
                                 {displayServing.slice(0, 20).map((person) => {
                                     const cardStyle = getServingCardStyle(displayServing.length, hasWaiting);
                                     return (
                                         <div
                                             key={person._id}
-                                            className={`rounded-2xl ${cardStyle.pad} bg-red-700 animate-pulse border-4 border-emerald-400 flex items-center justify-center gap-4`}
+                                            className={`rounded-2xl ${cardStyle.pad} bg-slate-950 border-2 border-yellow-400/60 flex flex-col items-center justify-center gap-1 relative`}
                                         >
-                                            {/* Queue Number */}
-                                            <div className="flex flex-col items-center">
-                                                <div className={`${cardStyle.num} leading-none font-black text-white tabular-nums`}>
-                                                    {formatNumber(person.queueNumber)}
-                                                </div>
-                                                <div className={`${cardStyle.label} font-bold text-white/60 mt-1`}>ወረፋ</div>
+                                            {/* Pulsing "CALLING" badge — only the dot animates, not the numbers */}
+                                            <div className="absolute top-2 right-3 flex items-center gap-1.5">
+                                                <div className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" />
+                                                <span className={`${cardStyle.label} font-bold text-red-400 tracking-widest uppercase`}>ተጠراል</span>
                                             </div>
-                                            {/* Arrow */}
-                                            <div className={`${cardStyle.arrow} font-black text-emerald-300 flex-shrink-0`}>→</div>
-                                            {/* Window */}
-                                            <div className="flex flex-col items-center">
-                                                <div className={`${cardStyle.num} leading-none font-black text-emerald-300 tabular-nums`}>
-                                                    {formatNumber(person.assignedDeskNumber)}
+                                            {/* Number → Window side by side */}
+                                            <div className="flex items-center gap-3 mt-3">
+                                                <div className="flex flex-col items-center">
+                                                    <div className={`${cardStyle.num} leading-none font-black text-yellow-300 tabular-nums`}>
+                                                        {formatNumber(person.queueNumber)}
+                                                    </div>
+                                                    <div className={`${cardStyle.label} font-bold text-slate-500 mt-0.5`}>ወረፋ</div>
                                                 </div>
-                                                <div className={`${cardStyle.label} font-bold text-emerald-300/60 mt-1`}>መስኮት</div>
+                                                <div className={`${cardStyle.arrow} font-black text-slate-500 flex-shrink-0`}>→</div>
+                                                <div className="flex flex-col items-center">
+                                                    <div className={`${cardStyle.num} leading-none font-black text-emerald-400 tabular-nums`}>
+                                                        {formatNumber(person.assignedDeskNumber)}
+                                                    </div>
+                                                    <div className={`${cardStyle.label} font-bold text-slate-500 mt-0.5`}>መስኮት</div>
+                                                </div>
                                             </div>
                                         </div>
                                     );
