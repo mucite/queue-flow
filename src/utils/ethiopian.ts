@@ -277,7 +277,8 @@ export function formatEthiopianDateOnly(isoString: string, language: 'en' | 'am'
     return `${monthName} ${ethiopianDate.day}, ${ethiopianDate.year}`;
   } catch (error) {
     console.error('Error formatting Ethiopian date:', error);
-    return new Date(isoString).toLocaleDateString();
+    const d = new Date(isoString);
+    return isNaN(d.getTime()) ? '—' : d.toLocaleDateString();
   }
 }
 

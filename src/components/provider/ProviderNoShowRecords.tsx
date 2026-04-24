@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import axiosInstance from '../../api/axios';
+import { formatEthiopianDateTime } from '../../utils/ethiopian';
 
 interface Customer {
     _id: string;
@@ -29,10 +30,15 @@ interface CustomerBlock {
     manual?: boolean;
 }
 
-const fmtDate = (s?: string) => s ? new Date(s).toLocaleDateString() : '—';
-
 export default function ProviderNoShowRecords() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+
+    const fmtDate = (s?: string) => {
+        if (!s) return '—';
+        const d = new Date(s);
+        if (isNaN(d.getTime())) return '—';
+        return formatEthiopianDateTime(s, i18n.language as 'en' | 'am');
+    };
 
     const fmtName = (c: Customer | null) => {
         if (!c) return t('noShow.unknownCustomer');
