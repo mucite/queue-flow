@@ -161,11 +161,11 @@ export default function StaffQueue() {
         void Promise.all([fetchAppointments(), fetchStaffProfile()]);
     }, [fetchAppointments, selectedDate, STORAGE_KEY]);
 
-    // 60 s safety-net poll (only today, only when tab is visible) — SSE handles instant updates
+    // 15 s poll when today's date is visible — reliable fallback if SSE drops
     useEffect(() => {
         if (selectedDate !== today) return;
         let id: number | null = null;
-        const start = () => { id = window.setInterval(() => { void fetchAppointments(); }, 60_000); };
+        const start = () => { id = window.setInterval(() => { void fetchAppointments(); }, 15_000); };
         const stop = () => { if (id !== null) { window.clearInterval(id); id = null; } };
         const onVisibility = () => { document.hidden ? stop() : start(); };
         if (!document.hidden) start();
@@ -173,15 +173,32 @@ export default function StaffQueue() {
         return () => { stop(); document.removeEventListener('visibilitychange', onVisibility); };
     }, [selectedDate, today, fetchAppointments]);
 
-    // SSE: immediate update when a new appointment fires (works for PROVIDER role)
+    // SSE: instant update pushed from backend; auto-reconnects on failure
     useEffect(() => {
         const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-        const events = new EventSource(`${baseUrl}/events`, { withCredentials: true });
-        const refresh = () => { void fetchAppointments(); };
-        events.addEventListener('provider-appointment-created', refresh);
-        events.addEventListener('provider-appointment-updated', refresh);
-        events.onerror = () => {};
-        return () => { events.close(); };
+        let es: EventSource | null = null;
+        let retryTimer: number | null = null;
+        let destroyed = false;
+
+        const connect = () => {
+            if (destroyed) return;
+            es = new EventSource(`${baseUrl}/events`, { withCredentials: true });
+            const refresh = () => { void fetchAppointments(); };
+            es.addEventListener('provider-appointment-created', refresh);
+            es.addEventListener('provider-appointment-updated', refresh);
+            es.onerror = () => {
+                es?.close();
+                es = null;
+                if (!destroyed) retryTimer = window.setTimeout(connect, 5_000);
+            };
+        };
+
+        connect();
+        return () => {
+            destroyed = true;
+            if (retryTimer !== null) window.clearTimeout(retryTimer);
+            es?.close();
+        };
     }, [fetchAppointments]);
 
     // Exclude CANCELLED appointments from staff view (they have no use for staff)
