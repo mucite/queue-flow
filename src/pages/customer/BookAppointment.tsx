@@ -482,7 +482,7 @@ export default function BookAppointment() {
                 alertRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 return;
             }
-            const cleanId = idNumber.trim().toUpperCase().replace(/[\s\-\/\.]/g, '');
+            const cleanId = idNumber.toUpperCase().replace(/[^A-Z0-9]/g, '');
             const idFormatError = (() => {
                 if (idType === 'FAYDA') return /^\d{12}$/.test(cleanId) ? null : t('bookAppointment.faydaIdInvalid', 'Fayda ID (FAN) must be exactly 12 digits.');
                 if (idType === 'PASSPORT') return /^[A-Z0-9]{6,12}$/.test(cleanId) ? null : t('bookAppointment.passportInvalid', 'Passport number must be 6–12 letters or numbers.');
