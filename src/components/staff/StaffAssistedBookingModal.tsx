@@ -356,7 +356,7 @@ export default function StaffAssistedBookingModal({
                 setError(t('staffBooking.idTypeLabel') + ': ' + t('staffBooking.idTypePlaceholder'));
                 return;
             }
-            const cleanId = formData.idNumber.trim().toUpperCase().replace(/\s+/g, '');
+            const cleanId = formData.idNumber.trim().toUpperCase().replace(/[\s\-\/\.]/g, '');
             const idFormatError = (() => {
                 if (formData.idType === 'FAYDA') return /^\d{12}$/.test(cleanId) ? null : 'Fayda ID (FAN) must be exactly 12 digits.';
                 if (formData.idType === 'PASSPORT') return /^[A-Z0-9]{6,12}$/.test(cleanId) ? null : 'Passport number must be 6–12 letters or numbers.';
