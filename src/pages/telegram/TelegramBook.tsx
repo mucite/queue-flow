@@ -309,9 +309,10 @@ export default function TelegramBook() {
                 setError(lang === 'am' ? 'የመታወቂያ ዓይነት ይምረጡ።' : 'Please select an ID type.');
                 return;
             }
+            const faydaDigits = idNumber.replace(/[^0-9]/g, '');
             const cleanId = idNumber.toUpperCase().replace(/[^A-Z0-9]/g, '');
             const idFormatError = (() => {
-                if (idType === 'FAYDA') return /^\d{12}$/.test(cleanId) ? null : (lang === 'am' ? 'ፋይዳ መታወቂያ (FAN) 12 አሃዞች መሆን አለበት።' : 'Fayda ID (FAN) must be exactly 12 digits.');
+                if (idType === 'FAYDA') return faydaDigits.length === 12 ? null : (lang === 'am' ? `ፋይዳ መታወቂያ (FAN) 12 አሃዞች መሆን አለበት (አሁን ${faydaDigits.length} አሃዞች አሉ)።` : `Fayda ID (FAN) must be exactly 12 digits (you entered ${faydaDigits.length}).`);
                 if (idType === 'PASSPORT') return /^[A-Z0-9]{6,12}$/.test(cleanId) ? null : (lang === 'am' ? 'የፓስፖርት ቁጥር 6–12 ፊደሎች ወይም ቁጥሮች መሆን አለበት።' : 'Passport number must be 6–12 letters or numbers.');
                 return /^[A-Z0-9]{4,20}$/.test(cleanId) ? null : (lang === 'am' ? 'የመታወቂያ ቁጥር 4–20 ፊደሎች ወይም ቁጥሮች መሆን አለበት።' : 'ID number must be 4–20 letters or numbers.');
             })();
@@ -334,7 +335,7 @@ export default function TelegramBook() {
                 appointmentDate,
                 ...(selectedService.requireIdVerification && {
                     idType,
-                    idNumber: idNumber.trim(),
+                    idNumber: idType === 'FAYDA' ? idNumber.replace(/[^0-9]/g, '') : idNumber.trim(),
                     idHolderName: idHolderName.trim(),
                 }),
             });
@@ -768,11 +769,17 @@ export default function TelegramBook() {
                                     ))}
                                 </div>
 
-                                <div style={{ fontSize: 12, fontWeight: 600, color: hint, marginBottom: 6 }}>
-                                    {lang === 'am' ? 'የመታወቂያ ቁጥር' : 'ID number'}
+                                <div style={{ fontSize: 12, fontWeight: 600, color: hint, marginBottom: 6, display: 'flex', justifyContent: 'space-between' }}>
+                                    <span>{lang === 'am' ? 'የመታወቂያ ቁጥር' : 'ID number'}</span>
+                                    {idType === 'FAYDA' && (
+                                        <span style={{ fontWeight: 400, color: idNumber.replace(/[^0-9]/g, '').length === 12 ? '#22c55e' : hint }}>
+                                            {idNumber.replace(/[^0-9]/g, '').length}/12
+                                        </span>
+                                    )}
                                 </div>
                                 <input
                                     type="text"
+                                    inputMode={idType === 'FAYDA' ? 'numeric' : 'text'}
                                     value={idNumber}
                                     onChange={e => setIdNumber(e.target.value)}
                                     placeholder={idType ? ID_TYPE_LABELS[idType as IdType]?.hint : ''}
