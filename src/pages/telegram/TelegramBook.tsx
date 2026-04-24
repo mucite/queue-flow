@@ -110,6 +110,7 @@ export default function TelegramBook() {
     const [clockTick, setClockTick] = useState(0); // ticks every minute to expire past slots
 
     const submitRef = useRef<(() => void) | null>(null);
+    const handleBookRef = useRef<(() => Promise<void>) | null>(null);
 
     // Tick every minute so past time slots auto-disappear without waiting for a poll
     useEffect(() => {
@@ -275,7 +276,7 @@ export default function TelegramBook() {
             };
         } else if (step === 'confirm') {
             label = booking ? s.booking : s.confirmBooking;
-            action = handleBook;
+            action = () => { handleBookRef.current?.(); };
         }
 
         if (!action) return;
@@ -349,6 +350,7 @@ export default function TelegramBook() {
             setBooking(false);
         }
     };
+    handleBookRef.current = handleBook;
 
     // Available dates: today + 6 days
     const today = getTodayEthiopian();
