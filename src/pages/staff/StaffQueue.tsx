@@ -161,11 +161,16 @@ export default function StaffQueue() {
         void Promise.all([fetchAppointments(), fetchStaffProfile()]);
     }, [fetchAppointments, selectedDate, STORAGE_KEY]);
 
-    // Poll every 10 s when viewing today — catches new bookings for STAFF role
+    // 60 s safety-net poll (only today, only when tab is visible) — SSE handles instant updates
     useEffect(() => {
         if (selectedDate !== today) return;
-        const id = window.setInterval(() => { void fetchAppointments(); }, 10_000);
-        return () => window.clearInterval(id);
+        let id: number | null = null;
+        const start = () => { id = window.setInterval(() => { void fetchAppointments(); }, 60_000); };
+        const stop = () => { if (id !== null) { window.clearInterval(id); id = null; } };
+        const onVisibility = () => { document.hidden ? stop() : start(); };
+        if (!document.hidden) start();
+        document.addEventListener('visibilitychange', onVisibility);
+        return () => { stop(); document.removeEventListener('visibilitychange', onVisibility); };
     }, [selectedDate, today, fetchAppointments]);
 
     // SSE: immediate update when a new appointment fires (works for PROVIDER role)
