@@ -9,6 +9,13 @@ import { useTranslation } from 'react-i18next';
 
 type IdType = 'FAYDA' | 'KEBELE' | 'PASSPORT' | 'DRIVER_LICENSE';
 
+const ID_FORMAT_HINTS: Record<IdType, string> = {
+    FAYDA: '12-digit FAN (e.g. 123456789012)',
+    KEBELE: '4–20 letters or numbers',
+    PASSPORT: '6–12 letters or numbers',
+    DRIVER_LICENSE: '4–20 letters or numbers',
+};
+
 interface Service {
     _id: string;
     name: string;
@@ -349,10 +356,13 @@ export default function StaffAssistedBookingModal({
                 setError(t('staffBooking.idTypeLabel') + ': ' + t('staffBooking.idTypePlaceholder'));
                 return;
             }
-            if (!formData.idNumber.trim() || formData.idNumber.trim().length < 4) {
-                setError(t('staffBooking.idNumberLabel') + ': ' + t('staffBooking.idNumberPlaceholder'));
-                return;
-            }
+            const cleanId = formData.idNumber.trim().toUpperCase().replace(/\s+/g, '');
+            const idFormatError = (() => {
+                if (formData.idType === 'FAYDA') return /^\d{12}$/.test(cleanId) ? null : 'Fayda ID (FAN) must be exactly 12 digits.';
+                if (formData.idType === 'PASSPORT') return /^[A-Z0-9]{6,12}$/.test(cleanId) ? null : 'Passport number must be 6–12 letters or numbers.';
+                return /^[A-Z0-9]{4,20}$/.test(cleanId) ? null : 'ID number must be 4–20 letters or numbers.';
+            })();
+            if (idFormatError) { setError(idFormatError); return; }
             if (!formData.idHolderName.trim() && !formData.citizenFirstName.trim()) {
                 setError(t('staffBooking.idHolderLabel') + ': ' + t('staffBooking.idHolderPlaceholder'));
                 return;
@@ -633,7 +643,7 @@ export default function StaffAssistedBookingModal({
                                     type="text"
                                     value={formData.idNumber}
                                     onChange={(e) => setFormData(prev => ({ ...prev, idNumber: e.target.value }))}
-                                    placeholder={t('staffBooking.idNumberPlaceholder')}
+                                    placeholder={formData.idType ? ID_FORMAT_HINTS[formData.idType] : t('staffBooking.idNumberPlaceholder')}
                                     autoCapitalize="characters"
                                     autoCorrect="off"
                                     spellCheck={false}

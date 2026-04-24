@@ -28,7 +28,7 @@ export default function Modal({
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
-            <div className="relative w-full max-w-md rounded-2xl border border-slate-100 bg-white shadow-2xl">
+            <div className="relative w-full max-w-md rounded-2xl border border-slate-100 bg-white shadow-2xl max-h-[90vh] overflow-y-auto">
                 <div className={`px-6 pt-5 ${hideActions ? 'pb-6' : ''}`}>
                     <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
                     {description && (

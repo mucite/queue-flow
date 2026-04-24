@@ -37,10 +37,10 @@ interface BreakPeriod {
 type IdType = 'FAYDA' | 'KEBELE' | 'PASSPORT' | 'DRIVER_LICENSE';
 
 const ID_TYPE_LABELS: Record<IdType, { en: string; am: string; hint: string }> = {
-    FAYDA: { en: 'Fayda (National Digital ID)', am: 'ፋይዳ (ብሔራዊ ዲጂታል መታወቂያ)', hint: '12-digit FAN' },
-    KEBELE: { en: 'Kebele ID', am: 'የቀበሌ መታወቂያ', hint: 'Residence ID card number' },
-    PASSPORT: { en: 'Passport', am: 'ፓስፖርት', hint: 'Passport number' },
-    DRIVER_LICENSE: { en: "Driver's License", am: 'የመንጃ ፈቃድ', hint: 'License number' },
+    FAYDA: { en: 'Fayda (National Digital ID)', am: 'ፋይዳ (ብሔራዊ ዲጂታል መታወቂያ)', hint: '12-digit FAN (e.g. 123456789012)' },
+    KEBELE: { en: 'Kebele ID', am: 'የቀበሌ መታወቂያ', hint: '4–20 letters or numbers' },
+    PASSPORT: { en: 'Passport', am: 'ፓስፖርት', hint: '6–12 letters or numbers' },
+    DRIVER_LICENSE: { en: "Driver's License", am: 'የመንጃ ፈቃድ', hint: '4–20 letters or numbers' },
 };
 
 interface Service {
@@ -309,10 +309,13 @@ export default function TelegramBook() {
                 setError(lang === 'am' ? 'የመታወቂያ ዓይነት ይምረጡ።' : 'Please select an ID type.');
                 return;
             }
-            if (!idNumber.trim()) {
-                setError(lang === 'am' ? 'የመታወቂያ ቁጥር ያስገቡ።' : 'Please enter your ID number.');
-                return;
-            }
+            const cleanId = idNumber.trim().toUpperCase().replace(/\s+/g, '');
+            const idFormatError = (() => {
+                if (idType === 'FAYDA') return /^\d{12}$/.test(cleanId) ? null : (lang === 'am' ? 'ፋይዳ መታወቂያ (FAN) 12 አሃዞች መሆን አለበት።' : 'Fayda ID (FAN) must be exactly 12 digits.');
+                if (idType === 'PASSPORT') return /^[A-Z0-9]{6,12}$/.test(cleanId) ? null : (lang === 'am' ? 'የፓስፖርት ቁጥር 6–12 ፊደሎች ወይም ቁጥሮች መሆን አለበት።' : 'Passport number must be 6–12 letters or numbers.');
+                return /^[A-Z0-9]{4,20}$/.test(cleanId) ? null : (lang === 'am' ? 'የመታወቂያ ቁጥር 4–20 ፊደሎች ወይም ቁጥሮች መሆን አለበት።' : 'ID number must be 4–20 letters or numbers.');
+            })();
+            if (idFormatError) { setError(idFormatError); return; }
             if (!idHolderName.trim()) {
                 setError(lang === 'am' ? 'በመታወቂያው ላይ ያለ ስም ያስገቡ።' : 'Please enter the name exactly as printed on the ID.');
                 return;

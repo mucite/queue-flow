@@ -29,10 +29,10 @@ interface BreakPeriod {
 type IdType = 'FAYDA' | 'KEBELE' | 'PASSPORT' | 'DRIVER_LICENSE';
 
 const ID_TYPE_LABELS: Record<IdType, { en: string; am: string; hint: string }> = {
-    FAYDA: { en: 'Fayda (National Digital ID)', am: 'ፋይዳ (ብሔራዊ ዲጂታል መታወቂያ)', hint: '12-digit FAN' },
-    KEBELE: { en: 'Kebele ID', am: 'የቀበሌ መታወቂያ', hint: 'Residence ID card number' },
-    PASSPORT: { en: 'Passport', am: 'ፓስፖርት', hint: 'Passport number' },
-    DRIVER_LICENSE: { en: "Driver's License", am: 'የመንጃ ፈቃድ', hint: 'License number' },
+    FAYDA: { en: 'Fayda (National Digital ID)', am: 'ፋይዳ (ብሔራዊ ዲጂታል መታወቂያ)', hint: '12-digit FAN (e.g. 123456789012)' },
+    KEBELE: { en: 'Kebele ID', am: 'የቀበሌ መታወቂያ', hint: '4–20 letters or numbers' },
+    PASSPORT: { en: 'Passport', am: 'ፓስፖርት', hint: '6–12 letters or numbers' },
+    DRIVER_LICENSE: { en: "Driver's License", am: 'የመንጃ ፈቃድ', hint: '4–20 letters or numbers' },
 };
 
 interface Service {
@@ -482,8 +482,14 @@ export default function BookAppointment() {
                 alertRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 return;
             }
-            if (idNumber.trim().length < 4) {
-                setError(t('bookAppointment.idNumberRequired', 'Please enter your ID number.'));
+            const cleanId = idNumber.trim().toUpperCase().replace(/\s+/g, '');
+            const idFormatError = (() => {
+                if (idType === 'FAYDA') return /^\d{12}$/.test(cleanId) ? null : t('bookAppointment.faydaIdInvalid', 'Fayda ID (FAN) must be exactly 12 digits.');
+                if (idType === 'PASSPORT') return /^[A-Z0-9]{6,12}$/.test(cleanId) ? null : t('bookAppointment.passportInvalid', 'Passport number must be 6–12 letters or numbers.');
+                return /^[A-Z0-9]{4,20}$/.test(cleanId) ? null : t('bookAppointment.idNumberInvalid', 'ID number must be 4–20 letters or numbers.');
+            })();
+            if (idFormatError) {
+                setError(idFormatError);
                 alertRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 return;
             }
