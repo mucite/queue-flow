@@ -161,6 +161,24 @@ export default function StaffQueue() {
         void Promise.all([fetchAppointments(), fetchStaffProfile()]);
     }, [fetchAppointments, selectedDate, STORAGE_KEY]);
 
+    // Poll every 10 s when viewing today — catches new bookings for STAFF role
+    useEffect(() => {
+        if (selectedDate !== today) return;
+        const id = window.setInterval(() => { void fetchAppointments(); }, 10_000);
+        return () => window.clearInterval(id);
+    }, [selectedDate, today, fetchAppointments]);
+
+    // SSE: immediate update when a new appointment fires (works for PROVIDER role)
+    useEffect(() => {
+        const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+        const events = new EventSource(`${baseUrl}/events`, { withCredentials: true });
+        const refresh = () => { void fetchAppointments(); };
+        events.addEventListener('provider-appointment-created', refresh);
+        events.addEventListener('provider-appointment-updated', refresh);
+        events.onerror = () => {};
+        return () => { events.close(); };
+    }, [fetchAppointments]);
+
     // Exclude CANCELLED appointments from staff view (they have no use for staff)
     const activeAppointments = useMemo(() => {
         return appointments.filter(a => a.status !== 'CANCELLED');
