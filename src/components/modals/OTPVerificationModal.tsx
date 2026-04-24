@@ -76,8 +76,10 @@ export default function OTPVerificationModal({ phone, onVerificationSuccess, onC
     };
 
     return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 relative animate-fadeIn max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 overflow-y-auto">
+            <div className="fixed inset-0 bg-black/50" />
+            <div className="flex min-h-full items-center justify-center p-4">
+            <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 relative animate-fadeIn">
                 {/* Close button */}
                 <button
                     onClick={onClose}
@@ -193,6 +195,7 @@ export default function OTPVerificationModal({ phone, onVerificationSuccess, onC
                         {t('otp.noteMessage', 'This is a one-time verification. You won\'t need to do this again for future bookings.')}
                     </p>
                 </div>
+            </div>
             </div>
         </div>
     );
