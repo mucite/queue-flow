@@ -28,7 +28,7 @@ import { TIERS } from '../../config/pricing';
 
 export default function Landing() {
     useCanonical('https://teraye.com/');
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const navigate = useNavigate();
 
     return (
@@ -339,7 +339,7 @@ export default function Landing() {
                                         </div>
                                         <div className="text-right">
                                             <div className="text-xl font-black text-gray-900">{tier.priceEtb.toLocaleString()}</div>
-                                            <div className="text-xs text-gray-500">ETB / mo · 3 mo min</div>
+                                            <div className="text-xs text-gray-500">ETB / {t('subscribe.monthShort', 'mo')} · 3 {t('subscribe.monthShort', 'mo')} {i18n.language === 'am' ? 'በትንሹ' : 'min'}</div>
                                         </div>
                                     </div>
                                 ))}

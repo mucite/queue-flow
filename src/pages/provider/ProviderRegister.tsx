@@ -272,7 +272,7 @@ export default function ProviderRegister() {
                                         </div>
                                         <div className="text-xs text-gray-500 mb-2">{tierTarget}</div>
                                         <div className="text-lg font-black text-gray-900">
-                                            {tier.priceEtb.toLocaleString()} <span className="text-xs font-semibold text-gray-500">ETB/{t('subscribe.monthShort')} · 3{t('subscribe.monthShort')} min</span>
+                                            {tier.priceEtb.toLocaleString()} <span className="text-xs font-semibold text-gray-500">ETB/{t('subscribe.monthShort')} · 3{t('subscribe.monthShort')} {i18n.language === 'am' ? 'በትንሹ' : 'min'}</span>
                                         </div>
                                     </button>
                                 );
