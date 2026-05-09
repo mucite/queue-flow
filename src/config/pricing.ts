@@ -1,4 +1,5 @@
 export type TierKey = 'STARTER' | 'GROWTH' | 'PRO' | 'ENTERPRISE';
+export type BillingPeriod = 'QUARTERLY' | 'BIANNUAL' | 'ANNUAL';
 
 export interface Tier {
     key: TierKey;
@@ -15,15 +16,30 @@ export interface Tier {
     supportLevel: 'email' | 'priority_email' | 'dedicated_am';
 }
 
+export interface BillingOption {
+    key: BillingPeriod;
+    months: number;
+    discount: number;
+}
+
+export const BILLING_OPTIONS: BillingOption[] = [
+    { key: 'QUARTERLY', months: 3,  discount: 0    },
+    { key: 'BIANNUAL',  months: 6,  discount: 0.15 },
+    { key: 'ANNUAL',    months: 12, discount: 0.20 },
+];
+
 export const UNLIMITED = -1;
 export const isUnlimited = (n: number) => n === UNLIMITED;
+
+export const effectiveMonthlyPrice = (basePrice: number, discount: number): number =>
+    Math.round(basePrice * (1 - discount));
 
 export const TIERS: Record<TierKey, Tier> = {
     STARTER: {
         key: 'STARTER',
-        label: 'Starter',
-        priceEtb: 2500,
-        target: 'Solo clinic, small salon',
+        label: 'Single Location',
+        priceEtb: 1500,
+        target: 'Solo clinic · Single-instructor driving school',
         maxStaff: 2,
         maxServices: 2,
         maxBranches: 1,
@@ -35,9 +51,9 @@ export const TIERS: Record<TierKey, Tier> = {
     },
     GROWTH: {
         key: 'GROWTH',
-        label: 'Growth',
+        label: 'Multi-Staff',
         priceEtb: 5500,
-        target: 'Mid clinic, spa, driving school',
+        target: 'Mid clinic · Salon · Spa · Driving school',
         maxStaff: 6,
         maxServices: 8,
         maxBranches: 1,
@@ -49,9 +65,9 @@ export const TIERS: Record<TierKey, Tier> = {
     },
     PRO: {
         key: 'PRO',
-        label: 'Pro',
+        label: 'Multi-Branch',
         priceEtb: 12000,
-        target: 'Multi-branch, hospital, bank',
+        target: 'Multi-branch clinic · Driving school chain',
         maxStaff: UNLIMITED,
         maxServices: UNLIMITED,
         maxBranches: 5,
@@ -65,7 +81,7 @@ export const TIERS: Record<TierKey, Tier> = {
         key: 'ENTERPRISE',
         label: 'Enterprise',
         priceEtb: 0,
-        target: 'Multi-branch banks, hospitals, chains',
+        target: 'Hospitals · Banks · Enterprise chains',
         maxStaff: UNLIMITED,
         maxServices: UNLIMITED,
         maxBranches: UNLIMITED,

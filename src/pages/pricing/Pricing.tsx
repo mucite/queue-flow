@@ -1,16 +1,19 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import Layout from '../../components/layout/Layout';
-import { listTiers, formatLimit, type Tier } from '../../config/pricing';
+import {
+    listTiers, formatLimit, effectiveMonthlyPrice,
+    BILLING_OPTIONS, type Tier, type BillingPeriod,
+} from '../../config/pricing';
 
 const PRICING_SCHEMA = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     name: 'Pricing — ተራዬ Teraye | Appointment Booking for Ethiopian Businesses',
     url: 'https://teraye.com/pricing',
-    description: 'Teraye plans start at 2,500 ETB/month for clinics, salons and small businesses in Addis Ababa. No commissions. SMS & Telegram reminders. Free for customers.',
+    description: 'Teraye plans start at 1,500 ETB/month for clinics and driving schools in Ethiopia. No commissions. SMS & Telegram reminders. Free for customers.',
     mainEntity: {
         '@type': 'ItemList',
         name: 'Teraye pricing plans',
@@ -19,10 +22,10 @@ const PRICING_SCHEMA = {
                 '@type': 'ListItem', position: 1,
                 item: {
                     '@type': 'Offer',
-                    name: 'Starter',
-                    description: 'Up to 2 staff, 500 monthly appointments. Ideal for solo clinics and small salons in Addis Ababa.',
-                    price: '2500', priceCurrency: 'ETB',
-                    priceSpecification: { '@type': 'UnitPriceSpecification', price: '2500', priceCurrency: 'ETB', unitText: 'MONTH' },
+                    name: 'Single Location',
+                    description: 'Up to 2 staff, 500 monthly appointments. Ideal for solo clinics and single-instructor driving schools in Ethiopia.',
+                    price: '1500', priceCurrency: 'ETB',
+                    priceSpecification: { '@type': 'UnitPriceSpecification', price: '1500', priceCurrency: 'ETB', unitText: 'MONTH' },
                     seller: { '@type': 'Organization', name: 'Teraye by Easymaz', url: 'https://teraye.com/' },
                 },
             },
@@ -30,8 +33,8 @@ const PRICING_SCHEMA = {
                 '@type': 'ListItem', position: 2,
                 item: {
                     '@type': 'Offer',
-                    name: 'Growth',
-                    description: 'Up to 6 staff, 2,000 appointments/month. Telegram Mini App included. For mid-size clinics, spas and driving schools.',
+                    name: 'Multi-Staff',
+                    description: 'Up to 6 staff, 2,000 appointments/month. Telegram Mini App included. For mid-size clinics, salons, spas and driving schools.',
                     price: '5500', priceCurrency: 'ETB',
                     priceSpecification: { '@type': 'UnitPriceSpecification', price: '5500', priceCurrency: 'ETB', unitText: 'MONTH' },
                     seller: { '@type': 'Organization', name: 'Teraye by Easymaz', url: 'https://teraye.com/' },
@@ -41,8 +44,8 @@ const PRICING_SCHEMA = {
                 '@type': 'ListItem', position: 3,
                 item: {
                     '@type': 'Offer',
-                    name: 'Pro',
-                    description: 'Unlimited staff and appointments. Up to 5 branches. For multi-branch hospitals, banks and businesses in Ethiopia.',
+                    name: 'Multi-Branch',
+                    description: 'Unlimited staff and appointments. Up to 5 branches. For multi-branch private clinics and driving school chains in Ethiopia.',
                     price: '12000', priceCurrency: 'ETB',
                     priceSpecification: { '@type': 'UnitPriceSpecification', price: '12000', priceCurrency: 'ETB', unitText: 'MONTH' },
                     seller: { '@type': 'Organization', name: 'Teraye by Easymaz', url: 'https://teraye.com/' },
@@ -59,7 +62,7 @@ const FAQ_SCHEMA = {
         {
             '@type': 'Question',
             name: 'How much does appointment booking software cost in Ethiopia?',
-            acceptedAnswer: { '@type': 'Answer', text: 'Teraye starts at 2,500 ETB per month (Starter — solo clinic or small salon). Growth is 5,500 ETB/month for mid-size clinics, spas and driving schools. Pro is 12,000 ETB/month for multi-branch businesses. Booking is always free for customers.' },
+            acceptedAnswer: { '@type': 'Answer', text: 'Teraye starts at 1,500 ETB per month (Single Location — solo clinic or single-instructor driving school). Multi-Staff is 5,500 ETB/month for mid-size clinics, salons, spas and driving schools. Multi-Branch is 12,000 ETB/month for multi-branch businesses. Minimum 3-month commitment; pay 6 or 12 months upfront to save 15–20%. Booking is always free for customers.' },
         },
         {
             '@type': 'Question',
@@ -78,8 +81,8 @@ const FAQ_SCHEMA = {
         },
         {
             '@type': 'Question',
-            name: 'Does Teraye work for clinics and hospitals in Addis Ababa?',
-            acceptedAnswer: { '@type': 'Answer', text: 'Yes. Teraye is built for clinics, hospitals, spas, salons, barbershops, driving schools, banks and government offices across Ethiopia, with full Amharic support and Telegram Mini App integration.' },
+            name: 'Does Teraye work for clinics in Addis Ababa?',
+            acceptedAnswer: { '@type': 'Answer', text: 'Yes. Teraye is built for clinics, spas, salons, barbershops, driving schools, and government offices across Ethiopia, with full Amharic support and Telegram Mini App integration.' },
         },
     ],
 };
@@ -93,13 +96,13 @@ const HIGHLIGHT: Record<string, string> = {
 const BADGE_COLOR: Record<string, string | null> = {
     STARTER: null,
     GROWTH: 'bg-blue-500 text-white',
-    PRO: 'bg-purple-500 text-white',
+    PRO: null,
 };
 
 const BADGE_KEY: Record<string, string | null> = {
     STARTER: null,
     GROWTH: 'pricing.badgeMostPopular',
-    PRO: 'pricing.badgeForScale',
+    PRO: null,
 };
 
 function Check() {
@@ -119,12 +122,45 @@ function FeatureRow({ label, value }: { label: string; value: ReactNode }) {
     );
 }
 
-function PlanCard({ tier }: { tier: Tier }) {
+function BillingToggle({ value, onChange }: { value: BillingPeriod; onChange: (v: BillingPeriod) => void }) {
+    const { t } = useTranslation();
+    return (
+        <div
+            className="inline-flex items-center gap-1 bg-gray-100 rounded-xl p-1"
+            role="group"
+            aria-label={t('pricing.billingToggleLabel', 'Billing period')}
+        >
+            {BILLING_OPTIONS.map(opt => {
+                const isActive = value === opt.key;
+                const savePct = Math.round(opt.discount * 100);
+                return (
+                    <button
+                        key={opt.key}
+                        onClick={() => onChange(opt.key)}
+                        aria-pressed={isActive}
+                        className={`relative px-3 py-1.5 rounded-lg text-sm font-semibold transition-all ${
+                            isActive ? 'bg-white shadow text-gray-900' : 'text-gray-500 hover:text-gray-700'
+                        }`}
+                    >
+                        {`${opt.months} ${t('pricing.billingMonths', 'mo')}`}
+                        {savePct > 0 && (
+                            <span className={`ml-1 text-xs font-bold ${isActive ? 'text-emerald-600' : 'text-emerald-500'}`}>
+                                -{savePct}%
+                            </span>
+                        )}
+                    </button>
+                );
+            })}
+        </div>
+    );
+}
+
+function PlanCard({ tier, billingPeriod }: { tier: Tier; billingPeriod: BillingPeriod }) {
     const { t } = useTranslation();
     const role = localStorage.getItem('role');
     const ctaHref = role === 'PROVIDER'
-        ? `/provider/subscribe?tier=${tier.key}`
-        : `/provider/register?tier=${tier.key}`;
+        ? `/provider/subscribe?tier=${tier.key}&billing=${billingPeriod}`
+        : `/provider/register?tier=${tier.key}&billing=${billingPeriod}`;
     const badgeColor = BADGE_COLOR[tier.key];
     const badgeKey = BADGE_KEY[tier.key];
     const unlimitedLabel = t('common.unlimited');
@@ -136,10 +172,15 @@ function PlanCard({ tier }: { tier: Tier }) {
     const month = t('pricing.month', 'month');
     const ctaLabel = role === 'PROVIDER' ? t('pricing.choosePlan', 'Choose this plan') : t('pricing.getStarted', 'Get started');
 
+    const period = BILLING_OPTIONS.find(o => o.key === billingPeriod)!;
+    const monthlyPrice = effectiveMonthlyPrice(tier.priceEtb, period.discount);
+    const totalBilled = monthlyPrice * period.months;
+    const savingsPct = Math.round(period.discount * 100);
+
     return (
         <article
             className={`relative bg-white rounded-2xl border-2 p-6 shadow-sm flex flex-col ${HIGHLIGHT[tier.key]}`}
-            aria-label={`${tierLabel} — ${tier.priceEtb.toLocaleString()} ${currency} ${t('pricing.perMonth', 'per month')}`}
+            aria-label={`${tierLabel} — ${monthlyPrice.toLocaleString()} ${currency} ${t('pricing.perMonth', 'per month')}`}
         >
             {badgeKey && badgeColor && (
                 <span aria-hidden="true" className={`absolute -top-3 left-6 px-3 py-1 rounded-full text-xs font-bold ${badgeColor}`}>
@@ -149,8 +190,18 @@ function PlanCard({ tier }: { tier: Tier }) {
             <h3 className="text-2xl font-black text-gray-900">{tierLabel}</h3>
             <p className="text-sm text-gray-500 mt-1">{tierTarget}</p>
             <div className="mt-6">
-                <span className="text-4xl font-black text-gray-900">{tier.priceEtb.toLocaleString()}</span>
-                <span className="text-gray-500 font-medium"> {currency} / {month}</span>
+                <div className="flex items-baseline gap-2">
+                    <span className="text-4xl font-black text-gray-900">{monthlyPrice.toLocaleString()}</span>
+                    <span className="text-gray-500 font-medium">{currency} / {month}</span>
+                    {savingsPct > 0 && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">
+                            Save {savingsPct}%
+                        </span>
+                    )}
+                </div>
+                <p className="mt-1 text-xs text-gray-400">
+                    {t('pricing.billedAs', 'Billed as')} {totalBilled.toLocaleString()} {currency} / {period.months} {t('pricing.billingMonths', 'mo')}
+                </p>
             </div>
             <ul className="mt-6 flex-1" aria-label={`${tierLabel} ${t('pricing.planFeatures', 'plan features')}`}>
                 <FeatureRow label={t('pricing.staff', 'Staff')} value={formatLimit(tier.maxStaff, unlimitedLabel)} />
@@ -194,15 +245,15 @@ function EnterpriseCard() {
             aria-label={`${tierLabel} — ${t('pricing.custom', 'Custom')} pricing`}
         >
             <span aria-hidden="true" className="absolute -top-3 left-6 px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-gray-900">
-                {t('pricing.badgeEnterprise', 'For scale')}
+                {t('pricing.badgeEnterprise', 'Hospitals & Banks')}
             </span>
             <h3 className="text-2xl font-black">{tierLabel}</h3>
-            <p className="text-sm text-gray-300 mt-1">{t('pricing.tier_ENTERPRISE_target', 'Multi-branch banks, hospitals, chains')}</p>
+            <p className="text-sm text-gray-300 mt-1">{t('pricing.tier_ENTERPRISE_target', 'Hospitals · Banks · Enterprise chains')}</p>
             <div className="mt-6">
                 <span className="text-4xl font-black">{t('pricing.custom', 'Custom')}</span>
-                <div className="text-gray-300 font-medium mt-1 text-sm">{t('pricing.enterpriseContactNote', 'Priced by size and needs')}</div>
+                <div className="text-gray-300 font-medium mt-1 text-sm">{t('pricing.enterpriseContactNote', 'Priced by size and needs — contact us')}</div>
             </div>
-            <p className="text-sm text-gray-200 mt-6 font-semibold">{t('pricing.entEverythingInPro', 'Everything in PRO, plus:')}</p>
+            <p className="text-sm text-gray-200 mt-6 font-semibold">{t('pricing.entEverythingInPro', 'Everything in Multi-Branch, plus:')}</p>
             <ul className="mt-3 flex-1 space-y-2 text-sm text-gray-100" aria-label={`${tierLabel} ${t('pricing.planFeatures', 'plan features')}`}>
                 {perks.map(p => (
                     <li key={p} className="flex items-start gap-2">
@@ -225,17 +276,18 @@ function EnterpriseCard() {
 export default function Pricing() {
     usePageMeta({
         title: 'ዋጋ · Pricing — ተራዬ Teraye | Appointment Booking for Ethiopian Businesses | ቀጠሮ ስርዓት',
-        description: 'Teraye plans start at 2,500 ETB/month for clinics, salons and small businesses in Addis Ababa. Unlimited bookings. No commissions. SMS & Telegram reminders. Free for customers. 14-day guarantee.',
+        description: 'Teraye plans start at 1,500 ETB/month for clinics and driving schools in Ethiopia. Prepay 3–12 months and save up to 20%. No commissions. SMS & Telegram reminders. Free for customers.',
         canonical: 'https://teraye.com/pricing',
         structuredData: [PRICING_SCHEMA, FAQ_SCHEMA],
     });
     const { t } = useTranslation();
+    const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>('QUARTERLY');
     const tiers = listTiers();
 
     const faqs = [
         {
             q: t('pricing.faq1Q', 'How much does appointment booking software cost in Ethiopia?'),
-            a: t('pricing.faq1A', 'Teraye starts at 2,500 ETB/month (Starter — solo clinic or small salon). Growth is 5,500 ETB/month for mid-size clinics, spas and driving schools. Pro is 12,000 ETB/month for multi-branch businesses. Booking is always free for customers.'),
+            a: t('pricing.faq1A', 'Teraye starts at 1,500 ETB/month (Single Location — solo clinic or single-instructor driving school). Multi-Staff is 5,500 ETB/month for mid-size clinics, salons, spas and driving schools. Multi-Branch is 12,000 ETB/month for multi-branch businesses. All plans require a minimum 3-month commitment; pay 6 or 12 months upfront to save 15–20%. Booking is always free for customers.'),
         },
         {
             q: t('pricing.faq2Q', 'Is booking free for customers?'),
@@ -250,8 +302,8 @@ export default function Pricing() {
             a: t('pricing.faq4A', 'Yes — no contract required. Cancel from your dashboard any time. Your account stays active through the period you already paid for.'),
         },
         {
-            q: t('pricing.faq5Q', 'Does Teraye work for clinics and hospitals in Addis Ababa?'),
-            a: t('pricing.faq5A', 'Yes. Teraye is built for clinics, hospitals, spas, salons, barbershops, driving schools, banks and government offices across Ethiopia, with full Amharic support and Telegram Mini App integration.'),
+            q: t('pricing.faq5Q', 'Does Teraye work for clinics in Addis Ababa?'),
+            a: t('pricing.faq5A', 'Yes. Teraye is built for clinics, spas, salons, barbershops, driving schools, and government offices across Ethiopia, with full Amharic support and Telegram Mini App integration.'),
         },
     ];
 
@@ -259,7 +311,7 @@ export default function Pricing() {
         <Layout>
             <main>
                 <div className="max-w-7xl mx-auto px-4 py-12">
-                    <header className="text-center mb-12">
+                    <header className="text-center mb-10">
                         <h1 className="text-4xl md:text-5xl font-black text-gray-900">
                             {t('pricing.title', 'Simple, predictable pricing for Ethiopian businesses')}
                         </h1>
@@ -271,9 +323,16 @@ export default function Pricing() {
                         </p>
                     </header>
 
+                    <div className="flex flex-col items-center gap-2 mb-8">
+                        <p className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
+                            {t('pricing.billingToggleLabel', 'Billing period')}
+                        </p>
+                        <BillingToggle value={billingPeriod} onChange={setBillingPeriod} />
+                    </div>
+
                     <section aria-label={t('pricing.plansLabel', 'Pricing plans')}>
                         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-                            {tiers.map(tier => <PlanCard key={tier.key} tier={tier} />)}
+                            {tiers.map(tier => <PlanCard key={tier.key} tier={tier} billingPeriod={billingPeriod} />)}
                             <EnterpriseCard />
                         </div>
                         <p className="mt-8 text-center text-sm text-gray-500">

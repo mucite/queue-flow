@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import axiosInstance from '../../api/axios';
 import Layout from '../../components/layout/Layout';
 import { useTranslation } from 'react-i18next';
-import { listTiers, formatLimit, TIERS, type TierKey } from '../../config/pricing';
+import { listTiers, formatLimit, TIERS, BILLING_OPTIONS, computeBillingAmount, type TierKey } from '../../config/pricing';
 import { toDateObject, extractEthiopianDate } from '../../utils/dateResponse';
 
 export default function Subscribe() {
@@ -11,9 +11,11 @@ export default function Subscribe() {
     const lang = (i18n.language === 'am' ? 'am' : 'en') as 'am' | 'en';
     const [searchParams] = useSearchParams();
     const preselected = (searchParams.get('tier') as TierKey) || null;
+    const billingParam = searchParams.get('billing');
+    const initialMonths = BILLING_OPTIONS.find(o => o.key === billingParam)?.months ?? 3;
 
     const [selectedTier, setSelectedTier] = useState<TierKey>(preselected && TIERS[preselected] ? preselected : 'GROWTH');
-    const [months, setMonths] = useState(1);
+    const [months, setMonths] = useState(initialMonths);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
@@ -35,7 +37,9 @@ export default function Subscribe() {
     }, [preselected]);
 
     const tier = TIERS[selectedTier];
-    const total = tier.priceEtb * months;
+    const billingOption = BILLING_OPTIONS.find(o => o.months === months) ?? BILLING_OPTIONS[0];
+    const total = computeBillingAmount(tier.priceEtb, months);
+    const savingsPct = Math.round(billingOption.discount * 100);
 
     const periodEndDateObj = toDateObject(activeSub?.currentPeriodEnd);
     const subActive = !!activeSub
@@ -171,26 +175,41 @@ export default function Subscribe() {
                             <label className="text-xs font-bold text-gray-400 uppercase tracking-wider">
                                 {t('subscribe.durationLabel', 'Duration')}
                             </label>
-                            <div className="flex gap-2 mt-2">
-                                {[1, 3, 6, 12].map(m => (
+                            <div className="flex gap-2 mt-2 flex-wrap">
+                                {BILLING_OPTIONS.map(opt => (
                                     <button
-                                        key={m}
-                                        onClick={() => setMonths(m)}
-                                        className={`px-4 py-2 rounded-lg text-sm font-bold border-2 transition ${
-                                            months === m
+                                        key={opt.key}
+                                        onClick={() => setMonths(opt.months)}
+                                        className={`relative px-4 py-2 rounded-lg text-sm font-bold border-2 transition ${
+                                            months === opt.months
                                                 ? 'border-blue-600 bg-blue-600 text-white'
                                                 : 'border-gray-200 bg-white text-gray-700 hover:border-blue-300'
                                         }`}
                                     >
-                                        {m} {m === 1 ? t('subscribe.month', 'month') : t('subscribe.months', 'months')}
+                                        {opt.months} {t('subscribe.months', 'months')}
+                                        {opt.discount > 0 && (
+                                            <span className={`ml-1.5 text-xs font-bold ${months === opt.months ? 'text-emerald-300' : 'text-emerald-600'}`}>
+                                                -{Math.round(opt.discount * 100)}%
+                                            </span>
+                                        )}
                                     </button>
                                 ))}
                             </div>
                         </div>
                         <div className="text-right">
                             <div className="text-xs text-gray-500">{t('subscribe.total', 'Total')}</div>
-                            <div className="text-3xl font-black text-gray-900">{total.toLocaleString()} ETB</div>
-                            <div className="text-xs text-gray-500 mt-1">{tier.priceEtb.toLocaleString()} × {months}</div>
+                            <div className="flex items-baseline justify-end gap-2">
+                                <span className="text-3xl font-black text-gray-900">{total.toLocaleString()} ETB</span>
+                                {savingsPct > 0 && (
+                                    <span className="text-xs font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">
+                                        Save {savingsPct}%
+                                    </span>
+                                )}
+                            </div>
+                            <div className="text-xs text-gray-500 mt-1">
+                                {tier.priceEtb.toLocaleString()} ETB × {months} {t('subscribe.months', 'months')}
+                                {savingsPct > 0 && ` − ${savingsPct}%`}
+                            </div>
                         </div>
                     </div>
 
