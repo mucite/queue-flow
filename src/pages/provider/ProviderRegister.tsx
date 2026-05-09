@@ -172,7 +172,7 @@ export default function ProviderRegister() {
                     <p className="text-sm text-blue-900 font-medium">
                         ✨ {selectedTier
                             ? t('providerRegister.bannerSelectedTier', {
-                                tier: selectedTier.label,
+                                tier: t(`pricing.tier_${selectedTier.key}_label`, selectedTier.label),
                                 price: selectedTier.priceEtb.toLocaleString(),
                             })
                             : t('providerRegister.bannerMessage')}
@@ -272,7 +272,7 @@ export default function ProviderRegister() {
                                         </div>
                                         <div className="text-xs text-gray-500 mb-2">{tierTarget}</div>
                                         <div className="text-lg font-black text-gray-900">
-                                            {tier.priceEtb.toLocaleString()} <span className="text-xs font-semibold text-gray-500">ETB/{t('subscribe.monthShort')}</span>
+                                            {tier.priceEtb.toLocaleString()} <span className="text-xs font-semibold text-gray-500">ETB/{t('subscribe.monthShort')} · 3{t('subscribe.monthShort')} min</span>
                                         </div>
                                     </button>
                                 );

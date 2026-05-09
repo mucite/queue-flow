@@ -161,7 +161,7 @@
   "providerRegister": {
     "title": "የአገልግሎት ሰጪ ምዝገባ",
     "subtitle": "ለአስተዳዳሪ ማረጋገጫ የአገልግሎት መረጃዎን ያቅርቡ።",
-    "bannerMessage": "በቻፓ የወር ዋጋ — ከምዝገባ በኋላ እቅድ ይምረጡ። በቦታ ማስያዝ ክፍያ የለም፣ ኮሚሽን የለም።",
+    "bannerMessage": "ቅድሚያ ክፍያ — ቢያንስ 3 ወር፣ ምንም ኮሚሽን፣ ምንም የቀጠሮ ክፍያ። ለረዘመ ጊዜ እስከ 20% ቆጥቡ።",
     "businessInfo": "የንግድ መረጃ",
     "businessName": "የንግድ ድርጅት ስም",
     "licenseNumber": "የንግድ ፈቃድ ቁጥር",
@@ -205,7 +205,7 @@
     "planSection": "እቅድዎን ይምረጡ",
     "planSectionDesc": "ከፀደቁ በኋላ የሚመዘገቡበትን እቅድ ይምረጡ። በክፍያ ጊዜ አሁንም መቀየር ይችላሉ።",
     "validationError": "እባክዎ መረጃዎን ያረጋግጡና እንደገና ይሞክሩ",
-    "bannerSelectedTier": "{{tier}} እቅድን መርጠዋል — {{price}} ብር / ወር። ምዝገባዎን ያጠናቁ፣ ከዚያ ገብተው በቻፓ ይክፈሉ።",
+    "bannerSelectedTier": "{{tier}} መርጠዋል — {{price}} ብር / ወር (ቢያንስ 3 ወር)። ምዝገባዎን ያጠናቁ፣ ከዚያ ገብተው በቻፓ ይክፈሉ።",
     "successYoureAllSet": "ሁሉም ነገር ተዘጋጅቷል!",
     "successItemDashboard": "ከክፍያ በኋላ ወደ ዳሽቦርድዎ መድረስ ይችላሉ",
     "successItemPayment": "ለማስጀመር ገብተው የደንበኝነት ምዝገባ ክፍያዎን ያጠናቅቁ",

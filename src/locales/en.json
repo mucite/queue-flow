@@ -161,7 +161,7 @@
   "providerRegister": {
     "title": "Provider Registration",
     "subtitle": "Submit your service details for admin approval.",
-    "bannerMessage": "Flat monthly subscription via Chapa — pick a plan after registration. No per-booking fees, no commissions.",
+    "bannerMessage": "Prepay subscription via Chapa — 3-month minimum, no per-booking fees, no commissions. Save up to 20% on longer periods.",
     "businessInfo": "Business Information",
     "businessName": "Business Name",
     "licenseNumber": "Business License Number",
@@ -205,7 +205,7 @@
     "planSection": "Choose your plan",
     "planSectionDesc": "Pick the tier you'll subscribe to after approval. You can still change it at checkout.",
     "validationError": "Please check your information and try again",
-    "bannerSelectedTier": "You've selected the {{tier}} plan — {{price}} ETB / month. Complete registration, then log in to pay via Chapa.",
+    "bannerSelectedTier": "You've selected {{tier}} — {{price}} ETB / mo (3-month minimum). Complete registration, then log in to pay via Chapa.",
     "successYoureAllSet": "You're all set!",
     "successItemDashboard": "You now have access to your dashboard after payment",
     "successItemPayment": "Log in and complete your subscription payment to activate",
