@@ -101,11 +101,10 @@ export default function Subscribe() {
                 {activeSub && (
                     <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-8 text-sm">
                         <div className="font-bold text-blue-900">
-                            {t('subscribe.currentPlan', 'Current plan')}: {TIERS[activeSub.tier as TierKey]?.label || activeSub.tier}
+                            {t('subscribe.currentPlan', 'Current plan')}: {t(`pricing.tier_${activeSub.tier}_label`, TIERS[activeSub.tier as TierKey]?.label || activeSub.tier)}
                         </div>
                         <div className="text-blue-800 mt-1">
-                            {t('subscribe.status', 'Status')}: {activeSub.status}
-                            {periodEndDate && ` · ${t('subscribe.renewsOn', 'renews')} ${periodEndDate}`}
+                            {periodEndDate && `${t('subscribe.renewsOn', 'Active until')} ${periodEndDate}`}
                         </div>
                         {usage && (
                             <div className="text-xs text-blue-700 mt-2">

@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import axiosInstance from '../../api/axios';
 import Layout from '../../components/layout/Layout';
 import { useTranslation } from 'react-i18next';
+import { TIERS, type TierKey } from '../../config/pricing';
 
 interface SubscriptionPaymentStatus {
     status: 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
@@ -133,7 +134,9 @@ export default function PaymentSuccess() {
                         <div className="bg-gray-50 rounded-xl p-4 mb-6 text-left space-y-2">
                             <div className="flex justify-between text-sm">
                                 <span className="text-gray-500">{t('paymentSuccess.plan', 'Plan')}</span>
-                                <span className="font-bold text-gray-900">{details.tier}</span>
+                                <span className="font-bold text-gray-900">
+                                    {details.tier ? t(`pricing.tier_${details.tier}_label`, TIERS[details.tier as TierKey]?.label || details.tier) : '—'}
+                                </span>
                             </div>
                             <div className="flex justify-between text-sm">
                                 <span className="text-gray-500">{t('paymentSuccess.duration', 'Duration')}</span>
