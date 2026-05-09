@@ -34,6 +34,11 @@ export const isUnlimited = (n: number) => n === UNLIMITED;
 export const effectiveMonthlyPrice = (basePrice: number, discount: number): number =>
     Math.round(basePrice * (1 - discount));
 
+export const computeBillingAmount = (basePrice: number, months: number): number => {
+    const discount = BILLING_OPTIONS.find(o => o.months === months)?.discount ?? 0;
+    return Math.round(basePrice * months * (1 - discount));
+};
+
 export const TIERS: Record<TierKey, Tier> = {
     STARTER: {
         key: 'STARTER',
