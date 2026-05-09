@@ -313,7 +313,7 @@ export default function Landing() {
                                     t('landing.providerFeature3', 'Staff and multi-desk support'),
                                     t('landing.providerFeature4', 'SMS reminders to reduce no-shows'),
                                     t('landing.providerFeature5', 'Customer block controls for repeat no-shows'),
-                                    t('landing.providerFeature6', 'Telegram Mini App (Growth & Pro)'),
+                                    t('landing.providerFeature6', 'Telegram Mini App (Multi-Staff & Multi-Branch)'),
                                     t('landing.providerFeature7', 'Analytics & reports'),
                                     t('landing.providerFeature8', 'Email / priority support')
                                 ].map((item, i) => (
@@ -328,14 +328,14 @@ export default function Landing() {
                         <div className="bg-white rounded-2xl p-8 shadow-lg border-2 border-blue-200">
                             <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
                                 <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">$</div>
-                                {t('landing.providerPricing', 'Simple Monthly Plans')}
+                                {t('landing.providerPricing', 'Prepay Plans')}
                             </h3>
                             <div className="space-y-4">
                                 {[TIERS.STARTER, TIERS.GROWTH, TIERS.PRO].map(tier => (
                                     <div key={tier.key} className="flex items-center justify-between p-4 rounded-lg border border-gray-100 bg-gray-50">
                                         <div>
-                                            <div className="font-bold text-gray-900">{tier.label}</div>
-                                            <div className="text-xs text-gray-500">{tier.target}</div>
+                                            <div className="font-bold text-gray-900">{t(`pricing.tier_${tier.key}_label`, tier.label)}</div>
+                                            <div className="text-xs text-gray-500">{t(`pricing.tier_${tier.key}_target`, tier.target)}</div>
                                         </div>
                                         <div className="text-right">
                                             <div className="text-xl font-black text-gray-900">{tier.priceEtb.toLocaleString()}</div>

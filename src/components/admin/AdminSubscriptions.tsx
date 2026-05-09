@@ -141,7 +141,7 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
                                                     const formatted = extractEthiopianDate(sub.currentPeriodEnd, lang);
                                                     return formatted ? <>Active until: {formatted}</> : null;
                                                 })()}
-                                                {sub.scheduledTierChange && <span className="ml-2 text-blue-600 font-semibold">→ {sub.scheduledTierChange} next period</span>}
+                                                {sub.scheduledTierChange && <span className="ml-2 text-blue-600 font-semibold">→ {TIERS[sub.scheduledTierChange]?.label || sub.scheduledTierChange} next period</span>}
                                             </div>
                                         </div>
                                         <div className="flex gap-2 flex-wrap">
