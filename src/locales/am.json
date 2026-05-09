@@ -1207,7 +1207,12 @@
     "statusActive": "ንቁ",
     "statusPastDue": "ዘግይቷል",
     "statusCancelledBadge": "የተሰረዘ",
-    "statusExpiredBadge": "ጊዜው አልፏል"
+    "statusExpiredBadge": "ጊዜው አልፏል",
+    "paymentHistory": "የክፍያ ታሪክ",
+    "receipt": "ደረሰኝ",
+    "printReceipt": "ደረሰኝ አትም",
+    "refunded": "ተመልሷል",
+    "manual": "በእጅ"
   },
   "noShow": {
     "policyTitle": "ያለመምጣት ፖሊሲ",

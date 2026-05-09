@@ -1207,7 +1207,12 @@
     "statusActive": "ACTIVE",
     "statusPastDue": "PAST DUE",
     "statusCancelledBadge": "CANCELLED",
-    "statusExpiredBadge": "EXPIRED"
+    "statusExpiredBadge": "EXPIRED",
+    "paymentHistory": "Payment History",
+    "receipt": "Receipt",
+    "printReceipt": "Print receipt",
+    "refunded": "Refunded",
+    "manual": "Manual"
   },
   "noShow": {
     "policyTitle": "No-show policy",

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import axiosInstance from '../../api/axios';
@@ -28,12 +28,56 @@ interface RefundInfo {
     eligibleUntil?: DateLike;
 }
 
+interface Payment {
+    _id: string;
+    tier: TierKey;
+    months: number;
+    amount: number;
+    paidAt?: string;
+    status: 'COMPLETED' | 'REFUNDED';
+    manualPayment?: boolean;
+    chapaReference: string;
+}
+
 const statusStyles: Record<Subscription['status'], string> = {
     ACTIVE: 'bg-emerald-100 text-emerald-800',
     PAST_DUE: 'bg-amber-100 text-amber-800',
     CANCELLED: 'bg-gray-200 text-gray-700',
     EXPIRED: 'bg-red-100 text-red-800',
 };
+
+function printReceipt(p: Payment, tierLabel: string, dateStr: string | null) {
+    const win = window.open('', '_blank', 'width=520,height=640');
+    if (!win) return;
+    win.document.write(`<!DOCTYPE html><html><head>
+<title>Receipt — Teraye</title>
+<style>
+  body { font-family: Arial, sans-serif; padding: 40px; color: #111; max-width: 480px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 900; margin-bottom: 4px; }
+  .subtitle { color: #555; font-size: 13px; margin-bottom: 24px; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 8px 0; font-size: 14px; border-bottom: 1px solid #eee; }
+  td:first-child { color: #555; }
+  td:last-child { text-align: right; font-weight: 700; }
+  .total td { font-size: 16px; font-weight: 900; border-bottom: none; padding-top: 14px; }
+  .footer { margin-top: 28px; font-size: 12px; color: #888; text-align: center; }
+  .badge { display: inline-block; background: #d1fae5; color: #065f46; border-radius: 9999px; padding: 2px 10px; font-size: 12px; font-weight: 700; }
+</style></head><body>
+<h1>Teraye by Easymaz</h1>
+<div class="subtitle">Subscription Receipt</div>
+<table>
+  <tr><td>Plan</td><td>${tierLabel}</td></tr>
+  <tr><td>Duration</td><td>${p.months} month${p.months !== 1 ? 's' : ''}</td></tr>
+  <tr><td>Date</td><td>${dateStr || '—'}</td></tr>
+  <tr><td>Reference</td><td style="font-size:11px">${p.chapaReference}</td></tr>
+  <tr><td>Status</td><td><span class="badge">${p.status === 'REFUNDED' ? 'REFUNDED' : 'PAID'}</span></td></tr>
+  <tr class="total"><td>Total Paid</td><td>${p.amount.toLocaleString()} ETB</td></tr>
+</table>
+<div class="footer">Thank you for using Teraye. This is your official payment receipt.<br>support@easymaz.com</div>
+<script>window.onload=()=>{ window.print(); }</script>
+</body></html>`);
+    win.document.close();
+}
 
 export default function ProviderSubscription() {
     const { t, i18n } = useTranslation();
@@ -51,28 +95,33 @@ export default function ProviderSubscription() {
     const [usage, setUsage] = useState<Usage | null>(null);
     const [refund, setRefund] = useState<RefundInfo | null>(null);
     const [preferredTier, setPreferredTier] = useState<TierKey | null>(null);
+    const [payments, setPayments] = useState<Payment[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [refunding, setRefunding] = useState(false);
     const [message, setMessage] = useState('');
 
-    const load = async () => {
+    const load = useCallback(async () => {
         try {
             setLoading(true);
-            const res = await axiosInstance.get('/subscriptions/me');
-            setSub(res.data?.subscription || null);
-            setActive(!!res.data?.active);
-            setUsage(res.data?.usage || null);
-            setRefund(res.data?.refund || null);
-            setPreferredTier(res.data?.preferredTier || null);
+            const [subRes, payRes] = await Promise.all([
+                axiosInstance.get('/subscriptions/me'),
+                axiosInstance.get('/subscriptions/me/payments'),
+            ]);
+            setSub(subRes.data?.subscription || null);
+            setActive(!!subRes.data?.active);
+            setUsage(subRes.data?.usage || null);
+            setRefund(subRes.data?.refund || null);
+            setPreferredTier(subRes.data?.preferredTier || null);
+            setPayments(payRes.data?.payments || []);
         } catch (err: any) {
             setError(err?.response?.data?.message || t('subscription.loadError'));
         } finally {
             setLoading(false);
         }
-    };
+    }, [t]);
 
-    useEffect(() => { load(); }, []);
+    useEffect(() => { load(); }, [load]);
 
     const handleRequestRefund = async () => {
         if (!confirm(t('subscription.refundConfirm'))) return;
@@ -127,6 +176,7 @@ export default function ProviderSubscription() {
             {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{error}</div>}
             {message && <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl text-sm">{message}</div>}
 
+            {/* Current plan */}
             <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div>
@@ -191,6 +241,7 @@ export default function ProviderSubscription() {
                 </div>
             </div>
 
+            {/* Usage */}
             {tier && usage && (
                 <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
                     <h4 className="font-bold text-gray-900 mb-4">{t('subscription.usageThisMonth')}</h4>
@@ -202,11 +253,64 @@ export default function ProviderSubscription() {
                 </div>
             )}
 
+            {/* Not active warning */}
             {!active && (
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900">
                     {neverSubscribed
                         ? t('subscription.neverSubscribed')
                         : t('subscription.notActiveRenew')}
+                </div>
+            )}
+
+            {/* Payment history */}
+            {payments.length > 0 && (
+                <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
+                    <h4 className="font-bold text-gray-900 mb-4">{t('subscription.paymentHistory', 'Payment History')}</h4>
+                    <div className="space-y-3">
+                        {payments.map(p => {
+                            const tierDef = TIERS[p.tier];
+                            const tierLabel = t(`pricing.tier_${p.tier}_label`, tierDef?.label || p.tier);
+                            const dateStr = p.paidAt ? extractEthiopianDate(p.paidAt, lang) : null;
+                            const isRefunded = p.status === 'REFUNDED';
+                            return (
+                                <div key={p._id} className="flex items-center justify-between gap-3 py-3 border-b border-gray-100 last:border-0">
+                                    <div className="min-w-0">
+                                        <div className="flex items-center gap-2 flex-wrap">
+                                            <span className="font-semibold text-gray-900 text-sm">{tierLabel}</span>
+                                            <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
+                                                {p.months} {t('subscribe.months', 'months')}
+                                            </span>
+                                            {isRefunded && (
+                                                <span className="text-xs font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-full">
+                                                    {t('subscription.refunded', 'Refunded')}
+                                                </span>
+                                            )}
+                                            {p.manualPayment && (
+                                                <span className="text-xs font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full">
+                                                    {t('subscription.manual', 'Manual')}
+                                                </span>
+                                            )}
+                                        </div>
+                                        <div className="text-xs text-gray-500 mt-0.5">{dateStr || '—'}</div>
+                                    </div>
+                                    <div className="flex items-center gap-3 shrink-0">
+                                        <span className={`text-sm font-black ${isRefunded ? 'text-gray-400 line-through' : 'text-gray-900'}`}>
+                                            {p.amount.toLocaleString()} ETB
+                                        </span>
+                                        {!p.manualPayment && (
+                                            <button
+                                                onClick={() => printReceipt(p, String(tierLabel), dateStr)}
+                                                className="text-xs font-bold text-blue-600 hover:text-blue-800 border border-blue-200 hover:border-blue-400 px-2.5 py-1 rounded-lg transition"
+                                                title={t('subscription.printReceipt', 'Print receipt')}
+                                            >
+                                                🖨️ {t('subscription.receipt', 'Receipt')}
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
                 </div>
             )}
         </div>
