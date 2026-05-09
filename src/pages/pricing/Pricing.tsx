@@ -190,9 +190,9 @@ function PlanCard({ tier, billingPeriod }: { tier: Tier; billingPeriod: BillingP
             <h3 className="text-2xl font-black text-gray-900">{tierLabel}</h3>
             <p className="text-sm text-gray-500 mt-1">{tierTarget}</p>
             <div className="mt-6">
-                <div className="flex items-baseline gap-2">
-                    <span className="text-4xl font-black text-gray-900">{monthlyPrice.toLocaleString()}</span>
-                    <span className="text-gray-500 font-medium">{currency} / {month}</span>
+                <div className="flex items-baseline gap-2 flex-wrap">
+                    <span className="text-4xl font-black text-gray-900">{totalBilled.toLocaleString()}</span>
+                    <span className="text-gray-500 font-medium">{currency} / {period.months} {t('pricing.months', 'months')}</span>
                     {savingsPct > 0 && (
                         <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">
                             Save {savingsPct}%
@@ -200,7 +200,7 @@ function PlanCard({ tier, billingPeriod }: { tier: Tier; billingPeriod: BillingP
                     )}
                 </div>
                 <p className="mt-1 text-xs text-gray-400">
-                    {t('pricing.billedAs', 'Billed as')} {totalBilled.toLocaleString()} {currency} / {period.months} {t('pricing.billingMonths', 'mo')}
+                    {monthlyPrice.toLocaleString()} {currency} / {month}
                 </p>
             </div>
             <ul className="mt-6 flex-1" aria-label={`${tierLabel} ${t('pricing.planFeatures', 'plan features')}`}>

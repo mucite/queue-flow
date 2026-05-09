@@ -1118,6 +1118,7 @@
     "billingToggleLabel": "Billing period",
     "billingMonthly": "Monthly",
     "billingMonths": "mo",
+    "months": "months",
     "billedAs": "Billed as",
     "entMultibranch": "Multi-branch rollup dashboard",
     "entAM": "Dedicated account manager with direct phone line",
