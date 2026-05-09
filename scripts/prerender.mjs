@@ -24,10 +24,11 @@ const startServer = () => {
   return new Promise((resolve, reject) => {
     console.log(`📡 Starting Vite preview server on port ${PORT}...\n`);
 
-    server = spawn('npx', ['vite', 'preview', '--port', PORT], {
+    const cmd = `npx vite preview --port ${PORT}`;
+    server = spawn(cmd, {
       cwd: path.join(__dirname, '..'),
       shell: true,
-      stdio: 'pipe'
+      stdio: ['ignore', 'pipe', 'pipe']
     });
 
     let resolved = false;
@@ -37,11 +38,11 @@ const startServer = () => {
         console.error('❌ Server startup timeout');
         reject(new Error('Server failed to start'));
       }
-    }, 15000);
+    }, 20000);
 
     server.stdout.on('data', (data) => {
       const output = data.toString();
-      if (output.includes('Local:') && !resolved) {
+      if ((output.includes('Local:') || output.includes('http://')) && !resolved) {
         resolved = true;
         clearTimeout(timeout);
         resolve();
@@ -49,7 +50,10 @@ const startServer = () => {
     });
 
     server.stderr.on('data', (data) => {
-      console.error('Server error:', data.toString());
+      const output = data.toString();
+      if (!output.includes('DeprecationWarning')) {
+        console.error('Server error:', output);
+      }
     });
   });
 };
