@@ -23,7 +23,7 @@ const PRICING_SCHEMA = {
                 item: {
                     '@type': 'Offer',
                     name: 'Single Location',
-                    description: 'Up to 2 staff, 500 monthly appointments. Ideal for solo clinics and single-instructor driving schools in Ethiopia.',
+                    description: 'Up to 2 staff, 1,000 monthly appointments. Ideal for solo clinics and single-instructor driving schools in Ethiopia.',
                     price: '1500', priceCurrency: 'ETB',
                     priceSpecification: { '@type': 'UnitPriceSpecification', price: '1500', priceCurrency: 'ETB', unitText: 'MONTH' },
                     seller: { '@type': 'Organization', name: 'Teraye by Easymaz', url: 'https://teraye.com/' },
@@ -34,7 +34,7 @@ const PRICING_SCHEMA = {
                 item: {
                     '@type': 'Offer',
                     name: 'Multi-Staff',
-                    description: 'Up to 6 staff, 2,000 appointments/month. Telegram Mini App included. For mid-size clinics, salons, spas and driving schools.',
+                    description: 'Up to 10 staff and 3 branches, 2,000 appointments/month. Telegram Mini App included. For mid-size clinics, salons, spas and driving schools.',
                     price: '5500', priceCurrency: 'ETB',
                     priceSpecification: { '@type': 'UnitPriceSpecification', price: '5500', priceCurrency: 'ETB', unitText: 'MONTH' },
                     seller: { '@type': 'Organization', name: 'Teraye by Easymaz', url: 'https://teraye.com/' },
@@ -45,7 +45,7 @@ const PRICING_SCHEMA = {
                 item: {
                     '@type': 'Offer',
                     name: 'Multi-Branch',
-                    description: 'Unlimited staff and appointments. Up to 5 branches. For multi-branch private clinics and driving school chains in Ethiopia.',
+                    description: 'Unlimited staff, appointments, and branches. For multi-branch private clinics and driving school chains in Ethiopia.',
                     price: '12000', priceCurrency: 'ETB',
                     priceSpecification: { '@type': 'UnitPriceSpecification', price: '12000', priceCurrency: 'ETB', unitText: 'MONTH' },
                     seller: { '@type': 'Organization', name: 'Teraye by Easymaz', url: 'https://teraye.com/' },
@@ -62,7 +62,7 @@ const FAQ_SCHEMA = {
         {
             '@type': 'Question',
             name: 'How much does appointment booking software cost in Ethiopia?',
-            acceptedAnswer: { '@type': 'Answer', text: 'Teraye starts at 1,500 ETB per month (Single Location — solo clinic or single-instructor driving school). Multi-Staff is 5,500 ETB/month for mid-size clinics, salons, spas and driving schools. Multi-Branch is 12,000 ETB/month for multi-branch businesses. Minimum 3-month commitment; pay 6 or 12 months upfront to save 15–20%. Booking is always free for customers.' },
+            acceptedAnswer: { '@type': 'Answer', text: 'Teraye starts at 1,500 ETB per month (Single Location — up to 2 staff, 1,000 appointments/month). Multi-Staff is 5,500 ETB/month for up to 10 staff across 3 branches. Multi-Branch is 12,000 ETB/month with unlimited staff and branches. Minimum 3-month commitment; pay 6 or 12 months upfront to save 15–20%. Booking is always free for customers.' },
         },
         {
             '@type': 'Question',
@@ -148,6 +148,11 @@ function BillingToggle({ value, onChange }: { value: BillingPeriod; onChange: (v
                                 -{savePct}%
                             </span>
                         )}
+                        {opt.key === 'ANNUAL' && (
+                            <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-400 text-gray-900">
+                                {t('pricing.bestValue', 'Best value')}
+                            </span>
+                        )}
                     </button>
                 );
             })}
@@ -224,6 +229,12 @@ function PlanCard({ tier, billingPeriod }: { tier: Tier; billingPeriod: BillingP
             >
                 {ctaLabel}
             </Link>
+            <a
+                href="mailto:info@easymaz.com?subject=Demo Request"
+                className="mt-2 w-full text-center text-sm text-gray-500 hover:text-gray-700 transition py-1"
+            >
+                {t('pricing.bookDemo', 'or book a free demo →')}
+            </a>
         </article>
     );
 }
@@ -252,6 +263,7 @@ function EnterpriseCard() {
             <div className="mt-6">
                 <span className="text-4xl font-black">{t('pricing.custom', 'Custom')}</span>
                 <div className="text-gray-300 font-medium mt-1 text-sm">{t('pricing.enterpriseContactNote', 'Priced by size and needs — contact us')}</div>
+                <div className="mt-1 text-xs text-amber-400 font-semibold">{t('pricing.enterprisePriceFloor', 'Implementations from 75,000 ETB/month')}</div>
             </div>
             <p className="text-sm text-gray-200 mt-6 font-semibold">{t('pricing.entEverythingInPro', 'Everything in Multi-Branch, plus:')}</p>
             <ul className="mt-3 flex-1 space-y-2 text-sm text-gray-100" aria-label={`${tierLabel} ${t('pricing.planFeatures', 'plan features')}`}>
@@ -281,13 +293,13 @@ export default function Pricing() {
         structuredData: [PRICING_SCHEMA, FAQ_SCHEMA],
     });
     const { t } = useTranslation();
-    const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>('QUARTERLY');
+    const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>('ANNUAL');
     const tiers = listTiers();
 
     const faqs = [
         {
             q: t('pricing.faq1Q', 'How much does appointment booking software cost in Ethiopia?'),
-            a: t('pricing.faq1A', 'Teraye starts at 1,500 ETB/month (Single Location — solo clinic or single-instructor driving school). Multi-Staff is 5,500 ETB/month for mid-size clinics, salons, spas and driving schools. Multi-Branch is 12,000 ETB/month for multi-branch businesses. All plans require a minimum 3-month commitment; pay 6 or 12 months upfront to save 15–20%. Booking is always free for customers.'),
+            a: t('pricing.faq1A', 'Teraye starts at 1,500 ETB/month (Single Location — up to 2 staff, 1,000 appointments/month). Multi-Staff is 5,500 ETB/month for up to 10 staff across 3 branches. Multi-Branch is 12,000 ETB/month with unlimited staff and branches. All plans require a minimum 3-month commitment; pay 6 or 12 months upfront to save 15–20%. Booking is always free for customers.'),
         },
         {
             q: t('pricing.faq2Q', 'Is booking free for customers?'),
