@@ -50,6 +50,7 @@ export default function ProviderSubscription() {
     const [active, setActive] = useState(false);
     const [usage, setUsage] = useState<Usage | null>(null);
     const [refund, setRefund] = useState<RefundInfo | null>(null);
+    const [preferredTier, setPreferredTier] = useState<TierKey | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [refunding, setRefunding] = useState(false);
@@ -63,6 +64,7 @@ export default function ProviderSubscription() {
             setActive(!!res.data?.active);
             setUsage(res.data?.usage || null);
             setRefund(res.data?.refund || null);
+            setPreferredTier(res.data?.preferredTier || null);
         } catch (err: any) {
             setError(err?.response?.data?.message || t('subscription.loadError'));
         } finally {
@@ -95,6 +97,10 @@ export default function ProviderSubscription() {
     const tier = sub ? TIERS[sub.tier] : null;
     const fmtDate = (v: DateLike): string | null => extractEthiopianDate(v, lang);
     const periodEnd = fmtDate(sub?.currentPeriodEnd);
+    const neverSubscribed = !sub;
+    const subscribeHref = preferredTier && neverSubscribed
+        ? `/provider/subscribe?tier=${preferredTier}`
+        : '/provider/subscribe';
 
     const usageRow = (label: string, value: number, limit: number) => {
         const pct = limit === -1 ? 0 : Math.min(100, Math.round((value / Math.max(1, limit)) * 100));
@@ -124,10 +130,12 @@ export default function ProviderSubscription() {
             <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div>
-                        <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">{t('subscription.currentPlan', 'Current plan')}</div>
+                        <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">
+                            {neverSubscribed ? t('subscription.noPlanYet', 'No active plan') : t('subscription.currentPlan', 'Current plan')}
+                        </div>
                         <div className="flex items-center gap-3">
                             <h3 className="text-2xl sm:text-3xl font-black text-gray-900">
-                                {tier ? t(`pricing.tier_${tier.key}_label`, tier.label) : '—'}
+                                {tier ? t(`pricing.tier_${tier.key}_label`, tier.label) : t('subscription.notSubscribed', 'Not subscribed')}
                             </h3>
                             {sub && (
                                 <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${statusStyles[sub.status]}`}>
@@ -165,7 +173,7 @@ export default function ProviderSubscription() {
                     </div>
                     <div className="flex flex-col sm:flex-row gap-2">
                         <Link
-                            to="/provider/subscribe"
+                            to={subscribeHref}
                             className="inline-flex items-center justify-center px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-bold hover:bg-blue-700 transition"
                         >
                             {active ? t('subscription.upgradeOrRenew') : t('subscription.subscribeNow')}
@@ -196,7 +204,9 @@ export default function ProviderSubscription() {
 
             {!active && (
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900">
-                    {t('subscription.notActive')}
+                    {neverSubscribed
+                        ? t('subscription.neverSubscribed')
+                        : t('subscription.notActiveRenew')}
                 </div>
             )}
         </div>
