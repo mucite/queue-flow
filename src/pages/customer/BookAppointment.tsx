@@ -873,7 +873,7 @@ export default function BookAppointment() {
                             )}
                         </div>
                         <div className="flex justify-between items-center pt-6 border-t border-gray-50 mt-8">
-                            <button onClick={prevStep} className="text-gray-400 hover:text-gray-600 font-bold px-6 py-2 transition-colors">
+                            <button onClick={prevStep} className="px-8 py-3.5 rounded-xl border-2 border-gray-200 font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-900 transition-all active:scale-95">
                                 &larr; {t('common.back')}
                             </button>
                             <button
@@ -1175,7 +1175,7 @@ export default function BookAppointment() {
                                 {t('bookAppointment.freePolicyNote', 'Booking is free. Please arrive on time — repeated no-shows may lead the business to temporarily block your bookings.')}
                             </div>
                             <div className="flex items-center gap-3">
-                                <button type="button" onClick={prevStep} className="text-gray-400 hover:text-gray-600 font-bold px-6 py-2 transition-colors">
+                                <button type="button" onClick={prevStep} className="px-8 py-3.5 rounded-xl border-2 border-gray-200 font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-900 transition-all active:scale-95">
                                     &larr; {t('common.back')}
                                 </button>
                                 <button
