@@ -37,7 +37,7 @@ export default function ProviderRegister() {
     );
     const selectedTier = chosenTier ? TIERS[chosenTier] : null;
     const nextUrl = selectedTier ? `/provider/subscribe?tier=${selectedTier.key}` : '/provider/subscribe';
-    const loginHref = `/admin/login?next=${encodeURIComponent(nextUrl)}`;
+    const loginHref = `/business/login?next=${encodeURIComponent(nextUrl)}`;
     const [form, setForm] = useState({
         // Business Information
         businessName: '',
@@ -495,7 +495,7 @@ export default function ProviderRegister() {
 
                 {!success && (
                     <div className="text-center text-sm text-gray-500 mt-6">
-                        {t('providerRegister.alreadyApproved')} <Link to="/admin/login" className="text-emerald-600 font-bold hover:text-emerald-700">{t('providerRegister.login')}</Link>
+                        {t('providerRegister.alreadyApproved')} <Link to="/business/login" className="text-emerald-600 font-bold hover:text-emerald-700">{t('providerRegister.login')}</Link>
                     </div>
                 )}
             </div>

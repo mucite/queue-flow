@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { getDefaultRoute } from './utils/auth';
 import NetworkStatus from './components/system/NetworkStatus';
@@ -56,6 +56,14 @@ const TelegramApp = lazy(() => import('./pages/telegram/TelegramApp'));
 const TelegramLogin = lazy(() => import('./pages/telegram/TelegramLogin'));
 const TelegramBook = lazy(() => import('./pages/telegram/TelegramBook'));
 const TelegramStatus = lazy(() => import('./pages/telegram/TelegramStatus'));
+
+// Business login moved from /admin/login to /business/login. Old bookmarks and
+// any links already shared keep working through this redirect, which preserves
+// the query string — provider signup passes ?next= through it.
+const LegacyAdminLoginRedirect = () => {
+    const { search, hash } = useLocation();
+    return <Navigate to={`/business/login${search}${hash}`} replace />;
+};
 
 // Loading fallback component
 const LoadingFallback = () => (
@@ -123,7 +131,8 @@ function App() {
                             <Route path="/login" element={<Login />} />
                             <Route path="/upgrade-account" element={<UpgradeAccount />} />
                             <Route path="/book" element={<Navigate to="/login" replace />} />
-                            <Route path="/admin/login" element={<AdminLogin />} />
+                            <Route path="/business/login" element={<AdminLogin />} />
+                            <Route path="/admin/login" element={<LegacyAdminLoginRedirect />} />
                             <Route path="/setup-authenticator" element={<SetupAuthenticator />} />
                             <Route path="/verify-totp" element={<VerifyTOTP />} />
                             <Route path="*" element={<Navigate to="/" />} />
@@ -134,6 +143,7 @@ function App() {
                             <Route path="/" element={<Navigate to={getDefaultRoute(role)} replace />} />
                             <Route path="/register" element={<Navigate to={getDefaultRoute(role)} replace />} />
                             <Route path="/login" element={<Navigate to={getDefaultRoute(role)} replace />} />
+                            <Route path="/business/login" element={<Navigate to={getDefaultRoute(role)} replace />} />
                             <Route path="/admin/login" element={<Navigate to={getDefaultRoute(role)} replace />} />
                             <Route path="/setup-authenticator" element={<Navigate to={getDefaultRoute(role)} replace />} />
                             <Route path="/verify-totp" element={<Navigate to={getDefaultRoute(role)} replace />} />

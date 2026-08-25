@@ -39,7 +39,7 @@ export default function SetupAuthenticator() {
     useEffect(() => {
         // Redirect if no temp token
         if (!tempToken || !phone) {
-            navigate('/admin/login');
+            navigate('/business/login');
             return;
         }
 
@@ -311,7 +311,7 @@ export default function SetupAuthenticator() {
                         type="button"
                         onClick={() => {
                             sessionStorage.clear();
-                            navigate('/admin/login');
+                            navigate('/business/login');
                         }}
                         className="text-sm text-gray-600 hover:text-emerald-600 underline transition"
                     >

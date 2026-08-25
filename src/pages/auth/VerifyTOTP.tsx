@@ -22,7 +22,7 @@ export default function VerifyTOTP() {
     // Redirect if no temp token
     useEffect(() => {
         if (!tempToken || !phone) {
-            navigate('/admin/login');
+            navigate('/business/login');
         }
     }, [tempToken, phone, navigate]);
 
@@ -211,7 +211,7 @@ export default function VerifyTOTP() {
                         type="button"
                         onClick={() => {
                             sessionStorage.clear();
-                            navigate('/admin/login');
+                            navigate('/business/login');
                         }}
                         className="text-sm text-gray-600 hover:text-emerald-600 underline transition"
                     >

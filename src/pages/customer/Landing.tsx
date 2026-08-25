@@ -9,7 +9,6 @@ import {
     CalendarCheck,
     Bell,
     ArrowRight,
-    Users,
     Star,
     Building2,
     Landmark,
@@ -83,15 +82,6 @@ export default function Landing() {
                                 </span>
                             </button>
                         </div>
-                        <p className="text-sm text-gray-600 mb-8">
-                            {t('landing.haveAccount', 'Already have an account?')}{' '}
-                            <button
-                                onClick={() => navigate('/login')}
-                                className="text-emerald-600 hover:text-emerald-700 font-bold underline"
-                            >
-                                {t('landing.customerLogin', 'Customer login')}
-                            </button>
-                        </p>
                         <p className="text-sm text-gray-500 flex items-center justify-center gap-2 flex-wrap">
                             <span className="flex items-center gap-1">
                                 <CheckCircle className="w-4 h-4 text-emerald-600" />
@@ -104,30 +94,6 @@ export default function Landing() {
                             </span>
                         </p>
 
-                        {/* Social proof */}
-                        <div className="mt-16 pt-12 border-t border-gray-200">
-                            <p className="text-xs sm:text-sm text-gray-500 mb-6 uppercase tracking-wide font-semibold flex items-center justify-center gap-2">
-                                <Users className="w-4 h-4" />
-                                {t('landing.socialProof', 'Trusted by thousands in Addis Ababa')}
-                            </p>
-                            <div className="flex justify-center items-center gap-4 sm:gap-8 lg:gap-12">
-                                <div className="text-center">
-                                    <div className="text-2xl sm:text-3xl lg:text-4xl font-black bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">10,000+</div>
-                                    <div className="text-xs sm:text-sm text-gray-600 font-medium">{t('landing.bookings', 'bookings')}</div>
-                                </div>
-                                <div className="text-center">
-                                    <div className="text-2xl sm:text-3xl lg:text-4xl font-black bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">3-5h</div>
-                                    <div className="text-xs sm:text-sm text-gray-600 font-medium">{t('landing.timeSaved', 'saved per visit')}</div>
-                                </div>
-                                <div className="text-center">
-                                    <div className="text-2xl sm:text-3xl lg:text-4xl font-black bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent flex items-center justify-center gap-1">
-                                        4.9
-                                        <Star className="w-5 h-5 sm:w-6 sm:h-6 fill-current text-emerald-600" />
-                                    </div>
-                                    <div className="text-xs sm:text-sm text-gray-600 font-medium">{t('landing.rating', 'user rating')}</div>
-                                </div>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </section>
@@ -158,7 +124,7 @@ export default function Landing() {
                                 <ArrowRight className="w-4 h-4" />
                             </button>
                             <button
-                                onClick={() => navigate('/admin/login')}
+                                onClick={() => navigate('/business/login')}
                                 className="border-2 border-white/70 text-white px-6 py-3 rounded-lg font-bold hover:bg-white/10 hover:border-white transition-all"
                             >
                                 {t('landing.businessLogin', 'Business login')}
@@ -375,7 +341,7 @@ export default function Landing() {
                         <p className="text-sm text-gray-600 mt-4">
                             {t('landing.businessHaveAccount', 'Already registered your business?')}{' '}
                             <button
-                                onClick={() => navigate('/admin/login')}
+                                onClick={() => navigate('/business/login')}
                                 className="text-blue-600 hover:text-blue-700 font-bold underline"
                             >
                                 {t('landing.businessLogin', 'Business login')}

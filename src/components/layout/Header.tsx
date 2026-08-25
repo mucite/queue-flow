@@ -55,7 +55,7 @@ export default function Header() {
     };
 
     const handleLoginClick = () => {
-        navigate('/admin/login');
+        navigate('/business/login');
         setMobileMenuOpen(false);
     };
 

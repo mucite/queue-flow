@@ -53,6 +53,7 @@ instance.interceptors.response.use(response => {
             // Don't redirect if already on login/register pages OR already being redirected
             const isOnAuthPage = currentPath.startsWith('/login') ||
                                 currentPath.startsWith('/register') ||
+                                currentPath.startsWith('/business/login') ||
                                 currentPath.startsWith('/admin/login');
             const alreadyRedirecting = currentSearch.includes('sessionExpired=true');
             // Don't redirect Telegram Mini App paths — they handle auth themselves

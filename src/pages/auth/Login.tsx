@@ -59,7 +59,7 @@ export default function Login() {
             if (userRole !== 'CUSTOMER') {
                 setError(t('login.useAdminLogin', 'Please use the Admin/Staff login page'));
                 setIsSubmitting(false);
-                setTimeout(() => navigate('/admin/login'), 2000);
+                setTimeout(() => navigate('/business/login'), 2000);
                 return;
             }
 
@@ -83,7 +83,7 @@ export default function Login() {
                 setError('This account requires Business Login. Redirecting...');
                 setErrorKey(null);
                 setIsSubmitting(false);
-                setTimeout(() => navigate('/admin/login'), 2000);
+                setTimeout(() => navigate('/business/login'), 2000);
                 return;
             }
 
@@ -189,7 +189,7 @@ export default function Login() {
                         {t('login.businessPrompt', 'Are you a business, staff member or admin?')}
                     </p>
                     <Link
-                        to="/admin/login"
+                        to="/business/login"
                         className="mt-2 inline-block text-sm font-bold text-blue-600 hover:text-blue-700 underline transition-colors"
                     >
                         {t('login.businessUser', 'Business login')}
