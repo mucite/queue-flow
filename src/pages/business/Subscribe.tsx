@@ -53,6 +53,12 @@ export default function Subscribe() {
         && currentTierPrice > 0
         && tier.priceEtb < currentTierPrice;
     const periodEndDate = extractEthiopianDate(activeSub?.currentPeriodEnd, lang) ?? '';
+    // What paying now would actually do. The API carries unused time forward —
+    // same tier keeps it as-is, an upgrade converts its value at the new price —
+    // so these are renewals and upgrades, not repeat purchases, and the button
+    // should say which rather than always offering "Pay with Chapa".
+    const isCurrentTier = subActive && activeSub?.tier === selectedTier;
+    const isUpgrade = subActive && tier.priceEtb > currentTierPrice;
 
     const handleSubscribe = async () => {
         setError('');
@@ -147,11 +153,18 @@ export default function Subscribe() {
                                     : 'border-gray-200 bg-white hover:border-blue-300'
                             }`}
                         >
-                            <div className="flex items-center justify-between">
+                            <div className="flex items-center justify-between gap-2">
                                 <span className="text-lg font-black text-gray-900">{trLabel}</span>
-                                {selectedTier === tr.key && (
-                                    <span className="text-xs font-bold text-white bg-blue-600 px-2 py-0.5 rounded-full">{t('subscribe.selected', 'Selected')}</span>
-                                )}
+                                <span className="flex items-center gap-1 shrink-0">
+                                    {subActive && activeSub?.tier === tr.key && (
+                                        <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
+                                            {t('subscribe.currentBadge', 'Current')}
+                                        </span>
+                                    )}
+                                    {selectedTier === tr.key && (
+                                        <span className="text-xs font-bold text-white bg-blue-600 px-2 py-0.5 rounded-full">{t('subscribe.selected', 'Selected')}</span>
+                                    )}
+                                </span>
                             </div>
                             <div className="text-xs text-gray-500 mt-1">{trTarget}</div>
                             <div className="mt-4">
@@ -223,8 +236,20 @@ export default function Subscribe() {
                             ? t('common.loading', 'Loading...')
                             : isDowngrade
                                 ? t('subscribe.scheduleDowngrade')
-                                : t('subscribe.payWithChapa', 'Pay with Chapa')}
+                                : isCurrentTier
+                                    ? t('subscribe.extendPlan', 'Extend current plan')
+                                    : isUpgrade
+                                        ? t('subscribe.upgradePlan', 'Upgrade plan')
+                                        : t('subscribe.payWithChapa', 'Pay with Chapa')}
                     </button>
+                    {(isCurrentTier || isUpgrade) && (
+                        <p className="text-xs text-gray-600 text-center mt-2">
+                            {isCurrentTier
+                                ? t('subscribe.extendNote', { date: periodEndDate,
+                                    defaultValue: 'Your remaining time is kept — the new months are added on top of {{date}}.' })
+                                : t('subscribe.upgradeNote', 'Your remaining time carries over, converted to the new plan\'s rate.')}
+                        </p>
+                    )}
                     <div className="mt-3 flex items-center justify-center gap-2 text-sm font-semibold text-emerald-700">
                         🛡️ {t('subscribe.guarantee')}
                     </div>

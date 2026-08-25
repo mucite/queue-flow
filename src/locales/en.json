@@ -1104,7 +1104,12 @@
     "downgradeWarning": "This is lower than your current plan. You can't pay for it now — your current plan is still active until {{date}}.",
     "scheduleDowngrade": "Schedule downgrade for next period",
     "scheduleDowngradeSuccess": "Downgrade scheduled. Takes effect on {{date}}.",
-    "scheduleDowngradeError": "Could not schedule downgrade"
+    "scheduleDowngradeError": "Could not schedule downgrade",
+    "currentBadge": "Current",
+    "extendPlan": "Extend current plan",
+    "upgradePlan": "Upgrade plan",
+    "extendNote": "Your remaining time is kept — the new months are added on top of {{date}}.",
+    "upgradeNote": "Your remaining time carries over, converted to the new plan's rate."
   },
   "pricing": {
     "title": "Simple, predictable pricing for Ethiopian businesses",

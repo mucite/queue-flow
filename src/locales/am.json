@@ -1104,7 +1104,12 @@
     "downgradeWarning": "ይህ ከአሁኑ ፕላንዎ ያነሰ ነው። አሁን ሊከፍሉት አይችሉም — የአሁኑ ፕላንዎ እስከ {{date}} ድረስ ንቁ ነው።",
     "scheduleDowngrade": "ለቀጣይ ዑደት ዝቅ ማድረግን ያቅዱ",
     "scheduleDowngradeSuccess": "ዝቅ ማድረግ ታቅዷል። በ{{date}} ተግባራዊ ይሆናል።",
-    "scheduleDowngradeError": "ዝቅ ማድረግ ማቀድ አልተሳካም"
+    "scheduleDowngradeError": "ዝቅ ማድረግ ማቀድ አልተሳካም",
+    "currentBadge": "አሁን ያለው",
+    "extendPlan": "አሁን ያለውን ዕቅድ አራዝም",
+    "upgradePlan": "ዕቅድ አሳድግ",
+    "extendNote": "የቀረው ጊዜዎ ይቆያል — አዲሶቹ ወራት ከ{{date}} በኋላ ይታከላሉ።",
+    "upgradeNote": "የቀረው ጊዜዎ በአዲሱ ዕቅድ ዋጋ ተቀይሮ ይሸጋገራል።"
   },
   "pricing": {
     "title": "ለኢትዮጵያ ንግዶች ቀላል እና ግልጽ ዋጋ",
