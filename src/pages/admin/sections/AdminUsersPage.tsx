@@ -62,9 +62,11 @@ export default function AdminUsersPage() {
                 await axiosInstance.delete(`/users/${id}`);
                 setSuccess('User deleted');
             } else {
+                // Separate endpoints rather than one /status route, which was
+                // never implemented and returned 404 on every click.
                 const isActive = action === 'ACTIVATE';
-                await axiosInstance.patch(`/users/${id}/status`, { isActive });
-                setSuccess('User status updated');
+                await axiosInstance.patch(`/users/${id}/${isActive ? 'activate' : 'deactivate'}`);
+                setSuccess(isActive ? 'User activated' : 'User deactivated');
             }
             await loadUsers();
         } catch (err: unknown) {
@@ -81,13 +83,24 @@ export default function AdminUsersPage() {
         setError('');
         setSuccess('');
         try {
-            const user = users.find(u => u._id === id);
-            if (user?.phone) {
-                const freeze = action === 'FREEZE';
-                await axiosInstance.patch(`/providers/freeze`, { phone: user.phone, freeze });
-                setSuccess(freeze ? 'Provider frozen' : 'Provider unfrozen');
-                await loadUsers();
+            const freeze = action === 'FREEZE';
+            if (freeze) {
+                // The endpoint requires a reason of 10-500 characters. Ask for it
+                // and check the length here rather than letting the request fail
+                // validation server-side.
+                const reason = window.prompt('Why is this provider being frozen? (10-500 characters)')?.trim();
+                if (!reason) return;
+                if (reason.length < 10 || reason.length > 500) {
+                    setError('Freeze reason must be between 10 and 500 characters.');
+                    return;
+                }
+                await axiosInstance.patch(`/users/providers/${id}/freeze`, { reason });
+                setSuccess('Provider frozen');
+            } else {
+                await axiosInstance.patch(`/users/providers/${id}/unfreeze`);
+                setSuccess('Provider unfrozen');
             }
+            await loadUsers();
         } catch (err: unknown) {
             const message = axios.isAxiosError(err) ? err.response?.data?.message : 'Failed to update freeze status';
             setError(message);
@@ -101,12 +114,9 @@ export default function AdminUsersPage() {
         setError('');
         setSuccess('');
         try {
-            const user = users.find(u => u._id === userId);
-            if (user?.phone) {
-                await axiosInstance.post(`/auth/admin-reset-2fa`, { phone: user.phone });
-                setSuccess('2FA reset successfully');
-                await loadUsers();
-            }
+            await axiosInstance.post('/auth/admin/reset-2fa', { userId });
+            setSuccess('2FA reset successfully');
+            await loadUsers();
         } catch (err: unknown) {
             const message = axios.isAxiosError(err) ? err.response?.data?.message : 'Failed to reset 2FA';
             setError(message);
