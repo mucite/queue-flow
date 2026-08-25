@@ -15,13 +15,28 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          // Vendor chunks for better caching
-          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
-          'i18n-vendor': ['i18next', 'react-i18next', 'i18next-browser-languagedetector', 'i18next-http-backend'],
-          'axios-vendor': ['axios'],
-          // xlsx-republish is lazy loaded, but ensure it's in a separate chunk when loaded
-          'xlsx-vendor': ['xlsx-republish'],
+        // Matched by module path rather than by package name. The previous
+        // object form keyed on 'react-dom' only matched react-dom's own entry,
+        // so react-dom/client and scheduler fell through into the entry chunk —
+        // react-vendor was 41kB while index carried 367kB.
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return;
+
+          const vendors = {
+            'react-vendor': ['/react-dom/', '/react/', '/react-router/', '/react-router-dom/', '/scheduler/'],
+            'i18n-vendor': ['/i18next/', '/react-i18next/', '/i18next-browser-languagedetector/', '/i18next-http-backend/'],
+            'axios-vendor': ['/axios/'],
+            // xlsx-republish is lazy loaded; keep it isolated so it stays out of
+            // the initial payload.
+            'xlsx-vendor': ['/xlsx-republish/'],
+          };
+
+          const normalized = id.replace(/\\/g, '/');
+          for (const [chunk, patterns] of Object.entries(vendors)) {
+            if (patterns.some(pattern => normalized.includes(`node_modules${pattern}`))) {
+              return chunk;
+            }
+          }
         }
       }
     },

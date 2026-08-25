@@ -37,6 +37,11 @@ export default function QueueDisplay() {
     const audioContextRef = useRef<AudioContext | null>(null);
     const canPlaySoundRef = useRef(false);
     const servingTimestampsRef = useRef<Map<string, number>>(new Map());
+    // Timers scheduled from data-change effects (flash highlights, staggered
+    // announcements). Tracked so they can be cancelled on unmount instead of
+    // firing against a torn-down component.
+    const pendingTimersRef = useRef<Set<number>>(new Set());
+    const queueSignatureRef = useRef<string>('');
     const [showKioskPrompt, setShowKioskPrompt] = useState(false);
     const { isOnline } = useNetworkStatus();
     const isKiosk = useMemo(() => {
@@ -45,6 +50,26 @@ export default function QueueDisplay() {
         return params.get('kiosk') === '1';
     }, []);
     const hasNews = newsItems.length > 0;
+    // The 20s rotation below only wraps newsIndex on its next tick, so a shrunk
+    // news list would be read past the end. Clamp at the point of use.
+    const safeNewsIndex = hasNews ? newsIndex % newsItems.length : 0;
+
+    // setTimeout that deregisters itself and can be cancelled wholesale on unmount.
+    const schedule = useCallback((fn: () => void, delay: number) => {
+        const id = window.setTimeout(() => {
+            pendingTimersRef.current.delete(id);
+            fn();
+        }, delay);
+        pendingTimersRef.current.add(id);
+    }, []);
+
+    useEffect(() => {
+        const timers = pendingTimersRef.current;
+        return () => {
+            timers.forEach(id => window.clearTimeout(id));
+            timers.clear();
+        };
+    }, []);
 
     const formatNumber = (value: number | undefined) => {
         if (value === undefined || value === null) return '—';
@@ -64,6 +89,12 @@ export default function QueueDisplay() {
             console.error('[QueueDisplay] Announcement exception:', error);
         }
     };
+
+    // `t` changes identity on every language switch. Reading it through a ref
+    // keeps loadQueue stable, so the SSE connection and poll below are not torn
+    // down and rebuilt whenever the language changes.
+    const tRef = useRef(t);
+    useEffect(() => { tRef.current = t; }, [t]);
 
     const loadQueue = useCallback(async () => {
         if (!slugParam) return;
@@ -88,52 +119,70 @@ export default function QueueDisplay() {
 
             QueueCache.save(slugParam, queueData);
             setError('');
-            setQueue(queueData);
+            // The poll below is a safety net that usually returns unchanged data.
+            // Skip the state update in that case so the tree does not re-render.
+            const signature = JSON.stringify(queueData);
+            if (signature !== queueSignatureRef.current) {
+                queueSignatureRef.current = signature;
+                setQueue(queueData);
+            }
         } catch {
             const cachedData = QueueCache.load(slugParam);
             if (cachedData) {
                 setQueue(cachedData);
                 const cacheAge = QueueCache.getAge(slugParam);
                 const ageMinutes = cacheAge ? Math.round(cacheAge / 1000 / 60) : 0;
-                setError(t('queueDisplay.loadError') + ` (Cached ${ageMinutes}m ago)`);
+                setError(tRef.current('queueDisplay.loadError') + ` (Cached ${ageMinutes}m ago)`);
             } else {
-                setError(t('queueDisplay.loadError'));
+                setError(tRef.current('queueDisplay.loadError'));
             }
         }
-    }, [slugParam, baseUrl, t]);
+    }, [slugParam, baseUrl]);
 
     useEffect(() => {
         loadQueue();
         // No polling here - SSE handles real-time updates (see below)
     }, [slugParam, loadQueue]);
 
+    // `isOnline` is read inside the poll callback rather than being an effect
+    // dependency: making it a dependency tore down and rebuilt the SSE
+    // connection on every network-status flap.
+    const isOnlineRef = useRef(isOnline);
+    useEffect(() => { isOnlineRef.current = isOnline; }, [isOnline]);
+
     useEffect(() => {
         if (!slugParam) return;
 
         let events: EventSource | null = null;
         let reconnectAttempts = 0;
+        let reconnectTimer: number | null = null;
         let pollInterval: number | null = null;
+        let destroyed = false;
         const MAX_RECONNECT_ATTEMPTS = 10;
         const RECONNECT_INTERVAL = 5000;
+        // SSE (`queue-updated`) is the real-time path. This poll only covers the
+        // case where SSE is silently dead, so it runs at a low frequency —
+        // it used to fire every 2s, which meant 30 requests/minute per screen.
+        const POLL_INTERVAL = 30000;
 
-        // Always poll every 2 seconds for immediate updates (backup for SSE)
         const startPolling = () => {
             if (pollInterval) return;
-             pollInterval = setInterval(() => {
-                if (isOnline) {
+            pollInterval = window.setInterval(() => {
+                if (isOnlineRef.current) {
                     void loadQueue();
                 }
-            }, 2000); // Poll every 2 seconds for real-time feel
+            }, POLL_INTERVAL);
         };
 
         const stopPolling = () => {
             if (pollInterval) {
-                clearInterval(pollInterval);
+                window.clearInterval(pollInterval);
                 pollInterval = null;
             }
         };
 
         const connect = () => {
+            if (destroyed) return;
             try {
                 events = new EventSource(`${baseUrl}/public/queue/events?slug=${encodeURIComponent(slugParam)}`);
 
@@ -148,10 +197,11 @@ export default function QueueDisplay() {
 
                 events.addEventListener('error', () => {
                     events?.close();
+                    events = null;
 
-                    if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
+                    if (!destroyed && reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
                         reconnectAttempts++;
-                        setTimeout(connect, RECONNECT_INTERVAL);
+                        reconnectTimer = window.setTimeout(connect, RECONNECT_INTERVAL);
                     }
                 });
             } catch (error) {
@@ -164,10 +214,16 @@ export default function QueueDisplay() {
         startPolling();
 
         return () => {
+            // `destroyed` and clearing the reconnect timer are both required:
+            // without them a pending reconnect fires after cleanup and opens an
+            // EventSource this cleanup can no longer reach, leaking one
+            // connection per teardown on a display left running for days.
+            destroyed = true;
+            if (reconnectTimer !== null) window.clearTimeout(reconnectTimer);
             events?.close();
             stopPolling();
         };
-    }, [slugParam, isOnline, baseUrl, loadQueue]);
+    }, [slugParam, baseUrl, loadQueue]);
 
     useEffect(() => {
         const onFullScreenChange = () => {
@@ -257,13 +313,13 @@ export default function QueueDisplay() {
         if (newEntries.length > 0) {
             newEntries.forEach(item => {
                 setFlashIds(prev => (prev.includes(item._id) ? prev : [...prev, item._id]));
-                window.setTimeout(() => {
+                schedule(() => {
                     setFlashIds(prev => prev.filter(id => id !== item._id));
                 }, 8000);
             });
         }
         prevWaitingIdsRef.current = currentIds;
-    }, [queue.waiting]);
+    }, [queue.waiting, schedule]);
 
     useEffect(() => {
         const currentServingIds = new Set(queue.serving.map(item => item._id));
@@ -288,7 +344,7 @@ export default function QueueDisplay() {
 
             // Play announcement sound for each newly called customer
             newServing.forEach((_person, index) => {
-                setTimeout(() => {
+                schedule(() => {
                     playAnnouncementSound();
                 }, index * 4000); // Stagger announcements by 4 seconds if multiple
             });
@@ -301,7 +357,7 @@ export default function QueueDisplay() {
         });
 
         prevServingIdsRef.current = currentServingIds;
-    }, [queue.serving]);
+    }, [queue.serving, schedule]);
 
     useEffect(() => {
         const rotateId = window.setInterval(() => {
@@ -410,12 +466,20 @@ export default function QueueDisplay() {
                 return (now - calledTime) < DISPLAY_DURATION;
             });
 
-            setDisplayServing(filtered);
+            // This runs once a second purely to expire entries past the 2-minute
+            // window. Replacing the array unconditionally re-rendered the whole
+            // display every second; only commit when the membership changed.
+            setDisplayServing(prev => {
+                if (prev.length === filtered.length && prev.every((p, i) => p._id === filtered[i]._id)) {
+                    return prev;
+                }
+                return filtered;
+            });
         };
 
         updateDisplayServing();
 
-        // Update every second to remove people after 60 seconds
+        // Update every second to expire entries once their 2-minute window ends
         const intervalId = setInterval(updateDisplayServing, 1000);
 
         return () => clearInterval(intervalId);
@@ -442,13 +506,13 @@ export default function QueueDisplay() {
 
             if (currentDisplayed.length > 0) {
                 currentDisplayed.forEach((_, index) => {
-                    setTimeout(playAnnouncementSound, index * 4000);
+                    schedule(playAnnouncementSound, index * 4000);
                 });
             }
         }, 30000); // Repeat every 30 seconds - NEVER cleared unless component unmounts
 
         return () => { clearInterval(repeatInterval); };
-    }, [isKiosk]); // Only setup once when component mounts (if in kiosk mode)
+    }, [isKiosk, schedule]); // Only setup once when component mounts (if in kiosk mode)
 
     const ethiopianDateTime = getEthiopianDateTime();
     const hasServing = displayServing.length > 0;
@@ -652,7 +716,7 @@ export default function QueueDisplay() {
             <div className="bg-slate-900/90 border-t-2 border-slate-700/60 px-8 py-4 flex-shrink-0 flex items-center gap-6">
                 <span className="text-3xl flex-shrink-0">📢</span>
                 <span className="flex-1 text-2xl text-white font-semibold">
-                    {hasNews ? newsItems[newsIndex] : 'Welcome — እንኳን ደህና መጡ'}
+                    {hasNews ? newsItems[safeNewsIndex] : 'Welcome — እንኳን ደህና መጡ'}
                 </span>
             </div>
         </div>

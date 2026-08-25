@@ -16,6 +16,7 @@
 
 const CACHE_NAME = 'queueflow-v2';
 const API_CACHE_NAME = 'queueflow-api-v2';
+const MAX_ASSET_CACHE_ENTRIES = 120;
 
 console.log('[ServiceWorker] Loading with cache policy: ONLY public queue display + static assets');
 
@@ -137,10 +138,41 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Strategy 3: Network-only for HTML pages (to get fresh navigation)
-    // HTML pages should never be cached to avoid stale routing
+    // Strategy 3: Navigations — network-first so routing is never stale, but fall
+    // back to the cached app shell when the network is gone. Previously this was
+    // network-only with no fallback, so the shell cached at install was never
+    // served and going offline produced a blank page.
+    if (request.mode === 'navigate') {
+        event.respondWith(navigationStrategy(request));
+        return;
+    }
+
+    // Everything else: let the browser handle it, uncached.
     console.log('[ServiceWorker] Network-only for:', url.pathname);
 });
+
+/**
+ * Navigation strategy: live network, cached app shell as the offline fallback.
+ *
+ * This is a client-routed SPA, so any path can be served by the one shell
+ * document — which is what makes the offline queue display work on LAN.
+ */
+async function navigationStrategy(request) {
+    try {
+        return await fetch(request);
+    } catch (error) {
+        const cache = await caches.open(CACHE_NAME);
+        const shell = (await cache.match('/index.html')) || (await cache.match('/'));
+
+        if (shell) {
+            console.log('[ServiceWorker] Offline — serving cached app shell');
+            return shell;
+        }
+
+        console.error('[ServiceWorker] Offline and no cached shell available');
+        throw error;
+    }
+}
 
 /**
  * Network-first strategy: Try network, fallback to cache
@@ -161,7 +193,10 @@ async function networkFirstStrategy(request, cacheName) {
     } catch (error) {
         // Network failed, try cache
         console.log('[ServiceWorker] Network failed, trying cache:', request.url);
-        const cachedResponse = await caches.match(request);
+        // Scoped to the named cache — a bare caches.match() searches every cache,
+        // which made the cache-name versioning below meaningless.
+        const cache = await caches.open(cacheName);
+        const cachedResponse = await cache.match(request);
 
         if (cachedResponse) {
             console.log('[ServiceWorker] Serving from cache:', request.url);
@@ -180,7 +215,8 @@ async function networkFirstStrategy(request, cacheName) {
  */
 async function cacheFirstStrategy(request, cacheName) {
     // Try cache first
-    const cachedResponse = await caches.match(request);
+    const cache = await caches.open(cacheName);
+    const cachedResponse = await cache.match(request);
 
     if (cachedResponse) {
         console.log('[ServiceWorker] Serving from cache:', request.url);
@@ -194,14 +230,37 @@ async function cacheFirstStrategy(request, cacheName) {
 
         // Cache the response for next time
         if (networkResponse && networkResponse.status === 200) {
-            const cache = await caches.open(cacheName);
-            cache.put(request, networkResponse.clone());
+            await cache.put(request, networkResponse.clone());
+            await trimCache(cacheName, MAX_ASSET_CACHE_ENTRIES);
         }
 
         return networkResponse;
     } catch (error) {
         console.error('[ServiceWorker] Fetch failed:', request.url, error);
         throw error;
+    }
+}
+
+/**
+ * Bound the asset cache.
+ *
+ * Asset filenames are content-hashed, so every deploy adds a fresh set of
+ * entries and nothing ever replaces the old ones. Without a bound the cache
+ * grows for the lifetime of the installation. Cache.keys() returns entries in
+ * insertion order, so dropping from the front evicts the oldest.
+ */
+async function trimCache(cacheName, maxEntries) {
+    try {
+        const cache = await caches.open(cacheName);
+        const keys = await cache.keys();
+        if (keys.length <= maxEntries) return;
+        const excess = keys.length - maxEntries;
+        for (let i = 0; i < excess; i++) {
+            await cache.delete(keys[i]);
+        }
+        console.log('[ServiceWorker] Trimmed', excess, 'entries from', cacheName);
+    } catch (error) {
+        console.error('[ServiceWorker] Cache trim failed:', error);
     }
 }
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import axiosInstance from '../../api/axios';
 import axios from 'axios';
 import Layout from '../../components/layout/Layout';
@@ -38,9 +38,12 @@ interface StaffProfile {
     staffRoleTitle?: string;
 }
 
+const getAddisToday = () =>
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Addis_Ababa' }).format(new Date());
+
 export default function StaffQueue() {
     const { t, i18n } = useTranslation();
-    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Addis_Ababa' }).format(new Date());
+    const [today, setToday] = useState(getAddisToday);
     const [appointments, setAppointments] = useState<Appointment[]>([]);
     const [error, setError] = useState('');
     const [staffProfile, setStaffProfile] = useState<StaffProfile | null>(null);
@@ -74,6 +77,12 @@ export default function StaffQueue() {
     const queueKioskUrl = combinedSlug ? `${queueDisplayUrl}?kiosk=1` : '';
     const assignedServiceNames = assignedServices.map(service => service.name).filter(Boolean);
 
+    // `t` changes identity on every language switch. Held in a ref so
+    // fetchAppointments stays stable — it is a dependency of the SSE effect
+    // below, which would otherwise drop and rebuild the EventSource.
+    const tRef = useRef(t);
+    useEffect(() => { tRef.current = t; }, [t]);
+
     const fetchAppointments = useCallback(async () => {
         try {
             const res = await axiosInstance.get(`/appointments/today?date=${selectedDate}`);
@@ -97,7 +106,7 @@ export default function StaffQueue() {
                     const { data, timestamp } = JSON.parse(stored);
                     setAppointments(data);
                     setLastUpdated(new Date(timestamp));
-                    setError(t('staffQueue.offlineDataWarning'));
+                    setError(tRef.current('staffQueue.offlineDataWarning'));
                     return data;
                 } catch (parseErr) {
                     console.error('Failed to parse stored data', parseErr);
@@ -109,12 +118,12 @@ export default function StaffQueue() {
                 backendMessage = err.response?.data?.message || '';
             }
             const friendlyMessage = backendMessage === 'Provider assignment required'
-                ? t('staffQueue.errors.providerAssignmentRequired')
-                : backendMessage || t('staffQueue.errors.fetchFailed');
+                ? tRef.current('staffQueue.errors.providerAssignmentRequired')
+                : backendMessage || tRef.current('staffQueue.errors.fetchFailed');
             setError(friendlyMessage);
             return [];
         }
-    }, [selectedDate, STORAGE_KEY, t]);
+    }, [selectedDate, STORAGE_KEY]);
 
     const fetchStaffProfile = () => {
         axiosInstance.get('/users/me')
@@ -160,6 +169,24 @@ export default function StaffQueue() {
         // Fetch appointments and staff profile in parallel
         void Promise.all([fetchAppointments(), fetchStaffProfile()]);
     }, [fetchAppointments, selectedDate, STORAGE_KEY]);
+
+    // Roll over at midnight (Addis Ababa). `today` used to be recomputed inline on
+    // every render while `selectedDate` stayed on the previous day, so a screen
+    // left open overnight silently stopped polling (the poll below is gated on
+    // selectedDate === today) and dropped into view-only mode.
+    useEffect(() => {
+        const id = window.setInterval(() => {
+            const current = getAddisToday();
+            setToday(prev => {
+                if (prev === current) return prev;
+                // Only follow the date forward if staff were watching today's
+                // queue; an explicitly chosen past date stays put.
+                setSelectedDate(selected => (selected === prev ? current : selected));
+                return current;
+            });
+        }, 30_000);
+        return () => window.clearInterval(id);
+    }, []);
 
     // 15 s poll when today's date is visible — reliable fallback if SSE drops
     useEffect(() => {

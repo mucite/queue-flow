@@ -406,7 +406,18 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
         const events = new EventSource(`${baseUrl}/events`, { withCredentials: true });
 
-        const bumpRefresh = () => setAppointmentsRefreshKey(k => k + 1);
+        // Events arrive one per appointment change. Bumping the refresh key on
+        // each one fired a full /appointments refetch per event, so a busy queue
+        // produced a burst of redundant requests. Coalesce them into one refetch.
+        let debounceTimer: number | null = null;
+        const bumpRefresh = () => {
+            if (debounceTimer !== null) window.clearTimeout(debounceTimer);
+            debounceTimer = window.setTimeout(() => {
+                debounceTimer = null;
+                setAppointmentsRefreshKey(k => k + 1);
+            }, 500);
+        };
+
         events.addEventListener('provider-appointment-created', bumpRefresh);
         events.addEventListener('provider-appointment-updated', bumpRefresh);
 
@@ -415,6 +426,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         };
 
         return () => {
+            if (debounceTimer !== null) window.clearTimeout(debounceTimer);
             events.removeEventListener('provider-appointment-created', bumpRefresh);
             events.removeEventListener('provider-appointment-updated', bumpRefresh);
             events.close();
