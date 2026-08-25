@@ -1,7 +1,8 @@
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useEffect } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import Layout from '../../components/layout/Layout';
+import axiosInstance from '../../api/axios';
 import Modal from '../../components/ui/Modal';
 import ProviderOverview from '../../components/provider/ProviderOverview';
 import ProviderServices from '../../components/provider/ProviderServices';
@@ -109,10 +110,62 @@ function ProviderDashboardContent() {
     );
 }
 
+/**
+ * Keeps the dashboard behind a current subscription.
+ *
+ * A provider who had never subscribed saw the whole dashboard with no prompt at
+ * all — SubscriptionBanner returns null when there is no subscription record,
+ * so only lapsed providers were ever told anything, and a new one could
+ * reasonably conclude the product was free.
+ *
+ * Sits outside ProviderDashboardProvider so a blocked provider does not fire
+ * the dashboard's data requests on the way to being redirected. PAST_DUE still
+ * counts as active on the API, so a late payer keeps working and sees the
+ * banner rather than being locked out mid-period.
+ */
+function SubscriptionGate({ children }: { children: ReactNode }) {
+    const { t } = useTranslation();
+    const [state, setState] = useState<'CHECKING' | 'ALLOWED' | 'BLOCKED'>('CHECKING');
+
+    useEffect(() => {
+        let cancelled = false;
+        axiosInstance.get('/subscriptions/me')
+            .then(res => { if (!cancelled) setState(res.data?.active ? 'ALLOWED' : 'BLOCKED'); })
+            .catch(() => {
+                // Fail open. A network blip must not lock a paying provider out
+                // of their own dashboard, and the API enforces its own limits
+                // on every request regardless of what this check decided.
+                if (!cancelled) setState('ALLOWED');
+            });
+        return () => { cancelled = true; };
+    }, []);
+
+    if (state === 'CHECKING') {
+        return (
+            <Layout>
+                <div className="max-w-6xl mx-auto mt-10 flex justify-center">
+                    <div className="flex items-center gap-3 text-gray-500">
+                        <span className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-solid border-emerald-600 border-r-transparent" />
+                        {t('common.loading', 'Loading...')}
+                    </div>
+                </div>
+            </Layout>
+        );
+    }
+
+    if (state === 'BLOCKED') {
+        return <Navigate to="/provider/subscribe" replace />;
+    }
+
+    return <>{children}</>;
+}
+
 export default function ProviderDashboard() {
     return (
-        <ProviderDashboardProvider>
-            <ProviderDashboardContent />
-        </ProviderDashboardProvider>
+        <SubscriptionGate>
+            <ProviderDashboardProvider>
+                <ProviderDashboardContent />
+            </ProviderDashboardProvider>
+        </SubscriptionGate>
     );
 }
