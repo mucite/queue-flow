@@ -39,7 +39,7 @@ export default function Landing() {
                 {/* Background decoration */}
                 <div className="absolute inset-0 -z-10">
                     <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-emerald-50 rounded-full blur-3xl opacity-60"></div>
-                    <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-blue-50 rounded-full blur-3xl opacity-60"></div>
+                    <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-teal-50 rounded-full blur-3xl opacity-60"></div>
                 </div>
 
                 <div className="max-w-7xl mx-auto">
@@ -99,14 +99,22 @@ export default function Landing() {
             </section>
 
             {/* Provider Attention Banner */}
-            <section className="py-8 px-4 sm:px-6 bg-gradient-to-r from-blue-600 to-blue-500">
-                <div className="max-w-6xl mx-auto">
+            {/* Business band. Blue was the only saturated non-brand hue on the page
+                and read as a slab dropped between the hero and the sections below.
+                Deep teal keeps it in the family the hero already ends on, while
+                staying distinct from the emerald used for customer actions. */}
+            <section className="py-10 px-4 sm:px-6 bg-gradient-to-br from-slate-900 via-teal-900 to-emerald-900 relative overflow-hidden">
+                <div className="absolute inset-0 -z-0 pointer-events-none">
+                    <div className="absolute -top-24 right-0 w-[420px] h-[420px] bg-teal-500/20 rounded-full blur-3xl"></div>
+                    <div className="absolute -bottom-32 left-10 w-[360px] h-[360px] bg-emerald-500/10 rounded-full blur-3xl"></div>
+                </div>
+                <div className="max-w-6xl mx-auto relative">
                     <div className="flex flex-col md:flex-row items-center justify-between gap-4">
                         <div className="text-white text-center md:text-left">
                             <h3 className="text-xl sm:text-2xl font-bold mb-1">
                                 {t('landing.providerBannerTitle', 'For Service Providers')}
                             </h3>
-                            <p className="text-blue-100">
+                            <p className="text-teal-100/90 max-w-xl">
                                 {t('landing.providerBannerDesc', 'Give your customers a modern booking experience. Plans from {{starter}} ETB/mo. Cancel anytime.', { starter: TIERS.STARTER.priceEtb.toLocaleString() })}
                             </p>
                         </div>
@@ -118,14 +126,14 @@ export default function Landing() {
                                         providerSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                     }
                                 }}
-                                className="bg-white text-blue-600 px-6 py-3 rounded-lg font-bold shadow-lg hover:shadow-xl hover:scale-105 transition-all inline-flex items-center gap-2"
+                                className="bg-white text-teal-800 px-6 py-3 rounded-lg font-bold shadow-lg hover:shadow-xl hover:scale-105 transition-all inline-flex items-center gap-2"
                             >
                                 {t('landing.learnMoreProvider', 'Learn More')}
                                 <ArrowRight className="w-4 h-4" />
                             </button>
                             <button
                                 onClick={() => navigate('/business/login')}
-                                className="border-2 border-white/70 text-white px-6 py-3 rounded-lg font-bold hover:bg-white/10 hover:border-white transition-all"
+                                className="border-2 border-white/40 text-white px-6 py-3 rounded-lg font-bold hover:bg-white/10 hover:border-white/80 transition-all"
                             >
                                 {t('landing.businessLogin', 'Business login')}
                             </button>
@@ -299,9 +307,9 @@ export default function Landing() {
                             </ul>
                         </div>
 
-                        <div className="bg-white rounded-2xl p-8 shadow-lg border-2 border-blue-200">
+                        <div className="bg-white rounded-2xl p-8 shadow-lg border-2 border-teal-200">
                             <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-                                <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">$</div>
+                                <div className="w-8 h-8 bg-teal-700 rounded-lg flex items-center justify-center text-white font-bold">$</div>
                                 {t('landing.providerPricing', 'Prepay Plans')}
                             </h3>
                             <div className="space-y-4">
@@ -322,7 +330,7 @@ export default function Landing() {
                                 </p>
                                 <button
                                     onClick={() => navigate('/pricing')}
-                                    className="w-full text-center text-sm font-bold text-blue-600 hover:text-blue-700 py-2"
+                                    className="w-full text-center text-sm font-bold text-teal-700 hover:text-teal-800 py-2"
                                 >
                                     {t('landing.seeFullPricing', 'See full pricing comparison →')}
                                 </button>
@@ -342,7 +350,7 @@ export default function Landing() {
                             {t('landing.businessHaveAccount', 'Already registered your business?')}{' '}
                             <button
                                 onClick={() => navigate('/business/login')}
-                                className="text-blue-600 hover:text-blue-700 font-bold underline"
+                                className="text-teal-700 hover:text-teal-800 font-bold underline"
                             >
                                 {t('landing.businessLogin', 'Business login')}
                             </button>
