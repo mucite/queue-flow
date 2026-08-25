@@ -52,13 +52,34 @@ export default function AdminServicesPage() {
     }, [loadServices]);
 
     const toggleServiceFreeze = async (serviceId: string, currentStatus: string) => {
-        const isFrozen = currentStatus === 'FROZEN';
+        // Frozen is the DECLINED status — 'FROZEN' is not one of the values the
+        // schema allows, so this comparison was always false and every click
+        // sent freeze: true. Unfreezing could never have worked.
+        const isFrozen = currentStatus === 'DECLINED';
         try {
             await axiosInstance.patch(`/services/${serviceId}/freeze`, { freeze: !isFrozen });
             setSuccess(isFrozen ? 'Service unfrozen successfully' : 'Service frozen successfully');
             await loadServices();
         } catch (err: unknown) {
             const message = axios.isAxiosError(err) ? err.response?.data?.message : 'Failed to update service';
+            setError(message);
+        }
+    };
+
+    const deleteService = async (serviceId: string, serviceName: string) => {
+        if (!window.confirm(`Delete "${serviceName}"? It will stop appearing anywhere. Existing appointment history is kept.`)) {
+            return;
+        }
+        try {
+            await axiosInstance.delete(`/services/${serviceId}`);
+            setSuccess('Service deleted');
+            await loadServices();
+        } catch (err: unknown) {
+            // 409 means the queue is not empty — surface the API's explanation
+            // rather than a generic failure, since it tells the admin what to do.
+            const message = axios.isAxiosError(err)
+                ? err.response?.data?.message || 'Failed to delete service'
+                : 'Failed to delete service';
             setError(message);
         }
     };
@@ -76,6 +97,7 @@ export default function AdminServicesPage() {
             onPageChange={setServicePage}
             onLoadServices={loadServices}
             onToggleFreeze={toggleServiceFreeze}
+            onDelete={deleteService}
         />
     );
 }

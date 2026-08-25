@@ -31,6 +31,7 @@ interface AdminServicesProps {
     onPageChange: (page: number) => void;
     onLoadServices: (search: string, page: number) => void;
     onToggleFreeze: (serviceId: string, currentStatus: string) => void;
+    onDelete: (serviceId: string, serviceName: string) => void;
 }
 
 const AdminServices = memo(function AdminServices({
@@ -44,7 +45,8 @@ const AdminServices = memo(function AdminServices({
     onSearchChange,
     onPageChange,
     onLoadServices,
-    onToggleFreeze
+    onToggleFreeze,
+    onDelete
 }: AdminServicesProps) {
 
     return (
@@ -176,6 +178,15 @@ const AdminServices = memo(function AdminServices({
                                                             Unfreeze
                                                         </button>
                                                     )}
+                                                    {/* Outlined rather than solid: deleting is rarer than
+                                                        freezing and should not read as the obvious click. */}
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => onDelete(service._id, service.name)}
+                                                        className="px-3 py-1.5 text-sm font-bold rounded-lg border-2 border-red-200 text-red-700 hover:bg-red-50 hover:border-red-300"
+                                                    >
+                                                        Delete
+                                                    </button>
                                                 </div>
                                             </div>
                                         ))}
