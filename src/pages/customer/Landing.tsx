@@ -114,10 +114,13 @@ export default function Landing() {
                         held at low opacity so the copy over it stays legible.
                         Geometry is kept inside a short viewBox and anchored to the
                         bottom, since the band is wide and shallow — a taller box
-                        gets sliced and leaves shapes cropped into stray marks. */}
+                        gets sliced and leaves shapes cropped into stray marks.
+                        Hidden below sm: the same slice scaling blows the figures up
+                        on a narrow band, where they compete with the copy rather
+                        than sitting behind it. */}
                     <svg
                         aria-hidden="true"
-                        className="absolute inset-0 w-full h-full"
+                        className="hidden sm:block absolute inset-0 w-full h-full"
                         viewBox="0 0 1200 150"
                         preserveAspectRatio="xMidYMax slice"
                         fill="none"
