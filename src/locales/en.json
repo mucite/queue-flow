@@ -19,7 +19,9 @@
     "dismiss": "Dismiss",
     "saving": "Saving...",
     "unlimited": "Unlimited",
-    "clear": "Clear"
+    "clear": "Clear",
+    "copy": "Copy",
+    "done": "Done"
   },
   "layout": {
     "footer": "© {{year}} ተራዬ - Teraye by Easymaz. All rights reserved."
@@ -382,7 +384,10 @@
     "tabSubscription": "Subscription",
     "tabNoShowPolicy": "No-show policy",
     "tabNoShowRecords": "No-shows & blocks",
-    "tabProfile": "Profile"
+    "tabProfile": "Profile",
+    "resetPassword": "Reset password",
+    "credentialTitle": "Password for {{name}}",
+    "credentialNote": "Give this to them now — it is shown only once. They will be asked to choose their own password when they first sign in."
   },
   "bookAppointment": {
     "title": "Book an Appointment",
@@ -1440,5 +1445,12 @@
     "backToLogin": "Back to login",
     "requestFailed": "Could not send the code. Please try again.",
     "resetFailed": "Could not reset the password. Please try again."
+  },
+  "changePassword": {
+    "title": "Choose your password",
+    "subtitle": "You signed in with a password someone else issued. Pick your own before you continue.",
+    "current": "Password you were given",
+    "submit": "Save password",
+    "failed": "Could not change the password."
   }
 }

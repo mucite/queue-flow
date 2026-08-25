@@ -125,6 +125,13 @@ export default function AdminLogin() {
             localStorage.setItem('role', userRole);
             window.dispatchEvent(new Event('auth-change'));
 
+            // Staff sign in with a password their provider was given to hand
+            // over, so the first thing they do is replace it with their own.
+            if (res.data.mustChangePassword) {
+                navigate('/change-password', { replace: true });
+                return;
+            }
+
             // Honor post-register next= if present, otherwise default route for role
             const nextUrl = consumeNextUrl(userRole);
             navigate(nextUrl || getDefaultRoute(userRole));

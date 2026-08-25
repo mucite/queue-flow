@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, useRef, type ReactNode, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import axiosInstance from '../api/axios';
+import { getErrorMessage } from '../utils/errorHandler';
 import axios from 'axios';
 import { useAutoClearing } from '../hooks/useAutoClearing';
 
@@ -155,6 +156,9 @@ interface ProviderDashboardContextType {
     copyDisplayUrl: (service: Service) => Promise<void>;
     copyUnifiedUrl: (type: 'PUBLIC' | 'KIOSK') => Promise<void>;
     handleCreateStaff: (e: React.FormEvent) => Promise<void>;
+    resetStaffPassword: (member: StaffMember) => Promise<void>;
+    issuedCredential: { name: string; password: string } | null;
+    dismissIssuedCredential: () => void;
     handleStaffChange: (key: string, value: string | string[]) => void;
     openEditStaff: (member: StaffMember) => void;
     handleUpdateStaff: (e: React.FormEvent) => Promise<void>;
@@ -720,6 +724,10 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         setStaffEditForm(prev => ({ ...prev, [key]: normalized }));
     };
 
+    // Holds the password the API issued, so it can be shown once and copied.
+    // It is never stored anywhere and cannot be fetched again.
+    const [issuedCredential, setIssuedCredential] = useState<{ name: string; password: string } | null>(null);
+
     const handleCreateStaff = async (e: React.FormEvent) => {
         e.preventDefault();
         setStaffError('');
@@ -734,7 +742,6 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
                 fatherName: staffForm.fatherName,
                 grandfatherName: staffForm.grandfatherName,
                 phone: staffForm.phone,
-                password: staffForm.password,
                 roleTitle: staffForm.roleTitle,
                 serviceIds: staffForm.serviceIds
             };
@@ -745,7 +752,13 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
                 payload.serviceId = staffForm.serviceIds[0];
                 delete payload.serviceIds;
             }
-            await axiosInstance.post('/providers/me/staff', payload);
+            const created = await axiosInstance.post('/providers/me/staff', payload);
+            if (created.data?.tempPassword) {
+                setIssuedCredential({
+                    name: `${staffForm.firstName} ${staffForm.fatherName}`.trim(),
+                    password: created.data.tempPassword,
+                });
+            }
             setStaffSuccess(t('providerDashboard.staffSuccess'));
             setStaffForm({
                 firstName: '',
@@ -765,6 +778,20 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
                 message = err.response.data.message;
             }
             setStaffError(message);
+        }
+    };
+
+    const resetStaffPassword = async (member: StaffMember) => {
+        setStaffError('');
+        setStaffSuccess('');
+        try {
+            const res = await axiosInstance.post(`/providers/me/staff/${member._id}/reset-password`);
+            setIssuedCredential({
+                name: `${member.firstName} ${member.fatherName}`.trim(),
+                password: res.data.tempPassword,
+            });
+        } catch (err) {
+            setStaffError(getErrorMessage(err, t('providerDashboard.staffError')));
         }
     };
 
@@ -991,6 +1018,9 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         copyDisplayUrl,
         copyUnifiedUrl,
         handleCreateStaff,
+        resetStaffPassword,
+        issuedCredential,
+        dismissIssuedCredential: () => setIssuedCredential(null),
         handleStaffChange,
         openEditStaff,
         handleUpdateStaff,

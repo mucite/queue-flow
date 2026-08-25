@@ -20,6 +20,7 @@ const Login = lazy(() => import('./pages/auth/Login'));
 const Register = lazy(() => import('./pages/auth/Register'));
 const UpgradeAccount = lazy(() => import('./pages/auth/UpgradeAccount'));
 const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'));
+const ChangePassword = lazy(() => import('./pages/auth/ChangePassword'));
 const SetupAuthenticator = lazy(() => import('./pages/auth/SetupAuthenticator'));
 const VerifyTOTP = lazy(() => import('./pages/auth/VerifyTOTP'));
 
@@ -148,6 +149,7 @@ function App() {
                             <Route path="/forgot-password" element={<Navigate to={getDefaultRoute(role)} replace />} />
                             <Route path="/business/login" element={<Navigate to={getDefaultRoute(role)} replace />} />
                             <Route path="/admin/login" element={<Navigate to={getDefaultRoute(role)} replace />} />
+                            <Route path="/change-password" element={<ChangePassword />} />
                             <Route path="/setup-authenticator" element={<Navigate to={getDefaultRoute(role)} replace />} />
                             <Route path="/verify-totp" element={<Navigate to={getDefaultRoute(role)} replace />} />
 

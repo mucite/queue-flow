@@ -19,7 +19,9 @@
     "dismiss": "ዝጋ",
     "saving": "በማስቀመጥ ላይ...",
     "unlimited": "ያልተወሰነ",
-    "clear": "አጽዳ"
+    "clear": "አጽዳ",
+    "copy": "ቅዳ",
+    "done": "ተጠናቀቀ"
   },
   "layout": {
     "footer": "© {{year}} ተራዬ - Teraye by Easymaz. መብት የተጠበቀ ነው።"
@@ -382,7 +384,10 @@
     "tabSubscription": "ደንበኝነት",
     "tabNoShowPolicy": "ያለመምጣት ፖሊሲ",
     "tabNoShowRecords": "ያልመጡ እና እገዳዎች",
-    "tabProfile": "መገለጫ"
+    "tabProfile": "መገለጫ",
+    "resetPassword": "የይለፍ ቃል አድስ",
+    "credentialTitle": "የ{{name}} የይለፍ ቃል",
+    "credentialNote": "አሁን ይስጧቸው — አንድ ጊዜ ብቻ ነው የሚታየው። መጀመሪያ ሲገቡ የራሳቸውን የይለፍ ቃል እንዲመርጡ ይጠየቃሉ።"
   },
   "bookAppointment": {
     "title": "ቀጠሮ ይይዙ",
@@ -1437,5 +1442,12 @@
     "backToLogin": "ወደ መግቢያ ተመለስ",
     "requestFailed": "ኮዱን መላክ አልተቻለም። እባክዎ ዳግም ይሞክሩ።",
     "resetFailed": "የይለፍ ቃሉን ማስተካከል አልተቻለም። እባክዎ ዳግም ይሞክሩ።"
+  },
+  "changePassword": {
+    "title": "የይለፍ ቃልዎን ይምረጡ",
+    "subtitle": "በሌላ ሰው በተሰጠ የይለፍ ቃል ገብተዋል። ከመቀጠልዎ በፊት የራስዎን ይምረጡ።",
+    "current": "የተሰጠዎት የይለፍ ቃል",
+    "submit": "የይለፍ ቃል አስቀምጥ",
+    "failed": "የይለፍ ቃሉን መቀየር አልተቻለም።"
   }
 }

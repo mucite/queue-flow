@@ -14,6 +14,9 @@ const ProviderStaff = memo(function ProviderStaff() {
         staffError,
         staffSuccess,
         handleCreateStaff,
+        resetStaffPassword,
+        issuedCredential,
+        dismissIssuedCredential,
         handleStaffChange,
         openEditStaff,
         handleUpdateStaff,
@@ -24,7 +27,6 @@ const ProviderStaff = memo(function ProviderStaff() {
     } = useProviderDashboard();
 
     const [addPhoneError, setAddPhoneError] = useState('');
-    const [addPasswordError, setAddPasswordError] = useState('');
     const [editPhoneError, setEditPhoneError] = useState('');
     const [editPasswordError, setEditPasswordError] = useState('');
 
@@ -91,13 +93,7 @@ const ProviderStaff = memo(function ProviderStaff() {
             return;
         }
 
-        if (staffForm.password.length < 6) {
-            setAddPasswordError('Password must be at least 6 characters');
-            return;
-        }
-
         setAddPhoneError('');
-        setAddPasswordError('');
         handleCreateStaff(e);
     };
 
@@ -121,8 +117,40 @@ const ProviderStaff = memo(function ProviderStaff() {
         handleUpdateStaff(e);
     };
 
+    const credentialPanel = issuedCredential && (
+        <div className="bg-amber-50 border-2 border-amber-300 rounded-xl p-4 mb-4">
+            <div className="text-sm font-bold text-amber-900">
+                {t('providerDashboard.credentialTitle', 'Password for {{name}}', { name: issuedCredential.name })}
+            </div>
+            <div className="mt-2 flex items-center gap-2 flex-wrap">
+                <code className="px-3 py-2 bg-white border border-amber-300 rounded-lg font-mono text-base tracking-wider text-gray-900">
+                    {issuedCredential.password}
+                </code>
+                <button
+                    type="button"
+                    onClick={() => navigator.clipboard?.writeText(issuedCredential.password)}
+                    className="px-3 py-2 bg-amber-600 text-white rounded-lg text-xs font-bold hover:bg-amber-700"
+                >
+                    {t('common.copy', 'Copy')}
+                </button>
+                <button
+                    type="button"
+                    onClick={dismissIssuedCredential}
+                    className="px-3 py-2 border border-amber-300 text-amber-800 rounded-lg text-xs font-bold hover:bg-amber-100"
+                >
+                    {t('common.done', 'Done')}
+                </button>
+            </div>
+            {/* Shown once and not recoverable: the server stores only a hash. */}
+            <p className="text-xs text-amber-800 mt-2">
+                {t('providerDashboard.credentialNote', 'Give this to them now — it is shown only once. They will be asked to choose their own password when they first sign in.')}
+            </p>
+        </div>
+    );
+
     return (
         <div className="space-y-6">
+            {credentialPanel}
             {/* Success/Error Messages */}
             {staffError && (
                 <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm font-medium">
@@ -277,6 +305,12 @@ const ProviderStaff = memo(function ProviderStaff() {
                                         {t('common.edit')}
                                     </button>
                                     <button
+                                        onClick={() => resetStaffPassword(member)}
+                                        className="flex-1 bg-amber-50 border border-amber-200 text-amber-800 px-3 py-2 rounded-lg text-xs font-semibold hover:bg-amber-100"
+                                    >
+                                        {t('providerDashboard.resetPassword', 'Reset password')}
+                                    </button>
+                                    <button
                                         onClick={() => openConfirm('DELETE_STAFF', { id: member._id, name: `${member.firstName} ${member.fatherName}` })}
                                         className="flex-1 bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg text-xs font-semibold hover:bg-red-100"
                                     >
@@ -324,33 +358,6 @@ const ProviderStaff = memo(function ProviderStaff() {
                                 onChange={handleAddPhoneChange}
                             />
                             {addPhoneError && <p className="text-xs text-red-600 mt-1">{addPhoneError}</p>}
-                        </div>
-                        <div>
-                            <input
-                                type="password"
-                                className={`w-full border ${addPasswordError ? 'border-red-500' : 'border-gray-200'} bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none`}
-                                placeholder={t('providerDashboard.password')}
-                                autoCapitalize="off"
-                                autoCorrect="off"
-                                spellCheck={false}
-                                autoComplete="new-password"
-                                value={staffForm.password}
-                                onChange={e => {
-                                    const value = e.target.value;
-                                    handleStaffChange('password', value);
-                                    if (value.length > 0 && value.length < 6) {
-                                        setAddPasswordError('Password must be at least 6 characters');
-                                    } else if (value.length >= 6 && !/^(?=.*[a-zA-Z])(?=.*\d).{6,}$/.test(value)) {
-                                        setAddPasswordError('Password must contain at least one letter and one number');
-                                    } else {
-                                        setAddPasswordError('');
-                                    }
-                                }}
-                            />
-                            {addPasswordError && <p className="text-xs text-red-600 mt-1">{addPasswordError}</p>}
-                            {!addPasswordError && staffForm.password.length === 0 && (
-                                <p className="text-xs text-gray-500 mt-1">Min 6 characters with at least one letter and one number</p>
-                            )}
                         </div>
                         <input
                             className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
