@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import axiosInstance from '../../api/axios';
 import { TIERS, formatLimit, type TierKey } from '../../config/pricing';
 import { extractEthiopianDate, type BackendDateResponse } from '../../utils/dateResponse';
+import { escapeHtml } from '../../utils/sanitize';
 
 type DateLike = string | BackendDateResponse | null | undefined;
 
@@ -66,10 +67,10 @@ function printReceipt(p: Payment, tierLabel: string, dateStr: string | null) {
 <h1>Teraye by Easymaz</h1>
 <div class="subtitle">Subscription Receipt</div>
 <table>
-  <tr><td>Plan</td><td>${tierLabel}</td></tr>
+  <tr><td>Plan</td><td>${escapeHtml(tierLabel)}</td></tr>
   <tr><td>Duration</td><td>${p.months} month${p.months !== 1 ? 's' : ''}</td></tr>
-  <tr><td>Date</td><td>${dateStr || '—'}</td></tr>
-  <tr><td>Reference</td><td style="font-size:11px">${p.chapaReference}</td></tr>
+  <tr><td>Date</td><td>${escapeHtml(dateStr || '—')}</td></tr>
+  <tr><td>Reference</td><td style="font-size:11px">${escapeHtml(p.chapaReference)}</td></tr>
   <tr><td>Status</td><td><span class="badge">${p.status === 'REFUNDED' ? 'REFUNDED' : 'PAID'}</span></td></tr>
   <tr class="total"><td>Total Paid</td><td>${p.amount.toLocaleString()} ETB</td></tr>
 </table>

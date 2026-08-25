@@ -17,6 +17,7 @@ import { Turnstile } from '@marsidev/react-turnstile';
 const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY;
 const isTurnstileEnabled = Boolean(turnstileSiteKey);
 import OTPVerificationModal from '../../components/modals/OTPVerificationModal';
+import { safeExternalUrl } from '../../utils/sanitize';
 
 interface BreakPeriod {
     startTime: string;
@@ -822,9 +823,9 @@ export default function BookAppointment() {
                                                                         {s.landmark && <span>{s.landmark}</span>}
                                                                     </div>
                                                                 )}
-                                                                {s.mapUrl && (
+                                                                {safeExternalUrl(s.mapUrl) && (
                                                                     <a
-                                                                        href={s.mapUrl}
+                                                                        href={safeExternalUrl(s.mapUrl)}
                                                                         target="_blank"
                                                                         rel="noopener noreferrer"
                                                                         onClick={e => e.stopPropagation()}

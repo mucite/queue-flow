@@ -1,3 +1,5 @@
+import { escapeHtml } from './sanitize';
+
 type InvoicePrintData = {
     invoiceNo: string;
     issuedAt: string;
@@ -21,7 +23,7 @@ export const openInvoicePrintWindow = (data: InvoicePrintData) => {
     if (!win) return;
 
     const locationLine = [data.subCity, data.woreda].filter(Boolean).join(', ');
-    const safe = (value?: string) => value || '—';
+    const safe = (value?: string) => escapeHtml(value || '—');
     const currency = data.currencyLabel || 'Br';
     const vatRate = typeof data.vatRate === 'number' ? data.vatRate : 0.15;
     const vatAmount = Math.round((data.amount * vatRate + Number.EPSILON) * 100) / 100;
@@ -31,7 +33,7 @@ export const openInvoicePrintWindow = (data: InvoicePrintData) => {
 <html>
 <head>
   <meta charset="utf-8" />
-  <title>Invoice ${data.invoiceNo}</title>
+  <title>Invoice ${escapeHtml(data.invoiceNo)}</title>
   <style>
     @page { size: A4; margin: 20mm; }
     body { font-family: Arial, sans-serif; color: #111827; }
@@ -51,7 +53,7 @@ export const openInvoicePrintWindow = (data: InvoicePrintData) => {
 <body>
   <div class="header">
     <div class="title">Invoice</div>
-    <div class="muted">Issued: ${data.issuedAt}</div>
+    <div class="muted">Issued: ${escapeHtml(data.issuedAt)}</div>
   </div>
   <div class="section grid">
     <div class="box">
@@ -61,9 +63,9 @@ export const openInvoicePrintWindow = (data: InvoicePrintData) => {
     </div>
     <div class="box">
       <div class="muted">Invoice Details</div>
-      <div style="margin-top:6px;">Invoice No: <strong>${data.invoiceNo}</strong></div>
-      <div>Period: <strong>${data.period}</strong></div>
-      <div>Status: <strong>${data.status}</strong></div>
+      <div style="margin-top:6px;">Invoice No: <strong>${escapeHtml(data.invoiceNo)}</strong></div>
+      <div>Period: <strong>${escapeHtml(data.period)}</strong></div>
+      <div>Status: <strong>${escapeHtml(data.status)}</strong></div>
     </div>
   </div>
   <div class="section box">
@@ -74,21 +76,21 @@ export const openInvoicePrintWindow = (data: InvoicePrintData) => {
     <thead>
       <tr>
         <th>Description</th>
-        <th>Amount (${currency})</th>
+        <th>Amount (${escapeHtml(currency)})</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <td>Monthly subscription fee (${safe(data.serviceName)} • ${data.period})</td>
-        <td>${data.amount} ${currency}</td>
+        <td>Monthly subscription fee (${safe(data.serviceName)} • ${escapeHtml(data.period)})</td>
+        <td>${data.amount} ${escapeHtml(currency)}</td>
       </tr>
       <tr>
         <td>VAT (${Math.round(vatRate * 100)}%)</td>
-        <td>${vatAmount} ${currency}</td>
+        <td>${vatAmount} ${escapeHtml(currency)}</td>
       </tr>
       <tr>
         <td class="total">Total</td>
-        <td class="total">${totalAmount} ${currency}</td>
+        <td class="total">${totalAmount} ${escapeHtml(currency)}</td>
       </tr>
     </tbody>
   </table>

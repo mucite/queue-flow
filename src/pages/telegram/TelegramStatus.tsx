@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 import { useTgLang, type TgStrings } from '../../hooks/useTgLang';
+import { safeExternalUrl } from '../../utils/sanitize';
 import {
     formatEthiopianDateOnly,
     standardToEthiopianTime,
@@ -385,12 +386,16 @@ export default function TelegramStatus() {
                                                         {appt.serviceId?.address && (
                                                             <div style={{ fontSize: 12, color: hint, marginTop: 2 }}>{appt.serviceId.address}</div>
                                                         )}
-                                                        {appt.serviceId?.mapUrl && (
+                                                        {safeExternalUrl(appt.serviceId?.mapUrl) && (
                                                             <a
-                                                                href={appt.serviceId.mapUrl}
+                                                                href={safeExternalUrl(appt.serviceId?.mapUrl)}
                                                                 target="_blank"
-                                                                rel="noreferrer"
-                                                                onClick={(e) => { e.stopPropagation(); twa?.openLink?.(appt.serviceId!.mapUrl!); }}
+                                                                rel="noopener noreferrer"
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    const mapUrl = safeExternalUrl(appt.serviceId?.mapUrl);
+                                                                    if (mapUrl) twa?.openLink?.(mapUrl);
+                                                                }}
                                                                 style={{ display: 'inline-block', marginTop: 4, fontSize: 12, color: btnColor, textDecoration: 'none', fontWeight: 600 }}>
                                                                 🗺️ {s.openInMaps}
                                                             </a>

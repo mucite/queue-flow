@@ -4,6 +4,7 @@ import { getHolidaysInMonth } from 'kenat';
 import api from '../../api/axios';
 import { ADDIS_ABABA_SUBCITIES } from '../../data/subcities';
 import { useTgLang } from '../../hooks/useTgLang';
+import { safeExternalUrl } from '../../utils/sanitize';
 
 const OFFICIAL_HOLIDAY_KEYS = new Set([
     'enkutatash', 'meskel', 'gena', 'timket', 'adwa', 'fasika',
@@ -599,9 +600,9 @@ export default function TelegramBook() {
                                         {svc.landmark && <span>{svc.landmark}</span>}
                                     </div>
                                 )}
-                                {svc.mapUrl && (
+                                {safeExternalUrl(svc.mapUrl) && (
                                     <a
-                                        href={svc.mapUrl}
+                                        href={safeExternalUrl(svc.mapUrl)}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         onClick={e => e.stopPropagation()}
