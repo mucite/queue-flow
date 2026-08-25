@@ -6,6 +6,10 @@ import { useTranslation } from 'react-i18next';
 import { listTiers, formatLimit, TIERS, BILLING_OPTIONS, computeBillingAmount, type TierKey } from '../../config/pricing';
 import { toDateObject, extractEthiopianDate } from '../../utils/dateResponse';
 
+// How close to the end of the period a plan can be renewed. Before this, the
+// current plan is simply the plan in force.
+const RENEWAL_WINDOW_DAYS = 30;
+
 export default function Subscribe() {
     const { t, i18n } = useTranslation();
     const lang = (i18n.language === 'am' ? 'am' : 'en') as 'am' | 'en';
@@ -59,6 +63,16 @@ export default function Subscribe() {
     // should say which rather than always offering "Pay with Chapa".
     const isCurrentTier = subActive && activeSub?.tier === selectedTier;
     const isUpgrade = subActive && tier.priceEtb > currentTierPrice;
+
+    // Renewing the plan you are already on only makes sense near the end of the
+    // period. Offering it with months still to run gave a provider no reason to
+    // click it and every chance of paying twice by accident, so mid-period the
+    // current plan is shown as held rather than as something to buy.
+    const daysLeft = periodEndDateObj
+        ? Math.ceil((periodEndDateObj.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+        : null;
+    const isRenewalDue = daysLeft !== null && daysLeft <= RENEWAL_WINDOW_DAYS;
+    const nothingToDo = isCurrentTier && !isRenewalDue;
 
     const handleSubscribe = async () => {
         setError('');
@@ -227,32 +241,34 @@ export default function Subscribe() {
 
                     <button
                         onClick={isDowngrade ? handleScheduleDowngrade : handleSubscribe}
-                        disabled={loading}
+                        disabled={loading || nothingToDo}
                         className={`mt-6 w-full text-white py-4 rounded-xl font-bold disabled:bg-gray-300 disabled:cursor-not-allowed transition ${
                             isDowngrade ? 'bg-amber-600 hover:bg-amber-700' : 'bg-green-600 hover:bg-green-700'
                         }`}
                     >
                         {loading
                             ? t('common.loading', 'Loading...')
-                            : isDowngrade
-                                ? t('subscribe.scheduleDowngrade')
-                                : isCurrentTier
-                                    ? t('subscribe.extendPlan', 'Extend current plan')
-                                    : isUpgrade
-                                        ? t('subscribe.upgradePlan', 'Upgrade plan')
-                                        : t('subscribe.payWithChapa', 'Pay with Chapa')}
+                            : nothingToDo
+                                ? t('subscribe.alreadyOnPlan', 'This is your current plan')
+                                : isDowngrade
+                                    ? t('subscribe.scheduleDowngrade')
+                                    : isCurrentTier
+                                        ? t('subscribe.renewPlan', 'Renew plan')
+                                        : isUpgrade
+                                            ? t('subscribe.upgradePlan', 'Upgrade plan')
+                                            : t('subscribe.payWithChapa', 'Pay with Chapa')}
                     </button>
-                    {(isCurrentTier || isUpgrade) && (
+                    {(nothingToDo || isCurrentTier || isUpgrade) && (
                         <p className="text-xs text-gray-600 text-center mt-2">
-                            {isCurrentTier
-                                ? t('subscribe.extendNote', { date: periodEndDate,
-                                    defaultValue: 'Your remaining time is kept — the new months are added on top of {{date}}.' })
-                                : t('subscribe.upgradeNote', 'Your remaining time carries over, converted to the new plan\'s rate.')}
+                            {nothingToDo
+                                ? t('subscribe.activeUntilNote', { date: periodEndDate,
+                                    defaultValue: 'Active until {{date}}. Pick a different plan to change, or come back near renewal.' })
+                                : isCurrentTier
+                                    ? t('subscribe.extendNote', { date: periodEndDate,
+                                        defaultValue: 'Your remaining time is kept — the new months are added on top of {{date}}.' })
+                                    : t('subscribe.upgradeNote', 'Your remaining time carries over, converted to the new plan\'s rate.')}
                         </p>
                     )}
-                    <div className="mt-3 flex items-center justify-center gap-2 text-sm font-semibold text-emerald-700">
-                        🛡️ {t('subscribe.guarantee')}
-                    </div>
                     <p className="text-xs text-gray-500 text-center mt-2">
                         {t('subscribe.secureNote', 'Secure payment via Chapa — pay with Telebirr, CBE Birr, M-Pesa, or your bank app.')}
                     </p>

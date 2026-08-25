@@ -1109,7 +1109,10 @@
     "extendPlan": "Extend current plan",
     "upgradePlan": "Upgrade plan",
     "extendNote": "Your remaining time is kept — the new months are added on top of {{date}}.",
-    "upgradeNote": "Your remaining time carries over, converted to the new plan's rate."
+    "upgradeNote": "Your remaining time carries over, converted to the new plan's rate.",
+    "renewPlan": "Renew plan",
+    "alreadyOnPlan": "This is your current plan",
+    "activeUntilNote": "Active until {{date}}. Pick a different plan to change, or come back near renewal."
   },
   "pricing": {
     "title": "Simple, predictable pricing for Ethiopian businesses",

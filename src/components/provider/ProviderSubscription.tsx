@@ -23,12 +23,6 @@ interface Subscription {
     refundedAt?: DateLike;
 }
 
-interface RefundInfo {
-    windowDays: number;
-    eligible: boolean;
-    eligibleUntil?: DateLike;
-}
-
 interface Payment {
     _id: string;
     tier: TierKey;
@@ -94,13 +88,10 @@ export default function ProviderSubscription() {
     const [sub, setSub] = useState<Subscription | null>(null);
     const [active, setActive] = useState(false);
     const [usage, setUsage] = useState<Usage | null>(null);
-    const [refund, setRefund] = useState<RefundInfo | null>(null);
     const [preferredTier, setPreferredTier] = useState<TierKey | null>(null);
     const [payments, setPayments] = useState<Payment[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
-    const [refunding, setRefunding] = useState(false);
-    const [message, setMessage] = useState('');
 
     const load = useCallback(async () => {
         try {
@@ -112,7 +103,6 @@ export default function ProviderSubscription() {
             setSub(subRes.data?.subscription || null);
             setActive(!!subRes.data?.active);
             setUsage(subRes.data?.usage || null);
-            setRefund(subRes.data?.refund || null);
             setPreferredTier(subRes.data?.preferredTier || null);
             setPayments(payRes.data?.payments || []);
         } catch (err: any) {
@@ -123,22 +113,6 @@ export default function ProviderSubscription() {
     }, [t]);
 
     useEffect(() => { load(); }, [load]);
-
-    const handleRequestRefund = async () => {
-        if (!confirm(t('subscription.refundConfirm'))) return;
-        setRefunding(true);
-        setMessage('');
-        setError('');
-        try {
-            await axiosInstance.post('/subscriptions/request-refund');
-            setMessage(t('subscription.refundSuccess'));
-            await load();
-        } catch (err: any) {
-            setError(err?.response?.data?.message || t('subscription.refundWindowClosed'));
-        } finally {
-            setRefunding(false);
-        }
-    };
 
     if (loading) {
         return <div className="flex justify-center p-12"><div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600" /></div>;
@@ -175,7 +149,6 @@ export default function ProviderSubscription() {
     return (
         <div className="space-y-6">
             {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{error}</div>}
-            {message && <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl text-sm">{message}</div>}
 
             {/* Current plan */}
             <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
@@ -211,16 +184,6 @@ export default function ProviderSubscription() {
                                 })}
                             </div>
                         )}
-                        {(() => {
-                            if (!refund?.eligible) return null;
-                            const formatted = fmtDate(refund.eligibleUntil);
-                            if (!formatted) return null;
-                            return (
-                                <div className="text-sm text-emerald-700 mt-2 font-semibold">
-                                    🛡️ {t('subscription.refundEligibleUntil', { date: formatted })}
-                                </div>
-                            );
-                        })()}
                     </div>
                     <div className="flex flex-col sm:flex-row gap-2">
                         <Link
@@ -229,15 +192,6 @@ export default function ProviderSubscription() {
                         >
                             {active ? t('subscription.upgradeOrRenew') : t('subscription.subscribeNow')}
                         </Link>
-                        {refund?.eligible && (
-                            <button
-                                onClick={handleRequestRefund}
-                                disabled={refunding}
-                                className="px-4 py-2 border-2 border-emerald-300 text-emerald-700 bg-emerald-50 rounded-lg text-sm font-bold hover:bg-emerald-100 disabled:opacity-50"
-                            >
-                                🛡️ {refunding ? t('subscription.refunding') : t('subscription.requestRefund')}
-                            </button>
-                        )}
                     </div>
                 </div>
             </div>
