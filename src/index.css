@@ -137,18 +137,35 @@ textarea {
   background: rgba(15, 118, 110, 0.5);
 }
 
-/* Auto-capitalize text inputs (names, addresses, etc.) */
-input[type="text"]:not([inputmode="numeric"]):not([inputmode="tel"]):not([inputmode="email"]),
-input:not([type]):not([inputmode="numeric"]):not([inputmode="tel"]):not([inputmode="email"]),
-textarea {
+/* Auto-capitalize text inputs (names, addresses, etc.).
+ *
+ * Wrapped in :where() so the whole rule contributes zero specificity. Its
+ * :not() guards otherwise scored it at 0,4,1 while every exception below sat
+ * at 0,1,1, so the exceptions could never win no matter what order they came
+ * in — password and email fields were being capitalized regardless. */
+:where(input[type="text"]:not([inputmode="numeric"]):not([inputmode="tel"]):not([inputmode="email"])),
+:where(input:not([type]):not([inputmode="numeric"]):not([inputmode="tel"]):not([inputmode="email"])),
+:where(textarea) {
   text-transform: capitalize;
 }
 
-/* Exception: Don't capitalize email, password, or search fields */
+/* Exception: Don't capitalize email, password, or search fields.
+ *
+ * Selecting on [type="password"] alone is not enough: reveal toggles swap the
+ * field to type="text" while the password is shown, which dropped it out of
+ * this exception and back into the capitalize rule above. The transform is
+ * presentational, so the submitted value stayed correct while the visible one
+ * looked altered.
+ *
+ * autocapitalize and autocomplete are matched too, since those already state
+ * the intent on the element and do not change as the field is toggled. */
 input[type="email"],
 input[type="password"],
 input[type="search"],
 input[type="url"],
+input[autocapitalize="off"],
+input[autocapitalize="none"],
+input[autocomplete*="password" i],
 input[name*="email" i],
 input[name*="password" i],
 input[name*="search" i],
