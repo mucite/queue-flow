@@ -17,14 +17,16 @@ i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    lng: 'am',
-    fallbackLng: 'am',
+    // No explicit `lng` — the LanguageDetector reads the user's saved choice.
+    // With no saved choice, detection yields nothing and fallbackLng applies,
+    // so English is the default for first-time visitors.
+    fallbackLng: 'en',
     debug: false,
     interpolation: {
       escapeValue: false
     },
     detection: {
-      order: ['localStorage', 'navigator'],
+      order: ['localStorage'],
       caches: ['localStorage']
     },
     // Static resources as fallback (will be used if useHttpBackend is false)

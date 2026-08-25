@@ -249,7 +249,7 @@ export type TgStrings = typeof T.en;
 
 export function useTgLang() {
     const [lang, setLang] = useState<Lang>(() => {
-        return (sessionStorage.getItem(STORAGE_KEY) as Lang) || 'am';
+        return (sessionStorage.getItem(STORAGE_KEY) as Lang) || 'en';
     });
 
     const toggle = () => {
