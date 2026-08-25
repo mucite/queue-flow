@@ -784,6 +784,21 @@ export default function BookAppointment() {
                     ))}
                 </div>
 
+                {/* Kept out of the footer deliberately. Beside Confirm it was a
+                    third competing action, and one misclick discarded a booking the
+                    customer had just finished filling in. */}
+                {step > 1 && (
+                    <div className="text-center -mt-4 mb-6">
+                        <button
+                            type="button"
+                            onClick={cancelBooking}
+                            className="text-xs font-bold text-gray-400 hover:text-gray-700 underline transition-colors"
+                        >
+                            {t('bookAppointment.startOver', 'Restart')}
+                        </button>
+                    </div>
+                )}
+
                 <div className="mb-8 text-center">
                     <span className="bg-blue-50 text-blue-700 px-4 py-1.5 rounded-full text-sm font-bold tracking-wide uppercase">
                         {step === 1 && (t('bookAppointment.stepLabels.location') || 'Select Location')}
@@ -883,7 +898,7 @@ export default function BookAppointment() {
                             <button
                                 onClick={nextStep}
                                 disabled={!selectedSubcity || loadingServices}
-                                className={`px-10 py-4 rounded-xl font-bold shadow-lg transition-all active:scale-95 flex items-center gap-2 ${
+                                className={`px-7 py-3 rounded-xl font-bold shadow-lg transition-all active:scale-95 flex items-center gap-2 ${
                                     selectedSubcity && !loadingServices
                                         ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-200'
                                         : 'bg-gray-200 text-gray-400 cursor-not-allowed'
@@ -1061,22 +1076,13 @@ export default function BookAppointment() {
                             )}
                         </div>
                         <div className="flex justify-between items-center pt-6 border-t border-gray-50 mt-8">
-                            <div className="flex items-center gap-2">
-                                <button onClick={prevStep} className="px-8 py-3.5 rounded-xl border-2 border-gray-200 font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-900 transition-all active:scale-95">
+                            <button onClick={prevStep} className="px-6 py-3 rounded-xl border-2 border-gray-200 font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-900 transition-all active:scale-95">
                                     &larr; {t('common.back')}
                                 </button>
-                                <button
-                                    type="button"
-                                    onClick={cancelBooking}
-                                    className="px-4 py-3.5 rounded-xl font-bold text-gray-500 hover:text-gray-800 hover:bg-gray-50 transition-all active:scale-95"
-                                >
-                                    {t('bookAppointment.startOver', 'Start over')}
-                                </button>
-                            </div>
                             <button
                                 onClick={nextStep}
                                 disabled={!serviceId}
-                                className={`px-10 py-4 rounded-xl font-bold shadow-lg transition-all active:scale-95 ${
+                                className={`px-7 py-3 rounded-xl font-bold shadow-lg transition-all active:scale-95 ${
                                     serviceId
                                         ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-200'
                                         : 'bg-gray-200 text-gray-400 cursor-not-allowed'
@@ -1372,22 +1378,13 @@ export default function BookAppointment() {
                                 {t('bookAppointment.freePolicyNote', 'Booking is free. Please arrive on time — repeated no-shows may lead the business to temporarily block your bookings.')}
                             </div>
                             <div className="flex items-center gap-3">
-                                <div className="flex items-center gap-2">
-                                    <button type="button" onClick={prevStep} className="px-8 py-3.5 rounded-xl border-2 border-gray-200 font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-900 transition-all active:scale-95">
+                                <button type="button" onClick={prevStep} className="px-6 py-3 rounded-xl border-2 border-gray-200 font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-900 transition-all active:scale-95">
                                         &larr; {t('common.back')}
                                     </button>
-                                    <button
-                                        type="button"
-                                        onClick={cancelBooking}
-                                        className="px-4 py-3.5 rounded-xl font-bold text-gray-500 hover:text-gray-800 hover:bg-gray-50 transition-all active:scale-95"
-                                    >
-                                        {t('bookAppointment.startOver', 'Start over')}
-                                    </button>
-                            </div>
                                 <button
                                     type="submit"
                                     disabled={!date || !selectedTime || submitting || (isTurnstileEnabled && !turnstileToken)}
-                                    className={`px-10 py-4 rounded-xl font-bold shadow-lg transition-all active:scale-95 ${date && selectedTime && !submitting && (!isTurnstileEnabled || turnstileToken) ? 'bg-green-600 text-white hover:bg-green-700 shadow-green-100' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
+                                    className={`px-7 py-3 rounded-xl font-bold shadow-lg transition-all active:scale-95 ${date && selectedTime && !submitting && (!isTurnstileEnabled || turnstileToken) ? 'bg-green-600 text-white hover:bg-green-700 shadow-green-100' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
                                 >
                                     {submitting ? t('common.loading', 'Loading...') : t('bookAppointment.confirmBooking', 'Confirm Booking')}
                                 </button>

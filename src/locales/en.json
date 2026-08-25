@@ -411,7 +411,7 @@
     "areaLabel": "Neighborhood",
     "allAreas": "All areas",
     "optional": "optional",
-    "nextStep": "Next Step",
+    "nextStep": "Continue",
     "chooseService": "Choose a Service",
     "searchServicesPlaceholder": "Search services, branches, landmarks...",
     "minutesShort": "mins",
@@ -434,7 +434,7 @@
     "travelVeryFar": "Very Far",
     "travelExtremelyFar": "Extremely Far",
     "selectSubcityFirst": "Please select a subcity first",
-    "confirmBooking": "Confirm Booking",
+    "confirmBooking": "Confirm",
     "openInMaps": "Open in Maps",
     "freeLabel": "Free to book",
     "otherBranch": "Other",
@@ -461,7 +461,7 @@
     "serviceLabel": "Service",
     "dateLabel": "Date",
     "timeLabel": "Time",
-    "startOver": "Start over"
+    "startOver": "Restart"
   },
   "staffBooking": {
     "title": "Walk-in Booking",

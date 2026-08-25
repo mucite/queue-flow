@@ -411,7 +411,7 @@
     "areaLabel": "ሰፈር",
     "allAreas": "ሁሉም ሰፈሮች",
     "optional": "አማራጭ",
-    "nextStep": "ቀጣይ ደረጃ",
+    "nextStep": "ቀጥል",
     "chooseService": "አገልግሎት ይምረጡ",
     "searchServicesPlaceholder": "አገልግሎት፣ ቅርንጫፍ ወይም ምልክት ይፈልጉ...",
     "minutesShort": "ደቂቃ",
@@ -434,7 +434,7 @@
     "travelVeryFar": "በጣም ሩቅ",
     "travelExtremelyFar": "እጅግ ሩቅ",
     "selectSubcityFirst": "እባክዎ መጀመሪያ ክፍለ ከተማ ይምረጡ",
-    "confirmBooking": "ቀጠሮ አረጋግጥ",
+    "confirmBooking": "አረጋግጥ",
     "openInMaps": "ካርታ ይክፈቱ",
     "freeLabel": "ቦታ ማስያዝ ነፃ ነው",
     "otherBranch": "ሌላ",
@@ -461,7 +461,7 @@
     "serviceLabel": "አገልግሎት",
     "dateLabel": "ቀን",
     "timeLabel": "ሰዓት",
-    "startOver": "ከመጀመሪያ ጀምር"
+    "startOver": "እንደገና ጀምር"
   },
   "staffBooking": {
     "title": "በአካል ቀጠሮ",
