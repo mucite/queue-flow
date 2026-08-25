@@ -214,6 +214,7 @@ function PlanCard({ tier, billingPeriod }: { tier: Tier; billingPeriod: BillingP
                 <FeatureRow label={t('pricing.branches', 'Branches')} value={formatLimit(tier.maxBranches, unlimitedLabel)} />
                 <FeatureRow label={t('pricing.monthlyAppts', 'Monthly appointments')} value={formatLimit(tier.monthlyAppointments, unlimitedLabel)} />
                 <FeatureRow label={t('pricing.telegram', 'Telegram Mini App')} value={tier.telegramMiniApp ? <Check /> : <Dash />} />
+                <FeatureRow label={t('pricing.confirmationSms', 'SMS booking confirmation')} value={tier.confirmationSms ? <Check /> : <Dash />} />
                 <FeatureRow label={t('pricing.priorityReminders', 'Priority SMS reminders')} value={tier.priorityReminders ? <Check /> : <Dash />} />
                 <FeatureRow label={t('pricing.analytics', 'Analytics')} value={analyticsLabel} />
                 <FeatureRow label={t('pricing.support', 'Support')} value={supportLabel} />

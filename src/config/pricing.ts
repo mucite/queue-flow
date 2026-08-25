@@ -11,7 +11,10 @@ export interface Tier {
     maxBranches: number;
     monthlyAppointments: number;
     telegramMiniApp: boolean;
+    /** Proactive "your turn is near" SMS while the customer waits. High volume. */
     priorityReminders: boolean;
+    /** One SMS receipt per booking, when the customer is not on Telegram. */
+    confirmationSms: boolean;
     analyticsLevel: 'basic' | 'standard' | 'advanced';
     supportLevel: 'email' | 'priority_email' | 'dedicated_am';
 }
@@ -51,6 +54,7 @@ export const TIERS: Record<TierKey, Tier> = {
         monthlyAppointments: 1000,
         telegramMiniApp: false,
         priorityReminders: false,
+        confirmationSms: true,
         analyticsLevel: 'basic',
         supportLevel: 'email',
     },
@@ -65,6 +69,7 @@ export const TIERS: Record<TierKey, Tier> = {
         monthlyAppointments: 2000,
         telegramMiniApp: true,
         priorityReminders: false,
+        confirmationSms: true,
         analyticsLevel: 'standard',
         supportLevel: 'priority_email',
     },
@@ -79,6 +84,7 @@ export const TIERS: Record<TierKey, Tier> = {
         monthlyAppointments: UNLIMITED,
         telegramMiniApp: true,
         priorityReminders: true,
+        confirmationSms: true,
         analyticsLevel: 'advanced',
         supportLevel: 'dedicated_am',
     },
@@ -93,6 +99,7 @@ export const TIERS: Record<TierKey, Tier> = {
         monthlyAppointments: UNLIMITED,
         telegramMiniApp: true,
         priorityReminders: true,
+        confirmationSms: true,
         analyticsLevel: 'advanced',
         supportLevel: 'dedicated_am',
     },
