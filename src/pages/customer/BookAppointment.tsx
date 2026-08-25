@@ -138,10 +138,15 @@ export default function BookAppointment() {
     const alertRef = useRef<HTMLDivElement | null>(null);
     const getSubcity = (service: Service) => service.subCity || service.subcity || '';
 
-    const subcities = useMemo(() => {
-        const uniqueSubcities = Array.from(new Set(services.map(getSubcity).filter(Boolean))) as string[];
-        return uniqueSubcities.sort();
-    }, [services]);
+    // The full official subcity list, independent of the services response.
+    // Deriving it from services meant an empty or filtered service list left the
+    // location step with nothing to pick, giving no way forward and no
+    // explanation. Choosing a subcity with no services now falls through to the
+    // existing "no services available" state on the next step.
+    const subcities = useMemo(
+        () => ADDIS_ABABA_SUBCITIES.map(sc => sc.nameEn).sort(),
+        []
+    );
 
     const areas = useMemo(() => {
         let filtered = services;
