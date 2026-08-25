@@ -20,11 +20,15 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 // Check if server is running on PORT
 const isServerReady = () => {
   return new Promise(resolve => {
-    const req = http.get(`http://localhost:${PORT}/`, (res) => {
+    const req = http.get(`http://localhost:${PORT}/`, () => {
+      req.destroy();
       resolve(true);
     });
     req.on('error', () => resolve(false));
-    req.setTimeout(2000);
+    req.setTimeout(2000, () => {
+      req.destroy();
+      resolve(false);
+    });
   });
 };
 
@@ -61,7 +65,7 @@ const prerender = async () => {
     // Launch browser
     console.log('🌐 Launching headless browser...\n');
     const browser = await puppeteer.launch({
-      headless: 'new',
+      headless: true,
       args: ['--no-sandbox', '--disable-setuid-sandbox']
     });
 
