@@ -53,7 +53,8 @@
     "useAdminLogin": "እባክዎ የአስተዳዳሪ/ሰራተኛ መግቢያ ገጽ ይጠቀሙ",
     "validationError": "እባክዎ ሁሉንም አስፈላጊ መስኮች ይሙሉ።",
     "invalidCredentials": "ስልክ ቁጥር ወይም የይለፍ ቃል ትክክል አይደለም። እባክዎ እንደገና ይሞክሩ።",
-    "businessPrompt": "ንግድ፣ ሰራተኛ ወይም አስተዳዳሪ ነዎት?"
+    "businessPrompt": "ንግድ፣ ሰራተኛ ወይም አስተዳዳሪ ነዎት?",
+    "forgotPassword": "የይለፍ ቃልዎን ረሱ?"
   },
   "adminLogin": {
     "title": "የንግድ መግቢያ",
@@ -123,7 +124,10 @@
     "haveAccount": "ቀድሞውኑ መለያ አለዎት?",
     "signIn": "እዚህ ይግቡ",
     "registrationFailed": "ምዝገባ አልተሳካም። እባክዎ መረጃዎን ያረጋግጡ እና እንደገና ይሞክሩ።",
-    "validationError": "እባክዎ ሁሉንም አስፈላጊ መስኮች ይሙሉ።"
+    "validationError": "እባክዎ ሁሉንም አስፈላጊ መስኮች ይሙሉ።",
+    "confirmPasswordLabel": "የይለፍ ቃል አረጋግጥ",
+    "confirmPasswordPlaceholder": "የይለፍ ቃሉን ድጋሜ ያስገቡ",
+    "passwordMismatch": "የይለፍ ቃሎቹ አይዛመዱም"
   },
   "otp": {
     "title": "ስልክዎን ያረጋግጡ",
@@ -1409,5 +1413,18 @@
     "faq5A": "አዎ። ተራዬ ሙሉ በሙሉ ባለሁለት ቋንቋ ነው — ደንበኞች በአማርኛ ወይም በእንግሊዝኛ ቀጠሮ ማስያዝ ይችላሉ። SMS ማሳሰቢያዎችና Telegram Mini App ሁለቱንም ቋንቋዎች ይደግፋሉ።",
     "businessLogin": "የንግድ መግቢያ",
     "businessHaveAccount": "ንግድዎን አስቀድመው መዝግበዋል?"
+  },
+  "forgotPassword": {
+    "title": "የይለፍ ቃልዎን ዳግም ያስተካክሉ",
+    "subtitlePhone": "ስልክ ቁጥርዎን ያስገቡ፤ ኮድ እንልክልዎታለን።",
+    "subtitleReset": "የተላከውን ኮድ ያስገቡ፤ ከዚያ አዲስ የይለፍ ቃል ይምረጡ።",
+    "codeSent": "6 አሃዝ ኮድ ወደ ስልክዎ ተልኳል።",
+    "codeLabel": "የማረጋገጫ ኮድ",
+    "newPassword": "አዲስ የይለፍ ቃል",
+    "sendCode": "ኮድ ላክ",
+    "submit": "አዲስ የይለፍ ቃል አስቀምጥ",
+    "backToLogin": "ወደ መግቢያ ተመለስ",
+    "requestFailed": "ኮዱን መላክ አልተቻለም። እባክዎ ዳግም ይሞክሩ።",
+    "resetFailed": "የይለፍ ቃሉን ማስተካከል አልተቻለም። እባክዎ ዳግም ይሞክሩ።"
   }
 }

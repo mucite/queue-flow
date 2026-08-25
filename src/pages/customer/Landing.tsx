@@ -172,7 +172,7 @@ export default function Landing() {
                             <h3 className="text-xl sm:text-2xl font-bold mb-1">
                                 {t('landing.providerBannerTitle', 'For Service Providers')}
                             </h3>
-                            <p className="text-gray-600 max-w-xl">
+                            <p className="text-gray-800 font-medium max-w-xl">
                                 {t('landing.providerBannerDesc', 'Give your customers a modern booking experience. Plans from {{starter}} ETB/mo. Cancel anytime.', { starter: TIERS.STARTER.priceEtb.toLocaleString() })}
                             </p>
                         </div>

@@ -165,6 +165,12 @@ export default function Login() {
                     </button>
                 </form>
 
+                <div className="mt-3 text-center">
+                    <Link to="/forgot-password" className="text-sm font-bold text-emerald-600 hover:text-emerald-700">
+                        {t('login.forgotPassword', 'Forgot your password?')}
+                    </Link>
+                </div>
+
                 <div className="mt-6 space-y-3">
                     <div className="relative flex items-center gap-3">
                         <div className="flex-1 h-px bg-gray-100" />

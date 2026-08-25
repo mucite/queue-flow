@@ -14,6 +14,7 @@ export default function Register() {
     const [fatherName, setFatherName] = useState('');
     const [phone, setPhone] = useState('');
     const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -46,6 +47,13 @@ export default function Register() {
             // Show first validation error
             const firstError = Object.values(validationResult.errors)[0];
             setError(firstError || t('register.validationError'));
+            return;
+        }
+
+        // Registration sets the password in one shot and there is no way to see
+        // what was stored, so an unnoticed typo locked the account for good.
+        if (password !== confirmPassword) {
+            setError(t('register.passwordMismatch', 'Passwords do not match'));
             return;
         }
 
@@ -183,6 +191,33 @@ export default function Register() {
                         <p className="text-xs text-gray-500 ml-1">
                             {t('register.passwordRequirements', 'Min 4 characters, any combination')}
                         </p>
+                    </div>
+
+                    <div className="space-y-1">
+                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
+                            {t('register.confirmPasswordLabel', 'Confirm Password')}
+                        </label>
+                        <input
+                            type={showPassword ? 'text' : 'password'}
+                            placeholder={t('register.confirmPasswordPlaceholder', 'Repeat your password')}
+                            className={`w-full border-2 bg-gray-50/50 p-3.5 rounded-xl focus:bg-white outline-none transition-all ${
+                                confirmPassword && confirmPassword !== password
+                                    ? 'border-red-300 focus:border-red-500'
+                                    : 'border-gray-50 focus:border-emerald-500'
+                            }`}
+                            value={confirmPassword}
+                            onChange={e => setConfirmPassword(e.target.value)}
+                            minLength={4}
+                            autoCapitalize="off"
+                            autoCorrect="off"
+                            autoComplete="new-password"
+                            required
+                        />
+                        {confirmPassword && confirmPassword !== password && (
+                            <p className="text-xs text-red-600 ml-1">
+                                {t('register.passwordMismatch', 'Passwords do not match')}
+                            </p>
+                        )}
                     </div>
 
                     <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 mt-4">

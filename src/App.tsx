@@ -19,6 +19,7 @@ const Subscribe = lazy(() => import('./pages/business/Subscribe'));
 const Login = lazy(() => import('./pages/auth/Login'));
 const Register = lazy(() => import('./pages/auth/Register'));
 const UpgradeAccount = lazy(() => import('./pages/auth/UpgradeAccount'));
+const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'));
 const SetupAuthenticator = lazy(() => import('./pages/auth/SetupAuthenticator'));
 const VerifyTOTP = lazy(() => import('./pages/auth/VerifyTOTP'));
 
@@ -130,6 +131,7 @@ function App() {
                             <Route path="/register" element={<Register />} />
                             <Route path="/login" element={<Login />} />
                             <Route path="/upgrade-account" element={<UpgradeAccount />} />
+                            <Route path="/forgot-password" element={<ForgotPassword />} />
                             <Route path="/book" element={<Navigate to="/login" replace />} />
                             <Route path="/business/login" element={<AdminLogin />} />
                             <Route path="/admin/login" element={<LegacyAdminLoginRedirect />} />
@@ -143,6 +145,7 @@ function App() {
                             <Route path="/" element={<Navigate to={getDefaultRoute(role)} replace />} />
                             <Route path="/register" element={<Navigate to={getDefaultRoute(role)} replace />} />
                             <Route path="/login" element={<Navigate to={getDefaultRoute(role)} replace />} />
+                            <Route path="/forgot-password" element={<Navigate to={getDefaultRoute(role)} replace />} />
                             <Route path="/business/login" element={<Navigate to={getDefaultRoute(role)} replace />} />
                             <Route path="/admin/login" element={<Navigate to={getDefaultRoute(role)} replace />} />
                             <Route path="/setup-authenticator" element={<Navigate to={getDefaultRoute(role)} replace />} />

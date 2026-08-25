@@ -53,7 +53,8 @@
     "useAdminLogin": "Please use the Admin/Staff login page",
     "validationError": "Please fill in all required fields.",
     "invalidCredentials": "Invalid phone number or password. Please try again.",
-    "businessPrompt": "Are you a business, staff member or admin?"
+    "businessPrompt": "Are you a business, staff member or admin?",
+    "forgotPassword": "Forgot your password?"
   },
   "adminLogin": {
     "title": "Business Login",
@@ -123,7 +124,10 @@
     "haveAccount": "Already have an account?",
     "signIn": "Log in here",
     "registrationFailed": "Registration failed. Please check your information and try again.",
-    "validationError": "Please fill in all required fields."
+    "validationError": "Please fill in all required fields.",
+    "confirmPasswordLabel": "Confirm Password",
+    "confirmPasswordPlaceholder": "Repeat your password",
+    "passwordMismatch": "Passwords do not match"
   },
   "otp": {
     "title": "Verify Your Phone",
@@ -1412,5 +1416,18 @@
     "faq5A": "Yes. Teraye is fully bilingual — customers can book in Amharic or English. SMS reminders and the Telegram Mini App support both languages.",
     "businessLogin": "Business login",
     "businessHaveAccount": "Already registered your business?"
+  },
+  "forgotPassword": {
+    "title": "Reset your password",
+    "subtitlePhone": "Enter your phone number and we will send you a code.",
+    "subtitleReset": "Enter the code we sent, then choose a new password.",
+    "codeSent": "We sent a 6-digit code to your phone.",
+    "codeLabel": "Verification code",
+    "newPassword": "New password",
+    "sendCode": "Send code",
+    "submit": "Set new password",
+    "backToLogin": "Back to login",
+    "requestFailed": "Could not send the code. Please try again.",
+    "resetFailed": "Could not reset the password. Please try again."
   }
 }
