@@ -58,11 +58,18 @@ export function handleLoginError(error: unknown, fallbackTranslationKey?: string
     // used to arrive as a 401 and fall through to the generic invalidCredentials
     // fallback, which told someone who had never registered that their password
     // was wrong.
-    if (code === 'NO_ACCOUNT') {
-        return { message: '', translationKey: 'login.noAccountFound' };
-    }
-    if (code === 'WRONG_PASSWORD') {
-        return { message: '', translationKey: 'login.wrongPassword' };
+    if (code === 'NO_ACCOUNT' || code === 'WRONG_PASSWORD' || code === 'NO_PASSWORD_SET') {
+        // Use the API's own wording here rather than a shared client-side key:
+        // the customer and business endpoints word these differently on purpose
+        // (one points at "create an account", the other at registering a
+        // business), and both now carry Amharic alongside. Falls back to the
+        // local key if the response somehow carries no message.
+        const apiMessage = localizedApiMessage(error.response?.data);
+        if (apiMessage) return { message: apiMessage, translationKey: null };
+        return {
+            message: '',
+            translationKey: code === 'NO_ACCOUNT' ? 'login.noAccountFound' : 'login.wrongPassword'
+        };
     }
     const backendMessage = localizedApiMessage(error.response?.data);
 

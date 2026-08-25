@@ -16,6 +16,10 @@ import { ADDIS_ABABA_SUBCITIES } from '../../data/subcities';
 import { Turnstile } from '@marsidev/react-turnstile';
 import { localizedApiMessage } from '../../utils/errorHandler';
 
+// How long an abandoned booking still counts as "in progress". Past this the
+// selections are kept but the flow starts from the beginning again.
+const DRAFT_RESUME_WINDOW_MS = 60 * 60 * 1000;
+
 const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY;
 const isTurnstileEnabled = Boolean(turnstileSiteKey);
 import OTPVerificationModal from '../../components/modals/OTPVerificationModal';
@@ -349,6 +353,7 @@ export default function BookAppointment() {
         try {
             localStorage.setItem('bookingDraft', JSON.stringify({
                 selectedSubcity, selectedArea, selectedCategory, serviceId, date, selectedTime,
+                savedAt: Date.now(),
             }));
         } catch { /* storage unavailable — resuming is a convenience, not required */ }
     }, [confirmation, selectedSubcity, selectedArea, selectedCategory, serviceId, date, selectedTime]);
@@ -397,7 +402,14 @@ export default function BookAppointment() {
                 setServiceId(draft.serviceId || '');
                 setDate(draft.date || '');
                 setSelectedTime(draft.selectedTime || '');
-                const restoredStep = draft.date ? 3 : draft.serviceId ? 2 : 1;
+                // Only resume mid-flow while the draft is still fresh. Without
+                // this, a service picked days ago dropped the customer straight
+                // into "Choose Service" on their next visit — including right
+                // after logging in, where it reads as the app losing its place
+                // rather than restoring theirs.
+                const isFresh = typeof draft.savedAt === 'number'
+                    && Date.now() - draft.savedAt < DRAFT_RESUME_WINDOW_MS;
+                const restoredStep = !isFresh ? 1 : draft.date ? 3 : draft.serviceId ? 2 : 1;
                 setStep(restoredStep);
                 // Re-fetch grouped services if we're on step 2 or 3
                 if (restoredStep >= 2 && draft.selectedSubcity) {
