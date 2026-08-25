@@ -179,9 +179,20 @@ export default function Login() {
                     </Link>
                 </div>
 
-                <div className="mt-4 text-center">
-                    <Link to="/admin/login" className="text-xs text-gray-400 hover:text-gray-600 transition-colors">
-                        {t('login.businessUser', 'Staff / Provider / Admin login')}
+                {/* This was a 12px text-gray-400 link — 2.54:1 against the page, the
+                    same grey used for disabled controls. It was also the only route
+                    to the business login anywhere in the app, so a returning provider
+                    had to spot it to get in. Given its own separated block, with a
+                    label naming the audience rather than the internal roles. */}
+                <div className="mt-6 pt-5 border-t border-gray-100 text-center">
+                    <p className="text-sm text-gray-600">
+                        {t('login.businessPrompt', 'Are you a business, staff member or admin?')}
+                    </p>
+                    <Link
+                        to="/admin/login"
+                        className="mt-2 inline-block text-sm font-bold text-blue-600 hover:text-blue-700 underline transition-colors"
+                    >
+                        {t('login.businessUser', 'Business login')}
                     </Link>
                 </div>
             </div>

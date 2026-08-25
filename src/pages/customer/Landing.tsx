@@ -89,7 +89,7 @@ export default function Landing() {
                                 onClick={() => navigate('/login')}
                                 className="text-emerald-600 hover:text-emerald-700 font-bold underline"
                             >
-                                {t('landing.login', 'Login')}
+                                {t('landing.customerLogin', 'Customer login')}
                             </button>
                         </p>
                         <p className="text-sm text-gray-500 flex items-center justify-center gap-2 flex-wrap">
@@ -144,18 +144,26 @@ export default function Landing() {
                                 {t('landing.providerBannerDesc', 'Give your customers a modern booking experience. Plans from {{starter}} ETB/mo. Cancel anytime.', { starter: TIERS.STARTER.priceEtb.toLocaleString() })}
                             </p>
                         </div>
-                        <button
-                            onClick={() => {
-                                const providerSection = document.getElementById('provider-section');
-                                if (providerSection) {
-                                    providerSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                                }
-                            }}
-                            className="flex-shrink-0 bg-white text-blue-600 px-6 py-3 rounded-lg font-bold shadow-lg hover:shadow-xl hover:scale-105 transition-all inline-flex items-center gap-2"
-                        >
-                            {t('landing.learnMoreProvider', 'Learn More')}
-                            <ArrowRight className="w-4 h-4" />
-                        </button>
+                        <div className="flex-shrink-0 flex flex-col sm:flex-row items-center gap-3">
+                            <button
+                                onClick={() => {
+                                    const providerSection = document.getElementById('provider-section');
+                                    if (providerSection) {
+                                        providerSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                    }
+                                }}
+                                className="bg-white text-blue-600 px-6 py-3 rounded-lg font-bold shadow-lg hover:shadow-xl hover:scale-105 transition-all inline-flex items-center gap-2"
+                            >
+                                {t('landing.learnMoreProvider', 'Learn More')}
+                                <ArrowRight className="w-4 h-4" />
+                            </button>
+                            <button
+                                onClick={() => navigate('/admin/login')}
+                                className="border-2 border-white/70 text-white px-6 py-3 rounded-lg font-bold hover:bg-white/10 hover:border-white transition-all"
+                            >
+                                {t('landing.businessLogin', 'Business login')}
+                            </button>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -364,6 +372,15 @@ export default function Landing() {
                             <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 rounded-2xl"></div>
                             <span className="relative">{t('landing.getStartedProvider', 'Register your business')} <ArrowRight className="w-5 h-5 inline ml-2" /></span>
                         </button>
+                        <p className="text-sm text-gray-600 mt-4">
+                            {t('landing.businessHaveAccount', 'Already registered your business?')}{' '}
+                            <button
+                                onClick={() => navigate('/admin/login')}
+                                className="text-blue-600 hover:text-blue-700 font-bold underline"
+                            >
+                                {t('landing.businessLogin', 'Business login')}
+                            </button>
+                        </p>
                     </div>
                 </div>
             </section>
