@@ -107,6 +107,41 @@ export default function Landing() {
                 <div className="absolute inset-0 -z-0 pointer-events-none">
                     <div className="absolute -top-24 right-0 w-[420px] h-[420px] bg-teal-500/20 rounded-full blur-3xl"></div>
                     <div className="absolute -bottom-32 left-10 w-[360px] h-[360px] bg-emerald-500/10 rounded-full blur-3xl"></div>
+
+                    {/* The queue this product exists to remove: a line of people
+                        waiting, thinning out toward a counter that is already
+                        serving. Decorative, so hidden from assistive tech, and
+                        held at low opacity so the copy over it stays legible.
+                        Geometry is kept inside a short viewBox and anchored to the
+                        bottom, since the band is wide and shallow — a taller box
+                        gets sliced and leaves shapes cropped into stray marks. */}
+                    <svg
+                        aria-hidden="true"
+                        className="absolute inset-0 w-full h-full"
+                        viewBox="0 0 1200 150"
+                        preserveAspectRatio="xMidYMax slice"
+                        fill="none"
+                    >
+                        <line x1="0" y1="132" x2="1200" y2="132" stroke="white" strokeOpacity="0.10" strokeWidth="2" />
+
+                        {/* the waiting line — figures firm up as they near the front */}
+                        {[
+                            { x: 120, o: 0.04 }, { x: 196, o: 0.055 }, { x: 272, o: 0.07 },
+                            { x: 348, o: 0.085 }, { x: 424, o: 0.10 }, { x: 500, o: 0.115 },
+                            { x: 576, o: 0.13 }, { x: 652, o: 0.145 }, { x: 728, o: 0.16 },
+                        ].map(({ x, o }) => (
+                            <g key={x} stroke="white" strokeOpacity={o} strokeWidth="2.5" strokeLinecap="round">
+                                <circle cx={x} cy="86" r="11" />
+                                <path d={`M${x - 18} 132 v-22 a18 18 0 0 1 36 0 v22`} />
+                            </g>
+                        ))}
+
+                        {/* the counter being served at, set below the buttons */}
+                        <g stroke="white" strokeOpacity="0.2" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M840 132 v-34 h150 v34" />
+                            <path d="M840 110 h150" strokeOpacity="0.12" />
+                        </g>
+                    </svg>
                 </div>
                 <div className="max-w-6xl mx-auto relative">
                     <div className="flex flex-col md:flex-row items-center justify-between gap-4">
