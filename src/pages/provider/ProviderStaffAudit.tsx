@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import Layout from '../../components/layout/Layout';
 import AuditLog from '../../components/system/AuditLog';
+import SubscriptionGate from '../../components/provider/SubscriptionGate';
 import { useTranslation } from 'react-i18next';
 
 const ProviderStaffAudit = () => {
@@ -49,4 +50,12 @@ const ProviderStaffAudit = () => {
     );
 };
 
-export default ProviderStaffAudit;
+// Reachable by URL even though it is only linked from the dashboard, so it
+// carries the same subscription gate rather than being a way around it.
+export default function GatedProviderStaffAudit() {
+    return (
+        <SubscriptionGate>
+            <ProviderStaffAudit />
+        </SubscriptionGate>
+    );
+}
