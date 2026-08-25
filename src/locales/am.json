@@ -460,7 +460,8 @@
     },
     "serviceLabel": "አገልግሎት",
     "dateLabel": "ቀን",
-    "timeLabel": "ሰዓት"
+    "timeLabel": "ሰዓት",
+    "startOver": "ከመጀመሪያ ጀምር"
   },
   "staffBooking": {
     "title": "በአካል ቀጠሮ",

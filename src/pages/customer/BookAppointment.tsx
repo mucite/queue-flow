@@ -14,6 +14,7 @@ import {
 } from '../../utils/ethiopian';
 import { ADDIS_ABABA_SUBCITIES } from '../../data/subcities';
 import { Turnstile } from '@marsidev/react-turnstile';
+import { localizedApiMessage } from '../../utils/errorHandler';
 
 const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY;
 const isTurnstileEnabled = Boolean(turnstileSiteKey);
@@ -236,6 +237,27 @@ export default function BookAppointment() {
         setError('');
         setStep(selectedSubcity ? 2 : 1);
         if (selectedSubcity) fetchGroupedServices();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // Return to the first step in one action. Stepping back through each screen
+    // to change location was the only route before this.
+    const cancelBooking = () => {
+        setServiceId('');
+        setDate('');
+        setSelectedTime('');
+        setSelectedArea('');
+        setSelectedCategory('');
+        setServiceSearch('');
+        setIdType('');
+        setIdNumber('');
+        setIdHolderName('');
+        setTurnstileToken('');
+        setError('');
+        setStep(1);
+        try {
+            localStorage.removeItem('bookingDraft');
+        } catch { /* nothing to clear */ }
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
@@ -640,7 +662,7 @@ export default function BookAppointment() {
                 } else if (code === 'TIER_LIMIT_REACHED') {
                     message = t('bookAppointment.tierLimitReached', 'This business has reached its monthly appointment limit. Please try again next month or pick another provider.');
                 } else if (err.response?.data?.message) {
-                    message = err.response.data.message;
+                    message = localizedApiMessage(err.response.data);
                 } else if (code) {
                     message = code;
                 } else if (err.message) {
@@ -1039,9 +1061,18 @@ export default function BookAppointment() {
                             )}
                         </div>
                         <div className="flex justify-between items-center pt-6 border-t border-gray-50 mt-8">
-                            <button onClick={prevStep} className="px-8 py-3.5 rounded-xl border-2 border-gray-200 font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-900 transition-all active:scale-95">
-                                &larr; {t('common.back')}
-                            </button>
+                            <div className="flex items-center gap-2">
+                                <button onClick={prevStep} className="px-8 py-3.5 rounded-xl border-2 border-gray-200 font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-900 transition-all active:scale-95">
+                                    &larr; {t('common.back')}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={cancelBooking}
+                                    className="px-4 py-3.5 rounded-xl font-bold text-gray-500 hover:text-gray-800 hover:bg-gray-50 transition-all active:scale-95"
+                                >
+                                    {t('bookAppointment.startOver', 'Start over')}
+                                </button>
+                            </div>
                             <button
                                 onClick={nextStep}
                                 disabled={!serviceId}
@@ -1341,9 +1372,18 @@ export default function BookAppointment() {
                                 {t('bookAppointment.freePolicyNote', 'Booking is free. Please arrive on time — repeated no-shows may lead the business to temporarily block your bookings.')}
                             </div>
                             <div className="flex items-center gap-3">
-                                <button type="button" onClick={prevStep} className="px-8 py-3.5 rounded-xl border-2 border-gray-200 font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-900 transition-all active:scale-95">
-                                    &larr; {t('common.back')}
-                                </button>
+                                <div className="flex items-center gap-2">
+                                    <button type="button" onClick={prevStep} className="px-8 py-3.5 rounded-xl border-2 border-gray-200 font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-900 transition-all active:scale-95">
+                                        &larr; {t('common.back')}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={cancelBooking}
+                                        className="px-4 py-3.5 rounded-xl font-bold text-gray-500 hover:text-gray-800 hover:bg-gray-50 transition-all active:scale-95"
+                                    >
+                                        {t('bookAppointment.startOver', 'Start over')}
+                                    </button>
+                            </div>
                                 <button
                                     type="submit"
                                     disabled={!date || !selectedTime || submitting || (isTurnstileEnabled && !turnstileToken)}

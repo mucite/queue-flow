@@ -1,4 +1,18 @@
 import axios from 'axios';
+import i18n from '../i18n';
+
+/**
+ * Prefer the API's Amharic copy when the app is in Amharic.
+ *
+ * Responses carry `messageAm` alongside `message` for user-facing errors, but
+ * nothing read it, so those translations were written and thrown away — Amharic
+ * users saw English for anything the server worded.
+ */
+export function localizedApiMessage(data: unknown): string {
+    const payload = data as { message?: string; messageAm?: string } | undefined;
+    if (i18n.language === 'am' && payload?.messageAm) return payload.messageAm;
+    return payload?.message || '';
+}
 
 /**
  * Extract error message from various error types
@@ -6,7 +20,7 @@ import axios from 'axios';
  */
 export function getErrorMessage(error: unknown, fallback: string = 'An error occurred'): string {
     if (axios.isAxiosError(error)) {
-        return error.response?.data?.message || error.message || fallback;
+        return localizedApiMessage(error.response?.data) || error.message || fallback;
     }
 
     if (error instanceof Error) {
@@ -38,7 +52,7 @@ export function handleLoginError(error: unknown, fallbackTranslationKey?: string
     }
 
     const status = error.response?.status;
-    const backendMessage = error.response?.data?.message || '';
+    const backendMessage = localizedApiMessage(error.response?.data);
 
     // Rate limit error (429)
     if (status === 429) {

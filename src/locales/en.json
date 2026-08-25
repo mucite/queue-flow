@@ -460,7 +460,8 @@
     },
     "serviceLabel": "Service",
     "dateLabel": "Date",
-    "timeLabel": "Time"
+    "timeLabel": "Time",
+    "startOver": "Start over"
   },
   "staffBooking": {
     "title": "Walk-in Booking",
