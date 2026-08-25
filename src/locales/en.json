@@ -442,7 +442,20 @@
     "idNumberRequired": "Please enter your ID number.",
     "idHolderLabel": "Name as on ID",
     "idHolderPlaceholder": "Full name exactly as printed",
-    "idHolderRequired": "Please enter the name exactly as it appears on the ID."
+    "idHolderRequired": "Please enter the name exactly as it appears on the ID.",
+    "confirmed": {
+      "title": "You're booked!",
+      "subtitle": "Your place in the queue is reserved.",
+      "queueNumber": "Your queue number",
+      "provider": "Provider",
+      "location": "Location",
+      "nextSteps": "Arrive a little before your time and show your queue number at the counter. You can track your position live from My Queue.",
+      "viewQueue": "View my queue",
+      "bookAnother": "Book another"
+    },
+    "serviceLabel": "Service",
+    "dateLabel": "Date",
+    "timeLabel": "Time"
   },
   "staffBooking": {
     "title": "Walk-in Booking",
@@ -582,7 +595,8 @@
       "previous": "Previous",
       "next": "Next",
       "page": "Page {{page}} of {{total}}"
-    }
+    },
+    "bookAgain": "Book again"
   },
   "staffQueue": {
     "title": "Staff Dashboard",

@@ -442,7 +442,20 @@
     "idNumberRequired": "እባክዎ የመታወቂያ ቁጥርዎን ያስገቡ።",
     "idHolderLabel": "በመታወቂያው ላይ ያለ ስም",
     "idHolderPlaceholder": "በመታወቂያው ላይ በትክክል እንደተጻፈ",
-    "idHolderRequired": "እባክዎ ስሙን በመታወቂያው ላይ በትክክል እንደተጻፈ ያስገቡ።"
+    "idHolderRequired": "እባክዎ ስሙን በመታወቂያው ላይ በትክክል እንደተጻፈ ያስገቡ።",
+    "confirmed": {
+      "title": "ቀጠሮዎ ተይዟል!",
+      "subtitle": "በተራው ውስጥ ቦታዎ ተይዟል።",
+      "queueNumber": "የተራ ቁጥርዎ",
+      "provider": "አቅራቢ",
+      "location": "አካባቢ",
+      "nextSteps": "ከሰዓትዎ ትንሽ ቀደም ብለው ይድረሱ እና የተራ ቁጥርዎን ካውንቴር ላይ ያሳዩ። ቦታዎን ከ«ቀጠሮዎቼ» በቀጥታ መከታተል ይችላሉ።",
+      "viewQueue": "ቀጠሮዎቼን ይመልከቱ",
+      "bookAnother": "ሌላ ቀጠሮ ያዙ"
+    },
+    "serviceLabel": "አገልግሎት",
+    "dateLabel": "ቀን",
+    "timeLabel": "ሰዓት"
   },
   "staffBooking": {
     "title": "በአካል ቀጠሮ",
@@ -582,7 +595,8 @@
       "previous": "ቀዳሚ",
       "next": "ቀጣይ",
       "page": "ገጽ {{page}} ከ {{total}}"
-    }
+    },
+    "bookAgain": "እንደገና ያዙ"
   },
   "staffQueue": {
     "title": "የወረፋ አስተዳደር",

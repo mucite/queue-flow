@@ -1,5 +1,5 @@
 import { useEffect, useState, Fragment } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import axiosInstance from '../../api/axios';
 import Layout from '../../components/layout/Layout';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,7 @@ import { formatEthiopianDateTime } from '../../utils/ethiopian';
 interface Appointment {
     _id: string;
     serviceId: {
+        _id?: string;
         name: string;
     };
     userId?: {
@@ -59,6 +60,7 @@ export default function QueueStatus() {
     const [appointments, setAppointments] = useState<Appointment[]>([]);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
+    const navigate = useNavigate();
     const [view, setView] = useState<'ACTIVE' | 'ARCHIVE' | 'COMPLETED'>('ACTIVE');
     const [archiveFilter, setArchiveFilter] = useState<'ALL' | 'CANCELLED' | 'MISSED'>('ALL');
     const [pagesByView, setPagesByView] = useState<Record<string, number>>({});
@@ -72,6 +74,13 @@ export default function QueueStatus() {
         open: false,
         appointment: null
     });
+
+    // Re-book a past service without walking the whole flow again. The booking
+    // page picks this up and jumps straight to date & time.
+    const rebook = (a: Appointment) => {
+        if (!a.serviceId?._id) return;
+        navigate('/book', { state: { rebook: { serviceId: a.serviceId._id, subcity: a.subCity || '' } } });
+    };
 
     useEffect(() => {
         let status = '';
@@ -458,7 +467,16 @@ export default function QueueStatus() {
                                                     }`}>
                                                         {a.status === 'MISSED_TIMEOUT' || a.status === 'MISSED_EXPIRED' ? 'Missed' : statusLabel(a.status)}
                                                     </span>
-                                                    <span className="text-gray-400 text-xs">{t('common.dash')}</span>
+                                                    {a.serviceId?._id ? (
+                                                        <button
+                                                            onClick={() => rebook(a)}
+                                                            className="text-blue-600 hover:text-blue-800 text-xs font-bold transition-colors"
+                                                        >
+                                                            {t('queueStatus.bookAgain')} &rarr;
+                                                        </button>
+                                                    ) : (
+                                                        <span className="text-gray-400 text-xs">{t('common.dash')}</span>
+                                                    )}
                                                 </div>
                                             </div>
                                         ))
@@ -554,7 +572,16 @@ export default function QueueStatus() {
                                                                 </button>
                                                             )}
                                                             {a.status !== 'SCHEDULED' && a.status !== 'WAITING' && a.status !== 'SERVING' && (
-                                                                <span className="text-gray-400 text-xs">{t('common.dash')}</span>
+                                                                a.serviceId?._id ? (
+                                                                    <button
+                                                                        onClick={() => rebook(a)}
+                                                                        className="border-2 border-blue-100 text-blue-700 hover:bg-blue-50 hover:border-blue-200 px-3 py-1 rounded text-xs font-bold transition"
+                                                                    >
+                                                                        {t('queueStatus.bookAgain')}
+                                                                    </button>
+                                                                ) : (
+                                                                    <span className="text-gray-400 text-xs">{t('common.dash')}</span>
+                                                                )
                                                             )}
                                                         </div>
                                                     </td>

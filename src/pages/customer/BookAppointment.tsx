@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import axiosInstance from '../../api/axios';
 import axios from 'axios';
 import Layout from '../../components/layout/Layout';
@@ -103,6 +103,7 @@ function parseAvailabilityData(appointments: { appointmentDate: string }[]): Rec
 export default function BookAppointment() {
     const { t, i18n } = useTranslation();
     const navigate = useNavigate();
+    const location = useLocation();
 
     // Use TanStack Query for services (cached & deduplicated)
     const { data: services = [], error: servicesError } = useServices();
@@ -130,6 +131,18 @@ export default function BookAppointment() {
     const [idType, setIdType] = useState<IdType | ''>('');
     const [idNumber, setIdNumber] = useState('');
     const [idHolderName, setIdHolderName] = useState('');
+    // Set once a booking succeeds; drives the confirmation screen. Holding the
+    // details here avoids re-fetching what we already know at the exact moment
+    // the customer most wants to see it.
+    const [confirmation, setConfirmation] = useState<{
+        appointmentId?: string;
+        queueNumber?: number;
+        serviceName: string;
+        providerName?: string;
+        location: string;
+        date: string;
+        time: string;
+    } | null>(null);
 
     // Tick every minute so past time slots auto-disappear without waiting for a poll
     useEffect(() => {
@@ -207,6 +220,23 @@ export default function BookAppointment() {
         }
 
         setStep(prev => Math.min(prev + 1, 3));
+    };
+
+    // Reset back to a fresh booking, keeping the remembered location so the
+    // "book another" path starts where the customer already is.
+    const startNewBooking = () => {
+        setConfirmation(null);
+        setServiceId('');
+        setDate('');
+        setSelectedTime('');
+        setIdType('');
+        setIdNumber('');
+        setIdHolderName('');
+        setTurnstileToken('');
+        setError('');
+        setStep(selectedSubcity ? 2 : 1);
+        if (selectedSubcity) fetchGroupedServices();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     const prevStep = () => {
@@ -288,10 +318,53 @@ export default function BookAppointment() {
         }
     }, [servicesError, t]);
 
+    // Persist the in-progress booking so an interrupted customer can resume.
+    // The restore effect below has always existed, but nothing ever wrote the
+    // draft, so resuming never actually worked.
+    useEffect(() => {
+        if (confirmation) return;
+        if (!selectedSubcity && !serviceId && !date) return;
+        try {
+            localStorage.setItem('bookingDraft', JSON.stringify({
+                selectedSubcity, selectedArea, selectedCategory, serviceId, date, selectedTime,
+            }));
+        } catch { /* storage unavailable — resuming is a convenience, not required */ }
+    }, [confirmation, selectedSubcity, selectedArea, selectedCategory, serviceId, date, selectedTime]);
+
+    // A "book again" hand-off from the appointment history: the service is
+    // already chosen, so skip straight to date & time. Takes precedence over
+    // any saved draft, since it is an explicit request made just now.
+    const rebookState = (location.state as { rebook?: { serviceId: string; subcity: string } } | null)?.rebook;
+    useEffect(() => {
+        if (!rebookState?.serviceId) return;
+        queueMicrotask(() => {
+            if (rebookState.subcity) setSelectedSubcity(rebookState.subcity);
+            setServiceId(rebookState.serviceId);
+            setStep(3);
+            fetchGroupedServices();
+        });
+        // Clear it so a refresh or back-navigation does not re-trigger the jump.
+        navigate('.', { replace: true, state: null });
+    }, [rebookState, fetchGroupedServices, navigate]);
+
     // Restore draft from localStorage once on mount
     useEffect(() => {
+        if (rebookState?.serviceId) return;
         const draftRaw = localStorage.getItem('bookingDraft');
-        if (!draftRaw) return;
+        if (!draftRaw) {
+            // No draft in progress: fall back to where this customer booked
+            // last, so a returning customer opens on their usual location.
+            try {
+                const last = JSON.parse(localStorage.getItem('lastBooking') || 'null');
+                if (last?.subcity) {
+                    queueMicrotask(() => {
+                        setSelectedSubcity(last.subcity);
+                        setSelectedArea(last.area || '');
+                    });
+                }
+            } catch { /* ignore malformed value */ }
+            return;
+        }
         try {
             const draft = JSON.parse(draftRaw);
             // Batch state updates together to avoid cascading renders
@@ -312,7 +385,7 @@ export default function BookAppointment() {
         } catch (err) {
             console.error('Failed to restore booking draft', err);
         }
-    }, [fetchGroupedServices]);
+    }, [fetchGroupedServices, rebookState]);
 
     // Load booked slots when service changes
     useEffect(() => {
@@ -535,14 +608,27 @@ export default function BookAppointment() {
                 } : {}),
             });
 
-            const appointmentId = response.data?._id;
             localStorage.removeItem('bookingDraft');
-            // Client-side navigation. This used to assign window.location.href,
-            // which threw away the loaded SPA and re-downloaded the whole bundle
-            // at the one moment the booking had just succeeded — a white flash
-            // and a cold start on the most important screen in the flow.
-            // QueueStatus fetches on mount, so it still lands on fresh data.
-            navigate(appointmentId ? `/queue?highlight=${appointmentId}` : '/queue');
+            // Remember the choice so a returning customer starts further along.
+            try {
+                localStorage.setItem('lastBooking', JSON.stringify({
+                    subcity: selectedSubcity,
+                    area: selectedArea,
+                    serviceId,
+                }));
+            } catch { /* storage unavailable — smart defaults are optional */ }
+
+            setConfirmation({
+                appointmentId: response.data?._id,
+                queueNumber: response.data?.queueNumber,
+                serviceName: selectedService?.name || '',
+                providerName: selectedService?.providerName,
+                location: [selectedService?.subCity, selectedService?.woreda && `Woreda ${selectedService.woreda}`]
+                    .filter(Boolean).join(', '),
+                date,
+                time: selectedTime,
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         } catch (err: unknown) {
             console.error('Booking error:', err);
             let message = t('bookAppointment.bookError');
@@ -586,19 +672,92 @@ export default function BookAppointment() {
     return (
         <Layout>
             <div className="max-w-3xl mx-auto bg-white p-10 rounded-2xl shadow-xl border border-gray-100 mt-10 mb-10 transition-all">
+                {confirmation ? (
+                    <div className="text-center">
+                        <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-green-50 flex items-center justify-center">
+                            <svg className="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                            </svg>
+                        </div>
+                        <h2 className="text-3xl font-extrabold text-gray-900">{t('bookAppointment.confirmed.title')}</h2>
+                        <p className="text-gray-500 mt-2">{t('bookAppointment.confirmed.subtitle')}</p>
+
+                        {typeof confirmation.queueNumber === 'number' && (
+                            <div className="mt-8 inline-flex flex-col items-center bg-blue-50 border-2 border-blue-100 rounded-2xl px-10 py-6">
+                                <span className="text-xs font-bold uppercase tracking-wider text-blue-500">
+                                    {t('bookAppointment.confirmed.queueNumber')}
+                                </span>
+                                <span className="text-5xl font-extrabold text-blue-700 leading-tight mt-1">
+                                    {confirmation.queueNumber}
+                                </span>
+                            </div>
+                        )}
+
+                        <div className="mt-8 text-left bg-gray-50/60 rounded-2xl border border-gray-100 divide-y divide-gray-100">
+                            {[
+                                [t('bookAppointment.serviceLabel', 'Service'), confirmation.serviceName],
+                                [t('bookAppointment.confirmed.provider'), confirmation.providerName],
+                                [t('bookAppointment.confirmed.location'), confirmation.location],
+                                [t('bookAppointment.dateLabel', 'Date'), confirmation.date],
+                                [t('bookAppointment.timeLabel', 'Time'), confirmation.time],
+                            ].filter(([, value]) => Boolean(value)).map(([label, value]) => (
+                                <div key={label} className="flex justify-between items-start gap-4 px-5 py-3.5">
+                                    <span className="text-sm text-gray-500">{label}</span>
+                                    <span className="text-sm font-bold text-gray-900 text-right">{value}</span>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="mt-6 flex items-start gap-3 text-left bg-amber-50/70 border border-amber-100 rounded-xl px-4 py-3">
+                            <span aria-hidden="true" className="text-lg leading-none mt-0.5">💡</span>
+                            <p className="text-sm text-amber-900">{t('bookAppointment.confirmed.nextSteps')}</p>
+                        </div>
+
+                        <div className="mt-8 flex flex-col sm:flex-row gap-3">
+                            <button
+                                onClick={() => navigate(confirmation.appointmentId ? `/queue?highlight=${confirmation.appointmentId}` : '/queue')}
+                                className="flex-1 px-8 py-4 rounded-xl bg-blue-600 text-white font-bold shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all active:scale-95"
+                            >
+                                {t('bookAppointment.confirmed.viewQueue')}
+                            </button>
+                            <button
+                                onClick={startNewBooking}
+                                className="flex-1 px-8 py-3.5 rounded-xl border-2 border-gray-200 font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-900 transition-all active:scale-95"
+                            >
+                                {t('bookAppointment.confirmed.bookAnother')}
+                            </button>
+                        </div>
+                    </div>
+                ) : (
+                <>
                 <div className="text-center mb-10">
                     <h2 className="text-3xl font-extrabold text-gray-900">{t('bookAppointment.title')}</h2>
                     <p className="text-gray-500 mt-2">{t('bookAppointment.subtitle')}</p>
                 </div>
                 
                 {/* Stepper Header */}
-                <div className="flex items-center justify-between mb-8 md:mb-10 max-w-md mx-auto px-2">
-                    {[1, 2, 3].map((s) => (
-                        <div key={s} className="flex items-center flex-1 last:flex-none">
-                            <div className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center font-bold text-base md:text-lg shadow-sm transition-all ${step >= s ? 'bg-blue-600 text-white shadow-blue-200' : 'bg-gray-100 text-gray-400'}`}>
-                                {s}
+                <div className="flex items-start justify-between mb-8 md:mb-10 max-w-md mx-auto px-2">
+                    {([
+                        [1, t('bookAppointment.stepLabels.location')],
+                        [2, t('bookAppointment.stepLabels.selectService')],
+                        [3, t('bookAppointment.stepLabels.dateTime')],
+                    ] as [number, string][]).map(([s, label]) => (
+                        <div key={s} className="flex items-start flex-1 last:flex-none">
+                            <div className="flex flex-col items-center gap-1.5 w-16 md:w-20 shrink-0">
+                                <div className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center font-bold text-base md:text-lg shadow-sm transition-all ${step > s ? 'bg-blue-600 text-white shadow-blue-200' : step === s ? 'bg-blue-600 text-white shadow-blue-200 ring-4 ring-blue-100' : 'bg-gray-100 text-gray-400'}`}>
+                                    {step > s ? (
+                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                                        </svg>
+                                    ) : s}
+                                </div>
+                                {/* Naming each step means the number is no longer the only cue
+                                    for what this stage of the flow actually is. */}
+                                <span className={`text-[10px] md:text-xs font-bold text-center leading-tight ${step >= s ? 'text-blue-700' : 'text-gray-400'}`}>
+                                    {label}
+                                </span>
                             </div>
-                            {s < 3 && <div className={`flex-1 h-1 mx-2 md:mx-4 rounded-full transition-all ${step > s ? 'bg-blue-600' : 'bg-gray-100'}`}></div>}
+                            {s < 3 && <div className={`flex-1 h-1 mt-5 md:mt-6 rounded-full transition-all ${step > s ? 'bg-blue-600' : 'bg-gray-100'}`}></div>}
                         </div>
                     ))}
                 </div>
@@ -1195,6 +1354,8 @@ export default function BookAppointment() {
                             </div>
                         </div>
                     </form>
+                )}
+                </>
                 )}
 
             </div>
