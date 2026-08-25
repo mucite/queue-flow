@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import axiosInstance from '../../api/axios';
 import axios from 'axios';
 import Layout from '../../components/layout/Layout';
@@ -101,6 +102,7 @@ function parseAvailabilityData(appointments: { appointmentDate: string }[]): Rec
 
 export default function BookAppointment() {
     const { t, i18n } = useTranslation();
+    const navigate = useNavigate();
 
     // Use TanStack Query for services (cached & deduplicated)
     const { data: services = [], error: servicesError } = useServices();
@@ -535,7 +537,12 @@ export default function BookAppointment() {
 
             const appointmentId = response.data?._id;
             localStorage.removeItem('bookingDraft');
-            window.location.href = appointmentId ? `/queue?highlight=${appointmentId}` : '/queue';
+            // Client-side navigation. This used to assign window.location.href,
+            // which threw away the loaded SPA and re-downloaded the whole bundle
+            // at the one moment the booking had just succeeded — a white flash
+            // and a cold start on the most important screen in the flow.
+            // QueueStatus fetches on mount, so it still lands on fresh data.
+            navigate(appointmentId ? `/queue?highlight=${appointmentId}` : '/queue');
         } catch (err: unknown) {
             console.error('Booking error:', err);
             let message = t('bookAppointment.bookError');
