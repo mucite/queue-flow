@@ -54,7 +54,9 @@
     "validationError": "Please fill in all required fields.",
     "invalidCredentials": "Invalid phone number or password. Please try again.",
     "businessPrompt": "Are you a business, staff member or admin?",
-    "forgotPassword": "Forgot your password?"
+    "forgotPassword": "Forgot your password?",
+    "noAccountFound": "No account found for this phone number. Create one below.",
+    "wrongPassword": "Incorrect password. Try again, or reset it below."
   },
   "adminLogin": {
     "title": "Business Login",

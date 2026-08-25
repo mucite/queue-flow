@@ -54,7 +54,9 @@
     "validationError": "እባክዎ ሁሉንም አስፈላጊ መስኮች ይሙሉ።",
     "invalidCredentials": "ስልክ ቁጥር ወይም የይለፍ ቃል ትክክል አይደለም። እባክዎ እንደገና ይሞክሩ።",
     "businessPrompt": "ንግድ፣ ሰራተኛ ወይም አስተዳዳሪ ነዎት?",
-    "forgotPassword": "የይለፍ ቃልዎን ረሱ?"
+    "forgotPassword": "የይለፍ ቃልዎን ረሱ?",
+    "noAccountFound": "በዚህ ስልክ ቁጥር መለያ አልተገኘም። ከታች መለያ ይፍጠሩ።",
+    "wrongPassword": "የተሳሳተ የይለፍ ቃል። ዳግም ይሞክሩ ወይም ከታች ያስተካክሉት።"
   },
   "adminLogin": {
     "title": "የንግድ መግቢያ",

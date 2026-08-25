@@ -52,6 +52,18 @@ export function handleLoginError(error: unknown, fallbackTranslationKey?: string
     }
 
     const status = error.response?.status;
+    const code = (error.response?.data as { error?: string } | undefined)?.error;
+
+    // The API now distinguishes "no such account" from "wrong password". Both
+    // used to arrive as a 401 and fall through to the generic invalidCredentials
+    // fallback, which told someone who had never registered that their password
+    // was wrong.
+    if (code === 'NO_ACCOUNT') {
+        return { message: '', translationKey: 'login.noAccountFound' };
+    }
+    if (code === 'WRONG_PASSWORD') {
+        return { message: '', translationKey: 'login.wrongPassword' };
+    }
     const backendMessage = localizedApiMessage(error.response?.data);
 
     // Rate limit error (429)
