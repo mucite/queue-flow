@@ -639,7 +639,7 @@ export default function QueueDisplay() {
                                             {/* Pulsing "CALLING" badge — only the dot animates, not the numbers */}
                                             <div className="absolute top-2 right-3 flex items-center gap-1.5">
                                                 <div className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" />
-                                                <span className={`${cardStyle.label} font-bold text-red-400 tracking-widest uppercase`}>ተጠراል</span>
+                                                <span className={`${cardStyle.label} font-bold text-red-400 tracking-widest uppercase`}>ተጠርቷል</span>
                                             </div>
                                             {/* Number → Window side by side */}
                                             <div className="flex items-center gap-3 mt-3">
