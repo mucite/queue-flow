@@ -1209,12 +1209,6 @@
   "subscription": {
     "cannotChangePriceActive": "Cannot change price for active paid subscription. Current subscription ({{amount}} ETB) is active until {{expiryDate}} ({{daysRemaining}} days remaining). Price changes are only allowed within 1 day of expiration.",
     "scheduledDowngradeInfo": "Downgrade to {{tier}} scheduled for {{date}}. Provider will continue to use {{currentTier}} features until then ({{daysRemaining}} days remaining).",
-    "refundEligibleUntil": "Refund eligible until {{date}}",
-    "requestRefund": "Request refund",
-    "refundConfirm": "This will cancel your subscription and refund your payment in full. Continue?",
-    "refundSuccess": "Refund requested. We will process it within 1–2 business days and contact you.",
-    "refundWindowClosed": "The 14-day refund window has passed.",
-    "refunding": "Requesting refund...",
     "currentPlan": "Current plan",
     "endsOn": "Ends on {{date}}",
     "renewsOn": "Active until {{date}}",

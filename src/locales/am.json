@@ -1206,12 +1206,6 @@
   "subscription": {
     "cannotChangePriceActive": "ለንቁ የተከፈለ ደንበኝነት ዋጋ መቀየር አይቻልም። የአሁኑ ደንበኝነት ({{amount}} ብር) እስከ {{expiryDate}} ({{daysRemaining}} ቀናት ይቀራሉ) ንቁ ነው። የዋጋ ለውጦች ከማብቃታቸው 1 ቀን በፊት ብቻ ይፈቀዳሉ።",
     "scheduledDowngradeInfo": "ወደ {{tier}} መቀነስ ለ{{date}} ቀጠሮ ተይዟል። አቅራቢው እስከዚያ ድረስ {{currentTier}} ባህሪያትን መጠቀም ይቀጥላል ({{daysRemaining}} ቀናት ይቀራሉ)።",
-    "refundEligibleUntil": "እስከ {{date}} ድረስ መመለሻ ማግኘት ይቻላል",
-    "requestRefund": "መመለሻ ይጠይቁ",
-    "refundConfirm": "ይህ የደንበኝነት ምዝገባዎን ያቋርጣል እና ክፍያዎን ሙሉ በሙሉ ይመልሳል። ይቀጥሉ?",
-    "refundSuccess": "መመለሻው ተጠይቋል። በ1–2 የስራ ቀናት ውስጥ እናስተካክላለን እና እናገኝዎታለን።",
-    "refundWindowClosed": "የ14 ቀን የመመለሻ ጊዜ አልፏል።",
-    "refunding": "መመለሻ እየተጠየቀ...",
     "currentPlan": "የአሁኑ ፕላን",
     "endsOn": "በ{{date}} ያበቃል",
     "renewsOn": "እስከ {{date}} ድረስ ንቁ",
