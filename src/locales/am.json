@@ -4,7 +4,6 @@
     "loggedIn": "ገብተዋል",
     "language": "ቋንቋ",
     "account": "መለያ",
-    "businessLogin": "የንግድ መግቢያ",
     "cancel": "ሰርዝ",
     "save": "አስቀምጥ",
     "delete": "ሰርዝ",
@@ -21,7 +20,11 @@
     "unlimited": "ያልተወሰነ",
     "clear": "አጽዳ",
     "copy": "ቅዳ",
-    "done": "ተጠናቀቀ"
+    "done": "ተጠናቀቀ",
+    "private": "የግል",
+    "business": "ንግድ",
+    "login": "ግባ",
+    "browsingAs": "እየተመለከቱ ያሉት"
   },
   "layout": {
     "footer": "© {{year}} ተራዬ - Teraye by Easymaz. መብት የተጠበቀ ነው።"
@@ -1354,7 +1357,6 @@
     "cta": "ቀጠሮ ይያዙ",
     "providerBannerTitle": "ሥራዎን ከተራዬ ጋር ያሳድጉ",
     "providerBannerDesc": "የቀጠሮ አስተዳደር፣ ሰልፍ ቁጥጥርና የቀጠሮ ማረጋገጫ SMS። ከ{{starter}} ብር ይጀምሩ — ቢያንስ 3 ወር፣ ምንም የቀጠሮ ክፍያ የለም።",
-    "learnMoreProvider": "ጥቅሎቹን ይመልከቱ",
     "free": "ለደንበኞች ነጻ",
     "quick": "30 ሰከንድ ይወስዳል",
     "beforeTitle": "ከተራዬ በፊት",
@@ -1428,7 +1430,6 @@
     "faq4A": "ጥቅሎች ከ1,500 ብር/ወር (ነጠላ ቦታ)፣ 5,500 ብር (ባለብዙ ሠራተኛ)፣ 12,000 ብር (ባለብዙ ቅርንጫፍ) ይጀምራሉ። የEnterprise ዋጋ ተለዋዋጭ ነው። ሁሉም ጥቅሎች ቢያንስ 3 ወር ይጠይቃሉ፤ ለ6 ወይም 12 ወር አስቀድሞ ሲከፈል 15–20% ቅናሽ ይገኛል። ሁሉም ጥቅሎች SMS ማሳሰቢያዎችን ያካትታሉ፤ ባለብዙ ሠራተኛ እና ከዚያ በላይ ደግሞ Telegram Mini App ያካትታሉ።",
     "faq5Q": "ደንበኞች በአማርኛ መመዝገብ ይችላሉ?",
     "faq5A": "አዎ። ተራዬ ሙሉ በሙሉ ባለሁለት ቋንቋ ነው — ደንበኞች በአማርኛ ወይም በእንግሊዝኛ ቀጠሮ ማስያዝ ይችላሉ። SMS ማሳሰቢያዎችና Telegram Mini App ሁለቱንም ቋንቋዎች ይደግፋሉ።",
-    "businessLogin": "የንግድ መግቢያ",
     "businessHaveAccount": "ንግድዎን አስቀድመው መዝግበዋል?"
   },
   "forgotPassword": {

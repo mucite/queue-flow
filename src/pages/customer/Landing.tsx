@@ -1,4 +1,5 @@
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCanonical } from '../../hooks/useCanonical';
 import {
@@ -29,6 +30,18 @@ export default function Landing() {
     useCanonical('https://teraye.com/');
     const { t, i18n } = useTranslation();
     const navigate = useNavigate();
+    const location = useLocation();
+
+    // The header's Business tab points at /#business rather than its own route,
+    // since the business audience is a section of this page.
+    useEffect(() => {
+        if (location.hash !== '#business') return;
+        document.getElementById('provider-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, [location.hash]);
+
+    const scrollToProviderSection = () => {
+        document.getElementById('provider-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
 
     return (
         <div className="min-h-screen bg-white">
@@ -167,7 +180,19 @@ export default function Landing() {
                         </svg>
                     </div>
 
-                    <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div
+                        role="button"
+                        tabIndex={0}
+                        onClick={scrollToProviderSection}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                scrollToProviderSection();
+                            }
+                        }}
+                        aria-label={t('landing.providerBannerTitle', 'For Service Providers')}
+                        className="group cursor-pointer flex flex-col md:flex-row items-center justify-between gap-4 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
+                    >
                         <div className="text-gray-900 text-center md:text-left">
                             <h3 className="text-xl sm:text-2xl font-bold mb-1">
                                 {t('landing.providerBannerTitle', 'For Service Providers')}
@@ -176,25 +201,11 @@ export default function Landing() {
                                 {t('landing.providerBannerDesc', 'Give your customers a modern booking experience. Plans from {{starter}} ETB/mo. Cancel anytime.', { starter: TIERS.STARTER.priceEtb.toLocaleString() })}
                             </p>
                         </div>
-                        <div className="flex-shrink-0 flex flex-col sm:flex-row items-center gap-3">
-                            <button
-                                onClick={() => {
-                                    const providerSection = document.getElementById('provider-section');
-                                    if (providerSection) {
-                                        providerSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                                    }
-                                }}
-                                className="bg-teal-700 text-white px-6 py-3 rounded-lg font-bold shadow-lg shadow-teal-200 hover:bg-teal-800 hover:shadow-xl hover:scale-105 transition-all inline-flex items-center gap-2"
-                            >
-                                {t('landing.learnMoreProvider', 'Learn More')}
-                                <ArrowRight className="w-4 h-4" />
-                            </button>
-                            <button
-                                onClick={() => navigate('/business/login')}
-                                className="border-2 border-teal-300 text-teal-800 bg-white/60 px-6 py-3 rounded-lg font-bold hover:bg-white hover:border-teal-400 transition-all"
-                            >
-                                {t('landing.businessLogin', 'Business login')}
-                            </button>
+                        {/* No buttons of its own: the band itself is the target,
+                            so the provider path is one CTA (Register) further down
+                            instead of three competing ones on the way there. */}
+                        <div className="flex-shrink-0 w-12 h-12 rounded-full bg-teal-700 text-white flex items-center justify-center shadow-lg shadow-teal-200 group-hover:bg-teal-800 group-hover:scale-105 transition-all">
+                            <ArrowRight className="w-5 h-5" />
                         </div>
                     </div>
                 </div>
@@ -410,7 +421,7 @@ export default function Landing() {
                                 onClick={() => navigate('/business/login')}
                                 className="text-teal-700 hover:text-teal-800 font-bold underline"
                             >
-                                {t('landing.businessLogin', 'Business login')}
+                                {t('common.login', 'Log in')}
                             </button>
                         </p>
                     </div>

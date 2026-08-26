@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { Menu, X, LogOut, User } from 'lucide-react';
@@ -7,6 +7,7 @@ import LanguageSwitcher from '../ui/LanguageSwitcher';
 
 export default function Header() {
     const navigate = useNavigate();
+    const location = useLocation();
     const { t } = useTranslation();
     const [isAuthenticated, setIsAuthenticated] = useState(() => Boolean(localStorage.getItem('role')));
     const [role, setRole] = useState<string | null>(() => localStorage.getItem('role'));
@@ -54,8 +55,32 @@ export default function Header() {
         setMobileMenuOpen(false);
     };
 
+    // Which audience the visitor is currently browsing as. Business pages own
+    // their paths; on the landing page the #business hash is what the toggle
+    // flips, and Landing scrolls to the provider section when it sees it.
+    const isBusinessAudience =
+        location.pathname.startsWith('/business') ||
+        location.pathname.startsWith('/provider') ||
+        location.pathname === '/pricing' ||
+        location.hash === '#business';
+
+    const handleAudienceClick = (audience: 'private' | 'business') => {
+        setMobileMenuOpen(false);
+        if (audience === 'business') {
+            navigate('/#business');
+            const providerSection = document.getElementById('provider-section');
+            if (providerSection) {
+                providerSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        } else {
+            navigate('/');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    };
+
+    // One login entry, pointed at whichever audience is being browsed.
     const handleLoginClick = () => {
-        navigate('/business/login');
+        navigate(isBusinessAudience ? '/business/login' : '/login');
         setMobileMenuOpen(false);
     };
 
@@ -88,13 +113,38 @@ export default function Header() {
 
                     {/* Desktop Navigation */}
                     <div className="hidden sm:flex items-center gap-4">
+                        {!isAuthenticated && (
+                            <div className="flex items-center bg-gray-100 rounded-full p-1" role="tablist">
+                                {([
+                                    ['private', t('common.private', 'Private')] as const,
+                                    ['business', t('common.business', 'Business')] as const,
+                                ]).map(([audience, label]) => {
+                                    const active = (audience === 'business') === isBusinessAudience;
+                                    return (
+                                        <button
+                                            key={audience}
+                                            role="tab"
+                                            aria-selected={active}
+                                            onClick={() => handleAudienceClick(audience)}
+                                            className={`text-sm font-medium px-4 py-1.5 rounded-full transition-all ${
+                                                active
+                                                    ? 'bg-white text-gray-900 shadow-sm'
+                                                    : 'text-gray-500 hover:text-gray-900'
+                                            }`}
+                                        >
+                                            {label}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        )}
                         <LanguageSwitcher variant="compact" />
                         {!isAuthenticated ? (
                             <button
                                 onClick={handleLoginClick}
                                 className="text-sm font-medium text-gray-700 hover:text-emerald-600 transition-colors px-4 py-2 rounded-lg hover:bg-emerald-50"
                             >
-                                {t('common.businessLogin', 'Business Login')}
+                                {t('common.login', 'Log in')}
                             </button>
                         ) : (
                             <button
@@ -159,6 +209,36 @@ export default function Header() {
                                 </div>
                             )}
 
+                            {/* Audience */}
+                            {!isAuthenticated && (
+                                <div>
+                                    <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
+                                        {t('common.browsingAs', 'Browsing as')}
+                                    </h3>
+                                    <div className="flex items-center bg-gray-100 rounded-xl p-1">
+                                        {([
+                                            ['private', t('common.private', 'Private')] as const,
+                                            ['business', t('common.business', 'Business')] as const,
+                                        ]).map(([audience, label]) => {
+                                            const active = (audience === 'business') === isBusinessAudience;
+                                            return (
+                                                <button
+                                                    key={audience}
+                                                    onClick={() => handleAudienceClick(audience)}
+                                                    className={`flex-1 text-sm font-medium px-4 py-2.5 rounded-lg transition-all ${
+                                                        active
+                                                            ? 'bg-white text-gray-900 shadow-sm'
+                                                            : 'text-gray-500'
+                                                    }`}
+                                                >
+                                                    {label}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            )}
+
                             {/* Language Switcher */}
                             <div>
                                 <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
@@ -177,7 +257,7 @@ export default function Header() {
                                         onClick={handleLoginClick}
                                         className="w-full text-left px-4 py-3 rounded-lg bg-gradient-to-r from-emerald-600 to-emerald-500 text-white font-medium hover:from-emerald-700 hover:to-emerald-600 active:scale-[0.98] transition-all shadow-sm"
                                     >
-                                        {t('common.businessLogin', 'Business Login')}
+                                        {t('common.login', 'Log in')}
                                     </button>
                                 ) : (
                                     <button
