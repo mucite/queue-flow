@@ -177,9 +177,6 @@ export default function ProviderRegister() {
                             })
                             : t('providerRegister.bannerMessage')}
                     </p>
-                    <p className="mt-2 text-xs font-semibold text-emerald-700">
-                        🛡️ {t('providerRegister.bannerGuarantee')}
-                    </p>
                 </div>
                 {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm font-medium">{error}</div>}
                 {success && (

@@ -223,8 +223,7 @@
     "successItemPayment": "Log in and complete your subscription payment to activate",
     "successItemQueues": "Start managing queues right after payment",
     "successItemAdmin": "Admin will review your services in parallel",
-    "continueToCheckout": "Continue to Checkout",
-    "bannerGuarantee": "Protected by our 14-day money-back guarantee"
+    "continueToCheckout": "Continue to Checkout"
   },
   "providerDashboard": {
     "title": "Provider Dashboard",
@@ -1104,8 +1103,6 @@
     "payWithChapa": "Pay with Chapa",
     "secureNote": "Secure payment via Chapa — pay with Telebirr, CBE Birr, M-Pesa, or your bank app.",
     "initError": "Failed to start checkout",
-    "guarantee": "14-day money-back guarantee. Change your mind within 2 weeks and we refund in full.",
-    "refundNoteAfterPay": "Paying today · refundable within 14 days",
     "selected": "Selected",
     "monthShort": "mo",
     "apptsPerMonth": "appts / month",
@@ -1138,7 +1135,6 @@
     "support": "Support",
     "choosePlan": "Choose this plan",
     "getStarted": "Get started",
-    "guarantee": "14-day money-back guarantee — full refund if it's not working out",
     "badgeMostPopular": "Most Popular",
     "badgeForScale": "For Scale",
     "tier_STARTER_label": "Single Location",

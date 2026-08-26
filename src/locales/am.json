@@ -223,8 +223,7 @@
     "successItemPayment": "ለማስጀመር ገብተው የደንበኝነት ምዝገባ ክፍያዎን ያጠናቅቁ",
     "successItemQueues": "ክፍያ ከተፈጸመ በኋላ ተርታዎችን ማስተዳደር ይጀምሩ",
     "successItemAdmin": "ስራ አስኪያጁ አገልግሎቶችዎን በተመሳሳይ ጊዜ ይመረምራል",
-    "continueToCheckout": "ወደ ክፍያ ይቀጥሉ",
-    "bannerGuarantee": "በ14 ቀን የገንዘብ መመለሻ ዋስትና የተጠበቀ"
+    "continueToCheckout": "ወደ ክፍያ ይቀጥሉ"
   },
   "providerDashboard": {
     "title": "የአገልግሎት ሰጪ ዳሽቦርድ",
@@ -1104,8 +1103,6 @@
     "payWithChapa": "በቻፓ ይክፈሉ",
     "secureNote": "በቻፓ የደህንነት ክፍያ — በቴሌብር፣ በCBE ብር፣ በM-Pesa ወይም በባንክ መተግበሪያዎ ይክፈሉ።",
     "initError": "ክፍያ መጀመር አልተሳካም",
-    "guarantee": "14 ቀን የገንዘብ መመለሻ ዋስትና። በ2 ሳምንት ውስጥ ሃሳብዎን ቀይረው ከሆነ ሙሉ መመለሻ እናደርጋለን።",
-    "refundNoteAfterPay": "ዛሬ ይከፍላሉ · በ14 ቀናት ውስጥ መመለስ ይቻላል",
     "selected": "ተመርጧል",
     "monthShort": "ወር",
     "apptsPerMonth": "ቀጠሮ / ወር",
@@ -1138,7 +1135,6 @@
     "support": "ድጋፍ",
     "choosePlan": "ይህን እቅድ ይምረጡ",
     "getStarted": "ይጀምሩ",
-    "guarantee": "14 ቀን የገንዘብ መመለሻ ዋስትና — የማይሠራ ከሆነ ሙሉ መመለሻ",
     "badgeMostPopular": "በጣም ተመራጭ",
     "badgeForScale": "ለትላልቅ ንግዶች",
     "tier_STARTER_label": "ነጠላ ቦታ",
