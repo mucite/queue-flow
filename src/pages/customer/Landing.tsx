@@ -311,15 +311,22 @@ export default function Landing() {
                             <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 rounded-2xl"></div>
                             <span className="relative">{t('landing.getStartedProvider', 'Register your business')} <ArrowRight className="w-5 h-5 inline ml-2" /></span>
                         </button>
-                        <p className="text-sm text-gray-600 mt-4">
-                            {t('landing.businessHaveAccount', 'Already registered your business?')}{' '}
+                        {/* Was a text-sm inline link: the only way back for a
+                            returning provider, at a size and tap target that made
+                            it easy to miss on a phone. Same hierarchy — Register
+                            stays the primary — but with a real button to hit. */}
+                        <div className="mt-6 flex flex-col items-center gap-3">
+                            <p className="text-base text-gray-700">
+                                {t('landing.businessHaveAccount', 'Already registered your business?')}
+                            </p>
                             <button
                                 onClick={() => navigate('/business/login')}
-                                className="text-teal-700 hover:text-teal-800 font-bold underline"
+                                className="inline-flex items-center gap-2 text-base font-bold text-teal-700 bg-white border-2 border-teal-200 px-6 py-3 rounded-xl hover:bg-teal-50 hover:border-teal-400 active:scale-[0.98] transition-all"
                             >
                                 {t('common.login', 'Log in')}
+                                <ArrowRight className="w-4 h-4" />
                             </button>
-                        </p>
+                        </div>
                     </div>
                 </div>
             </section>
