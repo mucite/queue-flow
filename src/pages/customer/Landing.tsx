@@ -39,10 +39,6 @@ export default function Landing() {
         document.getElementById('provider-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, [location.hash]);
 
-    const scrollToProviderSection = () => {
-        document.getElementById('provider-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
-
     return (
         <div className="min-h-screen bg-white">
             <Header />
@@ -107,106 +103,6 @@ export default function Landing() {
                             </span>
                         </p>
 
-                    </div>
-                </div>
-            </section>
-
-            {/* Provider Attention Banner */}
-            {/* Business band. Blue was the only saturated non-brand hue on the page
-                and read as a slab dropped between the hero and the sections below.
-                Deep teal keeps it in the family the hero already ends on, while
-                staying distinct from the emerald used for customer actions. */}
-            <section className="py-10 px-4 sm:px-6 bg-gradient-to-br from-teal-50 via-emerald-50 to-teal-100 border-y border-teal-100 relative overflow-hidden">
-                <div className="absolute inset-0 -z-0 pointer-events-none">
-                    <div className="absolute -top-24 right-0 w-[420px] h-[420px] bg-teal-200/40 rounded-full blur-3xl"></div>
-                    <div className="absolute -bottom-32 left-10 w-[360px] h-[360px] bg-emerald-200/30 rounded-full blur-3xl"></div>
-                </div>
-                <div className="max-w-6xl mx-auto relative">
-                    {/* A waiting room: people sat in a row of chairs, which is the
-                        thing this product removes. Decorative, so hidden from
-                        assistive tech, and held at low stroke opacity so the copy
-                        over it is unaffected.
-
-                        The container stops short of the right-hand edge so the
-                        drawing never runs underneath the two buttons, and is hidden
-                        Positioned inside the centred content container rather than
-                        the full-bleed section: the buttons live in that container,
-                        so sharing its coordinate space is what keeps the reserved
-                        gutter stable instead of drifting apart on wide screens. */}
-                    <div className="hidden lg:block absolute inset-y-0 left-0 right-[38%] pointer-events-none">
-                        <svg
-                            aria-hidden="true"
-                            className="w-full h-full"
-                            viewBox="0 0 720 92"
-                            preserveAspectRatio="xMinYMax slice"
-                            fill="none"
-                        >
-                            <line x1="0" y1="86" x2="720" y2="86" stroke="#0f766e" strokeOpacity="0.16" strokeWidth="1.5" />
-
-                            {/* Seated in profile, facing the front of the queue.
-                                Filled silhouettes rather than outlines: at this size
-                                and opacity, line art read as furniture instead of
-                                people. The viewBox matches the container's aspect,
-                                since a taller one gets sliced and takes the heads
-                                off. */}
-                            {[
-                                { x: 70, o: 0.10 }, { x: 178, o: 0.13 }, { x: 286, o: 0.16 },
-                                { x: 394, o: 0.19 }, { x: 502, o: 0.22 }, { x: 610, o: 0.25 },
-                            ].map(({ x, o }) => (
-                                <g key={x}>
-                                    {/* chair, drawn behind the figure */}
-                                    <g stroke="#0f766e" strokeOpacity={o * 0.5} strokeWidth="1.8" strokeLinecap="round">
-                                        <path d={`M${x - 13} 65 h29`} />
-                                        <path d={`M${x - 13} 65 v-26`} />
-                                        <path d={`M${x - 13} 65 v21`} />
-                                        <path d={`M${x + 15} 65 v21`} />
-                                    </g>
-
-                                    <g fill="#0f766e" fillOpacity={o}>
-                                        <circle cx={x - 3} cy="33" r="7" />
-                                        {/* torso, leaning back into the chair */}
-                                        <rect x={x - 8} y="39" width="11" height="25" rx="5.5"
-                                              transform={`rotate(-6 ${x - 2} 51)`} />
-                                        {/* upper arm resting toward the lap */}
-                                        <rect x={x - 1} y="44" width="6" height="17" rx="3"
-                                              transform={`rotate(-22 ${x + 2} 52)`} />
-                                        {/* thigh forward, shin down, foot on the floor */}
-                                        <rect x={x - 4} y="58" width="23" height="9" rx="4.5" />
-                                        <rect x={x + 12} y="62" width="8" height="21" rx="3.5" />
-                                        <rect x={x + 10} y="80" width="15" height="5.5" rx="2.5" />
-                                    </g>
-                                </g>
-                            ))}
-                        </svg>
-                    </div>
-
-                    <div
-                        role="button"
-                        tabIndex={0}
-                        onClick={scrollToProviderSection}
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault();
-                                scrollToProviderSection();
-                            }
-                        }}
-                        aria-label={t('landing.providerBannerTitle', 'For Service Providers')}
-                        className="group cursor-pointer flex flex-col md:flex-row items-center justify-between gap-4 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
-                    >
-                        <div className="text-gray-900 text-center md:text-left">
-                            <h3 className="text-xl sm:text-2xl font-bold mb-1">
-                                {t('landing.providerBannerTitle', 'For Service Providers')}
-                            </h3>
-                            <p className="text-gray-800 font-medium max-w-xl">
-                                {t('landing.providerBannerDesc', 'Give your customers a modern booking experience. Plans from {{starter}} ETB/mo. Cancel anytime.', { starter: TIERS.STARTER.priceEtb.toLocaleString() })}
-                            </p>
-                        </div>
-                        {/* No buttons of its own: the band itself is the target,
-                            so the provider path is one CTA (Register) further down
-                            instead of three competing ones on the way there. */}
-                        <div className="flex-shrink-0 w-12 h-12 rounded-full bg-teal-700 text-white flex items-center justify-center shadow-lg shadow-teal-200 group-hover:bg-teal-800 group-hover:scale-105 transition-all">
-                            <ArrowRight className="w-5 h-5" />
-                        </div>
                     </div>
                 </div>
             </section>
