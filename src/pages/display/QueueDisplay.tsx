@@ -19,6 +19,10 @@ interface QueuePayload {
     waiting: QueuePerson[];
 }
 
+// Beyond ten simultaneous calls the numbers are too small to read from the back
+// of a waiting room, which defeats the point of the board.
+const MAX_SERVING_SHOWN = 10;
+
 export default function QueueDisplay() {
     const { t } = useTranslation();
     const displayLang = 'am'; // Force Amharic for display (news stays in original language)
@@ -520,7 +524,10 @@ export default function QueueDisplay() {
 
     // Smart waiting display: Show most relevant numbers
     // If serving, show fewer to fit both on screen
-    const maxWaitingToShow = hasServing ? 12 : 20;
+    // Two rows of chips when calls are on screen, more when they are not. The
+    // grid stretches them to fill the band, so the section does not leave a dead
+    // strip above the ticker.
+    const maxWaitingToShow = hasServing ? 16 : 24;
     const totalWaiting = queue.waiting.length;
     const upNext = queue.waiting.slice(0, maxWaitingToShow);
     const hiddenCount = totalWaiting - upNext.length;
@@ -545,25 +552,28 @@ export default function QueueDisplay() {
     const layout = getResponsiveLayout(upNext.length, hasServing && hasWaiting);
 
     // Serving card sizes — horizontal layout, optimised for 1–6 simultaneous counters
-    const getServingCardStyle = (servingCount: number, bothExist: boolean) => {
-        if (bothExist) {
-            // Screen split ~50/50 with waiting; keep numbers big but not huge
-            if (servingCount <= 2) return { num: 'text-[5rem]',   arrow: 'text-4xl', label: 'text-lg',  pad: 'px-6 py-5' };
-            if (servingCount <= 3) return { num: 'text-[4.5rem]', arrow: 'text-4xl', label: 'text-base', pad: 'px-5 py-4' };
-            if (servingCount <= 4) return { num: 'text-[4rem]',   arrow: 'text-3xl', label: 'text-sm',  pad: 'px-4 py-4' };
-            if (servingCount <= 6) return { num: 'text-[3.5rem]', arrow: 'text-3xl', label: 'text-sm',  pad: 'px-4 py-3' };
-            if (servingCount <= 9) return { num: 'text-[2.8rem]', arrow: 'text-2xl', label: 'text-xs',  pad: 'px-3 py-3' };
-            return                        { num: 'text-[2.2rem]', arrow: 'text-xl',  label: 'text-xs',  pad: 'px-2 py-2' };
-        }
-        // Full screen: numbers as large as possible
-        if (servingCount <= 1) return { num: 'text-[10rem]', arrow: 'text-8xl', label: 'text-3xl', pad: 'px-12 py-10' };
-        if (servingCount <= 2) return { num: 'text-[8rem]',  arrow: 'text-7xl', label: 'text-2xl', pad: 'px-10 py-8' };
-        if (servingCount <= 3) return { num: 'text-[7rem]',  arrow: 'text-6xl', label: 'text-2xl', pad: 'px-8 py-6' };
-        if (servingCount <= 4) return { num: 'text-[6rem]',  arrow: 'text-5xl', label: 'text-xl',  pad: 'px-7 py-5' };
-        if (servingCount <= 6) return { num: 'text-[5rem]',  arrow: 'text-4xl', label: 'text-lg',  pad: 'px-6 py-5' };
-        if (servingCount <= 9) return { num: 'text-[4rem]',  arrow: 'text-3xl', label: 'text-base', pad: 'px-5 py-4' };
-        return                        { num: 'text-[3rem]',  arrow: 'text-2xl', label: 'text-sm',  pad: 'px-4 py-3' };
+
+    // Grid shape for the calls on screen. Kept close to square so cells stay
+    // legible from across a room on a wide TV and on a portrait panel alike.
+    const servingGrid = (n: number) => {
+        if (n <= 1) return { cols: 1, rows: 1 };
+        if (n === 2) return { cols: 2, rows: 1 };
+        if (n <= 4) return { cols: 2, rows: 2 };
+        if (n <= 6) return { cols: 3, rows: 2 };
+        if (n <= 8) return { cols: 4, rows: 2 };
+        return { cols: 5, rows: 2 };
     };
+
+    // Type scales off the cell the number has to live in rather than a fixed
+    // step per count, so the same board fills a 1080p TV, a 4:3 lobby panel and
+    // a portrait screen without anything clipping or swimming in space.
+    // widthShare is the share of the viewport one cell may use, divided by how
+    // many character widths have to fit across it. A card carries a three-digit
+    // queue number, an arrow and a desk number — roughly 3.4em all told — so the
+    // per-column budget is far smaller than the cell itself. Sizing off the cell
+    // width alone clipped the leading digit at five columns.
+    const fitFont = (cols: number, rows: number, widthShare: number, heightShare: number) =>
+        `min(${(widthShare / cols).toFixed(2)}vw, ${(heightShare / rows).toFixed(1)}vh)`;
 
     return (
         <div className="h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white flex flex-col overflow-hidden">
@@ -619,49 +629,80 @@ export default function QueueDisplay() {
                         <h2 className={`text-center font-black text-emerald-400 flex-shrink-0 ${hasWaiting ? 'text-4xl' : 'text-6xl'}`}>
                             ተጠርተዋል &nbsp;•&nbsp; NOW SERVING
                         </h2>
-                        <div className={`rounded-3xl bg-slate-900/80 border-2 border-slate-700 p-4 ${!hasWaiting ? 'flex-1' : ''}`}>
-                            <div className={`grid h-full gap-4 ${
-                                displayServing.length <= 1 ? 'grid-cols-1' :
-                                displayServing.length <= 2 ? 'grid-cols-2' :
-                                displayServing.length <= 3 ? 'grid-cols-3' :
-                                displayServing.length <= 4 ? 'grid-cols-2' :
-                                displayServing.length <= 6 ? 'grid-cols-3' :
-                                displayServing.length <= 9 ? 'grid-cols-3' :
-                                'grid-cols-4'
-                            }`}>
-                                {displayServing.slice(0, 20).map((person) => {
-                                    const cardStyle = getServingCardStyle(displayServing.length, hasWaiting);
-                                    return (
-                                        <div
-                                            key={person._id}
-                                            className={`rounded-2xl ${cardStyle.pad} bg-slate-950 border-2 border-yellow-400/60 flex flex-col items-center justify-center gap-1 relative`}
-                                        >
-                                            {/* Pulsing "CALLING" badge — only the dot animates, not the numbers */}
-                                            <div className="absolute top-2 right-3 flex items-center gap-1.5">
-                                                <div className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" />
-                                                <span className={`${cardStyle.label} font-bold text-red-400 tracking-widest uppercase`}>ተጠርቷል</span>
-                                            </div>
-                                            {/* Number → Window side by side */}
-                                            <div className="flex items-center gap-3 mt-3">
-                                                <div className="flex flex-col items-center">
-                                                    <div className={`${cardStyle.num} leading-none font-black text-yellow-300 tabular-nums`}>
-                                                        {formatNumber(person.queueNumber)}
+                        {(() => {
+                            // Ten is the ceiling: past that the numbers stop being
+                            // readable from the back of a waiting room, which is the
+                            // only thing this screen exists to do.
+                            const shown = displayServing.slice(0, MAX_SERVING_SHOWN);
+                            const overflow = displayServing.length - shown.length;
+                            const { cols, rows } = servingGrid(shown.length);
+                            const heightShare = hasWaiting ? 34 : 62;
+                            const numFont = fitFont(cols, rows, 22, heightShare);
+                            const labelFont = fitFont(cols, rows, 7, heightShare * 0.2);
+                            return (
+                                <div className={`rounded-3xl bg-slate-900/80 border-2 border-slate-700 p-4 flex flex-col min-h-0 ${!hasWaiting ? 'flex-1' : 'flex-1'}`}>
+                                    <div
+                                        className="grid gap-4 flex-1 min-h-0"
+                                        style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
+                                    >
+                                        {shown.map((person, index) => (
+                                            <div
+                                                key={person._id}
+                                                className={`rounded-2xl bg-slate-950 flex flex-col items-center justify-center gap-1 relative overflow-hidden ${
+                                                    // The most recent call is the one people are
+                                                    // looking for, so it is the one that stands out.
+                                                    index === 0
+                                                        ? 'border-4 border-yellow-400 shadow-[0_0_40px_-8px] shadow-yellow-400/60'
+                                                        : 'border-2 border-yellow-400/30'
+                                                }`}
+                                            >
+                                                {/* Only the newest call is marked, and with a dot
+                                                    rather than a word: the section heading already
+                                                    says these are being called, and the text badge
+                                                    overlapped the desk number on smaller cells. */}
+                                                {index === 0 && (
+                                                    <span className="absolute top-3 left-3 flex h-3 w-3">
+                                                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-yellow-400 opacity-75" />
+                                                        <span className="relative inline-flex h-3 w-3 rounded-full bg-yellow-400" />
+                                                    </span>
+                                                )}
+                                                <div className="flex items-center justify-center gap-[0.35em] px-[0.25em]">
+                                                    <div className="flex flex-col items-center">
+                                                        <div
+                                                            className="leading-none font-black text-yellow-300 tabular-nums"
+                                                            style={{ fontSize: numFont }}
+                                                        >
+                                                            {formatNumber(person.queueNumber)}
+                                                        </div>
+                                                        <div className="font-bold text-slate-500" style={{ fontSize: labelFont }}>ወረፋ</div>
                                                     </div>
-                                                    <div className={`${cardStyle.label} font-bold text-slate-500 mt-0.5`}>ወረፋ</div>
-                                                </div>
-                                                <div className={`${cardStyle.arrow} font-black text-slate-500 flex-shrink-0`}>→</div>
-                                                <div className="flex flex-col items-center">
-                                                    <div className={`${cardStyle.num} leading-none font-black text-emerald-400 tabular-nums`}>
-                                                        {formatNumber(person.assignedDeskNumber)}
+                                                    <div
+                                                        className="font-black text-slate-600 flex-shrink-0 leading-none"
+                                                        style={{ fontSize: `calc(${numFont} * 0.45)` }}
+                                                    >
+                                                        →
                                                     </div>
-                                                    <div className={`${cardStyle.label} font-bold text-slate-500 mt-0.5`}>መስኮት</div>
+                                                    <div className="flex flex-col items-center">
+                                                        <div
+                                                            className="leading-none font-black text-white tabular-nums"
+                                                            style={{ fontSize: numFont }}
+                                                        >
+                                                            {formatNumber(person.assignedDeskNumber)}
+                                                        </div>
+                                                        <div className="font-bold text-slate-500" style={{ fontSize: labelFont }}>መስኮት</div>
+                                                    </div>
                                                 </div>
                                             </div>
+                                        ))}
+                                    </div>
+                                    {overflow > 0 && (
+                                        <div className="mt-3 text-center font-black text-slate-400 flex-shrink-0" style={{ fontSize: labelFont }}>
+                                            + {overflow} ተጨማሪ እየተስተናገዱ ነው &nbsp;•&nbsp; more being served
                                         </div>
-                                    );
-                                })}
-                            </div>
-                        </div>
+                                    )}
+                                </div>
+                            );
+                        })()}
                     </div>
                 ) : (
                     <div className="flex-1 rounded-3xl bg-slate-800/50 flex flex-col items-center justify-center gap-6">
@@ -683,19 +724,33 @@ export default function QueueDisplay() {
                         </div>
 
                         <div className="flex-1 rounded-3xl bg-slate-800/50 p-5 overflow-hidden flex flex-col">
-                            <div className={`grid ${layout.cols} gap-3`}>
+                            {/* Columns follow the available width rather than a fixed
+                                count, so a portrait panel stacks into more rows instead
+                                of squeezing ten columns into 1080px. Rows still stretch
+                                to fill the band, but each chip is capped so it cannot
+                                grow into a tall ribbon when there are only two rows. */}
+                            <div
+                                className="grid gap-3 flex-1 min-h-0 auto-rows-min content-center"
+                                style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(clamp(88px, 7.5vw, 190px), 1fr))' }}
+                            >
                                 {upNext.map(person => {
                                     const shouldFlash = flashIds.includes(person._id);
                                     return (
                                         <div
                                             key={person._id}
-                                            className={`rounded-2xl ${layout.padding} text-center transition-all ${
+                                            // A steady proportion rather than stretching to
+                                            // fill: rows that stretch turn into tall ribbons on
+                                            // a portrait panel. Leftover space is centred, so
+                                            // the band reads as deliberate either way.
+                                            style={{ aspectRatio: '5 / 2' }}
+                                            className={`rounded-2xl ${layout.padding} text-center transition-all flex items-center justify-center ${
                                                 shouldFlash
                                                     ? 'bg-yellow-500 scale-105 animate-pulse'
                                                     : 'bg-slate-700'
                                             }`}
                                         >
-                                            <div className={`${layout.size} font-black tabular-nums ${shouldFlash ? 'text-black' : 'text-white'}`}>
+                                            <div className={`${layout.size} font-black tabular-nums leading-none ${shouldFlash ? 'text-black' : 'text-white'}`}
+                                                 style={{ fontSize: `min(4.5vw, ${upNext.length > 12 ? '7' : '9'}vh)` }}>
                                                 {formatNumber(person.queueNumber)}
                                             </div>
                                         </div>
