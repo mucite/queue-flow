@@ -105,9 +105,13 @@ export default function Header() {
                         <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-xl flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow">
                             <span className="text-white font-bold text-xl sm:text-2xl">ተ</span>
                         </div>
-                        <div>
-                            <div className="font-bold text-gray-900 text-base sm:text-lg leading-tight">ተራዬ - Teraye</div>
-                            <div className="text-[9px] sm:text-[10px] text-emerald-600 font-medium hidden xs:block">by Easymaz</div>
+                        <div className="text-left leading-none">
+                            {/* One wordmark, not a bilingual pair: the Amharic name
+                                already sits in the tile beside it. "by Easymaz"
+                                stays visible at every width — it was hidden below
+                                xs, which is exactly where the brand needs saying. */}
+                            <div className="font-bold text-gray-900 text-lg sm:text-xl">Teraye</div>
+                            <div className="text-[10px] sm:text-[11px] text-emerald-600 font-medium mt-0.5">by Easymaz</div>
                         </div>
                     </button>
 
