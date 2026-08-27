@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import Modal from '../../components/ui/Modal';
 import { ADDIS_ABABA_SUBCITIES } from '../../data/subcities';
 import { formatEthiopianDateTime } from '../../utils/ethiopian';
+import { Calendar } from 'lucide-react';
+import IconBadge from '../../components/ui/IconBadge';
 
 interface Appointment {
     _id: string;
@@ -232,7 +234,7 @@ export default function QueueStatus() {
 
                         {pagedAppointments.length === 0 ? (
                             <div className="text-center py-12">
-                                <div className="text-4xl mb-4">📅</div>
+                                <IconBadge icon={Calendar} tone="gray" size="lg" className="mb-4" />
                                 {view === 'ACTIVE' ? (
                                     <>
                                         <p className="text-gray-500 font-medium">{t('queueStatus.noActive')}</p>

@@ -1,5 +1,6 @@
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Building2, ChartBar, ClipboardList, ConciergeBell, CreditCard, Lock, Users } from 'lucide-react';
 import Layout from '../../components/layout/Layout';
 
 /**
@@ -24,13 +25,13 @@ export default function AdminLayout() {
     const activeSection = getActiveSection();
 
     const navItems = [
-        { key: 'OVERVIEW', path: '/admin', label: t('adminDashboard.menu.overview'), icon: '📊' },
-        { key: 'PROVIDERS', path: '/admin/providers', label: t('adminDashboard.menu.providers'), icon: '🏢' },
-        { key: 'SERVICES', path: '/admin/services', label: 'Services', icon: '🛎️' },
-        { key: 'SUBSCRIPTIONS', path: '/admin/subscriptions', label: 'Subscriptions', icon: '💳' },
-        { key: 'USERS', path: '/admin/users', label: t('adminDashboard.menu.users'), icon: '👥' },
-        { key: 'SECURITY', path: '/admin/security', label: t('adminDashboard.menu.security'), icon: '🔒' },
-        { key: 'AUDIT', path: '/admin/audit', label: 'Audit', icon: '📋' }
+        { key: 'OVERVIEW', path: '/admin', label: t('adminDashboard.menu.overview'), icon: ChartBar },
+        { key: 'PROVIDERS', path: '/admin/providers', label: t('adminDashboard.menu.providers'), icon: Building2 },
+        { key: 'SERVICES', path: '/admin/services', label: 'Services', icon: ConciergeBell },
+        { key: 'SUBSCRIPTIONS', path: '/admin/subscriptions', label: 'Subscriptions', icon: CreditCard },
+        { key: 'USERS', path: '/admin/users', label: t('adminDashboard.menu.users'), icon: Users },
+        { key: 'SECURITY', path: '/admin/security', label: t('adminDashboard.menu.security'), icon: Lock },
+        { key: 'AUDIT', path: '/admin/audit', label: 'Audit', icon: ClipboardList }
     ];
 
     return (
@@ -52,7 +53,7 @@ export default function AdminLayout() {
                                     : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200'
                             }`}
                         >
-                            <span className="mr-1.5">{item.icon}</span>
+                            <item.icon className="w-4 h-4 mr-1.5 inline-block -mt-0.5" aria-hidden="true" />
                             {item.label}
                         </Link>
                     ))}

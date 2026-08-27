@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Building2, IdCard, MapPin, PartyPopper } from 'lucide-react';
 import { getHolidaysInMonth } from 'kenat';
 import api from '../../api/axios';
 import { ADDIS_ABABA_SUBCITIES } from '../../data/subcities';
@@ -580,7 +581,8 @@ export default function TelegramBook() {
                                                 fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 999,
                                                 backgroundColor: '#3b82f622', color: '#3b82f6',
                                             }}>
-                                                🏢 {svc.branch}
+                                                <Building2 size={11} style={{ display: 'inline-block', verticalAlign: -1, marginRight: 3 }} aria-hidden="true" />
+                                                {svc.branch}
                                             </span>
                                         )}
                                     </div>
@@ -612,7 +614,8 @@ export default function TelegramBook() {
                                             color: btnColor, textDecoration: 'none'
                                         }}
                                     >
-                                        📍 {s.openInMaps}
+                                        <MapPin size={12} style={{ display: 'inline-block', verticalAlign: -2, marginRight: 4 }} aria-hidden="true" />
+                                        {s.openInMaps}
                                     </a>
                                 )}
                             </div>
@@ -664,7 +667,9 @@ export default function TelegramBook() {
                                         <div style={{ fontSize: 11, opacity: 0.75 }}>{dayName}</div>
                                         <div style={{ fontSize: 22, fontWeight: 700, lineHeight: 1.2, marginTop: 2 }}>{d.day}</div>
                                         <div style={{ fontSize: 10, opacity: 0.75, marginTop: 2 }}>
-                                            {isHoliday ? '🎉' : getEthiopianMonthName(d.month, lang).slice(0, 3)}
+                                            {isHoliday
+                                                ? <PartyPopper size={12} aria-hidden="true" />
+                                                : getEthiopianMonthName(d.month, lang).slice(0, 3)}
                                         </div>
                                     </div>
                                 );
@@ -742,7 +747,8 @@ export default function TelegramBook() {
                                 border: '2px solid #a855f722', backgroundColor: '#a855f70d',
                             }}>
                                 <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>
-                                    🪪 {lang === 'am' ? 'መታወቂያ ያስፈልጋል' : 'ID verification required'}
+                                    <IdCard size={14} style={{ display: 'inline-block', verticalAlign: -2, marginRight: 5 }} aria-hidden="true" />
+                                    {lang === 'am' ? 'መታወቂያ ያስፈልጋል' : 'ID verification required'}
                                 </div>
                                 <div style={{ fontSize: 12, color: hint, marginBottom: 12 }}>
                                     {lang === 'am'

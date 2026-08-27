@@ -6,6 +6,7 @@ import Select from '../ui/Select';
 import { generateEthiopianTimeSlots, getCurrentEthiopianTime, formatEthiopianTimeWithPeriod, formatEthiopianDateOnly, standardToEthiopianTime } from '../../utils/ethiopian';
 import { formatPhoneInput, isValidEthiopianPhone } from '../../utils/phoneValidation';
 import { useTranslation } from 'react-i18next';
+import { CircleX, IdCard, TriangleAlert } from 'lucide-react';
 
 type IdType = 'FAYDA' | 'KEBELE' | 'PASSPORT' | 'DRIVER_LICENSE';
 
@@ -616,7 +617,10 @@ export default function StaffAssistedBookingModal({
                 {/* ID Verification (service-controlled) */}
                 {selectedService?.requireIdVerification && (
                     <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 space-y-3">
-                        <p className="text-xs font-semibold text-amber-900">🪪 {t('staffBooking.idRequiredBanner')}</p>
+                        <p className="text-xs font-semibold text-amber-900 flex items-center gap-1.5">
+                            <IdCard className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                            {t('staffBooking.idRequiredBanner')}
+                        </p>
                         <div>
                             <label className="block text-sm font-semibold text-gray-700 mb-1">
                                 {t('staffBooking.idTypeLabel')} <span className="text-red-500">*</span>
@@ -750,7 +754,7 @@ export default function StaffAssistedBookingModal({
                 {duplicateBooking && (
                     <div className="bg-yellow-50 border border-yellow-400 rounded-lg p-3">
                         <div className="flex items-start gap-2">
-                            <span className="text-lg">⚠️</span>
+                            <TriangleAlert className="w-5 h-5 flex-shrink-0 text-yellow-600" aria-hidden="true" />
                             <div className="flex-1">
                                 <p className="text-sm font-semibold text-yellow-900 mb-1">{t('staffBooking.duplicateBooking')}</p>
                                 <p className="text-xs text-yellow-800 mb-2">{t('staffBooking.duplicateMessage')}</p>
@@ -766,7 +770,10 @@ export default function StaffAssistedBookingModal({
                 {/* Error Message */}
                 {error && (
                     <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-                        <p className="text-sm text-red-700">❌ {error}</p>
+                        <p className="text-sm text-red-700 flex items-start gap-2">
+                            <CircleX className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                            <span>{error}</span>
+                        </p>
                     </div>
                 )}
 

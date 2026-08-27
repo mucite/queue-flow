@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import Layout from '../../components/layout/Layout';
+import { Check as CheckIcon } from 'lucide-react';
 import {
     listTiers, formatLimit, effectiveMonthlyPrice,
     BILLING_OPTIONS, type Tier, type BillingPeriod,
@@ -106,7 +107,7 @@ const BADGE_KEY: Record<string, string | null> = {
 };
 
 function Check() {
-    return <><span aria-hidden="true">✓</span><span className="sr-only">Yes</span></>;
+    return <><CheckIcon className="w-4 h-4 inline-block" aria-hidden="true" /><span className="sr-only">Yes</span></>;
 }
 
 function Dash() {
@@ -270,7 +271,7 @@ function EnterpriseCard() {
             <ul className="mt-3 flex-1 space-y-2 text-sm text-gray-100" aria-label={`${tierLabel} ${t('pricing.planFeatures', 'plan features')}`}>
                 {perks.map(p => (
                     <li key={p} className="flex items-start gap-2">
-                        <span aria-hidden="true" className="text-amber-400">✓</span>
+                        <CheckIcon className="w-4 h-4 flex-shrink-0 mt-0.5 text-amber-400" aria-hidden="true" />
                         <span>{p}</span>
                     </li>
                 ))}

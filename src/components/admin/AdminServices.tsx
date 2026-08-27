@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { Check, Clock, Lock, MapPin } from 'lucide-react';
 
 interface Service {
     _id: string;
@@ -143,7 +144,8 @@ const AdminServices = memo(function AdminServices({
                                                 <div className="text-sm flex-1">
                                                     <div className="font-semibold text-base">{service.name}</div>
                                                     <div className="text-gray-500 text-xs mt-2">
-                                                        📍 {service.subCity}, {service.woreda}
+                                                        <MapPin className="w-3.5 h-3.5 inline-block -mt-0.5 mr-1" aria-hidden="true" />
+                                                        {service.subCity}, {service.woreda}
                                                         {service.address && ` • ${service.address}`}
                                                         {service.buildingName && ` • ${service.buildingName}`}
                                                     </div>
@@ -155,7 +157,15 @@ const AdminServices = memo(function AdminServices({
                                                                 ? 'bg-amber-100 text-amber-700'
                                                                 : 'bg-red-100 text-red-700'
                                                         }`}>
-                                                            {service.status === 'ACTIVE' ? '✓ Active' : service.status === 'PENDING' ? '⏳ Pending' : '🔒 Frozen'}
+                                                            <span className="inline-flex items-center gap-1">
+                                                                {service.status === 'ACTIVE' ? (
+                                                                    <><Check className="w-3.5 h-3.5" aria-hidden="true" />Active</>
+                                                                ) : service.status === 'PENDING' ? (
+                                                                    <><Clock className="w-3.5 h-3.5" aria-hidden="true" />Pending</>
+                                                                ) : (
+                                                                    <><Lock className="w-3.5 h-3.5" aria-hidden="true" />Frozen</>
+                                                                )}
+                                                            </span>
                                                         </span>
                                                     </div>
                                                 </div>

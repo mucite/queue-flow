@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { Building2, Crown, User, UserCog, Users } from 'lucide-react';
 import { formatEthiopianDateTime } from '../../utils/ethiopian';
 
 interface SecurityEvent {
@@ -40,11 +41,11 @@ const AdminSecurity = memo(function AdminSecurity({
                 {/* Role Stats Cards */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {[
-                        { role: 'CUSTOMER', label: 'Customers', icon: '👥', color: 'bg-blue-100 border-blue-200 text-blue-700' },
-                        { role: 'PROVIDER', label: 'Providers', icon: '🏢', color: 'bg-purple-100 border-purple-200 text-purple-700' },
-                        { role: 'STAFF', label: 'Staff', icon: '👨‍💼', color: 'bg-teal-100 border-teal-200 text-teal-700' },
-                        { role: 'ADMIN', label: 'Admins', icon: '👑', color: 'bg-red-100 border-red-200 text-red-700' }
-                    ].map(({ role, label, icon, color }) => {
+                        { role: 'CUSTOMER', label: 'Customers', icon: Users, color: 'bg-blue-100 border-blue-200 text-blue-700' },
+                        { role: 'PROVIDER', label: 'Providers', icon: Building2, color: 'bg-purple-100 border-purple-200 text-purple-700' },
+                        { role: 'STAFF', label: 'Staff', icon: UserCog, color: 'bg-teal-100 border-teal-200 text-teal-700' },
+                        { role: 'ADMIN', label: 'Admins', icon: Crown, color: 'bg-red-100 border-red-200 text-red-700' }
+                    ].map(({ role, label, icon: Icon, color }) => {
                         const count = securityEvents.filter(e => e.userId?.role === role).length;
                         const failures = securityEvents.filter(e =>
                             e.userId?.role === role &&
@@ -61,7 +62,9 @@ const AdminSecurity = memo(function AdminSecurity({
                                         : 'bg-white border-gray-100 hover:border-gray-200'
                                 }`}
                             >
-                                <div className="text-2xl mb-1">{icon}</div>
+                                <div className="flex justify-center mb-1">
+                                    <Icon className="w-6 h-6" aria-hidden="true" />
+                                </div>
                                 <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider">{label}</div>
                                 <div className="text-2xl font-extrabold mt-1">{count}</div>
                                 {failures > 0 && (
@@ -154,20 +157,20 @@ const AdminSecurity = memo(function AdminSecurity({
                                     // Role-specific colors
                                     const userRole = event.userId?.role;
                                     let roleBadgeColor = 'bg-gray-100 text-gray-700';
-                                    let roleIcon = '👤';
+                                    let RoleIcon = User;
 
                                     if (userRole === 'CUSTOMER') {
                                         roleBadgeColor = 'bg-blue-600 text-white';
-                                        roleIcon = '👥';
+                                        RoleIcon = Users;
                                     } else if (userRole === 'PROVIDER') {
                                         roleBadgeColor = 'bg-purple-600 text-white';
-                                        roleIcon = '🏢';
+                                        RoleIcon = Building2;
                                     } else if (userRole === 'STAFF') {
                                         roleBadgeColor = 'bg-teal-600 text-white';
-                                        roleIcon = '👨‍💼';
+                                        RoleIcon = UserCog;
                                     } else if (userRole === 'ADMIN') {
                                         roleBadgeColor = 'bg-red-600 text-white';
-                                        roleIcon = '👑';
+                                        RoleIcon = Crown;
                                     }
 
                                     return (
@@ -199,7 +202,7 @@ const AdminSecurity = memo(function AdminSecurity({
                                                         </span>
                                                         {event.userId && (
                                                             <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${roleBadgeColor} shadow-sm`}>
-                                                                <span>{roleIcon}</span>
+                                                                <RoleIcon className="w-3.5 h-3.5" aria-hidden="true" />
                                                                 <span>{event.userId.role}</span>
                                                             </span>
                                                         )}

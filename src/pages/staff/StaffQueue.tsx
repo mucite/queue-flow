@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { formatEthiopianDateTime } from '../../utils/ethiopian';
 import StaffAssistedBookingModal from '../../components/staff/StaffAssistedBookingModal';
 import Calendar from '../../components/ui/Calendar';
+import { Check } from 'lucide-react';
 
 interface Appointment {
     _id: string;
@@ -540,11 +541,17 @@ export default function StaffQueue() {
                                         onClick={() => copyToClipboard(queueDisplayUrl, 'public')}
                                         className="text-xs font-semibold rounded-full border border-blue-100 px-2.5 py-1 text-blue-700 hover:border-blue-200"
                                     >
-                                        {copiedField === 'public' ? `✓ ${t('staffQueue.copied', 'Copied!')}` : t('staffQueue.copy')}
+                                        {copiedField === 'public' ? (
+                                            <span className="inline-flex items-center gap-1">
+                                                <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                                                {t('staffQueue.copied', 'Copied!')}
+                                            </span>
+                                        ) : t('staffQueue.copy')}
                                     </button>
                                     {copiedField === 'public' && (
                                         <span className="absolute -top-6 left-0 pointer-events-none text-xs font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full shadow-sm animate-fade-slide-up">
-                                            ✓ {t('staffQueue.copied', 'Copied!')}
+                                            <Check className="w-3.5 h-3.5 inline-block -mt-0.5 mr-0.5" aria-hidden="true" />
+                                            {t('staffQueue.copied', 'Copied!')}
                                         </span>
                                     )}
                                 </div>
@@ -563,11 +570,17 @@ export default function StaffQueue() {
                                         onClick={() => copyToClipboard(queueKioskUrl, 'kiosk')}
                                         className="text-xs font-semibold rounded-full border border-blue-100 px-2.5 py-1 text-blue-700 hover:border-blue-200"
                                     >
-                                        {copiedField === 'kiosk' ? `✓ ${t('staffQueue.copied', 'Copied!')}` : t('staffQueue.copy')}
+                                        {copiedField === 'kiosk' ? (
+                                            <span className="inline-flex items-center gap-1">
+                                                <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                                                {t('staffQueue.copied', 'Copied!')}
+                                            </span>
+                                        ) : t('staffQueue.copy')}
                                     </button>
                                     {copiedField === 'kiosk' && (
                                         <span className="absolute -top-6 left-0 pointer-events-none text-xs font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full shadow-sm animate-fade-slide-up">
-                                            ✓ {t('staffQueue.copied', 'Copied!')}
+                                            <Check className="w-3.5 h-3.5 inline-block -mt-0.5 mr-0.5" aria-hidden="true" />
+                                            {t('staffQueue.copied', 'Copied!')}
                                         </span>
                                     )}
                                 </div>

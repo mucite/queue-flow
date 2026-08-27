@@ -14,6 +14,7 @@ import ProviderNoShowPolicy from '../../components/provider/ProviderNoShowPolicy
 import ProviderNoShowRecords from '../../components/provider/ProviderNoShowRecords';
 import ProviderProfile from '../../components/shared/ProviderProfile';
 import { ProviderDashboardProvider, useProviderDashboard } from '../../contexts/ProviderDashboardContext';
+import { Ban, Building2, Calendar, ChartBar, CreditCard, Ruler, Settings, Users } from 'lucide-react';
 
 function ProviderDashboardContent() {
     const { t } = useTranslation();
@@ -56,14 +57,14 @@ function ProviderDashboardContent() {
 
                     <div className="flex gap-2 border-b border-gray-200 pb-2 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap">
                         {([
-                            { key: 'OVERVIEW', label: t('providerDashboard.tabOverview'), icon: '📊' },
-                            { key: 'SERVICES', label: t('providerDashboard.tabServices'), icon: '🏢' },
-                            { key: 'APPOINTMENTS', label: t('providerDashboard.tabAppointments'), icon: '📅' },
-                            { key: 'STAFF', label: t('providerDashboard.tabStaff'), icon: '👥' },
-                            { key: 'SUBSCRIPTION', label: t('providerDashboard.tabSubscription'), icon: '💳' },
-                            { key: 'NO_SHOW_POLICY', label: t('providerDashboard.tabNoShowPolicy'), icon: '📏' },
-                            { key: 'NO_SHOW_RECORDS', label: t('providerDashboard.tabNoShowRecords'), icon: '🚫' },
-                            { key: 'PROFILE', label: t('providerDashboard.tabProfile'), icon: '⚙️' }
+                            { key: 'OVERVIEW', label: t('providerDashboard.tabOverview'), icon: ChartBar },
+                            { key: 'SERVICES', label: t('providerDashboard.tabServices'), icon: Building2 },
+                            { key: 'APPOINTMENTS', label: t('providerDashboard.tabAppointments'), icon: Calendar },
+                            { key: 'STAFF', label: t('providerDashboard.tabStaff'), icon: Users },
+                            { key: 'SUBSCRIPTION', label: t('providerDashboard.tabSubscription'), icon: CreditCard },
+                            { key: 'NO_SHOW_POLICY', label: t('providerDashboard.tabNoShowPolicy'), icon: Ruler },
+                            { key: 'NO_SHOW_RECORDS', label: t('providerDashboard.tabNoShowRecords'), icon: Ban },
+                            { key: 'PROFILE', label: t('providerDashboard.tabProfile'), icon: Settings }
                         ] as const).map(tab => (
                             <button
                                 key={tab.key}
@@ -74,7 +75,7 @@ function ProviderDashboardContent() {
                                         : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200'
                                 }`}
                             >
-                                <span className="mr-1.5">{tab.icon}</span>
+                                <tab.icon className="w-4 h-4 mr-1.5 inline-block -mt-0.5" aria-hidden="true" />
                                 {tab.label}
                             </button>
                         ))}

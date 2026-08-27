@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePWAInstall } from '../../hooks/usePWAInstall';
 import { X, RefreshCw } from 'lucide-react';
+import { Smartphone } from 'lucide-react';
+import IconBadge from '../ui/IconBadge';
 
 export default function PWAInstallPrompt() {
     const { t } = useTranslation();
@@ -137,7 +139,7 @@ export default function PWAInstallPrompt() {
                 }}
             >
                 <div className="flex items-start gap-3">
-                    <div className="flex-shrink-0 text-3xl">📱</div>
+                    <IconBadge icon={Smartphone} tone="emerald" size="sm" />
                     <div className="flex-1">
                         <h3 className="font-bold text-lg mb-1">{t('pwaInstall.title')}</h3>
                         <p className="text-sm text-emerald-100 mb-3">
@@ -176,7 +178,7 @@ export default function PWAInstallPrompt() {
                 }}
             >
                 <div className="flex items-start gap-3">
-                    <div className="flex-shrink-0 text-3xl">📱</div>
+                    <IconBadge icon={Smartphone} tone="emerald" size="sm" />
                     <div className="flex-1 min-w-0">
                         <h3 className="font-bold text-base sm:text-lg mb-1">{t('pwaInstall.title')}</h3>
                         <p className="text-xs sm:text-sm text-emerald-100 mb-3 leading-snug">

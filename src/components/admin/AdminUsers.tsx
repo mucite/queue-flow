@@ -1,4 +1,5 @@
 import { memo, useState } from 'react';
+import { KeyRound, ShieldAlert, ShieldCheck } from 'lucide-react';
 
 interface AdminUser {
     _id: string;
@@ -140,7 +141,15 @@ const AdminUsers = memo(function AdminUsers({
                                             {['STAFF', 'ADMIN', 'PROVIDER'].includes(user.role) && (
                                                 <span className={user.twoFactorEnabled ? 'text-emerald-600 font-semibold' : 'text-amber-600'}>
                                                     {' • '}
-                                                    {user.twoFactorEnabled ? '🔐 2FA Enabled' : '⚠️ 2FA Not Set'}
+                                                    {user.twoFactorEnabled ? (
+                                                        <span className="inline-flex items-center gap-1">
+                                                            <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />2FA Enabled
+                                                        </span>
+                                                    ) : (
+                                                        <span className="inline-flex items-center gap-1">
+                                                            <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />2FA Not Set
+                                                        </span>
+                                                    )}
                                                 </span>
                                             )}
                                         </div>
@@ -186,7 +195,9 @@ const AdminUsers = memo(function AdminUsers({
                                                 className="px-3 py-1.5 text-xs font-bold rounded-lg border border-purple-200 text-purple-600 hover:bg-purple-50 disabled:opacity-50 disabled:cursor-not-allowed"
                                                 title="Reset Two-Factor Authentication"
                                             >
-                                                🔐 Reset 2FA
+                                                <span className="inline-flex items-center gap-1.5">
+                                                    <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />Reset 2FA
+                                                </span>
                                             </button>
                                         )}
                                         {user.role === 'PROVIDER' && (

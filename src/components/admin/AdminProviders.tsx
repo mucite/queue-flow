@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MapPin } from 'lucide-react';
 
 interface Service {
     _id: string;
@@ -71,7 +72,8 @@ const AdminProviders = memo(function AdminProviders({
                                         </div>
                                     )}
                                     <div className="text-gray-500 text-xs mt-2">
-                                        📍 {service.subCity}, {service.woreda} • {service.address} {service.buildingName ? `• ${service.buildingName}` : ''}
+                                        <MapPin className="w-3.5 h-3.5 inline-block -mt-0.5 mr-1" aria-hidden="true" />
+                                        {service.subCity}, {service.woreda} • {service.address} {service.buildingName ? `• ${service.buildingName}` : ''}
                                     </div>
                                     {service.providerUserId && (
                                         <div className="text-gray-400 text-xs mt-1">

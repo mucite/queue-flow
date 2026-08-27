@@ -4,6 +4,8 @@ import Select from '../ui/Select';
 import EthiopianDateInput from '../ui/EthiopianDateInput';
 import { useProviderDashboard } from '../../contexts/ProviderDashboardContext';
 import { formatEthiopianDateTime, getTodayEthiopian } from '../../utils/ethiopian';
+import { Calendar } from 'lucide-react';
+import IconBadge from '../ui/IconBadge';
 
 const ProviderAppointments = memo(function ProviderAppointments() {
     const { t, i18n } = useTranslation();
@@ -175,7 +177,7 @@ const ProviderAppointments = memo(function ProviderAppointments() {
                 {/* Appointments Table */}
                 {filteredAppointments.length === 0 ? (
                     <div className="text-center py-12">
-                        <div className="text-4xl mb-3">📅</div>
+                        <IconBadge icon={Calendar} tone="gray" size="lg" className="mb-3" />
                         <p className="text-gray-500 font-semibold">{t('providerDashboard.noAppointments')}</p>
                         <p className="text-sm text-gray-400 mt-1">{t('providerDashboard.noAppointmentsDesc')}</p>
                     </div>

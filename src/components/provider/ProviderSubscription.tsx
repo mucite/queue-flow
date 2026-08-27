@@ -5,6 +5,7 @@ import axiosInstance from '../../api/axios';
 import { TIERS, formatLimit, type TierKey } from '../../config/pricing';
 import { extractEthiopianDate, type BackendDateResponse } from '../../utils/dateResponse';
 import { escapeHtml } from '../../utils/sanitize';
+import { Printer } from 'lucide-react';
 
 type DateLike = string | BackendDateResponse | null | undefined;
 
@@ -258,7 +259,10 @@ export default function ProviderSubscription() {
                                                 className="text-xs font-bold text-blue-600 hover:text-blue-800 border border-blue-200 hover:border-blue-400 px-2.5 py-1 rounded-lg transition"
                                                 title={t('subscription.printReceipt', 'Print receipt')}
                                             >
-                                                🖨️ {t('subscription.receipt', 'Receipt')}
+                                                <span className="inline-flex items-center gap-1.5">
+                                                    <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+                                                    {t('subscription.receipt', 'Receipt')}
+                                                </span>
                                             </button>
                                         )}
                                     </div>

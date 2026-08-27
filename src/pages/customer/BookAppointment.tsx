@@ -5,6 +5,31 @@ import axios from 'axios';
 import Layout from '../../components/layout/Layout';
 import Calendar from '../../components/ui/Calendar';
 import { useTranslation } from 'react-i18next';
+import {
+    Banknote,
+    BookOpen,
+    Briefcase,
+    Building,
+    Building2,
+    Bus,
+    Car,
+    CarTaxiFront,
+    ClipboardList,
+    Clock,
+    Footprints,
+    Globe,
+    Hospital,
+    IdCard,
+    Landmark,
+    Lightbulb,
+    MapPin,
+    Package,
+    PersonStanding,
+    Scale,
+    Scissors,
+    Truck,
+    type LucideIcon,
+} from 'lucide-react';
 import { useServices } from '../../hooks/useQueries';
 import {
     generateEthiopianTimeSlots,
@@ -72,19 +97,19 @@ interface ServiceCategory {
 }
 
 // Category metadata for UI display
-const CATEGORY_INFO: Record<string, { icon: string; label: string; labelAm: string }> = {
-    'PASSPORT_IMMIGRATION': { icon: '📘', label: 'Passport & Immigration', labelAm: 'ፓስፖርት እና ኢሚግሬሽን' },
-    'TRANSPORT_VEHICLES': { icon: '🚗', label: 'Transport & Vehicles', labelAm: 'መጓጓዣ እና ተሽከርካሪዎች' },
-    'CIVIL_REGISTRATION': { icon: '📋', label: 'Birth & Legal Documents', labelAm: 'የልደት እና ሕጋዊ ሰነዶች' },
-    'TAX_REVENUE': { icon: '💼', label: 'Tax & Revenue', labelAm: 'ግብር እና ገቢ' },
-    'MAJOR_HOSPITALS': { icon: '🏥', label: 'Major Hospitals', labelAm: 'ዋና ሆስፒታሎች' },
-    'BUSINESS_TRADE': { icon: '💰', label: 'Business & Trade', labelAm: 'ንግድ እና ንግድ' },
-    'BANKING_FINANCE': { icon: '🏦', label: 'Banking & Finance', labelAm: 'የባንክ እና የፋይናንስ' },
-    'EMBASSY_CONSULAR': { icon: '🌍', label: 'Embassy Services', labelAm: 'የኤምባሲ አገልግሎቶች' },
-    'LEGAL_NOTARY': { icon: '⚖️', label: 'Legal & Notary', labelAm: 'ሕግ እና ኖታሪ' },
-    'LAND_PROPERTY': { icon: '🏘️', label: 'Land & Property', labelAm: 'መሬት እና ንብረት' },
-    'BEAUTY_SALON': { icon: '💇', label: 'Hair Salons & Barbers', labelAm: 'የፀጉር ሳሎን እና ፀጉር ስራ' },
-    'OTHER': { icon: '📦', label: 'Other Services', labelAm: 'ሌሎች አገልግሎቶች' }
+const CATEGORY_INFO: Record<string, { icon: LucideIcon; label: string; labelAm: string }> = {
+    'PASSPORT_IMMIGRATION': { icon: BookOpen, label: 'Passport & Immigration', labelAm: 'ፓስፖርት እና ኢሚግሬሽን' },
+    'TRANSPORT_VEHICLES': { icon: Car, label: 'Transport & Vehicles', labelAm: 'መጓጓዣ እና ተሽከርካሪዎች' },
+    'CIVIL_REGISTRATION': { icon: ClipboardList, label: 'Birth & Legal Documents', labelAm: 'የልደት እና ሕጋዊ ሰነዶች' },
+    'TAX_REVENUE': { icon: Briefcase, label: 'Tax & Revenue', labelAm: 'ግብር እና ገቢ' },
+    'MAJOR_HOSPITALS': { icon: Hospital, label: 'Major Hospitals', labelAm: 'ዋና ሆስፒታሎች' },
+    'BUSINESS_TRADE': { icon: Banknote, label: 'Business & Trade', labelAm: 'ንግድ እና ንግድ' },
+    'BANKING_FINANCE': { icon: Landmark, label: 'Banking & Finance', labelAm: 'የባንክ እና የፋይናንስ' },
+    'EMBASSY_CONSULAR': { icon: Globe, label: 'Embassy Services', labelAm: 'የኤምባሲ አገልግሎቶች' },
+    'LEGAL_NOTARY': { icon: Scale, label: 'Legal & Notary', labelAm: 'ሕግ እና ኖታሪ' },
+    'LAND_PROPERTY': { icon: Building, label: 'Land & Property', labelAm: 'መሬት እና ንብረት' },
+    'BEAUTY_SALON': { icon: Scissors, label: 'Hair Salons & Barbers', labelAm: 'የፀጉር ሳሎን እና ፀጉር ስራ' },
+    'OTHER': { icon: Package, label: 'Other Services', labelAm: 'ሌሎች አገልግሎቶች' }
 };
 
 function parseAvailabilityData(appointments: { appointmentDate: string }[]): Record<string, Record<string, number>> {
@@ -743,7 +768,7 @@ export default function BookAppointment() {
                         </div>
 
                         <div className="mt-6 flex items-start gap-3 text-left bg-amber-50/70 border border-amber-100 rounded-xl px-4 py-3">
-                            <span aria-hidden="true" className="text-lg leading-none mt-0.5">💡</span>
+                            <Lightbulb className="w-5 h-5 flex-shrink-0 text-amber-600 mt-0.5" aria-hidden="true" />
                             <p className="text-sm text-amber-900">{t('bookAppointment.confirmed.nextSteps')}</p>
                         </div>
 
@@ -975,7 +1000,7 @@ export default function BookAppointment() {
                                                     className="w-full p-4 bg-gradient-to-r from-gray-50 to-white hover:from-blue-50 hover:to-blue-50/30 transition-all flex items-center justify-between"
                                                 >
                                                     <div className="flex items-center gap-3">
-                                                        <span className="text-2xl">{categoryInfo.icon}</span>
+                                                        <categoryInfo.icon className="w-6 h-6 flex-shrink-0" aria-hidden="true" />
                                                         <div className="text-left">
                                                             <div className="font-bold text-gray-900">{categoryLabel}</div>
                                                             <div className="text-xs text-gray-500 mt-0.5">
@@ -1012,7 +1037,8 @@ export default function BookAppointment() {
                                                                     <Fragment key={s._id}>
                                                                         {showHeader && (
                                                                             <div className="px-1 pt-2 pb-0.5 text-xs font-bold text-gray-500 uppercase tracking-wide">
-                                                                                🏢 {b || t('bookAppointment.otherBranch', 'Other')}
+                                                                                <Building2 className="w-3.5 h-3.5 inline-block -mt-0.5 mr-1" aria-hidden="true" />
+                                                                                {b || t('bookAppointment.otherBranch', 'Other')}
                                                                             </div>
                                                                         )}
                                                             <div
@@ -1027,12 +1053,13 @@ export default function BookAppointment() {
                                                                     <div className="font-bold text-gray-900">{s.name}</div>
                                                                     {s.branch && (
                                                                         <span className="shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">
-                                                                            🏢 {s.branch}
+                                                                            <Building2 className="w-3 h-3" aria-hidden="true" />
+                                                                            {s.branch}
                                                                         </span>
                                                                     )}
                                                                 </div>
                                                                 <div className="text-sm text-gray-500 mt-1 flex items-center">
-                                                                    <span className="mr-2">📍</span> {s.providerName}
+                                                                    <MapPin className="w-4 h-4 mr-2 flex-shrink-0" aria-hidden="true" /> {s.providerName}
                                                                 </div>
                                                                 {(s.subCity || s.area || s.landmark) && (
                                                                     <div className="text-sm text-gray-700 mt-1">
@@ -1051,13 +1078,15 @@ export default function BookAppointment() {
                                                                         onClick={e => e.stopPropagation()}
                                                                         className="inline-flex items-center gap-1 mt-2 text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline"
                                                                     >
-                                                                        📍 {t('bookAppointment.openInMaps', 'Open in Maps')}
+                                                                        <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
+                                                                        {t('bookAppointment.openInMaps', 'Open in Maps')}
                                                                     </a>
                                                                 )}
                                                                 <div className="flex flex-wrap gap-2 mt-3">
                                                                     {s.slotInterval && (
                                                                         <div className="inline-flex items-center text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">
-                                                                            ⏱ {s.slotInterval} {t('bookAppointment.minutesShort')}
+                                                                            <Clock className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
+                                                                            {s.slotInterval} {t('bookAppointment.minutesShort')}
                                                                         </div>
                                                                     )}
                                                                     <div className="inline-flex items-center text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg">
@@ -1188,7 +1217,8 @@ export default function BookAppointment() {
                             {/* Travel Time Selection */}
                             <div className="space-y-3">
                                 <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
-                                    🚗 {t('bookAppointment.travelTime', 'Travel Time to Subcity/Woreda')}
+                                    <Car className="w-4 h-4 inline-block -mt-0.5 mr-1" aria-hidden="true" />
+                                    {t('bookAppointment.travelTime', 'Travel Time to Subcity/Woreda')}
                                 </label>
                                 <div className="bg-gradient-to-br from-white to-blue-50/30 rounded-2xl p-5 shadow-sm border border-blue-100/50">
                                     <p className="text-sm text-gray-600 mb-4">
@@ -1204,7 +1234,7 @@ export default function BookAppointment() {
                                                     : 'bg-white border-2 border-gray-100 text-gray-700 hover:border-blue-200 hover:bg-blue-50/50'
                                             }`}
                                         >
-                                            <div className="text-2xl mb-1">🏃</div>
+                                            <PersonStanding className="w-6 h-6 mx-auto mb-1" aria-hidden="true" />
                                             <div>{t('bookAppointment.travelVeryNear', 'Very Near')}</div>
                                             <div className="text-xs mt-1 opacity-70">20 {t('common.min', 'min')}</div>
                                         </button>
@@ -1217,7 +1247,7 @@ export default function BookAppointment() {
                                                     : 'bg-white border-2 border-gray-100 text-gray-700 hover:border-blue-200 hover:bg-blue-50/50'
                                             }`}
                                         >
-                                            <div className="text-2xl mb-1">🚶</div>
+                                            <Footprints className="w-6 h-6 mx-auto mb-1" aria-hidden="true" />
                                             <div>{t('bookAppointment.travelNear', 'Near')}</div>
                                             <div className="text-xs mt-1 opacity-70">40 {t('common.min', 'min')}</div>
                                         </button>
@@ -1230,7 +1260,7 @@ export default function BookAppointment() {
                                                     : 'bg-white border-2 border-gray-100 text-gray-700 hover:border-blue-200 hover:bg-blue-50/50'
                                             }`}
                                         >
-                                            <div className="text-2xl mb-1">🚌</div>
+                                            <Bus className="w-6 h-6 mx-auto mb-1" aria-hidden="true" />
                                             <div>{t('bookAppointment.travelMedium', 'Medium')}</div>
                                             <div className="text-xs mt-1 opacity-70">1 {t('common.hr', 'hr')}</div>
                                         </button>
@@ -1243,7 +1273,7 @@ export default function BookAppointment() {
                                                     : 'bg-white border-2 border-gray-100 text-gray-700 hover:border-blue-200 hover:bg-blue-50/50'
                                             }`}
                                         >
-                                            <div className="text-2xl mb-1">🚕</div>
+                                            <CarTaxiFront className="w-6 h-6 mx-auto mb-1" aria-hidden="true" />
                                             <div>{t('bookAppointment.travelFar', 'Far')}</div>
                                             <div className="text-xs mt-1 opacity-70">1.5 {t('common.hr', 'hr')}</div>
                                         </button>
@@ -1256,7 +1286,7 @@ export default function BookAppointment() {
                                                     : 'bg-white border-2 border-gray-100 text-gray-700 hover:border-blue-200 hover:bg-blue-50/50'
                                             }`}
                                         >
-                                            <div className="text-2xl mb-1">🚗</div>
+                                            <Car className="w-6 h-6 mx-auto mb-1" aria-hidden="true" />
                                             <div>{t('bookAppointment.travelVeryFar', 'Very Far')}</div>
                                             <div className="text-xs mt-1 opacity-70">2 {t('common.hr', 'hr')}</div>
                                         </button>
@@ -1269,7 +1299,7 @@ export default function BookAppointment() {
                                                     : 'bg-white border-2 border-gray-100 text-gray-700 hover:border-blue-200 hover:bg-blue-50/50'
                                             }`}
                                         >
-                                            <div className="text-2xl mb-1">🚙</div>
+                                            <Truck className="w-6 h-6 mx-auto mb-1" aria-hidden="true" />
                                             <div>{t('bookAppointment.travelExtremelyFar', 'Extremely Far')}</div>
                                             <div className="text-xs mt-1 opacity-70">2.5 {t('common.hr', 'hr')}</div>
                                         </button>
@@ -1299,7 +1329,7 @@ export default function BookAppointment() {
                             <div className="bg-gradient-to-br from-white to-purple-50/30 rounded-2xl p-5 shadow-sm border border-purple-100/50 space-y-4">
                                 <div>
                                     <div className="flex items-center gap-2 mb-1">
-                                        <span className="text-lg">🪪</span>
+                                        <IdCard className="w-5 h-5 text-purple-600" aria-hidden="true" />
                                         <h3 className="font-bold text-gray-900 text-sm">
                                             {t('bookAppointment.idRequiredTitle', 'ID verification required')}
                                         </h3>

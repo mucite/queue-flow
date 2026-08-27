@@ -6,6 +6,8 @@ import axiosInstance from '../../api/axios';
 import Header from '../../components/layout/Header';
 import Footer from '../../components/layout/Footer';
 import { formatPhoneInput } from '../../utils/phoneValidation';
+import { Smartphone } from 'lucide-react';
+import IconBadge from '../../components/ui/IconBadge';
 
 export default function UpgradeAccount() {
     const { t, i18n } = useTranslation();
@@ -140,7 +142,7 @@ export default function UpgradeAccount() {
                 <div className="max-w-md w-full bg-white p-10 rounded-2xl shadow-sm border border-gray-200">
                     <div className="text-center mb-8">
                         <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <span className="text-3xl">📱</span>
+                            <IconBadge icon={Smartphone} tone="emerald" size="md" />
                         </div>
                         <h2 className="text-3xl font-extrabold text-gray-900">
                             {step === 'phone' && t('otp.upgradeAccountTitle', 'Setup Online Account')}

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { QueueCache } from '../../utils/queueCache';
 import { useNetworkStatus } from '../../hooks/useNetworkStatus';
 import { gregorianToEthiopian, getEthiopianMonthName, standardToEthiopianTime } from '../../utils/ethiopian';
+import { Hand, Hourglass, Maximize, Megaphone, Minimize } from 'lucide-react';
 
 interface QueuePerson {
     _id: string;
@@ -581,7 +582,7 @@ export default function QueueDisplay() {
             {showKioskPrompt && (
                 <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center cursor-pointer backdrop-blur-sm">
                     <div className="text-center space-y-8 px-12">
-                        <div className="text-9xl animate-pulse">👆</div>
+                        <Hand className="w-40 h-40 mx-auto text-white animate-pulse" aria-hidden="true" />
                         <div className="text-6xl font-black text-emerald-400">ስክሪኑን ይንኩ</div>
                         <div className="text-4xl text-slate-300">Tap anywhere to start</div>
                     </div>
@@ -606,7 +607,9 @@ export default function QueueDisplay() {
                         onClick={toggleFullScreen}
                         className="rounded-xl bg-slate-800 hover:bg-slate-700 px-5 py-2 text-base font-bold text-slate-300"
                     >
-                        {isFullScreen ? '✕' : '⛶'}
+                        {isFullScreen
+                            ? <Minimize className="w-5 h-5" aria-hidden="true" />
+                            : <Maximize className="w-5 h-5" aria-hidden="true" />}
                     </button>
                 )}
             </div>
@@ -706,7 +709,7 @@ export default function QueueDisplay() {
                     </div>
                 ) : (
                     <div className="flex-1 rounded-3xl bg-slate-800/50 flex flex-col items-center justify-center gap-6">
-                        <div className="text-9xl">⏳</div>
+                        <Hourglass className="w-32 h-32 text-slate-400" aria-hidden="true" />
                         <div className="text-7xl font-black text-slate-300">እንኳን ደህና መጡ</div>
                     </div>
                 )}
@@ -769,7 +772,7 @@ export default function QueueDisplay() {
 
             {/* Footer — News Ticker */}
             <div className="bg-slate-900/90 border-t-2 border-slate-700/60 px-8 py-4 flex-shrink-0 flex items-center gap-6">
-                <span className="text-3xl flex-shrink-0">📢</span>
+                <Megaphone className="w-8 h-8 flex-shrink-0 text-emerald-400" aria-hidden="true" />
                 <span className="flex-1 text-2xl text-white font-semibold">
                     {hasNews ? newsItems[safeNewsIndex] : 'Welcome — እንኳን ደህና መጡ'}
                 </span>

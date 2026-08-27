@@ -10,21 +10,22 @@ import { formatPhoneInput } from '../../utils/phoneValidation';
 import { getWoredaNumbers } from '../../data/locations';
 import { validateBusinessRegistration } from '../../utils/validation';
 import { TIERS, listTiers, type TierKey } from '../../config/pricing';
+import { Banknote, BookOpen, Briefcase, Building, Car, Check, ClipboardList, Globe, Hospital, Landmark, Package, Rocket, Scale, Scissors, Sparkles } from 'lucide-react';
 
 // Service category options
 const SERVICE_CATEGORIES = [
-    { value: 'PASSPORT_IMMIGRATION', labelEn: 'Passport & Immigration', labelAm: 'ፓስፖርት እና ኢሚግሬሽን', icon: '📘' },
-    { value: 'TRANSPORT_VEHICLES', labelEn: 'Transport & Vehicles', labelAm: 'መጓጓዣ እና ተሽከርካሪዎች', icon: '🚗' },
-    { value: 'CIVIL_REGISTRATION', labelEn: 'Birth & Legal Documents', labelAm: 'የልደት እና ሕጋዊ ሰነዶች', icon: '📋' },
-    { value: 'TAX_REVENUE', labelEn: 'Tax & Revenue', labelAm: 'ግብር እና ገቢ', icon: '💼' },
-    { value: 'MAJOR_HOSPITALS', labelEn: 'Major Hospitals', labelAm: 'ዋና ሆስፒታሎች', icon: '🏥' },
-    { value: 'BUSINESS_TRADE', labelEn: 'Business & Trade', labelAm: 'ንግድ እና ንግድ', icon: '💰' },
-    { value: 'BANKING_FINANCE', labelEn: 'Banking & Finance', labelAm: 'የባንክ እና የፋይናንስ', icon: '🏦' },
-    { value: 'EMBASSY_CONSULAR', labelEn: 'Embassy Services', labelAm: 'የኤምባሲ አገልግሎቶች', icon: '🌍' },
-    { value: 'LEGAL_NOTARY', labelEn: 'Legal & Notary', labelAm: 'ሕግ እና ኖታሪ', icon: '⚖️' },
-    { value: 'LAND_PROPERTY', labelEn: 'Land & Property', labelAm: 'መሬት እና ንብረት', icon: '🏘️' },
-    { value: 'BEAUTY_SALON', labelEn: 'Hair Salons & Barbers', labelAm: 'የፀጉር ሳሎን እና ፀጉር ስራ', icon: '💇' },
-    { value: 'OTHER', labelEn: 'Other Services', labelAm: 'ሌሎች አገልግሎቶች', icon: '📦' }
+    { value: 'PASSPORT_IMMIGRATION', labelEn: 'Passport & Immigration', labelAm: 'ፓስፖርት እና ኢሚግሬሽን', icon: BookOpen },
+    { value: 'TRANSPORT_VEHICLES', labelEn: 'Transport & Vehicles', labelAm: 'መጓጓዣ እና ተሽከርካሪዎች', icon: Car },
+    { value: 'CIVIL_REGISTRATION', labelEn: 'Birth & Legal Documents', labelAm: 'የልደት እና ሕጋዊ ሰነዶች', icon: ClipboardList },
+    { value: 'TAX_REVENUE', labelEn: 'Tax & Revenue', labelAm: 'ግብር እና ገቢ', icon: Briefcase },
+    { value: 'MAJOR_HOSPITALS', labelEn: 'Major Hospitals', labelAm: 'ዋና ሆስፒታሎች', icon: Hospital },
+    { value: 'BUSINESS_TRADE', labelEn: 'Business & Trade', labelAm: 'ንግድ እና ንግድ', icon: Banknote },
+    { value: 'BANKING_FINANCE', labelEn: 'Banking & Finance', labelAm: 'የባንክ እና የፋይናንስ', icon: Landmark },
+    { value: 'EMBASSY_CONSULAR', labelEn: 'Embassy Services', labelAm: 'የኤምባሲ አገልግሎቶች', icon: Globe },
+    { value: 'LEGAL_NOTARY', labelEn: 'Legal & Notary', labelAm: 'ሕግ እና ኖታሪ', icon: Scale },
+    { value: 'LAND_PROPERTY', labelEn: 'Land & Property', labelAm: 'መሬት እና ንብረት', icon: Building },
+    { value: 'BEAUTY_SALON', labelEn: 'Hair Salons & Barbers', labelAm: 'የፀጉር ሳሎን እና ፀጉር ስራ', icon: Scissors },
+    { value: 'OTHER', labelEn: 'Other Services', labelAm: 'ሌሎች አገልግሎቶች', icon: Package }
 ];
 
 export default function ProviderRegister() {
@@ -169,13 +170,14 @@ export default function ProviderRegister() {
 
                 {/* Pricing Info Banner */}
                 <div className="rounded-xl p-4 mb-6 bg-blue-50 border-2 border-blue-200">
-                    <p className="text-sm text-blue-900 font-medium">
-                        ✨ {selectedTier
+                    <p className="text-sm text-blue-900 font-medium flex items-start gap-2">
+                        <Sparkles className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                        <span>{selectedTier
                             ? t('providerRegister.bannerSelectedTier', {
                                 tier: t(`pricing.tier_${selectedTier.key}_label`, selectedTier.label),
                                 price: selectedTier.priceEtb.toLocaleString(),
                             })
-                            : t('providerRegister.bannerMessage')}
+                            : t('providerRegister.bannerMessage')}</span>
                     </p>
                 </div>
                 {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm font-medium">{error}</div>}
@@ -191,12 +193,27 @@ export default function ProviderRegister() {
                                 <h3 className="font-bold text-emerald-900 text-lg mb-2">{t('providerRegister.successTitle', 'Registration Submitted!')}</h3>
                                 <p className="text-emerald-800 text-sm mb-3">{success}</p>
                                 <div className="bg-white/60 rounded-lg p-3 text-sm text-emerald-900">
-                                    <p className="font-semibold mb-2">🚀 <strong>{t('providerRegister.successYoureAllSet')}</strong></p>
+                                    <p className="font-semibold mb-2 flex items-center gap-2">
+                                        <Rocket className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                                        <strong>{t('providerRegister.successYoureAllSet')}</strong>
+                                    </p>
                                     <ul className="space-y-1 text-emerald-800 text-sm">
-                                        <li>✓ {t('providerRegister.successItemPayment')}</li>
-                                        <li>✓ {t('providerRegister.successItemDashboard')}</li>
-                                        <li>✓ {t('providerRegister.successItemQueues')}</li>
-                                        <li>✓ {t('providerRegister.successItemAdmin')}</li>
+                                        <li className="flex items-start gap-2">
+                                            <Check className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                                            <span>{t('providerRegister.successItemPayment')}</span>
+                                        </li>
+                                        <li className="flex items-start gap-2">
+                                            <Check className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                                            <span>{t('providerRegister.successItemDashboard')}</span>
+                                        </li>
+                                        <li className="flex items-start gap-2">
+                                            <Check className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                                            <span>{t('providerRegister.successItemQueues')}</span>
+                                        </li>
+                                        <li className="flex items-start gap-2">
+                                            <Check className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                                            <span>{t('providerRegister.successItemAdmin')}</span>
+                                        </li>
                                     </ul>
                                 </div>
                                 <div className="mt-4">
@@ -300,7 +317,7 @@ export default function ProviderRegister() {
                                         }`}
                                     >
                                         <div className="flex items-start gap-2">
-                                            <span className="text-xl flex-shrink-0">{category.icon}</span>
+                                            <category.icon className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
                                             <span className="text-xs leading-tight">{label}</span>
                                         </div>
                                     </button>

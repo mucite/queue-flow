@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useCanonical } from '../../hooks/useCanonical';
 import {
     Clock,
+    Check,
     CheckCircle,
     XCircle,
     Search,
@@ -250,7 +251,9 @@ export default function Landing() {
                     <div className="grid md:grid-cols-2 gap-8 mb-12">
                         <div className="bg-white rounded-2xl p-8 shadow-lg border-2 border-gray-200">
                             <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-                                <div className="w-8 h-8 bg-emerald-600 rounded-lg flex items-center justify-center text-white font-bold">✓</div>
+                                <span className="w-8 h-8 bg-emerald-600 rounded-full flex items-center justify-center text-white">
+                                    <Check className="w-5 h-5" aria-hidden="true" />
+                                </span>
                                 {t('landing.providerFeatures', 'What You Get')}
                             </h3>
                             <ul className="space-y-4">

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Check } from 'lucide-react';
 
 interface LanguageSwitcherProps {
     variant?: 'compact' | 'expanded' | 'mobile';
@@ -88,9 +89,9 @@ export default function LanguageSwitcher({ variant = 'compact' }: LanguageSwitch
                     <div className="text-xs opacity-75">English</div>
                 </div>
                 {i18n.language === 'en' && (
-                    <div className="w-5 h-5 rounded-full bg-emerald-600 flex items-center justify-center flex-shrink-0 text-xs">
-                        ✓
-                    </div>
+                    <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center flex-shrink-0">
+                        <Check className="w-3 h-3" aria-hidden="true" />
+                    </span>
                 )}
             </button>
 
@@ -116,9 +117,9 @@ export default function LanguageSwitcher({ variant = 'compact' }: LanguageSwitch
                     <div className="text-xs opacity-75">Amharic</div>
                 </div>
                 {i18n.language === 'am' && (
-                    <div className="w-5 h-5 rounded-full bg-emerald-600 flex items-center justify-center flex-shrink-0 text-xs">
-                        ✓
-                    </div>
+                    <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center flex-shrink-0">
+                        <Check className="w-3 h-3" aria-hidden="true" />
+                    </span>
                 )}
             </button>
         </div>

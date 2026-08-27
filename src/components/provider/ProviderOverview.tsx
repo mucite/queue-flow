@@ -1,6 +1,8 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Building2, Calendar, ChartBar, Footprints, Users } from 'lucide-react';
 import { useProviderDashboard } from '../../contexts/ProviderDashboardContext';
+import IconBadge from '../ui/IconBadge';
 
 const ProviderOverview = memo(function ProviderOverview() {
     const { t } = useTranslation();
@@ -46,7 +48,7 @@ const ProviderOverview = memo(function ProviderOverview() {
             label: t('providerDashboard.totalServices'),
             value: totalServices,
             subValue: `${activeServices} active`,
-            icon: '🏢',
+            icon: Building2,
             color: 'bg-blue-50 text-blue-700 border-blue-200',
             onClick: () => setActiveTab('SERVICES')
         },
@@ -54,7 +56,7 @@ const ProviderOverview = memo(function ProviderOverview() {
             label: t('providerDashboard.totalAppointments'),
             value: totalAppointments,
             subValue: `${waitingAppointments} waiting`,
-            icon: '📅',
+            icon: Calendar,
             color: 'bg-emerald-50 text-emerald-700 border-emerald-200',
             onClick: () => setActiveTab('APPOINTMENTS')
         },
@@ -62,7 +64,7 @@ const ProviderOverview = memo(function ProviderOverview() {
             label: t('providerDashboard.staffMembers'),
             value: totalStaff,
             subValue: totalStaff === 1 ? '1 member' : `${totalStaff} members`,
-            icon: '👥',
+            icon: Users,
             color: 'bg-purple-50 text-purple-700 border-purple-200',
             onClick: () => setActiveTab('STAFF')
         },
@@ -70,7 +72,7 @@ const ProviderOverview = memo(function ProviderOverview() {
             label: t('providerDashboard.todayAppointments'),
             value: todayAppointments.length,
             subValue: `${completedAppointments} completed`,
-            icon: '📊',
+            icon: ChartBar,
             color: 'bg-orange-50 text-orange-700 border-orange-200',
             onClick: () => setActiveTab('APPOINTMENTS')
         },
@@ -78,7 +80,7 @@ const ProviderOverview = memo(function ProviderOverview() {
             label: t('providerDashboard.todayWalkIns'),
             value: todayWalkIns,
             subValue: `${walkInShare}% ${t('providerDashboard.ofToday')}`,
-            icon: '🚶',
+            icon: Footprints,
             color: 'bg-teal-50 text-teal-700 border-teal-200',
             onClick: () => setActiveTab('APPOINTMENTS')
         }
@@ -101,7 +103,7 @@ const ProviderOverview = memo(function ProviderOverview() {
                         className={`${stat.color} border-2 rounded-2xl p-4 sm:p-6 text-left transition-all hover:shadow-md hover:scale-105 cursor-pointer`}
                     >
                         <div className="flex items-start justify-between mb-3">
-                            <span className="text-2xl sm:text-3xl">{stat.icon}</span>
+                            <stat.icon className="w-7 h-7 sm:w-8 sm:h-8" aria-hidden="true" />
                             <div className="text-right">
                                 <div className="text-2xl sm:text-3xl font-bold">{stat.value}</div>
                                 <div className="text-xs opacity-75 mt-1">{stat.subValue}</div>
@@ -120,7 +122,7 @@ const ProviderOverview = memo(function ProviderOverview() {
                         onClick={() => setActiveTab('SERVICES')}
                         className="flex items-center gap-3 p-4 bg-blue-50 border border-blue-200 rounded-xl hover:bg-blue-100 transition"
                     >
-                        <span className="text-2xl">🏢</span>
+                        <IconBadge icon={Building2} tone="blue" size="sm" />
                         <div className="text-left">
                             <div className="font-semibold text-blue-900">{t('providerDashboard.manageServices')}</div>
                             <div className="text-xs text-blue-600">{t('providerDashboard.addOrEditServices')}</div>
@@ -130,7 +132,7 @@ const ProviderOverview = memo(function ProviderOverview() {
                         onClick={() => setActiveTab('APPOINTMENTS')}
                         className="flex items-center gap-3 p-4 bg-emerald-50 border border-emerald-200 rounded-xl hover:bg-emerald-100 transition"
                     >
-                        <span className="text-2xl">📅</span>
+                        <IconBadge icon={Calendar} tone="emerald" size="sm" />
                         <div className="text-left">
                             <div className="font-semibold text-emerald-900">{t('providerDashboard.viewAppointments')}</div>
                             <div className="text-xs text-emerald-600">{t('providerDashboard.checkSchedule')}</div>
@@ -140,7 +142,7 @@ const ProviderOverview = memo(function ProviderOverview() {
                         onClick={() => setActiveTab('STAFF')}
                         className="flex items-center gap-3 p-4 bg-purple-50 border border-purple-200 rounded-xl hover:bg-purple-100 transition"
                     >
-                        <span className="text-2xl">👥</span>
+                        <IconBadge icon={Users} tone="purple" size="sm" />
                         <div className="text-left">
                             <div className="font-semibold text-purple-900">{t('providerDashboard.manageStaff')}</div>
                             <div className="text-xs text-purple-600">{t('providerDashboard.addOrRemoveStaff')}</div>
@@ -185,7 +187,7 @@ const ProviderOverview = memo(function ProviderOverview() {
             {/* No Services Message */}
             {totalServices === 0 && (
                 <div className="bg-yellow-50 border border-yellow-200 rounded-2xl p-6 text-center">
-                    <div className="text-4xl mb-3">🏢</div>
+                    <IconBadge icon={Building2} tone="yellow" size="lg" className="mb-3" />
                     <h3 className="text-lg font-semibold text-yellow-900 mb-2">
                         {t('providerDashboard.noServicesYet')}
                     </h3>

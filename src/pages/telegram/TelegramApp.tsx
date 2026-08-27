@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { TriangleAlert } from 'lucide-react';
 import api from '../../api/axios';
 
 /**
@@ -98,7 +99,7 @@ export default function TelegramApp() {
                 }}
             >
                 <div>
-                    <div style={{ fontSize: 48, marginBottom: 16 }}>⚠️</div>
+                    <TriangleAlert size={48} style={{ marginBottom: 16 }} aria-hidden="true" />
                     <p style={{ fontSize: 16, lineHeight: 1.5 }}>{error}</p>
                 </div>
             </div>

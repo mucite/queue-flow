@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { TriangleAlert } from 'lucide-react';
 import api from '../../api/axios';
 import { useTgLang } from '../../hooks/useTgLang';
 
@@ -288,7 +289,10 @@ export default function TelegramLogin() {
                 {showRelinkConfirm && (
                     <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 200, padding: 20 }}>
                         <div style={{ backgroundColor: bg, borderRadius: 16, padding: 24, maxWidth: 320, width: '100%' }}>
-                            <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 10, color: '#d97706' }}>⚠️ {s.relinkTitle}</div>
+                            <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 10, color: '#d97706' }}>
+                                <TriangleAlert size={15} style={{ display: 'inline-block', verticalAlign: -2, marginRight: 6 }} aria-hidden="true" />
+                                {s.relinkTitle}
+                            </div>
                             <p style={{ fontSize: 13, color: hint, lineHeight: 1.6, margin: '0 0 20px' }}>{s.relinkBody}</p>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                                 <button

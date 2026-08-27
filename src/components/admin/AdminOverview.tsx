@@ -1,5 +1,7 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Calendar, CircleCheck, Clock, CircleX, UserX } from 'lucide-react';
+import IconBadge from '../ui/IconBadge';
 
 interface StatsTotals {
     total: number;
@@ -74,9 +76,7 @@ const AdminOverview = memo(function AdminOverview({
                             <p className="text-xs font-semibold text-gray-500 uppercase">{t('adminDashboard.totalAppointments')}</p>
                             <p className="text-3xl font-bold text-gray-900 mt-1">{stats.total}</p>
                         </div>
-                        <div className="bg-gray-100 rounded-full p-3">
-                            <span className="text-2xl">📅</span>
-                        </div>
+                        <IconBadge icon={Calendar} tone="gray" />
                     </div>
                 </div>
                 <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
@@ -85,9 +85,7 @@ const AdminOverview = memo(function AdminOverview({
                             <p className="text-xs font-semibold text-gray-500 uppercase">{t('adminDashboard.completed')}</p>
                             <p className="text-3xl font-bold text-green-600 mt-1">{stats.completed}</p>
                         </div>
-                        <div className="bg-green-100 rounded-full p-3">
-                            <span className="text-2xl">✅</span>
-                        </div>
+                        <IconBadge icon={CircleCheck} tone="green" />
                     </div>
                 </div>
                 <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
@@ -96,9 +94,7 @@ const AdminOverview = memo(function AdminOverview({
                             <p className="text-xs font-semibold text-gray-500 uppercase">{t('adminDashboard.pending')}</p>
                             <p className="text-3xl font-bold text-yellow-600 mt-1">{stats.pending}</p>
                         </div>
-                        <div className="bg-yellow-100 rounded-full p-3">
-                            <span className="text-2xl">⏳</span>
-                        </div>
+                        <IconBadge icon={Clock} tone="yellow" />
                     </div>
                 </div>
                 <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
@@ -107,9 +103,7 @@ const AdminOverview = memo(function AdminOverview({
                             <p className="text-xs font-semibold text-gray-500 uppercase">{t('adminDashboard.cancelled')}</p>
                             <p className="text-3xl font-bold text-red-600 mt-1">{stats.cancelled}</p>
                         </div>
-                        <div className="bg-red-100 rounded-full p-3">
-                            <span className="text-2xl">❌</span>
-                        </div>
+                        <IconBadge icon={CircleX} tone="red" />
                     </div>
                 </div>
                 <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
@@ -118,9 +112,7 @@ const AdminOverview = memo(function AdminOverview({
                             <p className="text-xs font-semibold text-gray-500 uppercase">{t('adminDashboard.noShow')}</p>
                             <p className="text-3xl font-bold text-orange-600 mt-1">{stats.missed}</p>
                         </div>
-                        <div className="bg-orange-100 rounded-full p-3">
-                            <span className="text-2xl">👻</span>
-                        </div>
+                        <IconBadge icon={UserX} tone="orange" />
                     </div>
                 </div>
             </div>

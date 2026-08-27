@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Calendar, CircleCheck, CircleDot, CircleX, Clock, ClipboardList, LandPlot, Map, MapPin, TriangleAlert, type LucideIcon } from 'lucide-react';
 import api from '../../api/axios';
 import { useTgLang, type TgStrings } from '../../hooks/useTgLang';
 import { safeExternalUrl } from '../../utils/sanitize';
@@ -81,13 +82,13 @@ export default function TelegramStatus() {
     const [loadingPast, setLoadingPast] = useState(false);
     const submitRef = useRef<(() => void) | null>(null);
 
-    const statusConfig: Record<string, { label: string; color: string; emoji: string }> = {
-        WAITING:   { label: s.statusWaiting,   color: '#f59e0b', emoji: '⏳' },
-        SERVING:   { label: s.statusServing,   color: '#10b981', emoji: '🟢' },
-        SCHEDULED: { label: s.statusScheduled, color: '#3b82f6', emoji: '📅' },
-        COMPLETED: { label: s.statusCompleted, color: '#6b7280', emoji: '✅' },
-        CANCELLED: { label: s.statusCancelled, color: '#ef4444', emoji: '❌' },
-        NO_SHOW:   { label: s.statusNoShow,    color: '#ef4444', emoji: '⚠️' },
+    const statusConfig: Record<string, { label: string; color: string; icon: LucideIcon }> = {
+        WAITING:   { label: s.statusWaiting,   color: '#f59e0b', icon: Clock },
+        SERVING:   { label: s.statusServing,   color: '#10b981', icon: CircleDot },
+        SCHEDULED: { label: s.statusScheduled, color: '#3b82f6', icon: Calendar },
+        COMPLETED: { label: s.statusCompleted, color: '#6b7280', icon: CircleCheck },
+        CANCELLED: { label: s.statusCancelled, color: '#ef4444', icon: CircleX },
+        NO_SHOW:   { label: s.statusNoShow,    color: '#ef4444', icon: TriangleAlert },
     };
 
     const fetchStatus = useCallback(async () => {
@@ -302,7 +303,7 @@ export default function TelegramStatus() {
                 {/* No appointments */}
                 {appointments.length === 0 ? (
                     <div style={{ textAlign: 'center', padding: '48px 0' }}>
-                        <div style={{ fontSize: 56, marginBottom: 16 }}>📋</div>
+                        <ClipboardList size={56} style={{ marginBottom: 16, color: hint }} aria-hidden="true" />
                         <p style={{ color: hint, marginBottom: 28, fontSize: 15 }}>{s.noActiveAppointment}</p>
                         {showFallbackButton && (
                             <button style={{ padding: '14px 28px', borderRadius: 12, border: 'none', backgroundColor: btnColor, color: btnTextColor, fontSize: 16, fontWeight: 600, cursor: 'pointer' }}
@@ -342,7 +343,7 @@ export default function TelegramStatus() {
                                             </div>
                                         </div>
                                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 14px', borderRadius: 20, backgroundColor: cfg.color, color: '#fff', fontSize: 12, fontWeight: 600 }}>
-                                            {cfg.emoji} {cfg.label}
+                                            <cfg.icon size={14} aria-hidden="true" /> {cfg.label}
                                         </span>
                                     </div>
 
@@ -364,14 +365,14 @@ export default function TelegramStatus() {
 
                                         <div style={{ display: 'grid', gap: 8, fontSize: 13, color: text }}>
                                             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                                                <span style={{ fontSize: 14 }}>📅</span>
+                                                <Calendar size={16} style={{ flexShrink: 0, marginTop: 2, color: hint }} aria-hidden="true" />
                                                 <div style={{ flex: 1 }}>
                                                     <div style={{ fontSize: 11, color: hint, textTransform: 'uppercase', letterSpacing: 0.5 }}>{s.dateConfirmLabel}</div>
                                                     <div style={{ fontWeight: 600 }}>{formatEthiopianDateOnly(appt.appointmentDate, lang)}</div>
                                                 </div>
                                             </div>
                                             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                                                <span style={{ fontSize: 14 }}>🕐</span>
+                                                <Clock size={16} style={{ flexShrink: 0, marginTop: 2, color: hint }} aria-hidden="true" />
                                                 <div style={{ flex: 1 }}>
                                                     <div style={{ fontSize: 11, color: hint, textTransform: 'uppercase', letterSpacing: 0.5 }}>{s.timeConfirmLabel}</div>
                                                     <div style={{ fontWeight: 600 }}>{formatAppointmentTime(appt.appointmentDate, lang)}</div>
@@ -379,7 +380,7 @@ export default function TelegramStatus() {
                                             </div>
                                             {buildLocation(appt, s) && (
                                                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                                                    <span style={{ fontSize: 14 }}>📍</span>
+                                                    <MapPin size={16} style={{ flexShrink: 0, marginTop: 2, color: hint }} aria-hidden="true" />
                                                     <div style={{ flex: 1, minWidth: 0 }}>
                                                         <div style={{ fontSize: 11, color: hint, textTransform: 'uppercase', letterSpacing: 0.5 }}>{s.locationLabel}</div>
                                                         <div style={{ fontWeight: 600, wordBreak: 'break-word' }}>{buildLocation(appt, s)}</div>
@@ -397,7 +398,7 @@ export default function TelegramStatus() {
                                                                     if (mapUrl) twa?.openLink?.(mapUrl);
                                                                 }}
                                                                 style={{ display: 'inline-block', marginTop: 4, fontSize: 12, color: btnColor, textDecoration: 'none', fontWeight: 600 }}>
-                                                                🗺️ {s.openInMaps}
+                                                                <Map size={12} style={{ display: 'inline-block', verticalAlign: -2, marginRight: 4 }} aria-hidden="true" />{s.openInMaps}
                                                             </a>
                                                         )}
                                                     </div>
@@ -405,7 +406,7 @@ export default function TelegramStatus() {
                                             )}
                                             {appt.assignedDeskNumber && (
                                                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                                                    <span style={{ fontSize: 14 }}>🏧</span>
+                                                    <LandPlot size={16} style={{ flexShrink: 0, marginTop: 2, color: hint }} aria-hidden="true" />
                                                     <div style={{ flex: 1 }}>
                                                         <div style={{ fontSize: 11, color: hint, textTransform: 'uppercase', letterSpacing: 0.5 }}>{s.counterLabel}</div>
                                                         <div style={{ fontWeight: 600 }}>{appt.assignedDeskNumber}</div>
@@ -534,16 +535,20 @@ export default function TelegramStatus() {
                                                             <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>{appt.serviceId.name}</div>
                                                         )}
                                                         <div style={{ fontSize: 12, color: hint }}>
-                                                            📅 {formatEthiopianDateOnly(appt.appointmentDate, lang)} · 🕐 {formatAppointmentTime(appt.appointmentDate, lang)}
+                                                            <Calendar size={12} style={{ display: 'inline-block', verticalAlign: -2, marginRight: 4 }} aria-hidden="true" />
+                                                            {formatEthiopianDateOnly(appt.appointmentDate, lang)} ·{' '}
+                                                            <Clock size={12} style={{ display: 'inline-block', verticalAlign: -2, marginRight: 4 }} aria-hidden="true" />
+                                                            {formatAppointmentTime(appt.appointmentDate, lang)}
                                                         </div>
                                                         {buildLocation(appt, s) && (
                                                             <div style={{ fontSize: 12, color: hint, marginTop: 2 }}>
-                                                                📍 {buildLocation(appt, s)}
+                                                                <MapPin size={12} style={{ display: 'inline-block', verticalAlign: -2, marginRight: 4 }} aria-hidden="true" />
+                                                                {buildLocation(appt, s)}
                                                             </div>
                                                         )}
                                                     </div>
                                                     <span style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 20, backgroundColor: cfg.color, color: '#fff', fontSize: 11, fontWeight: 600 }}>
-                                                        {cfg.emoji} {cfg.label}
+                                                        <cfg.icon size={12} aria-hidden="true" /> {cfg.label}
                                                     </span>
                                                 </div>
                                             </div>
