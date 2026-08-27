@@ -110,9 +110,9 @@ const Navbar = memo(function Navbar() {
                             <div className="w-10 h-10 sm:w-11 sm:h-11 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-xl flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow">
                                 <span className="text-white font-bold text-xl sm:text-2xl">ተ</span>
                             </div>
-                            <div className="flex flex-col leading-none">
-                                <span className="font-bold text-gray-900 text-base sm:text-lg">ተራዬ - Teraye</span>
-                                <span className="text-[9px] sm:text-[10px] text-emerald-600 font-medium">by Easymaz</span>
+                            <div className="flex flex-col leading-none text-left">
+                                <span className="font-bold text-gray-900 text-lg sm:text-xl">Teraye</span>
+                                <span className="text-[10px] sm:text-[11px] text-emerald-600 font-medium mt-0.5">by Easymaz</span>
                             </div>
                         </button>
 
