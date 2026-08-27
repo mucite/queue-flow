@@ -24,7 +24,11 @@
     "private": "የግል",
     "business": "ንግድ",
     "login": "ግባ",
-    "browsingAs": "እየተመለከቱ ያሉት"
+    "browsingAs": "እየተመለከቱ ያሉት",
+    "previous": "ቀዳሚ",
+    "next": "ቀጣይ",
+    "search": "ፈልግ",
+    "months": "ወራት"
   },
   "layout": {
     "footer": "© {{year}} ተራዬ - Teraye by Easymaz. መብት የተጠበቀ ነው።"
@@ -389,7 +393,17 @@
     "tabProfile": "መገለጫ",
     "resetPassword": "የይለፍ ቃል አድስ",
     "credentialTitle": "የ{{name}} የይለፍ ቃል",
-    "credentialNote": "አሁን ይስጧቸው — አንድ ጊዜ ብቻ ነው የሚታየው። መጀመሪያ ሲገቡ የራሳቸውን የይለፍ ቃል እንዲመርጡ ይጠየቃሉ።"
+    "credentialNote": "አሁን ይስጧቸው — አንድ ጊዜ ብቻ ነው የሚታየው። መጀመሪያ ሲገቡ የራሳቸውን የይለፍ ቃል እንዲመርጡ ይጠየቃሉ።",
+    "unifiedDisplayLink": "የተዋሃደ የማሳያ ማገናኛ (ሁሉም አገልግሎቶች)",
+    "staffPasswordRule": "ቢያንስ 6 ቁምፊ፤ ቢያንስ አንድ ፊደልና አንድ ቁጥር ይኑረው",
+    "statusScheduled": "የተያዘ",
+    "filterByDate": "በቀን ማጣሪያ",
+    "allDates": "ሁሉም ቀናት",
+    "clear": "አጽዳ",
+    "pageRange": "{{start}}–{{end}} ከ{{total}}",
+    "prev": "ቀዳሚ",
+    "pageOf": "ገጽ {{page}} ከ{{total}}",
+    "next": "ቀጣይ"
   },
   "bookAppointment": {
     "title": "ቀጠሮ ይይዙ",
@@ -470,7 +484,10 @@
     "serviceLabel": "አገልግሎት",
     "dateLabel": "ቀን",
     "timeLabel": "ሰዓት",
-    "startOver": "እንደገና ጀምር"
+    "startOver": "እንደገና ጀምር",
+    "faydaIdInvalid": "የፋይዳ መታወቂያ (FAN) በትክክል 12 ቁጥሮች መሆን አለበት።",
+    "passportInvalid": "የፓስፖርት ቁጥር ከ6 እስከ 12 ፊደሎች ወይም ቁጥሮች መሆን አለበት።",
+    "idNumberInvalid": "የመታወቂያ ቁጥር ከ4 እስከ 20 ፊደሎች ወይም ቁጥሮች መሆን አለበት።"
   },
   "staffBooking": {
     "title": "በአካል ቀጠሮ",
@@ -522,7 +539,8 @@
       "KEBELE": "የቀበሌ መታወቂያ",
       "PASSPORT": "ፓስፖርት",
       "DRIVER_LICENSE": "የመንጃ ፈቃድ"
-    }
+    },
+    "selectServicePlaceholder": "አገልግሎት ይምረጡ..."
   },
   "queueStatus": {
     "completed": "ተጠናቅቋል",
@@ -689,7 +707,8 @@
       "release": "ለቀቅ",
       "cancel": "ሰርዝ",
       "complete": "አጠናቅቅ",
-      "requeue": "እንደገና ወረፋ አስገባ"
+      "requeue": "እንደገና ወረፋ አስገባ",
+      "reactivate": "እንደገና አንቃ"
     },
     "cancelModal": {
       "title": "ቀጠሮ ይሰረዝ?",
@@ -712,8 +731,11 @@
       "fetchFailed": "ቀጠሮዎችን ማምጣት አልተሳካም።",
       "updateFailed": "ሁኔታ ማዘመን አልተሳካም።",
       "requeueFailed": "እንደገና ወረፋ ማስገባት አልተሳካም።",
-      "cancelFailed": "ቀጠሮ መሰረዝ አልተሳካም። እባክዎ እንደገና ይሞክሩ።"
-    }
+      "cancelFailed": "ቀጠሮ መሰረዝ አልተሳካም። እባክዎ እንደገና ይሞክሩ።",
+      "reactivateFailed": "ቀጠሮውን እንደገና ማንቃት አልተሳካም"
+    },
+    "walkIn": "በቦታው የተመዘገበ",
+    "online": "በመስመር ላይ"
   },
   "queueDisplay": {
     "loadError": "ወረፋ መጫን አልተሳካም።"
@@ -944,7 +966,10 @@
       "platform": "የስርዓት መረጃ",
       "users": "ተጠቃሚዎች",
       "security": "ደህንነት",
-      "taxReports": "የግብር ሪፖርቶች"
+      "taxReports": "የግብር ሪፖርቶች",
+      "services": "አገልግሎቶች",
+      "subscriptions": "ደንበኝነቶች",
+      "audit": "ኦዲት"
     },
     "totalAppointments": "ጠቅላላ ቀጠሮዎች",
     "completed": "ተጠናቅቋል",
@@ -1006,7 +1031,106 @@
     "declineServiceMessage": "ይህን የአገልግሎት ሰጪ ምዝገባ ውድቅ ማድረግ ይፈልጋሉ?",
     "declineServiceTitle": "አገልግሎት ሰጪ ውድቅ አድርግ",
     "loading": "በመጫን ላይ...",
-    "location": "አካባቢ"
+    "location": "አካባቢ",
+    "roles": {
+      "customer": "ደንበኛ",
+      "provider": "አገልግሎት ሰጪ",
+      "staff": "ሠራተኛ",
+      "admin": "አስተዳዳሪ",
+      "customers": "ደንበኞች",
+      "providers": "አገልግሎት ሰጪዎች",
+      "staffPlural": "ሠራተኞች",
+      "admins": "አስተዳዳሪዎች"
+    },
+    "security": {
+      "title": "የደህንነት ክንውኖች",
+      "allEventTypes": "ሁሉም የክንውን ዓይነቶች",
+      "loginFailed": "መግባት አልተሳካም",
+      "loginRateLimit": "የመግቢያ ጥያቄ ገደብ",
+      "apiRateLimit": "የAPI ጥያቄ ገደብ",
+      "allUserTypes": "ሁሉም የተጠቃሚ ዓይነቶች",
+      "none": "የደህንነት ክንውን አልተገኘም።",
+      "issues": "{{count}} ችግሮች"
+    },
+    "services": {
+      "title": "የአገልግሎት አስተዳደር",
+      "searchPlaceholder": "በአገልግሎት ስም፣ በአገልግሎት ሰጪ ወይም በአካባቢ ይፈልጉ...",
+      "none": "አገልግሎት አልተገኘም።",
+      "statusActive": "ገባሪ",
+      "statusPending": "በመጠባበቅ ላይ",
+      "statusFrozen": "የታገደ",
+      "freeze": "አግድ",
+      "unfreeze": "እገዳ አንሳ",
+      "unknownProvider": "ያልታወቀ አገልግሎት ሰጪ"
+    },
+    "users": {
+      "title": "የተጠቃሚ አስተዳደር",
+      "searchPlaceholder": "ስም ወይም ስልክ ይፈልጉ",
+      "allRoles": "ሁሉም ሚናዎች",
+      "allStatuses": "ሁሉም ሁኔታዎች",
+      "statusActive": "ገባሪ",
+      "statusDeactivated": "የተቦዘነ",
+      "statusFrozenDeclined": "የታገደ/ውድቅ የተደረገ",
+      "none": "ተጠቃሚ አልተገኘም።",
+      "reason": "ምክንያት፦",
+      "twoFactorOn": "2FA ነቅቷል",
+      "twoFactorOff": "2FA አልነቃም",
+      "reset2FA": "2FA ዳግም አስጀምር",
+      "reset2FATitle": "የሁለት-ደረጃ ማረጋገጫን ዳግም አስጀምር",
+      "activate": "አንቃ",
+      "deactivate": "አቦዝን",
+      "freeze": "አግድ",
+      "unfreeze": "እገዳ አንሳ",
+      "deleteUser": "ተጠቃሚ ሰርዝ",
+      "deleteWarning": "ይህ ተግባር መቀልበስ አይቻልም።",
+      "byOwner": "በ{{name}}",
+      "deleteConfirm": "{{name}}ን መሰረዝ እርግጠኛ ነዎት?"
+    },
+    "subscriptions": {
+      "title": "የአገልግሎት ሰጪ ደንበኝነቶች",
+      "none": "እስካሁን ደንበኝነት የለም።",
+      "manualPayment": "በእጅ ክፍያ",
+      "recordManualPayment": "በእጅ ክፍያ መዝግብ",
+      "recordPayment": "ክፍያ መዝግብ",
+      "recompute": "እንደገና አስል",
+      "recomputeTitle": "የተጠናቀቁ ክፍያዎችን በመድገም የተጋነነውን «ገባሪ እስከ» ቀን ያስተካክሉ",
+      "tier": "ጥቅል",
+      "months": "ወራት",
+      "notes": "ማስታወሻ",
+      "notesPlaceholder": "የባንክ ማስተላለፍ ማጣቀሻ፣ ያረጋገጠው ሰው፣ ወዘተ",
+      "loadError": "ደንበኝነቶችን መጫን አልተሳካም",
+      "recomputed": "ደንበኝነቱ ከክፍያ ታሪክ ተነስቶ እንደገና ተሰልቷል",
+      "recomputeError": "ደንበኝነቱን እንደገና ማስላት አልተሳካም",
+      "manualRecorded": "በእጅ የተመዘገበ ክፍያ ተመዝግቦ ደንበኝነቱ ነቅቷል",
+      "manualError": "በእጅ ክፍያውን መመዝገብ አልተሳካም",
+      "activeUntil": "ገባሪ እስከ፦ {{date}}",
+      "nextPeriod": "በሚቀጥለው ዑደት",
+      "custom": "ልዩ ስምምነት",
+      "perMonth": "{{price}} ብር/ወር",
+      "amountLabel": "መጠን (ብር)",
+      "amountHintTier": "— ባዶ ከተውት ጥቅል × ወራት ተሰልቶ ይያዛል",
+      "amountHintEnterprise": "— ለEnterprise ጥቅል ያስፈልጋል (ልዩ ዋጋ)",
+      "amountPlaceholderCustom": "የተስማሙበትን መጠን ያስገቡ"
+    },
+    "audit": {
+      "title": "ኦዲት",
+      "subtitle": "የመድረኩ የእንቅስቃሴ መዝገብ። ለ90 ቀናት ይቆያል።",
+      "statistics": "ስታቲስቲክስ",
+      "statisticsDesc": "የክንውኖች መጠን፣ የውድቀት ምጣኔ፣ በብዛት የተከናወኑ ተግባራት።",
+      "customerActivity": "የደንበኞች እንቅስቃሴ",
+      "customerActivityDesc": "ምዝገባዎች፣ መግቢያዎች፣ ቀጠሮዎች።",
+      "providerActivity": "የአገልግሎት ሰጪ እንቅስቃሴ",
+      "providerActivityDesc": "የአገልግሎትና የሠራተኛ ለውጦች፣ ደንበኝነቶች።"
+    },
+    "errors": {
+      "loadProviderRequests": "የአገልግሎት ሰጪ ጥያቄዎችን መጫን አልተሳካም",
+      "approveService": "አገልግሎቱን ማጽደቅ አልተሳካም",
+      "declineService": "አገልግሎቱን ውድቅ ማድረግ አልተሳካም",
+      "updateService": "አገልግሎቱን ማዘመን አልተሳካም",
+      "updateUserStatus": "የተጠቃሚውን ሁኔታ ማዘመን አልተሳካም",
+      "updateFreezeStatus": "የእገዳውን ሁኔታ ማዘመን አልተሳካም",
+      "reset2FA": "2FA ዳግም ማስጀመር አልተሳካም"
+    }
   },
   "wallet": {
     "title": "ዋሌት",
@@ -1182,7 +1306,10 @@
     "faq4A": "አዎ — ኮንትራት አያስፈልግም። ከዳሽቦርዶ በማንኛውም ጊዜ ማቋረጥ ይችላሉ። ሂሳብዎ ቀድሞ ለከፈሉበት ጊዜ ሙሉ ይሠራል።",
     "faq5Q": "ቴሪዬ ለአዲስ አበባ ክሊኒኮች ይሠራል?",
     "faq5A": "አዎ። ቴሪዬ ለኢትዮጵያ ሁሉ — ክሊኒኮች፣ ስፓዎች፣ ሳሎኖች፣ ባርበሾፖች፣ የሹፍርና ትምህርት ቤቶች እና የመንግሥት ቢሮዎች — ሙሉ አማርኛ ድጋፍና ቴሌግራም ሚኒ መተግበሪያ ውህደት አለው።",
-    "confirmationSms": "የቀጠሮ ማረጋገጫ SMS"
+    "confirmationSms": "የቀጠሮ ማረጋገጫ SMS",
+    "bookDemo": "ወይም ነጻ ማሳያ ይያዙ →",
+    "bestValue": "የተሻለ ጥቅም",
+    "enterprisePriceFloor": "ትግበራ ከ75,000 ብር/ወር ይጀምራል"
   },
   "paymentSuccess": {
     "verifying": "ክፍያ በማረጋገጥ ላይ...",
@@ -1201,7 +1328,15 @@
     "totalPaid": "ጠቅላላ የተከፈለ",
     "debtCleared": "እዳ ተከፍሏል",
     "bookingFee": "የቦታ ማስያዣ ክፍያ",
-    "goHome": "ወደ ቤት ይሂዱ"
+    "goHome": "ወደ ቤት ይሂዱ",
+    "timeout": "ማረጋገጡ ጊዜው አልቋል። ደንበኝነትዎን ቆይተው ያረጋግጡ።",
+    "goDashboard": "ወደ ዳሽቦርድ ይሂዱ",
+    "plan": "ጥቅል",
+    "duration": "ቆይታ",
+    "subscription": {
+      "title": "ደንበኝነትዎ ነቅቷል!",
+      "message": "ጥቅልዎ ገባሪ ሆኗል፤ ዳሽቦርድዎም ተዘጋጅቷል።"
+    }
   },
   "subscription": {
     "cannotChangePriceActive": "ለንቁ የተከፈለ ደንበኝነት ዋጋ መቀየር አይቻልም። የአሁኑ ደንበኝነት ({{amount}} ብር) እስከ {{expiryDate}} ({{daysRemaining}} ቀናት ይቀራሉ) ንቁ ነው። የዋጋ ለውጦች ከማብቃታቸው 1 ቀን በፊት ብቻ ይፈቀዳሉ።",
@@ -1241,7 +1376,20 @@
     "receipt": "ደረሰኝ",
     "printReceipt": "ደረሰኝ አትም",
     "refunded": "ተመልሷል",
-    "manual": "በእጅ"
+    "manual": "በእጅ",
+    "receiptTitle": "የደንበኝነት ደረሰኝ",
+    "receiptPlan": "ጥቅል",
+    "receiptDuration": "ቆይታ",
+    "receiptDate": "ቀን",
+    "receiptReference": "ማጣቀሻ",
+    "receiptStatus": "ሁኔታ",
+    "receiptTotalPaid": "የተከፈለ ጠቅላላ",
+    "receiptDocTitle": "ደረሰኝ — ተራዬ",
+    "receiptMonths": "{{count}} ወራት",
+    "receiptMonth": "1 ወር",
+    "receiptPaid": "ተከፍሏል",
+    "receiptRefunded": "ተመላሽ ተደርጓል",
+    "receiptFooter": "ተራዬን ስለተጠቀሙ እናመሰግናለን። ይህ የክፍያዎ ይፋዊ ደረሰኝ ነው።"
   },
   "noShow": {
     "policyTitle": "ያለመምጣት ፖሊሲ",

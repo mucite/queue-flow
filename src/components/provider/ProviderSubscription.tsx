@@ -42,11 +42,27 @@ const statusStyles: Record<Subscription['status'], string> = {
     EXPIRED: 'bg-red-100 text-red-800',
 };
 
-function printReceipt(p: Payment, tierLabel: string, dateStr: string | null) {
+interface ReceiptLabels {
+    docTitle: string;
+    heading: string;
+    plan: string;
+    duration: string;
+    months: string;
+    date: string;
+    reference: string;
+    status: string;
+    paid: string;
+    refunded: string;
+    totalPaid: string;
+    currency: string;
+    footer: string;
+}
+
+function printReceipt(p: Payment, tierLabel: string, dateStr: string | null, labels: ReceiptLabels) {
     const win = window.open('', '_blank', 'width=520,height=640');
     if (!win) return;
     win.document.write(`<!DOCTYPE html><html><head>
-<title>Receipt — Teraye</title>
+<title>${escapeHtml(labels.docTitle)}</title>
 <style>
   body { font-family: Arial, sans-serif; padding: 40px; color: #111; max-width: 480px; margin: 0 auto; }
   h1 { font-size: 22px; font-weight: 900; margin-bottom: 4px; }
@@ -60,16 +76,16 @@ function printReceipt(p: Payment, tierLabel: string, dateStr: string | null) {
   .badge { display: inline-block; background: #d1fae5; color: #065f46; border-radius: 9999px; padding: 2px 10px; font-size: 12px; font-weight: 700; }
 </style></head><body>
 <h1>Teraye by Easymaz</h1>
-<div class="subtitle">Subscription Receipt</div>
+<div class="subtitle">${escapeHtml(labels.heading)}</div>
 <table>
-  <tr><td>Plan</td><td>${escapeHtml(tierLabel)}</td></tr>
-  <tr><td>Duration</td><td>${p.months} month${p.months !== 1 ? 's' : ''}</td></tr>
-  <tr><td>Date</td><td>${escapeHtml(dateStr || '—')}</td></tr>
-  <tr><td>Reference</td><td style="font-size:11px">${escapeHtml(p.chapaReference)}</td></tr>
-  <tr><td>Status</td><td><span class="badge">${p.status === 'REFUNDED' ? 'REFUNDED' : 'PAID'}</span></td></tr>
-  <tr class="total"><td>Total Paid</td><td>${p.amount.toLocaleString()} ETB</td></tr>
+  <tr><td>${escapeHtml(labels.plan)}</td><td>${escapeHtml(tierLabel)}</td></tr>
+  <tr><td>${escapeHtml(labels.duration)}</td><td>${escapeHtml(labels.months)}</td></tr>
+  <tr><td>${escapeHtml(labels.date)}</td><td>${escapeHtml(dateStr || '—')}</td></tr>
+  <tr><td>${escapeHtml(labels.reference)}</td><td style="font-size:11px">${escapeHtml(p.chapaReference)}</td></tr>
+  <tr><td>${escapeHtml(labels.status)}</td><td><span class="badge">${escapeHtml(p.status === 'REFUNDED' ? labels.refunded : labels.paid)}</span></td></tr>
+  <tr class="total"><td>${escapeHtml(labels.totalPaid)}</td><td>${p.amount.toLocaleString()} ${escapeHtml(labels.currency)}</td></tr>
 </table>
-<div class="footer">Thank you for using Teraye. This is your official payment receipt.<br>support@easymaz.com</div>
+<div class="footer">${escapeHtml(labels.footer)}<br>support@easymaz.com</div>
 <script>window.onload=()=>{ window.print(); }</script>
 </body></html>`);
     win.document.close();
@@ -255,7 +271,23 @@ export default function ProviderSubscription() {
                                         </span>
                                         {!p.manualPayment && (
                                             <button
-                                                onClick={() => printReceipt(p, String(tierLabel), dateStr)}
+                                                onClick={() => printReceipt(p, String(tierLabel), dateStr, {
+                                                    docTitle: t('subscription.receiptDocTitle'),
+                                                    heading: t('subscription.receiptTitle'),
+                                                    plan: t('subscription.receiptPlan'),
+                                                    duration: t('subscription.receiptDuration'),
+                                                    months: p.months === 1
+                                                        ? t('subscription.receiptMonth')
+                                                        : t('subscription.receiptMonths', { count: p.months }),
+                                                    date: t('subscription.receiptDate'),
+                                                    reference: t('subscription.receiptReference'),
+                                                    status: t('subscription.receiptStatus'),
+                                                    paid: t('subscription.receiptPaid'),
+                                                    refunded: t('subscription.receiptRefunded'),
+                                                    totalPaid: t('subscription.receiptTotalPaid'),
+                                                    currency: t('common.birr'),
+                                                    footer: t('subscription.receiptFooter'),
+                                                })}
                                                 className="text-xs font-bold text-blue-600 hover:text-blue-800 border border-blue-200 hover:border-blue-400 px-2.5 py-1 rounded-lg transition"
                                                 title={t('subscription.printReceipt', 'Print receipt')}
                                             >

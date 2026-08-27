@@ -27,11 +27,11 @@ export default function AdminLayout() {
     const navItems = [
         { key: 'OVERVIEW', path: '/admin', label: t('adminDashboard.menu.overview'), icon: ChartBar },
         { key: 'PROVIDERS', path: '/admin/providers', label: t('adminDashboard.menu.providers'), icon: Building2 },
-        { key: 'SERVICES', path: '/admin/services', label: 'Services', icon: ConciergeBell },
-        { key: 'SUBSCRIPTIONS', path: '/admin/subscriptions', label: 'Subscriptions', icon: CreditCard },
+        { key: 'SERVICES', path: '/admin/services', label: t('adminDashboard.menu.services'), icon: ConciergeBell },
+        { key: 'SUBSCRIPTIONS', path: '/admin/subscriptions', label: t('adminDashboard.menu.subscriptions'), icon: CreditCard },
         { key: 'USERS', path: '/admin/users', label: t('adminDashboard.menu.users'), icon: Users },
         { key: 'SECURITY', path: '/admin/security', label: t('adminDashboard.menu.security'), icon: Lock },
-        { key: 'AUDIT', path: '/admin/audit', label: 'Audit', icon: ClipboardList }
+        { key: 'AUDIT', path: '/admin/audit', label: t('adminDashboard.menu.audit'), icon: ClipboardList }
     ];
 
     return (

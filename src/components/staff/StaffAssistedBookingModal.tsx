@@ -602,7 +602,7 @@ export default function StaffAssistedBookingModal({
                             value: service._id,
                             label: service.name
                         }))}
-                        placeholder="Select service..."
+                        placeholder={t('staffBooking.selectServicePlaceholder')}
                     />
                     {selectedService && (
                         <div className="mt-2 text-xs text-gray-500">

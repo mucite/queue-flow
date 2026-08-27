@@ -1,4 +1,5 @@
 import { memo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { KeyRound, ShieldAlert, ShieldCheck } from 'lucide-react';
 
 interface AdminUser {
@@ -57,6 +58,8 @@ const AdminUsers = memo(function AdminUsers({
         setDeleteModal({ open: true, userId: user._id, name });
     };
 
+    const { t } = useTranslation();
+
     const confirmDelete = () => {
         onUpdateUserStatus(deleteModal.userId, 'DELETE');
         setDeleteModal({ open: false, userId: '', name: '' });
@@ -66,13 +69,13 @@ const AdminUsers = memo(function AdminUsers({
         <>
         <div className="space-y-6">
             <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm space-y-4">
-                <h3 className="text-lg font-semibold">User Management</h3>
+                <h3 className="text-lg font-semibold">{t('adminDashboard.users.title')}</h3>
                 <div className="grid gap-3 sm:grid-cols-3">
                     <input
                         type="text"
                         value={userQuery}
                         onChange={e => onQueryChange(e.target.value)}
-                        placeholder="Search name or phone"
+                        placeholder={t('adminDashboard.users.searchPlaceholder')}
                         className="border border-gray-200 rounded-lg p-2"
                     />
                     <select
@@ -80,21 +83,21 @@ const AdminUsers = memo(function AdminUsers({
                         onChange={e => onRoleFilterChange(e.target.value)}
                         className="border border-gray-200 rounded-lg p-2"
                     >
-                        <option value="">All roles</option>
-                        <option value="ADMIN">Admin</option>
-                        <option value="PROVIDER">Provider</option>
-                        <option value="STAFF">Staff</option>
-                        <option value="CUSTOMER">Customer</option>
+                        <option value="">{t('adminDashboard.users.allRoles')}</option>
+                        <option value="ADMIN">{t('adminDashboard.roles.admin')}</option>
+                        <option value="PROVIDER">{t('adminDashboard.roles.provider')}</option>
+                        <option value="STAFF">{t('adminDashboard.roles.staff')}</option>
+                        <option value="CUSTOMER">{t('adminDashboard.roles.customer')}</option>
                     </select>
                     <select
                         value={userStatusFilter}
                         onChange={e => onStatusFilterChange(e.target.value)}
                         className="border border-gray-200 rounded-lg p-2"
                     >
-                        <option value="">All statuses</option>
-                        <option value="ACTIVE">Active</option>
-                        <option value="DEACTIVATED">Deactivated</option>
-                        <option value="FROZEN">Frozen/Declined</option>
+                        <option value="">{t('adminDashboard.users.allStatuses')}</option>
+                        <option value="ACTIVE">{t('adminDashboard.users.statusActive')}</option>
+                        <option value="DEACTIVATED">{t('adminDashboard.users.statusDeactivated')}</option>
+                        <option value="FROZEN">{t('adminDashboard.users.statusFrozenDeclined')}</option>
                     </select>
                 </div>
                 <div className="flex gap-2">
@@ -103,7 +106,7 @@ const AdminUsers = memo(function AdminUsers({
                         onClick={onLoadUsers}
                         className="px-4 py-2 rounded-lg bg-blue-600 text-white font-semibold"
                     >
-                        Load
+                        {t('adminDashboard.load')}
                     </button>
                 </div>
                 {error && (
@@ -117,7 +120,7 @@ const AdminUsers = memo(function AdminUsers({
                     </div>
                 )}
                 {users.length === 0 ? (
-                    <p className="text-sm text-gray-500">No users found.</p>
+                    <p className="text-sm text-gray-500">{t('adminDashboard.users.none')}</p>
                 ) : (
                     <div className="space-y-2 text-sm">
                         {users.map(user => (
@@ -127,7 +130,7 @@ const AdminUsers = memo(function AdminUsers({
                                         {user.businessName && user.role === 'PROVIDER' ? (
                                             <>
                                                 <div className="font-bold text-gray-900">{user.businessName}</div>
-                                                <div className="text-xs text-gray-500">by {user.firstName} {user.fatherName}</div>
+                                                <div className="text-xs text-gray-500">{t('adminDashboard.users.byOwner', { name: `${user.firstName} ${user.fatherName}` })}</div>
                                             </>
                                         ) : (
                                             <div className="font-semibold text-gray-900">
@@ -136,18 +139,18 @@ const AdminUsers = memo(function AdminUsers({
                                         )}
                                         <div className="text-gray-500 text-xs mt-1">{user.phone} • {user.role}</div>
                                         <div className="text-xs text-gray-400">
-                                            {user.isActive === false ? 'Deactivated' : 'Active'}
-                                            {user.isFrozen ? ` • Frozen` : ''}
+                                            {user.isActive === false ? t('adminDashboard.users.statusDeactivated') : t('adminDashboard.users.statusActive')}
+                                            {user.isFrozen ? ` • ${t('adminDashboard.services.statusFrozen')}` : ''}
                                             {['STAFF', 'ADMIN', 'PROVIDER'].includes(user.role) && (
                                                 <span className={user.twoFactorEnabled ? 'text-emerald-600 font-semibold' : 'text-amber-600'}>
                                                     {' • '}
                                                     {user.twoFactorEnabled ? (
                                                         <span className="inline-flex items-center gap-1">
-                                                            <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />2FA Enabled
+                                                            <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />{t('adminDashboard.users.twoFactorOn')}
                                                         </span>
                                                     ) : (
                                                         <span className="inline-flex items-center gap-1">
-                                                            <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />2FA Not Set
+                                                            <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />{t('adminDashboard.users.twoFactorOff')}
                                                         </span>
                                                     )}
                                                 </span>
@@ -155,7 +158,7 @@ const AdminUsers = memo(function AdminUsers({
                                         </div>
                                         {user.isFrozen && user.frozenReason && (
                                             <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded px-2 py-1 mt-1">
-                                                <strong>Reason:</strong> {user.frozenReason}
+                                                <strong>{t('adminDashboard.users.reason')}</strong> {user.frozenReason}
                                             </div>
                                         )}
                                     </div>
@@ -167,7 +170,7 @@ const AdminUsers = memo(function AdminUsers({
                                                 disabled={isActioning}
                                                 className="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed"
                                             >
-                                                Activate
+                                                {t('adminDashboard.users.activate')}
                                             </button>
                                         ) : (
                                             <button
@@ -176,7 +179,7 @@ const AdminUsers = memo(function AdminUsers({
                                                 disabled={isActioning}
                                                 className="px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-600 text-white hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed"
                                             >
-                                                Deactivate
+                                                {t('adminDashboard.users.deactivate')}
                                             </button>
                                         )}
                                         <button
@@ -185,7 +188,7 @@ const AdminUsers = memo(function AdminUsers({
                                             disabled={isActioning}
                                             className="px-3 py-1.5 text-xs font-bold rounded-lg border border-red-200 text-red-600 hover:bg-red-50 disabled:opacity-50 disabled:cursor-not-allowed"
                                         >
-                                            Delete
+                                            {t('common.delete')}
                                         </button>
                                         {['STAFF', 'ADMIN', 'PROVIDER'].includes(user.role) && user.twoFactorEnabled && (
                                             <button
@@ -193,10 +196,10 @@ const AdminUsers = memo(function AdminUsers({
                                                 onClick={() => onReset2FA(user._id, `${user.firstName} ${user.fatherName}`)}
                                                 disabled={isActioning}
                                                 className="px-3 py-1.5 text-xs font-bold rounded-lg border border-purple-200 text-purple-600 hover:bg-purple-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                                                title="Reset Two-Factor Authentication"
+                                                title={t('adminDashboard.users.reset2FATitle')}
                                             >
                                                 <span className="inline-flex items-center gap-1.5">
-                                                    <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />Reset 2FA
+                                                    <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />{t('adminDashboard.users.reset2FA')}
                                                 </span>
                                             </button>
                                         )}
@@ -209,7 +212,7 @@ const AdminUsers = memo(function AdminUsers({
                                                         disabled={isActioning}
                                                         className="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed"
                                                     >
-                                                        Unfreeze
+                                                        {t('adminDashboard.users.unfreeze')}
                                                     </button>
                                                 ) : (
                                                     <button
@@ -218,7 +221,7 @@ const AdminUsers = memo(function AdminUsers({
                                                         disabled={isActioning}
                                                         className="px-3 py-1.5 text-xs font-bold rounded-lg bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
                                                     >
-                                                        Freeze
+                                                        {t('adminDashboard.users.freeze')}
                                                     </button>
                                                 )}
                                             </>
@@ -243,12 +246,12 @@ const AdminUsers = memo(function AdminUsers({
                             </svg>
                         </div>
                         <div>
-                            <h3 className="font-bold text-gray-900">Delete User</h3>
-                            <p className="text-sm text-gray-500 mt-0.5">This cannot be undone.</p>
+                            <h3 className="font-bold text-gray-900">{t('adminDashboard.users.deleteUser')}</h3>
+                            <p className="text-sm text-gray-500 mt-0.5">{t('adminDashboard.users.deleteWarning')}</p>
                         </div>
                     </div>
                     <p className="text-sm text-gray-700 mb-6">
-                        Are you sure you want to delete <span className="font-semibold">{deleteModal.name}</span>?
+                        {t('adminDashboard.users.deleteConfirm', { name: deleteModal.name })}
                     </p>
                     <div className="flex gap-3">
                         <button
@@ -256,14 +259,14 @@ const AdminUsers = memo(function AdminUsers({
                             onClick={() => setDeleteModal({ open: false, userId: '', name: '' })}
                             className="flex-1 px-4 py-2 rounded-lg border border-gray-200 text-gray-700 font-semibold text-sm hover:bg-gray-50 transition"
                         >
-                            Cancel
+                            {t('common.cancel')}
                         </button>
                         <button
                             type="button"
                             onClick={confirmDelete}
                             className="flex-1 px-4 py-2 rounded-lg bg-red-600 text-white font-semibold text-sm hover:bg-red-700 transition"
                         >
-                            Delete
+                            {t('common.delete')}
                         </button>
                     </div>
                 </div>

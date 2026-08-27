@@ -764,9 +764,9 @@ export default function StaffQueue() {
                                                     {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
                                                 </div>
                                                 {canStaffCancel(a) ? (
-                                                    <span className="text-xs px-2 py-0.5 bg-green-100 text-green-700 rounded-full font-semibold">Walk-in</span>
+                                                    <span className="text-xs px-2 py-0.5 bg-green-100 text-green-700 rounded-full font-semibold">{t('staffQueue.walkIn')}</span>
                                                 ) : (
-                                                    <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full font-semibold">Online</span>
+                                                    <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full font-semibold">{t('staffQueue.online')}</span>
                                                 )}
                                             </div>
                                             {a.userId?.phone && (
@@ -931,9 +931,9 @@ export default function StaffQueue() {
                                                     {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
                                                 </div>
                                                 {canStaffCancel(a) ? (
-                                                    <span className="text-xs px-2 py-0.5 bg-green-100 text-green-700 rounded-full font-semibold">Walk-in</span>
+                                                    <span className="text-xs px-2 py-0.5 bg-green-100 text-green-700 rounded-full font-semibold">{t('staffQueue.walkIn')}</span>
                                                 ) : (
-                                                    <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full font-semibold">Online</span>
+                                                    <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full font-semibold">{t('staffQueue.online')}</span>
                                                 )}
                                             </div>
                                             {a.userId?.phone && (

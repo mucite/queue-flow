@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import axios from 'axios';
+import { useTranslation } from 'react-i18next';
 import axiosInstance from '../../../api/axios';
 import AdminServices from '../../../components/admin/AdminServices';
 
@@ -14,6 +15,7 @@ interface Service {
 }
 
 export default function AdminServicesPage() {
+    const { t } = useTranslation();
     const [services, setServices] = useState<Service[]>([]);
     const [serviceSearch, setServiceSearch] = useState('');
     const [servicePage, setServicePage] = useState(1);
@@ -61,7 +63,7 @@ export default function AdminServicesPage() {
             setSuccess(isFrozen ? 'Service unfrozen successfully' : 'Service frozen successfully');
             await loadServices();
         } catch (err: unknown) {
-            const message = axios.isAxiosError(err) ? err.response?.data?.message : 'Failed to update service';
+            const message = axios.isAxiosError(err) ? err.response?.data?.message : t('adminDashboard.errors.updateService');
             setError(message);
         }
     };

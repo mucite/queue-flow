@@ -29,7 +29,7 @@ export default function AdminProvidersPage() {
             const data = Array.isArray(res.data) ? res.data : (Array.isArray(res.data?.items) ? res.data.items : []);
             setPendingServices(data);
         } catch (err: unknown) {
-            const message = axios.isAxiosError(err) ? err.response?.data?.message : 'Failed to load provider requests';
+            const message = axios.isAxiosError(err) ? err.response?.data?.message : t('adminDashboard.errors.loadProviderRequests');
             setError(message);
         }
     }, []);
@@ -43,7 +43,7 @@ export default function AdminProvidersPage() {
             await axiosInstance.patch(`/users/providers/services/${serviceId}/approve`);
             await loadPendingServices();
         } catch (err: unknown) {
-            const message = axios.isAxiosError(err) ? err.response?.data?.message : 'Failed to approve service';
+            const message = axios.isAxiosError(err) ? err.response?.data?.message : t('adminDashboard.errors.approveService');
             setError(message);
         }
     };
@@ -57,7 +57,7 @@ export default function AdminProvidersPage() {
             setDeclineReason('');
             await loadPendingServices();
         } catch (err: unknown) {
-            const message = axios.isAxiosError(err) ? err.response?.data?.message : 'Failed to decline service';
+            const message = axios.isAxiosError(err) ? err.response?.data?.message : t('adminDashboard.errors.declineService');
             setError(message);
         }
     };

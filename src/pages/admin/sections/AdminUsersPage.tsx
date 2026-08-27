@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import axios from 'axios';
+import { useTranslation } from 'react-i18next';
 import axiosInstance from '../../../api/axios';
 import AdminUsers from '../../../components/admin/AdminUsers';
 
@@ -20,6 +21,7 @@ interface AdminUser {
 }
 
 export default function AdminUsersPage() {
+    const { t } = useTranslation();
     const [users, setUsers] = useState<AdminUser[]>([]);
     const [userQuery, setUserQuery] = useState('');
     const [userRoleFilter, setUserRoleFilter] = useState('');
@@ -70,7 +72,7 @@ export default function AdminUsersPage() {
             }
             await loadUsers();
         } catch (err: unknown) {
-            const message = axios.isAxiosError(err) ? err.response?.data?.message : 'Failed to update user status';
+            const message = axios.isAxiosError(err) ? err.response?.data?.message : t('adminDashboard.errors.updateUserStatus');
             setError(message);
         } finally {
             setIsActioning(false);
@@ -102,7 +104,7 @@ export default function AdminUsersPage() {
             }
             await loadUsers();
         } catch (err: unknown) {
-            const message = axios.isAxiosError(err) ? err.response?.data?.message : 'Failed to update freeze status';
+            const message = axios.isAxiosError(err) ? err.response?.data?.message : t('adminDashboard.errors.updateFreezeStatus');
             setError(message);
         } finally {
             setIsActioning(false);
@@ -118,7 +120,7 @@ export default function AdminUsersPage() {
             setSuccess('2FA reset successfully');
             await loadUsers();
         } catch (err: unknown) {
-            const message = axios.isAxiosError(err) ? err.response?.data?.message : 'Failed to reset 2FA';
+            const message = axios.isAxiosError(err) ? err.response?.data?.message : t('adminDashboard.errors.reset2FA');
             setError(message);
         } finally {
             setIsActioning(false);

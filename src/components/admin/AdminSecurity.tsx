@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Building2, Crown, User, UserCog, Users } from 'lucide-react';
 import { formatEthiopianDateTime } from '../../utils/ethiopian';
 
@@ -35,16 +36,18 @@ const AdminSecurity = memo(function AdminSecurity({
     onRoleFilterChange,
     onRefresh
 }: AdminSecurityProps) {
+    const { t } = useTranslation();
+
     return (
         <div className="space-y-6">
             <div className="space-y-4">
                 {/* Role Stats Cards */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {[
-                        { role: 'CUSTOMER', label: 'Customers', icon: Users, color: 'bg-blue-100 border-blue-200 text-blue-700' },
-                        { role: 'PROVIDER', label: 'Providers', icon: Building2, color: 'bg-purple-100 border-purple-200 text-purple-700' },
-                        { role: 'STAFF', label: 'Staff', icon: UserCog, color: 'bg-teal-100 border-teal-200 text-teal-700' },
-                        { role: 'ADMIN', label: 'Admins', icon: Crown, color: 'bg-red-100 border-red-200 text-red-700' }
+                        { role: 'CUSTOMER', label: t('adminDashboard.roles.customers'), icon: Users, color: 'bg-blue-100 border-blue-200 text-blue-700' },
+                        { role: 'PROVIDER', label: t('adminDashboard.roles.providers'), icon: Building2, color: 'bg-purple-100 border-purple-200 text-purple-700' },
+                        { role: 'STAFF', label: t('adminDashboard.roles.staffPlural'), icon: UserCog, color: 'bg-teal-100 border-teal-200 text-teal-700' },
+                        { role: 'ADMIN', label: t('adminDashboard.roles.admins'), icon: Crown, color: 'bg-red-100 border-red-200 text-red-700' }
                     ].map(({ role, label, icon: Icon, color }) => {
                         const count = securityEvents.filter(e => e.userId?.role === role).length;
                         const failures = securityEvents.filter(e =>
@@ -68,7 +71,7 @@ const AdminSecurity = memo(function AdminSecurity({
                                 <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider">{label}</div>
                                 <div className="text-2xl font-extrabold mt-1">{count}</div>
                                 {failures > 0 && (
-                                    <div className="text-xs text-red-600 font-bold mt-1">{failures} issues</div>
+                                    <div className="text-xs text-red-600 font-bold mt-1">{t('adminDashboard.security.issues', { count: failures })}</div>
                                 )}
                             </button>
                         );
@@ -79,13 +82,13 @@ const AdminSecurity = memo(function AdminSecurity({
                 <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm space-y-4">
                     <div className="flex flex-col gap-4">
                         <div className="flex items-center justify-between">
-                            <h3 className="text-lg font-semibold">Security Events</h3>
+                            <h3 className="text-lg font-semibold">{t('adminDashboard.security.title')}</h3>
                             <button
                                 type="button"
                                 onClick={onRefresh}
                                 className="px-3 py-1.5 text-xs font-bold rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50"
                             >
-                                Refresh
+                                {t('adminDashboard.refresh')}
                             </button>
                         </div>
                         <div className="flex flex-col sm:flex-row gap-2">
@@ -94,21 +97,21 @@ const AdminSecurity = memo(function AdminSecurity({
                                 onChange={e => onTypeFilterChange(e.target.value)}
                                 className="border border-gray-200 rounded-lg px-3 py-2 text-sm"
                             >
-                                <option value="">All Event Types</option>
-                                <option value="LOGIN_FAILED">Login Failed</option>
-                                <option value="LOGIN_RATE_LIMIT">Login Rate Limit</option>
-                                <option value="API_RATE_LIMIT">API Rate Limit</option>
+                                <option value="">{t('adminDashboard.security.allEventTypes')}</option>
+                                <option value="LOGIN_FAILED">{t('adminDashboard.security.loginFailed')}</option>
+                                <option value="LOGIN_RATE_LIMIT">{t('adminDashboard.security.loginRateLimit')}</option>
+                                <option value="API_RATE_LIMIT">{t('adminDashboard.security.apiRateLimit')}</option>
                             </select>
                             <select
                                 value={securityEventRoleFilter}
                                 onChange={e => onRoleFilterChange(e.target.value)}
                                 className="border border-gray-200 rounded-lg px-3 py-2 text-sm"
                             >
-                                <option value="">All User Types</option>
-                                <option value="CUSTOMER">Customer</option>
-                                <option value="PROVIDER">Provider</option>
-                                <option value="STAFF">Staff</option>
-                                <option value="ADMIN">Admin</option>
+                                <option value="">{t('adminDashboard.security.allUserTypes')}</option>
+                                <option value="CUSTOMER">{t('adminDashboard.roles.customer')}</option>
+                                <option value="PROVIDER">{t('adminDashboard.roles.provider')}</option>
+                                <option value="STAFF">{t('adminDashboard.roles.staff')}</option>
+                                <option value="ADMIN">{t('adminDashboard.roles.admin')}</option>
                             </select>
                         </div>
                     </div>
@@ -120,7 +123,7 @@ const AdminSecurity = memo(function AdminSecurity({
                             <svg className="mx-auto h-12 w-12 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                             </svg>
-                            <p className="mt-4 text-sm text-gray-500">No security events found.</p>
+                            <p className="mt-4 text-sm text-gray-500">{t('adminDashboard.security.none')}</p>
                         </div>
                     ) : (
                         <div className="space-y-2">

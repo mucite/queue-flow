@@ -110,7 +110,7 @@ const ProviderServices = memo(function ProviderServices() {
             {/* Unified Display Link */}
             {services.length > 1 && unifiedDisplayUrl && (
                 <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4">
-                    <div className="text-sm font-semibold text-blue-900 mb-2">Unified Display Link (All Services)</div>
+                    <div className="text-sm font-semibold text-blue-900 mb-2">{t('providerDashboard.unifiedDisplayLink')}</div>
                     <div className="flex gap-2">
                         <button
                             type="button"
@@ -444,10 +444,10 @@ const ProviderServices = memo(function ProviderServices() {
 
                                 <div className="flex gap-2">
                                     <button type="submit" className="flex-1 bg-green-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-green-700">
-                                        Save Changes
+                                        {t('providerDashboard.saveChanges')}
                                     </button>
                                     <button type="button" onClick={() => setEditingServiceId(null)} className="flex-1 bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-semibold hover:bg-gray-300">
-                                        Cancel
+                                        {t('common.cancel')}
                                     </button>
                                 </div>
                             </form>
@@ -540,7 +540,7 @@ const ProviderServices = memo(function ProviderServices() {
                                         onClick={() => openConfirm('DELETE_SERVICE', { id: service._id, name: service.name })}
                                         className="flex-1 bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg text-xs font-semibold hover:bg-red-100"
                                     >
-                                        Delete
+                                        {t('common.delete')}
                                     </button>
                                 </div>
                             </div>

@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Check, Clock, Lock, MapPin } from 'lucide-react';
 
 interface Service {
@@ -49,12 +50,13 @@ const AdminServices = memo(function AdminServices({
     onToggleFreeze,
     onDelete
 }: AdminServicesProps) {
+    const { t } = useTranslation();
 
     return (
         <div className="space-y-6">
             <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
                 <div className="mb-4">
-                    <h3 className="text-lg font-semibold mb-4">Service Management</h3>
+                    <h3 className="text-lg font-semibold mb-4">{t('adminDashboard.services.title')}</h3>
 
                     {/* Search and Controls */}
                     <div className="flex flex-col sm:flex-row gap-3">
@@ -65,7 +67,7 @@ const AdminServices = memo(function AdminServices({
                                 onSearchChange(e.target.value);
                                 onPageChange(1); // Reset to first page on search
                             }}
-                            placeholder="Search by service name, provider, location..."
+                            placeholder={t('adminDashboard.services.searchPlaceholder')}
                             className="flex-1 border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
                         />
                         <button
@@ -74,7 +76,7 @@ const AdminServices = memo(function AdminServices({
                             disabled={serviceLoading}
                             className="px-4 py-2 bg-emerald-600 text-white rounded-lg font-semibold hover:bg-emerald-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
                         >
-                            {serviceLoading ? 'Loading...' : 'Search'}
+                            {serviceLoading ? t('common.loading') : t('common.search')}
                         </button>
                         <button
                             type="button"
@@ -85,7 +87,7 @@ const AdminServices = memo(function AdminServices({
                             }}
                             className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300"
                         >
-                            Clear
+                            {t('common.clear')}
                         </button>
                     </div>
                 </div>
@@ -100,7 +102,7 @@ const AdminServices = memo(function AdminServices({
                     </div>
                 )}
                 {services.length === 0 ? (
-                    <p className="text-sm text-gray-500">No services found.</p>
+                    <p className="text-sm text-gray-500">{t('adminDashboard.services.none')}</p>
                 ) : (
                     <div className="space-y-6">
                         {(() => {
@@ -110,7 +112,7 @@ const AdminServices = memo(function AdminServices({
                                 if (!acc[providerId]) {
                                     acc[providerId] = {
                                         provider: service.providerUserId,
-                                        providerName: service.providerName || 'Unknown Provider',
+                                        providerName: service.providerName || t('adminDashboard.services.unknownProvider'),
                                         services: []
                                     };
                                 }
@@ -159,11 +161,11 @@ const AdminServices = memo(function AdminServices({
                                                         }`}>
                                                             <span className="inline-flex items-center gap-1">
                                                                 {service.status === 'ACTIVE' ? (
-                                                                    <><Check className="w-3.5 h-3.5" aria-hidden="true" />Active</>
+                                                                    <><Check className="w-3.5 h-3.5" aria-hidden="true" />{t('adminDashboard.services.statusActive')}</>
                                                                 ) : service.status === 'PENDING' ? (
-                                                                    <><Clock className="w-3.5 h-3.5" aria-hidden="true" />Pending</>
+                                                                    <><Clock className="w-3.5 h-3.5" aria-hidden="true" />{t('adminDashboard.services.statusPending')}</>
                                                                 ) : (
-                                                                    <><Lock className="w-3.5 h-3.5" aria-hidden="true" />Frozen</>
+                                                                    <><Lock className="w-3.5 h-3.5" aria-hidden="true" />{t('adminDashboard.services.statusFrozen')}</>
                                                                 )}
                                                             </span>
                                                         </span>
@@ -176,7 +178,7 @@ const AdminServices = memo(function AdminServices({
                                                             onClick={() => onToggleFreeze(service._id, service.status || 'ACTIVE')}
                                                             className="px-3 py-1.5 text-sm font-bold rounded-lg bg-red-600 text-white hover:bg-red-700"
                                                         >
-                                                            Freeze
+                                                            {t('adminDashboard.services.freeze')}
                                                         </button>
                                                     )}
                                                     {service.status === 'DECLINED' && (
@@ -185,7 +187,7 @@ const AdminServices = memo(function AdminServices({
                                                             onClick={() => onToggleFreeze(service._id, service.status || 'DECLINED')}
                                                             className="px-3 py-1.5 text-sm font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700"
                                                         >
-                                                            Unfreeze
+                                                            {t('adminDashboard.services.unfreeze')}
                                                         </button>
                                                     )}
                                                     {/* Outlined rather than solid: deleting is rarer than
@@ -195,7 +197,7 @@ const AdminServices = memo(function AdminServices({
                                                         onClick={() => onDelete(service._id, service.name)}
                                                         className="px-3 py-1.5 text-sm font-bold rounded-lg border-2 border-red-200 text-red-700 hover:bg-red-50 hover:border-red-300"
                                                     >
-                                                        Delete
+                                                        {t('common.delete')}
                                                     </button>
                                                 </div>
                                             </div>
@@ -218,7 +220,7 @@ const AdminServices = memo(function AdminServices({
                                     disabled={servicePage === 1 || serviceLoading}
                                     className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
                                 >
-                                    Previous
+                                    {t('common.previous')}
                                 </button>
 
                                 <div className="flex items-center gap-2">
@@ -266,7 +268,7 @@ const AdminServices = memo(function AdminServices({
                                     disabled={servicePage === serviceTotalPages || serviceLoading}
                                     className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
                                 >
-                                    Next
+                                    {t('common.next')}
                                 </button>
 
                                 <span className="ml-4 text-sm text-gray-600">

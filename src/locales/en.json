@@ -24,7 +24,11 @@
     "private": "Private",
     "business": "Business",
     "login": "Log in",
-    "browsingAs": "Browsing as"
+    "browsingAs": "Browsing as",
+    "previous": "Previous",
+    "next": "Next",
+    "search": "Search",
+    "months": "months"
   },
   "layout": {
     "footer": "© {{year}} ተራዬ - Teraye by Easymaz. All rights reserved."
@@ -389,7 +393,17 @@
     "tabProfile": "Profile",
     "resetPassword": "Reset password",
     "credentialTitle": "Password for {{name}}",
-    "credentialNote": "Give this to them now — it is shown only once. They will be asked to choose their own password when they first sign in."
+    "credentialNote": "Give this to them now — it is shown only once. They will be asked to choose their own password when they first sign in.",
+    "unifiedDisplayLink": "Unified Display Link (All Services)",
+    "staffPasswordRule": "Min 6 characters with at least one letter and one number",
+    "statusScheduled": "Scheduled",
+    "filterByDate": "Filter by Date",
+    "allDates": "All dates",
+    "clear": "Clear",
+    "pageRange": "{{start}}–{{end}} of {{total}}",
+    "prev": "Previous",
+    "pageOf": "Page {{page}} of {{total}}",
+    "next": "Next"
   },
   "bookAppointment": {
     "title": "Book an Appointment",
@@ -470,7 +484,10 @@
     "serviceLabel": "Service",
     "dateLabel": "Date",
     "timeLabel": "Time",
-    "startOver": "Restart"
+    "startOver": "Restart",
+    "faydaIdInvalid": "Fayda ID (FAN) must be exactly 12 digits.",
+    "passportInvalid": "Passport number must be 6–12 letters or numbers.",
+    "idNumberInvalid": "ID number must be 4–20 letters or numbers."
   },
   "staffBooking": {
     "title": "Walk-in Booking",
@@ -522,7 +539,8 @@
       "KEBELE": "Kebele ID",
       "PASSPORT": "Passport",
       "DRIVER_LICENSE": "Driver's License"
-    }
+    },
+    "selectServicePlaceholder": "Select service..."
   },
   "queueStatus": {
     "completed": "Completed",
@@ -689,7 +707,8 @@
       "release": "Release",
       "cancel": "Cancel",
       "complete": "Complete",
-      "requeue": "Requeue"
+      "requeue": "Requeue",
+      "reactivate": "Reactivate"
     },
     "cancelModal": {
       "title": "Cancel Appointment?",
@@ -712,8 +731,11 @@
       "fetchFailed": "Failed to fetch appointments.",
       "updateFailed": "Failed to update status.",
       "requeueFailed": "Failed to requeue appointment.",
-      "cancelFailed": "Failed to cancel appointment. Please try again."
-    }
+      "cancelFailed": "Failed to cancel appointment. Please try again.",
+      "reactivateFailed": "Failed to reactivate appointment"
+    },
+    "walkIn": "Walk-in",
+    "online": "Online"
   },
   "queueDisplay": {
     "loadError": "Failed to load queue."
@@ -944,7 +966,10 @@
       "platform": "Platform",
       "users": "Users",
       "security": "Security",
-      "taxReports": "Tax Reports"
+      "taxReports": "Tax Reports",
+      "services": "Services",
+      "subscriptions": "Subscriptions",
+      "audit": "Audit"
     },
     "totalAppointments": "Total Appointments",
     "completed": "Completed",
@@ -1006,7 +1031,106 @@
     "declineServiceMessage": "Are you sure you want to decline this service provider request?",
     "declineServiceTitle": "Decline Service Provider",
     "loading": "Loading...",
-    "location": "Location"
+    "location": "Location",
+    "roles": {
+      "customer": "Customer",
+      "provider": "Provider",
+      "staff": "Staff",
+      "admin": "Admin",
+      "customers": "Customers",
+      "providers": "Providers",
+      "staffPlural": "Staff",
+      "admins": "Admins"
+    },
+    "security": {
+      "title": "Security Events",
+      "allEventTypes": "All Event Types",
+      "loginFailed": "Login Failed",
+      "loginRateLimit": "Login Rate Limit",
+      "apiRateLimit": "API Rate Limit",
+      "allUserTypes": "All User Types",
+      "none": "No security events found.",
+      "issues": "{{count}} issues"
+    },
+    "services": {
+      "title": "Service Management",
+      "searchPlaceholder": "Search by service name, provider, location...",
+      "none": "No services found.",
+      "statusActive": "Active",
+      "statusPending": "Pending",
+      "statusFrozen": "Frozen",
+      "freeze": "Freeze",
+      "unfreeze": "Unfreeze",
+      "unknownProvider": "Unknown Provider"
+    },
+    "users": {
+      "title": "User Management",
+      "searchPlaceholder": "Search name or phone",
+      "allRoles": "All roles",
+      "allStatuses": "All statuses",
+      "statusActive": "Active",
+      "statusDeactivated": "Deactivated",
+      "statusFrozenDeclined": "Frozen/Declined",
+      "none": "No users found.",
+      "reason": "Reason:",
+      "twoFactorOn": "2FA Enabled",
+      "twoFactorOff": "2FA Not Set",
+      "reset2FA": "Reset 2FA",
+      "reset2FATitle": "Reset Two-Factor Authentication",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "freeze": "Freeze",
+      "unfreeze": "Unfreeze",
+      "deleteUser": "Delete User",
+      "deleteWarning": "This cannot be undone.",
+      "byOwner": "by {{name}}",
+      "deleteConfirm": "Are you sure you want to delete {{name}}?"
+    },
+    "subscriptions": {
+      "title": "Provider Subscriptions",
+      "none": "No subscriptions yet.",
+      "manualPayment": "Manual Payment",
+      "recordManualPayment": "Record Manual Payment",
+      "recordPayment": "Record Payment",
+      "recompute": "Recompute",
+      "recomputeTitle": "Replay completed payments to fix inflated Active-until date",
+      "tier": "Tier",
+      "months": "Months",
+      "notes": "Notes",
+      "notesPlaceholder": "Bank transfer ref, verified by, etc.",
+      "loadError": "Failed to load subscriptions",
+      "recomputed": "Subscription recomputed from payment history",
+      "recomputeError": "Failed to recompute subscription",
+      "manualRecorded": "Manual payment recorded and subscription activated",
+      "manualError": "Failed to record manual payment",
+      "activeUntil": "Active until: {{date}}",
+      "nextPeriod": "next period",
+      "custom": "Custom",
+      "perMonth": "{{price}} ETB/mo",
+      "amountLabel": "Amount (ETB)",
+      "amountHintTier": "— leave blank to use tier × months",
+      "amountHintEnterprise": "— required for Enterprise (custom pricing)",
+      "amountPlaceholderCustom": "Enter negotiated amount"
+    },
+    "audit": {
+      "title": "Audit",
+      "subtitle": "Platform activity log. Retained 90 days.",
+      "statistics": "Statistics",
+      "statisticsDesc": "Event volume, failure rate, top actions.",
+      "customerActivity": "Customer activity",
+      "customerActivityDesc": "Registrations, logins, bookings.",
+      "providerActivity": "Provider activity",
+      "providerActivityDesc": "Service and staff changes, subscriptions."
+    },
+    "errors": {
+      "loadProviderRequests": "Failed to load provider requests",
+      "approveService": "Failed to approve service",
+      "declineService": "Failed to decline service",
+      "updateService": "Failed to update service",
+      "updateUserStatus": "Failed to update user status",
+      "updateFreezeStatus": "Failed to update freeze status",
+      "reset2FA": "Failed to reset 2FA"
+    }
   },
   "wallet": {
     "title": "Wallet",
@@ -1204,7 +1328,15 @@
     "totalPaid": "Total Paid",
     "debtCleared": "Debt Cleared",
     "bookingFee": "Booking Fee",
-    "goHome": "Go Home"
+    "goHome": "Go Home",
+    "timeout": "Verification timed out. Please check your subscription later.",
+    "goDashboard": "Go to Dashboard",
+    "plan": "Plan",
+    "duration": "Duration",
+    "subscription": {
+      "title": "Subscription activated!",
+      "message": "Your plan is live and your dashboard is ready to go."
+    }
   },
   "subscription": {
     "cannotChangePriceActive": "Cannot change price for active paid subscription. Current subscription ({{amount}} ETB) is active until {{expiryDate}} ({{daysRemaining}} days remaining). Price changes are only allowed within 1 day of expiration.",
@@ -1244,7 +1376,20 @@
     "receipt": "Receipt",
     "printReceipt": "Print receipt",
     "refunded": "Refunded",
-    "manual": "Manual"
+    "manual": "Manual",
+    "receiptTitle": "Subscription Receipt",
+    "receiptPlan": "Plan",
+    "receiptDuration": "Duration",
+    "receiptDate": "Date",
+    "receiptReference": "Reference",
+    "receiptStatus": "Status",
+    "receiptTotalPaid": "Total Paid",
+    "receiptDocTitle": "Receipt — Teraye",
+    "receiptMonths": "{{count}} months",
+    "receiptMonth": "1 month",
+    "receiptPaid": "PAID",
+    "receiptRefunded": "REFUNDED",
+    "receiptFooter": "Thank you for using Teraye. This is your official payment receipt."
   },
   "noShow": {
     "policyTitle": "No-show policy",

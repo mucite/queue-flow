@@ -241,7 +241,7 @@ const ProviderStaff = memo(function ProviderStaff() {
                                     />
                                     {editPasswordError && <p className="text-xs text-red-600 mt-1">{editPasswordError}</p>}
                                     {!editPasswordError && staffEditForm.password.length === 0 && (
-                                        <p className="text-xs text-gray-500 mt-1">Min 6 characters with at least one letter and one number</p>
+                                        <p className="text-xs text-gray-500 mt-1">{t('providerDashboard.staffPasswordRule')}</p>
                                     )}
                                 </div>
                                 <div>
