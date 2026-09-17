@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Calendar, CircleCheck, CircleDot, CircleX, Clock, ClipboardList, LandPlot, Map, MapPin, TriangleAlert, type LucideIcon } from 'lucide-react';
 import api from '../../api/axios';
 import { useTgLang, type TgStrings } from '../../hooks/useTgLang';
+import * as tg from './tgTheme';
 import { safeExternalUrl } from '../../utils/sanitize';
 import {
     formatEthiopianDateOnly,
@@ -215,17 +216,32 @@ export default function TelegramStatus() {
     };
 
     // Styles
-    const bg = 'var(--tg-theme-bg-color, #ffffff)';
-    const text = 'var(--tg-theme-text-color, #000000)';
-    const hint = 'var(--tg-theme-hint-color, #707579)';
-    const btnColor = 'var(--tg-theme-button-color, #2481cc)';
-    const btnTextColor = 'var(--tg-theme-button-text-color, #ffffff)';
-    const secondaryBg = 'var(--tg-theme-secondary-bg-color, #f1f1f1)';
+    // Shared with the other Telegram screens — see tgTheme.
+    const bg = tg.surface;
+    const text = tg.ink;
+    const hint = tg.muted;
+    const btnColor = tg.ACCENT;
+    const btnTextColor = '#ffffff';
+    const secondaryBg = tg.card;
 
     if (appointments === undefined) {
+        // A bare spinner on an otherwise empty screen reads as a stall. The mark
+        // and one line say which app is loading and what it is fetching.
         return (
-            <div style={{ minHeight: '100vh', backgroundColor: bg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <div style={{ width: 36, height: 36, border: `3px solid ${btnColor}`, borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+            <div style={{ minHeight: '100vh', backgroundColor: bg, color: text, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 18, fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+                <div
+                    aria-hidden="true"
+                    style={{
+                        width: 56, height: 56, borderRadius: 16,
+                        background: `linear-gradient(135deg, ${tg.ACCENT_DEEP}, #10b981)`,
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        color: '#ffffff', fontSize: 31, fontWeight: 700, lineHeight: 1,
+                    }}
+                >
+                    ተ
+                </div>
+                <div style={{ width: 26, height: 26, border: `3px solid ${btnColor}`, borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+                <p style={{ margin: 0, color: hint, fontSize: 14, fontWeight: 600 }}>{s.myAppointment}</p>
                 <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
             </div>
         );
@@ -234,20 +250,18 @@ export default function TelegramStatus() {
     const showFallbackButton = !twa;
 
     return (
-        <div style={{ minHeight: '100vh', backgroundColor: bg, color: text, fontFamily: 'system-ui, sans-serif', padding: '24px 20px 120px' }}>
+        <div style={tg.page}>
             <div style={{ maxWidth: 440, margin: '0 auto' }}>
 
                 {/* Header */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-                    <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>{s.myAppointment}</h2>
+                    <h1 style={{ margin: 0, fontSize: 21, fontWeight: 800, letterSpacing: -0.3 }}>{s.myAppointment}</h1>
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                         <button style={{ background: 'none', border: 'none', color: btnColor, cursor: 'pointer', fontSize: 13, padding: 0 }}
                             onClick={() => { twa?.HapticFeedback.impactOccurred('light'); fetchStatus(); }}>
                             {s.refresh}
                         </button>
-                        <button style={{ background: 'none', border: `1px solid ${hint}`, color: hint, borderRadius: 8, padding: '4px 10px', fontSize: 12, cursor: 'pointer' }}
-                            onClick={toggle}>{s.langToggle}
-                        </button>
+                        <button style={tg.pill} onClick={toggle}>{s.langToggle}</button>
                     </div>
                 </div>
 

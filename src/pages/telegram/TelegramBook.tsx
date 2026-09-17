@@ -5,6 +5,7 @@ import { getHolidaysInMonth } from 'kenat';
 import api from '../../api/axios';
 import { ADDIS_ABABA_SUBCITIES } from '../../data/subcities';
 import { useTgLang } from '../../hooks/useTgLang';
+import * as tg from './tgTheme';
 import { safeExternalUrl } from '../../utils/sanitize';
 
 const OFFICIAL_HOLIDAY_KEYS = new Set([
@@ -389,31 +390,17 @@ export default function TelegramBook() {
     const timeSlots = getAvailableTimeSlots(selectedDate);
 
     // CSS variable aliases
-    const bg = 'var(--tg-theme-bg-color, #ffffff)';
-    const text = 'var(--tg-theme-text-color, #000000)';
-    const hint = 'var(--tg-theme-hint-color, #707579)';
-    const btnColor = 'var(--tg-theme-button-color, #2481cc)';
-    const btnText = 'var(--tg-theme-button-text-color, #ffffff)';
-    const secondaryBg = 'var(--tg-theme-secondary-bg-color, #f1f1f1)';
+    // Shared with the other Telegram screens — see tgTheme.
+    const text = tg.ink;
+    const hint = tg.muted;
+    const btnColor = tg.ACCENT;
+    const btnText = '#ffffff';
+    const secondaryBg = tg.card;
 
-    const card = (selected = false): React.CSSProperties => ({
-        padding: '14px 16px', borderRadius: 12,
-        backgroundColor: selected ? btnColor : secondaryBg,
-        color: selected ? btnText : text,
-        cursor: 'pointer', marginBottom: 8, transition: 'background-color 0.15s',
-    });
-
+    const card = tg.rowStyle;
     const showFallbackButton = !twa;
-    const fallbackBtnStyle = (disabled = false): React.CSSProperties => ({
-        width: '100%', padding: '14px', borderRadius: 12, border: 'none',
-        backgroundColor: btnColor, color: btnText, fontSize: 16, fontWeight: 600,
-        cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.5 : 1, marginTop: 12,
-    });
-
-    const langBtnStyle: React.CSSProperties = {
-        background: 'none', border: `1px solid ${hint}`, color: hint,
-        borderRadius: 8, padding: '4px 10px', fontSize: 12, cursor: 'pointer',
-    };
+    const fallbackBtnStyle = tg.primaryButton;
+    const langBtnStyle = tg.pill;
 
     // Day names in both languages
     const dayNames = lang === 'am'
@@ -421,7 +408,7 @@ export default function TelegramBook() {
         : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
     return (
-        <div style={{ minHeight: '100vh', backgroundColor: bg, color: text, fontFamily: 'system-ui, sans-serif', padding: '24px 20px 120px' }}>
+        <div style={tg.page}>
             <div style={{ maxWidth: 420, margin: '0 auto' }}>
 
                 {/* Step progress + lang toggle — always visible */}
@@ -445,7 +432,7 @@ export default function TelegramBook() {
                 {/* ── Step: Subcity ── */}
                 {step === 'subcity' && (
                     <>
-                        <h2 style={{ margin: '0 0 6px', fontSize: 20, fontWeight: 700 }}>{s.selectArea}</h2>
+                        <h1 style={{ margin: '0 0 6px', fontSize: 20, fontWeight: 700 }}>{s.selectArea}</h1>
                         <p style={{ margin: '0 0 20px', color: hint, fontSize: 14 }}>{s.chooseSubcity}</p>
                         {ADDIS_ABABA_SUBCITIES.map(sc => (
                             <div
@@ -470,7 +457,7 @@ export default function TelegramBook() {
                 {/* ── Step: Area (neighborhood) ── */}
                 {step === 'area' && (
                     <>
-                        <h2 style={{ margin: '0 0 6px', fontSize: 20, fontWeight: 700 }}>{s.selectArea}</h2>
+                        <h1 style={{ margin: '0 0 6px', fontSize: 20, fontWeight: 700 }}>{s.selectArea}</h1>
                         <p style={{ margin: '0 0 20px', color: hint, fontSize: 14 }}>{selectedSubcity}</p>
                         {loadingServices && <p style={{ color: hint }}>{s.loadingServices}</p>}
                         {error && <p style={{ color: '#e53935', fontSize: 13 }}>{error}</p>}
@@ -531,7 +518,7 @@ export default function TelegramBook() {
                 {/* ── Step: Service ── */}
                 {step === 'service' && (
                     <>
-                        <h2 style={{ margin: '0 0 6px', fontSize: 20, fontWeight: 700 }}>{s.selectService}</h2>
+                        <h1 style={{ margin: '0 0 6px', fontSize: 20, fontWeight: 700 }}>{s.selectService}</h1>
                         <p style={{ margin: '0 0 16px', color: hint, fontSize: 14 }}>{selectedSubcity}{selectedArea ? ` · ${selectedArea}` : ''}</p>
 
                         {/* Search bar */}
@@ -634,7 +621,7 @@ export default function TelegramBook() {
                 {/* ── Step: Date & Time ── */}
                 {step === 'datetime' && (
                     <>
-                        <h2 style={{ margin: '0 0 20px', fontSize: 20, fontWeight: 700 }}>{s.chooseDatetime}</h2>
+                        <h1 style={{ margin: '0 0 20px', fontSize: 20, fontWeight: 700 }}>{s.chooseDatetime}</h1>
 
                         <p style={{ margin: '0 0 10px', fontWeight: 600, fontSize: 14 }}>{s.dateLabel}</p>
                         <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 8, marginBottom: 20, scrollbarWidth: 'none' }}>
@@ -717,7 +704,7 @@ export default function TelegramBook() {
                 {/* ── Step: Confirm ── */}
                 {step === 'confirm' && selectedService && selectedDate && selectedTime && (
                     <>
-                        <h2 style={{ margin: '0 0 20px', fontSize: 20, fontWeight: 700 }}>{s.confirmBooking}</h2>
+                        <h1 style={{ margin: '0 0 20px', fontSize: 20, fontWeight: 700 }}>{s.confirmBooking}</h1>
 
                         <div style={{ ...card(), cursor: 'default', padding: '20px', marginBottom: 0 }}>
                             {[
