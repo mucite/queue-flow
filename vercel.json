@@ -1,8 +1,29 @@
 {
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.teraye.com"
+        }
+      ],
+      "destination": "https://teraye.com/:path*",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/:path*",
       "destination": "https://queue-flow-api-production.up.railway.app/api/:path*"
+    },
+    {
+      "source": "/pricing",
+      "destination": "/pricing/index.html"
+    },
+    {
+      "source": "/provider/register",
+      "destination": "/provider/register/index.html"
     },
     {
       "source": "/((?!api/|assets/|icons/|service-worker\\.js|manifest\\.json|favicon\\.svg|announcement\\.mp3|robots\\.txt|sitemap\\.xml).*)",
