@@ -34,6 +34,11 @@ const ROUTES = [
         // page, so only the canonical needs adding here.
     },
     {
+        route: '/book',
+        title: 'ቀጠሮ ማስያዝ · Book an Appointment in Ethiopia — ተራዬ Teraye',
+        description: 'Book appointments at clinics, banks, salons, driving schools and government offices across Ethiopia. Free for customers · SMS reminders · ቀጠሮ ማስያዝ በአንድ ክሊክ።',
+    },
+    {
         route: '/pricing',
         title: 'ዋጋ · Pricing — ተራዬ Teraye | Appointment Booking for Ethiopian Businesses | ቀጠሮ ስርዓት',
         description: 'Teraye plans start at 1,500 ETB/month for clinics and driving schools in Ethiopia. Prepay 3–12 months and save up to 20%. No commissions. SMS & Telegram reminders. Free for customers.',

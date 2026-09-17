@@ -18,6 +18,10 @@
       "destination": "https://queue-flow-api-production.up.railway.app/api/:path*"
     },
     {
+      "source": "/book",
+      "destination": "/book/index.html"
+    },
+    {
       "source": "/pricing",
       "destination": "/pricing/index.html"
     },

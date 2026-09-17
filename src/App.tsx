@@ -9,6 +9,7 @@ import MaintenanceMode from './components/system/MaintenanceMode';
 // Customer pages
 const Landing = lazy(() => import('./pages/customer/Landing'));
 const BookAppointment = lazy(() => import('./pages/customer/BookAppointment'));
+const BookLanding = lazy(() => import('./pages/customer/BookLanding'));
 const QueueStatus = lazy(() => import('./pages/customer/QueueStatus'));
 
 // Marketing / subscription pages
@@ -133,7 +134,7 @@ function App() {
                             <Route path="/login" element={<Login />} />
                             <Route path="/upgrade-account" element={<UpgradeAccount />} />
                             <Route path="/forgot-password" element={<ForgotPassword />} />
-                            <Route path="/book" element={<Navigate to="/login" replace />} />
+                            <Route path="/book" element={<BookLanding />} />
                             <Route path="/business/login" element={<AdminLogin />} />
                             <Route path="/admin/login" element={<LegacyAdminLoginRedirect />} />
                             <Route path="/setup-authenticator" element={<SetupAuthenticator />} />
