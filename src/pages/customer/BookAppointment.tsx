@@ -183,14 +183,33 @@ export default function BookAppointment() {
     const alertRef = useRef<HTMLDivElement | null>(null);
     const getSubcity = (service: Service) => service.subCity || service.subcity || '';
 
-    // The full official subcity list, independent of the services response.
-    // Deriving it from services meant an empty or filtered service list left the
-    // location step with nothing to pick, giving no way forward and no
-    // explanation. Choosing a subcity with no services now falls through to the
-    // existing "no services available" state on the next step.
+    // Only the sub-cities that actually have something bookable.
+    //
+    // This was once derived from the loaded services and reverted, because an
+    // empty or filtered service list left the step with nothing to pick and no
+    // explanation. The answer to that is an explanation, not eleven choices of
+    // which ten are dead ends: /services/areas is asked directly, an empty
+    // answer is stated in words below, and a failed request falls back to the
+    // full list so a lookup problem can never hide the step.
+    const [availableSubcities, setAvailableSubcities] = useState<Set<string> | null>(null);
+
+    useEffect(() => {
+        let cancelled = false;
+        axiosInstance.get('/services/areas')
+            .then(({ data }) => {
+                if (cancelled) return;
+                setAvailableSubcities(new Set((data?.items || []).map((a: { subCity: string }) => a.subCity)));
+            })
+            .catch(() => { if (!cancelled) setAvailableSubcities(null); });
+        return () => { cancelled = true; };
+    }, []);
+
     const subcities = useMemo(
-        () => ADDIS_ABABA_SUBCITIES.map(sc => sc.nameEn).sort(),
-        []
+        () => ADDIS_ABABA_SUBCITIES
+            .map(sc => sc.nameEn)
+            .filter(name => !availableSubcities || availableSubcities.has(name))
+            .sort(),
+        [availableSubcities]
     );
 
     const areas = useMemo(() => {
@@ -855,6 +874,11 @@ export default function BookAppointment() {
                         {/* Subcity cards */}
                         <div className="space-y-3">
                             <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t('bookAppointment.subcityLabel')}</label>
+                            {availableSubcities && subcities.length === 0 && (
+                                <p className="text-sm text-gray-600 bg-gray-50 border border-gray-100 rounded-xl px-4 py-4 leading-relaxed">
+                                    {t('bookAppointment.noAreasYet', 'No businesses are taking online bookings yet. Please check back soon.')}
+                                </p>
+                            )}
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                                 {subcities.map(sc => {
                                     const subcityData = ADDIS_ABABA_SUBCITIES.find(

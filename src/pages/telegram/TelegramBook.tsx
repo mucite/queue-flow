@@ -121,6 +121,28 @@ export default function TelegramBook() {
         return () => clearInterval(id);
     }, []);
 
+    // Only offer sub-cities with something bookable. Rendering all eleven and
+    // then reporting "no services here" makes the user commit to a dead end.
+    const [availableSubcities, setAvailableSubcities] = useState<Set<string> | null>(null);
+
+    useEffect(() => {
+        let cancelled = false;
+        api.get('/services/areas', { params: { telegramOnly: true } })
+            .then(({ data }) => {
+                if (cancelled) return;
+                const names = (data?.items || []).map((a: { subCity: string }) => a.subCity);
+                setAvailableSubcities(new Set(names));
+            })
+            // A failed lookup should not hide the whole list: fall back to
+            // showing everything, which is how this behaved before.
+            .catch(() => { if (!cancelled) setAvailableSubcities(null); });
+        return () => { cancelled = true; };
+    }, []);
+
+    const subcitiesToShow = availableSubcities
+        ? ADDIS_ABABA_SUBCITIES.filter(sc => availableSubcities.has(sc.nameEn))
+        : ADDIS_ABABA_SUBCITIES;
+
     const loadServices = useCallback(async (subCity: string) => {
         setLoadingServices(true);
         setError('');
@@ -434,7 +456,12 @@ export default function TelegramBook() {
                     <>
                         <h1 style={{ margin: '0 0 6px', fontSize: 20, fontWeight: 700 }}>{s.selectArea}</h1>
                         <p style={{ margin: '0 0 20px', color: hint, fontSize: 14 }}>{s.chooseSubcity}</p>
-                        {ADDIS_ABABA_SUBCITIES.map(sc => (
+                        {availableSubcities && subcitiesToShow.length === 0 && (
+                            <p style={{ margin: 0, padding: '18px 16px', borderRadius: 14, backgroundColor: secondaryBg, color: hint, fontSize: 14, lineHeight: 1.55 }}>
+                                {s.noServices}
+                            </p>
+                        )}
+                        {subcitiesToShow.map(sc => (
                             <div
                                 key={sc.id}
                                 style={card(selectedSubcity === sc.nameEn)}
