@@ -40,12 +40,12 @@ const ROUTES = [
     },
     {
         route: '/pricing',
-        title: 'ዋጋ · Pricing — ተራዬ Teraye | Appointment Booking for Ethiopian Businesses | ቀጠሮ ስርዓት',
+        title: 'ዋጋ · Pricing — ተራዬ Teraye | Booking for Ethiopian Businesses',
         description: 'Teraye plans start at 1,500 ETB/month for clinics and driving schools in Ethiopia. Prepay 3–12 months and save up to 20%. No commissions. SMS & Telegram reminders. Free for customers.',
     },
     {
         route: '/provider/register',
-        title: 'ንግድዎን ያስመዝግቡ · List Your Business — ተራዬ Teraye | Appointment Booking in Ethiopia',
+        title: 'ንግድዎን ያስመዝግቡ · List Your Business on ተራዬ Teraye | Ethiopia',
         description: 'Register your clinic, salon, driving school or office on Teraye and start taking online appointments in Ethiopia. Flat monthly pricing, no commissions, SMS and Telegram reminders included.',
     },
 ];
