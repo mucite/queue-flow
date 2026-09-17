@@ -165,7 +165,7 @@ export default function ProviderRegister() {
     return (
         <Layout>
             <div className="max-w-2xl mx-auto bg-white p-8 rounded-2xl shadow-sm border border-gray-100 mt-6">
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">{t('providerRegister.title')}</h2>
+                <h1 className="text-2xl font-bold text-gray-900 mb-2">{t('providerRegister.title')}</h1>
                 <p className="text-sm text-gray-500 mb-4">{t('providerRegister.subtitle')}</p>
 
                 {/* Pricing Info Banner */}
