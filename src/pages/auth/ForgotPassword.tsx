@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 import axiosInstance from '../../api/axios';
@@ -18,8 +18,15 @@ export default function ForgotPassword() {
     const { t } = useTranslation();
     const navigate = useNavigate();
 
+    // Login sends the phone across when it knows which account this is, so the
+    // number is not retyped; `reason` distinguishes "set a password for the
+    // first time" from "reset the one you forgot".
+    const location = useLocation();
+    const handoff = (location.state || {}) as { phone?: string; reason?: string };
+    const settingFirstPassword = handoff.reason === 'telegram';
+
     const [step, setStep] = useState<'PHONE' | 'RESET'>('PHONE');
-    const [phone, setPhone] = useState('');
+    const [phone, setPhone] = useState(handoff.phone || '');
     const [otp, setOtp] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
@@ -71,12 +78,16 @@ export default function ForgotPassword() {
             <div className="flex-1 flex items-center justify-center px-4 py-12">
                 <div className="w-full max-w-md bg-white p-8 rounded-2xl shadow-xl border border-gray-100">
                     <h1 className="text-2xl font-extrabold text-gray-900 mb-1">
-                        {t('forgotPassword.title', 'Reset your password')}
+                        {settingFirstPassword
+                            ? t('forgotPassword.titleSet', 'Set your password')
+                            : t('forgotPassword.title', 'Reset your password')}
                     </h1>
                     <p className="text-sm text-gray-600 mb-6">
-                        {step === 'PHONE'
-                            ? t('forgotPassword.subtitlePhone', 'Enter your phone number and we will send you a code.')
-                            : t('forgotPassword.subtitleReset', 'Enter the code we sent, then choose a new password.')}
+                        {settingFirstPassword && step === 'PHONE'
+                            ? t('forgotPassword.subtitleTelegram', 'You booked through Telegram, so you have no password yet. We will send a code to the same number to set one.')
+                            : step === 'PHONE'
+                                ? t('forgotPassword.subtitlePhone', 'Enter your phone number and we will send you a code.')
+                                : t('forgotPassword.subtitleReset', 'Enter the code we sent, then choose a new password.')}
                     </p>
 
                     {notice && (

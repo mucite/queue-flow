@@ -69,6 +69,14 @@ export default function Login() {
         } catch (err: any) {
             const { message, translationKey } = handleLoginError(err);
 
+            // Signed up in Telegram, so there is no password to get right. Send
+            // them to set one rather than leaving them to retry something that
+            // cannot work.
+            if (err.response?.data?.error === 'PASSWORD_NOT_SET') {
+                navigate('/forgot-password', { state: { phone, reason: 'telegram' } });
+                return;
+            }
+
             // Check if this is a staff-assisted booking user without password
             if (err.response?.data?.error === 'STAFF_ASSISTED_ACCOUNT' ||
                 err.response?.data?.requiresUpgrade === true) {
@@ -165,9 +173,19 @@ export default function Login() {
                     </button>
                 </form>
 
-                <div className="mt-3 text-center">
-                    <Link to="/forgot-password" className="text-sm font-bold text-emerald-600 hover:text-emerald-700">
+                <div className="mt-3 text-center space-y-2">
+                    <Link to="/forgot-password" className="block text-sm font-bold text-emerald-600 hover:text-emerald-700">
                         {t('login.forgotPassword', 'Forgot your password?')}
+                    </Link>
+                    {/* Someone who joined in Telegram has no password to forget.
+                        Saying so here means they never have to fail a login to
+                        find out why it cannot succeed. */}
+                    <Link
+                        to="/forgot-password"
+                        state={{ reason: 'telegram' }}
+                        className="block text-sm text-gray-500 hover:text-emerald-700"
+                    >
+                        {t('login.telegramSignup', 'Signed up on Telegram? Set a password')}
                     </Link>
                 </div>
 

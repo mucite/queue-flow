@@ -65,7 +65,8 @@
     "businessPrompt": "Are you a business, staff member or admin?",
     "forgotPassword": "Forgot your password?",
     "noAccountFound": "No account found for this phone number. Create one below.",
-    "wrongPassword": "Incorrect password. Try again, or reset it below."
+    "wrongPassword": "Incorrect password. Try again, or reset it below.",
+    "telegramSignup": "Signed up on Telegram? Set a password"
   },
   "adminLogin": {
     "title": "Business Login",
@@ -1580,7 +1581,9 @@
     "submit": "Set new password",
     "backToLogin": "Back to login",
     "requestFailed": "Could not send the code. Please try again.",
-    "resetFailed": "Could not reset the password. Please try again."
+    "resetFailed": "Could not reset the password. Please try again.",
+    "titleSet": "Set your password",
+    "subtitleTelegram": "You booked through Telegram, so you have no password yet. We will send a code to the same number to set one."
   },
   "changePassword": {
     "title": "Choose your password",
