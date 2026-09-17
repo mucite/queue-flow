@@ -18,6 +18,22 @@
       "destination": "https://queue-flow-api-production.up.railway.app/api/:path*"
     },
     {
+      "source": "/register",
+      "destination": "/register/index.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/login/index.html"
+    },
+    {
+      "source": "/business/login",
+      "destination": "/business/login/index.html"
+    },
+    {
+      "source": "/forgot-password",
+      "destination": "/forgot-password/index.html"
+    },
+    {
       "source": "/book",
       "destination": "/book/index.html"
     },
