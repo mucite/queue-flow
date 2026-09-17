@@ -1587,5 +1587,51 @@
     "current": "Password you were given",
     "submit": "Save password",
     "failed": "Could not change the password."
+  },
+  "book": {
+    "free": "Always free for customers",
+    "heading": "Book your appointment and skip the queue",
+    "subheading": "Reserve your turn at clinics, hospitals, banks, salons and government offices across Ethiopia — from home, in about 30 seconds.",
+    "createAccount": "Create a free account",
+    "haveAccount": "I already have an account",
+    "whyAccount": "An account takes a phone number and keeps your bookings and reminders in one place.",
+    "howItWorks": "How booking works",
+    "step": "Step",
+    "whatHeading": "What you can book",
+    "whatSubheading": "Businesses and offices across Ethiopia take appointments through Teraye.",
+    "ctaHeading": "Ready to skip your next queue?",
+    "ctaBody": "Booking is free, takes about 30 seconds, and we remind you by SMS before your turn.",
+    "ctaButton": "Book an appointment",
+    "providerPrompt": "Run a business that takes appointments?",
+    "providerLink": "List it on Teraye"
+  },
+  "clinics": {
+    "badge": "For clinics, hospitals & dental offices",
+    "heading": "Book a clinic appointment online in Ethiopia",
+    "subheading": "Reserve your turn at clinics, hospitals and dental offices across Addis Ababa and Ethiopia. See how many people are ahead of you before you leave home.",
+    "bookCta": "Book an appointment",
+    "clinicCta": "List your clinic",
+    "patientsHeading": "For patients",
+    "clinicsHeading": "For clinics and hospitals",
+    "pricingPrompt": "Plans start at 1,500 ETB per month with no commissions.",
+    "pricingLink": "See pricing",
+    "faqHeading": "Common questions",
+    "ctaHeading": "Stop queueing at the clinic",
+    "ctaBody": "Booking is free for patients and takes about 30 seconds.",
+    "ctaButton": "Book an appointment"
+  },
+  "provider": {
+    "notFoundHeading": "This listing is not available",
+    "notFoundBody": "It may have been removed, or it is not taking online bookings yet.",
+    "notFoundCta": "Find somewhere to book",
+    "where": "Where",
+    "landmark": "Near",
+    "hours": "Opening hours",
+    "bookHeading": "Book your appointment",
+    "bookBody": "Reserve your turn and arrive at your time. Free, with an SMS reminder before your turn.",
+    "bookCta": "Book now",
+    "directions": "Get directions",
+    "ownerPrompt": "Is this your business?",
+    "ownerLink": "Manage it on Teraye"
   }
 }

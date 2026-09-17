@@ -81,6 +81,13 @@ const ROUTES = [
         intro: 'Plans start at 1,500 ETB per month. No commissions and no per-booking fees. Booking is always free for your customers.',
     },
     {
+        route: '/book/clinics',
+        title: 'ቀጠሮ ክሊኒክ · Clinic & Hospital Booking in Ethiopia — ተራዬ Teraye',
+        description: 'Book clinic and hospital appointments online in Ethiopia. Skip the queue at clinics, hospitals and dental offices in Addis Ababa. Free for patients · SMS reminders · ቀጠሮ ማስያዝ።',
+        heading: 'Book a clinic appointment online in Ethiopia',
+        intro: 'Reserve your turn at clinics, hospitals and dental offices across Addis Ababa and Ethiopia. See how many people are ahead of you before you leave home.',
+    },
+    {
         route: '/provider/register',
         title: 'ንግድዎን ያስመዝግቡ · List Your Business on ተራዬ Teraye | Ethiopia',
         description: 'Register your clinic, salon, driving school or office on Teraye and start taking online appointments in Ethiopia. Flat monthly pricing, no commissions, SMS and Telegram reminders included.',
@@ -88,6 +95,50 @@ const ROUTES = [
         intro: 'List your clinic, salon, driving school or office on Teraye and start taking online appointments across Ethiopia.',
     },
 ];
+
+
+// Amharic gets its own URLs rather than a query parameter. Two independent
+// sources say the demand is real: ቀጠሮ ranks 8th and a Amharic salon-booking
+// query 4th on Bing, and /?lang=am had the best CTR of any page on Google.
+// Each mirrors an English page, carries lang="am" and self-canonicalises, so
+// the two are alternates rather than duplicates.
+const AM_ROUTES = [
+    {
+        route: '/am',
+        title: 'ተራዬ · ቀጠሮ ማስያዝ በኢትዮጵያ | ሰልፍ አይጠብቁ',
+        description: 'በክሊኒክ፣ በሆስፒታል፣ በባንክ፣ በሳሎን እና በመንግስት ጽሕፈት ቤቶች ቀጠሮ ከቤትዎ ሆነው ያስይዙ። ለደንበኞች ነጻ ነው። ቀጠሮ ማስያዝ በአንድ ክሊክ።',
+        heading: 'ጊዜዎ ክቡር ነው',
+        intro: 'ተራዎን ከቤትዎ ያዙ። በክሊኒክ፣ በሆስፒታል፣ በባንክ፣ በሳሎን እና በመንግስት ጽሕፈት ቤቶች ነጻ የቀጠሮ አገልግሎት።',
+    },
+    {
+        route: '/am/book',
+        title: 'ቀጠሮ ማስያዝ · ተራዬ | በኢትዮጵያ ቀጠሮ ይያዙ',
+        description: 'በክሊኒክ፣ በባንክ፣ በሳሎን፣ በመንጃ ፍቃድ ትምህርት ቤቶች እና በመንግስት ጽሕፈት ቤቶች ቀጠሮ ያስይዙ። ለደንበኞች ነጻ · በኤስኤምኤስ ማስታወሻ።',
+        heading: 'ቀጠሮዎን ያስይዙ፣ ሰልፍ አይጠብቁ',
+        intro: 'በኢትዮጵያ በሚገኙ ክሊኒኮች፣ ሆስፒታሎች፣ ባንኮች፣ ሳሎኖች እና ጽሕፈት ቤቶች ተራዎን ከቤትዎ ሆነው በ30 ሰከንድ ያስይዙ።',
+    },
+    {
+        route: '/am/book/clinics',
+        title: 'ቀጠሮ ክሊኒክ · በኢትዮጵያ የሕክምና ቀጠሮ — ተራዬ',
+        description: 'በአዲስ አበባ እና በመላው ኢትዮጵያ በክሊኒኮች፣ በሆስፒታሎች እና በጥርስ ሕክምና ቀጠሮ ያስይዙ። ለታካሚዎች ነጻ · በኤስኤምኤስ ማስታወሻ።',
+        heading: 'በኢትዮጵያ የክሊኒክ ቀጠሮ በኦንላይን ያስይዙ',
+        intro: 'በአዲስ አበባ እና በመላው ኢትዮጵያ በሚገኙ ክሊኒኮች፣ ሆስፒታሎች እና የጥርስ ሕክምና ቤቶች ተራዎን ያስይዙ። ስንት ሰው እንደቀደመዎት ከቤትዎ ሆነው ያዩ።',
+    },
+    {
+        route: '/am/pricing',
+        title: 'ዋጋ · ተራዬ | ለኢትዮጵያ ንግዶች የቀጠሮ ስርዓት',
+        description: 'የተራዬ ዋጋ በወር ከ1,500 ብር ይጀምራል። ኮሚሽን የለም። ለደንበኞች ነጻ። በኤስኤምኤስ እና በቴሌግራም ማስታወሻ።',
+        heading: 'ለኢትዮጵያ ንግዶች ቀላል እና ግልጽ ዋጋ',
+        intro: 'በወር ከ1,500 ብር ይጀምራል። ኮሚሽን የለም፣ በእያንዳንዱ ቀጠሮ ክፍያ የለም። ለደንበኞችዎ ሁሌም ነጻ ነው።',
+    },
+    {
+        route: '/am/provider/register',
+        title: 'ንግድዎን ያስመዝግቡ · ተራዬ | በኢትዮጵያ የቀጠሮ ስርዓት',
+        description: 'ክሊኒክዎን፣ ሳሎንዎን፣ የመንጃ ፍቃድ ትምህርት ቤትዎን ወይም ጽሕፈት ቤትዎን በተራዬ ያስመዝግቡ እና በኦንላይን ቀጠሮ መቀበል ይጀምሩ።',
+        heading: 'ንግድዎን ያስመዝግቡ',
+        intro: 'ክሊኒክዎን፣ ሳሎንዎን ወይም ጽሕፈት ቤትዎን በተራዬ ያስመዝግቡ እና በመላው ኢትዮጵያ በኦንላይን ቀጠሮ መቀበል ይጀምሩ።',
+    },
+].map(r => ({ ...r, lang: 'am' }));
 
 const escapeAttr = value =>
     value
@@ -153,6 +204,38 @@ const setRobots = (html, noindex) => {
     );
 };
 
+
+/** <html lang> has to match the page, or the Amharic pages claim to be English. */
+const setHtmlLang = (html, lang) =>
+    html.replace(/<html\s+lang="[^"]*"/i, () => `<html lang="${lang}"`);
+
+/**
+ * hreflang has to be reciprocal: every URL in a cluster lists every other one,
+ * itself included, or search engines ignore the lot.
+ */
+const setAlternates = (html, enUrl, amUrl) => {
+    const tags = [
+        `<link rel="alternate" hreflang="en" href="${escapeAttr(enUrl)}" />`,
+        `<link rel="alternate" hreflang="am" href="${escapeAttr(amUrl)}" />`,
+        `<link rel="alternate" hreflang="x-default" href="${escapeAttr(enUrl)}" />`,
+    ].join('\n    ');
+
+    const cleaned = html.replace(/\s*<link rel="alternate"[^>]*>/gi, '');
+    return cleaned.replace(/<\/title>/i, () => `</title>\n    ${tags}`);
+};
+
+/** /am/book -> /book, so a page can point at its own translation. */
+const enPathOf = route => {
+    if (route === '/am') return '/';
+    if (route.startsWith('/am/')) return route.slice(3);
+    return route;
+};
+
+const amPathOf = route => {
+    const en = enPathOf(route);
+    return en === '/' ? '/am' : `/am${en}`;
+};
+
 const canonicalFor = route => (route === '/' ? `${ORIGIN}/` : `${ORIGIN}${route}`);
 
 /**
@@ -179,7 +262,84 @@ const setRootStub = (html, heading, intro) => {
     return html.replace(/<div id="root">\s*<\/div>/i, () => `<div id="root">${stub}</div>`);
 };
 
-const main = () => {
+
+const API = process.env.PUBLIC_API_ORIGIN || 'https://queue-flow-api-production.up.railway.app';
+
+/**
+ * One static page per approved service.
+ *
+ * Fetched at build time so each venue ships a real title, description and <h1>
+ * rather than an empty shell — that is the whole point, since the demand shows
+ * up as searches for a venue by name. Providers approved between deploys still
+ * work through the SPA fallback; they just wait for the next build to get their
+ * static head.
+ *
+ * A build must never fail because the API is down or empty. No providers means
+ * no provider pages, and the marketing pages ship regardless.
+ */
+const fetchProviders = async () => {
+    try {
+        const res = await fetch(`${API}/api/public/providers`, { signal: AbortSignal.timeout(15000) });
+        if (!res.ok) {
+            console.log(`   · provider directory unavailable (HTTP ${res.status}) — skipping provider pages`);
+            return [];
+        }
+        const data = await res.json();
+        return Array.isArray(data?.items) ? data.items : [];
+    } catch (err) {
+        console.log(`   · provider directory unreachable (${err.message}) — skipping provider pages`);
+        return [];
+    }
+};
+
+const providerRoute = provider => {
+    const displayName = [provider.providerName, provider.name].filter(Boolean).join(' — ');
+    const where = [provider.buildingName, provider.address, provider.area, provider.subCity]
+        .filter(Boolean)
+        .join(' · ');
+
+    return {
+        route: `/p/${provider.publicSlug}`,
+        title: `${displayName} — Book Online · ተራዬ Teraye`.slice(0, 70),
+        description: `Book an appointment at ${displayName}${where ? `, ${where}` : ''}. Free for customers, with SMS reminders and live queue position on Teraye.`,
+        heading: displayName,
+        intro: where
+            ? `Book your turn at ${displayName} in ${where}. Free, with an SMS reminder before your turn.`
+            : `Book your turn at ${displayName}. Free, with an SMS reminder before your turn.`,
+    };
+};
+
+/** The sitemap is generated, so it cannot drift from what actually got built. */
+const writeSitemap = routes => {
+    const today = new Date().toISOString().slice(0, 10);
+    const priority = route => {
+        if (route === '/') return '1.0';
+        if (route === '/book' || route.startsWith('/book/')) return '0.9';
+        if (route.startsWith('/p/')) return '0.8';
+        return '0.7';
+    };
+
+    const urls = routes
+        .map(route => `  <url>
+    <loc>${ORIGIN}${route === '/' ? '/' : route}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>${route.startsWith('/p/') ? 'weekly' : 'monthly'}</changefreq>
+    <priority>${priority(route)}</priority>
+  </url>`)
+        .join('\n');
+
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls}
+</urlset>
+`;
+    fs.writeFileSync(path.join(distDir, 'sitemap.xml'), xml, 'utf-8');
+    console.log(`\n   ✓ sitemap.xml (${routes.length} URLs)`);
+};
+
+const TRANSLATED = new Set(['/', '/book', '/book/clinics', '/pricing', '/provider/register']);
+
+const main = async () => {
     const shellPath = path.join(distDir, 'index.html');
 
     if (!fs.existsSync(shellPath)) {
@@ -189,7 +349,16 @@ const main = () => {
 
     const shell = fs.readFileSync(shellPath, 'utf-8');
 
-    for (const { route, title, description, heading, intro, noindex } of ROUTES) {
+    const providers = await fetchProviders();
+    if (providers.length) console.log(`   · ${providers.length} provider page(s) from the directory\n`);
+
+    const indexable = [];
+
+    for (const { route, title, description, heading, intro, noindex, lang } of [
+        ...ROUTES,
+        ...AM_ROUTES,
+        ...providers.map(providerRoute),
+    ]) {
         const canonical = canonicalFor(route);
 
         let html = shell;
@@ -199,6 +368,13 @@ const main = () => {
         html = setCanonical(html, canonical);
         html = setRootStub(html, heading, intro);
         html = setRobots(html, noindex);
+        if (lang) html = setHtmlLang(html, lang);
+
+        // Only the marketing pages have a translation; sign-in screens do not,
+        // and claiming an alternate that does not exist is worse than none.
+        if (!noindex && TRANSLATED.has(enPathOf(route))) {
+            html = setAlternates(html, canonicalFor(enPathOf(route)), canonicalFor(amPathOf(route)));
+        }
 
         const outputPath =
             route === '/'
@@ -208,10 +384,12 @@ const main = () => {
         fs.mkdirSync(path.dirname(outputPath), { recursive: true });
         fs.writeFileSync(outputPath, html, 'utf-8');
 
+        if (!noindex) indexable.push(route);
         console.log(`   ✓ ${path.relative(distDir, outputPath)}  →  ${canonical}${noindex ? '  [noindex]' : ''}`);
     }
 
-    console.log(`\n✨ SEO head written for ${ROUTES.length} routes\n`);
+    writeSitemap(indexable);
+    console.log(`\n✨ SEO head written for ${indexable.length} indexable routes\n`);
 };
 
-main();
+await main();

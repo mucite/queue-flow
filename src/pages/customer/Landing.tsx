@@ -28,7 +28,7 @@ import Footer from '../../components/layout/Footer';
 import { TIERS } from '../../config/pricing';
 
 export default function Landing() {
-    useCanonical('https://teraye.com/');
+    useCanonical();
     const { t, i18n } = useTranslation();
     const navigate = useNavigate();
     const location = useLocation();

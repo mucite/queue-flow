@@ -4,12 +4,15 @@ import { getDefaultRoute } from './utils/auth';
 import NetworkStatus from './components/system/NetworkStatus';
 import PWAInstallPrompt from './components/system/PWAInstallPrompt';
 import MaintenanceMode from './components/system/MaintenanceMode';
+import AmharicRoute from './components/system/AmharicRoute';
 
 // Lazy load route components for code splitting
 // Customer pages
 const Landing = lazy(() => import('./pages/customer/Landing'));
 const BookAppointment = lazy(() => import('./pages/customer/BookAppointment'));
 const BookLanding = lazy(() => import('./pages/customer/BookLanding'));
+const ClinicBooking = lazy(() => import('./pages/customer/ClinicBooking'));
+const ProviderPage = lazy(() => import('./pages/public/ProviderPage'));
 const QueueStatus = lazy(() => import('./pages/customer/QueueStatus'));
 
 // Marketing / subscription pages
@@ -119,6 +122,17 @@ function App() {
                     <Route path="/payment-success" element={<PaymentSuccess />} />
                     <Route path="/provider/register" element={<ProviderRegister />} />
                     <Route path="/pricing" element={<Pricing />} />
+                    <Route path="/book/clinics" element={<ClinicBooking />} />
+                    <Route path="/p/:slug" element={<ProviderPage />} />
+
+                    {/* Amharic mirrors of the marketing pages. Separate URLs so
+                        they can rank for Amharic queries on their own; the app
+                        itself still switches language in place. */}
+                    <Route path="/am" element={<AmharicRoute><Landing /></AmharicRoute>} />
+                    <Route path="/am/book" element={<AmharicRoute><BookLanding /></AmharicRoute>} />
+                    <Route path="/am/book/clinics" element={<AmharicRoute><ClinicBooking /></AmharicRoute>} />
+                    <Route path="/am/pricing" element={<AmharicRoute><Pricing /></AmharicRoute>} />
+                    <Route path="/am/provider/register" element={<AmharicRoute><ProviderRegister /></AmharicRoute>} />
 
                     {/* Telegram Mini App routes — always accessible, self-contained auth */}
                     <Route path="/tg" element={<TelegramApp />} />

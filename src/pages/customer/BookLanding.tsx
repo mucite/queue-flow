@@ -82,7 +82,6 @@ export default function BookLanding() {
         title: 'ቀጠሮ ማስያዝ · Book an Appointment in Ethiopia — ተራዬ Teraye',
         description:
             'Book appointments at clinics, banks, salons, driving schools and government offices across Ethiopia. Free for customers · SMS reminders · ቀጠሮ ማስያዝ በአንድ ክሊክ።',
-        canonical: 'https://teraye.com/book',
         structuredData: [BOOK_SCHEMA],
     });
 

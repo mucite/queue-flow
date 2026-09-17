@@ -29,7 +29,7 @@ const SERVICE_CATEGORIES = [
 ];
 
 export default function ProviderRegister() {
-    useCanonical('https://teraye.com/provider/register');
+    useCanonical();
     const { t, i18n } = useTranslation();
     const [searchParams] = useSearchParams();
     const tierParam = searchParams.get('tier') as TierKey | null;
