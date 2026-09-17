@@ -67,6 +67,13 @@ export default function PWAInstallPrompt() {
         return null;
     }
 
+    // Inside the Telegram Mini App there is nothing to install — Telegram is
+    // the app. The prompt was appearing over the sign-in screen and competing
+    // with the one button that matters there.
+    if (window.Telegram?.WebApp?.initData || window.location.pathname.startsWith('/tg')) {
+        return null;
+    }
+
     // iOS Install Instructions Modal
     if (showIOSInstructions) {
         return (

@@ -165,6 +165,14 @@ interface TelegramWebApp {
     /** Show a native confirm dialog */
     showConfirm(message: string, callback?: (confirmed: boolean) => void): void;
     /** Show a native popup */
+    /**
+     * Native "share your phone number" prompt (Bot API 6.9+, second callback
+     * argument 7.x+). The response is a signed, urlencoded payload carrying the
+     * contact — the server verifies it exactly like initData, so a number that
+     * arrives this way needs no SMS to prove it.
+     */
+    requestContact?(callback?: (granted: boolean, response?: { req_id?: string; status?: string; response?: string }) => void): void;
+
     showPopup(params: {
         title?: string;
         message: string;

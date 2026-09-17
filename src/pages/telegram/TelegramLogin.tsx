@@ -1,10 +1,25 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { TriangleAlert } from 'lucide-react';
+import { BellRing, Check, TriangleAlert, Users, Wallet } from 'lucide-react';
 import api from '../../api/axios';
 import { useTgLang } from '../../hooks/useTgLang';
 
-type Step = 'phone' | 'otp' | 'name';
+/**
+ * Signing in inside Telegram.
+ *
+ * The flow used to ask for five things — phone, an SMS code, first name,
+ * father's name and a password — from someone whose identity Telegram had
+ * already established, and it cost an SMS on every signup. Telegram's own
+ * contact prompt hands over a number it has signed, so the default path is now
+ * one tap and no code.
+ *
+ * Typing the number stays as a fallback: requestContact needs a recent client,
+ * and anyone can decline the prompt. Neither path asks for a password now —
+ * this account is reached through Telegram, and the web reset sets one if its
+ * owner ever wants it.
+ */
+
+type Step = 'welcome' | 'phone' | 'otp' | 'name';
 
 export default function TelegramLogin() {
     const navigate = useNavigate();
@@ -12,65 +27,102 @@ export default function TelegramLogin() {
     const state = (location.state || {}) as { telegramId?: string; firstName?: string };
     const { s, lang, toggle } = useTgLang();
 
-    const [step, setStep] = useState<Step>('phone');
+    const twa = window.Telegram?.WebApp;
+    const canShareContact = typeof twa?.requestContact === 'function' && Boolean(twa?.initData);
+
+    const [step, setStep] = useState<Step>(canShareContact ? 'welcome' : 'phone');
     const [phone, setPhone] = useState('');
     const [otp, setOtp] = useState('');
     const [firstName, setFirstName] = useState(state.firstName || '');
     const [fatherName, setFatherName] = useState('');
-    const [password, setPassword] = useState('');
-    const [confirmPassword, setConfirmPassword] = useState('');
     const [telegramId, setTelegramId] = useState(state.telegramId || '');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const [notice, setNotice] = useState('');
     const [resendTimer, setResendTimer] = useState(0);
     const [showRelinkConfirm, setShowRelinkConfirm] = useState(false);
-
-    const twa = window.Telegram?.WebApp;
 
     // ── Mutable refs — always in sync with state ──
     const phoneRef = useRef(phone);
     const otpRef = useRef(otp);
     const firstNameRef = useRef(firstName);
     const fatherNameRef = useRef(fatherName);
-    const passwordRef = useRef(password);
-    const confirmPasswordRef = useRef(confirmPassword);
     const telegramIdRef = useRef(telegramId);
-    const stepRef = useRef(step);
     const langRef = useRef(lang);
+    const pendingContactRef = useRef('');
 
     phoneRef.current = phone;
     otpRef.current = otp;
     firstNameRef.current = firstName;
     fatherNameRef.current = fatherName;
-    passwordRef.current = password;
-    confirmPasswordRef.current = confirmPassword;
     telegramIdRef.current = telegramId;
-    stepRef.current = step;
     langRef.current = lang;
 
-    // Resolve telegramId from Telegram WebApp if not passed via state
     useEffect(() => {
         if (!telegramId && twa?.initDataUnsafe?.user?.id) {
             setTelegramId(String(twa.initDataUnsafe.user.id));
         }
     }, [telegramId, twa]);
 
-    // Resend countdown
     useEffect(() => {
         if (resendTimer <= 0) return;
         const id = setInterval(() => setResendTimer(t => t - 1), 1000);
         return () => clearInterval(id);
     }, [resendTimer]);
 
-    // Auto-submit when all 6 OTP digits are entered
-    useEffect(() => {
-        if (step === 'otp' && otp.length === 6 && !loading) {
-            void handleVerifyOtp();
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [otp]);
+    const finish = useCallback((data: { token: string; role: string }) => {
+        sessionStorage.setItem('tg_token', data.token);
+        sessionStorage.setItem('tg_role', data.role);
+        twa?.HapticFeedback.notificationOccurred('success');
+        navigate('/tg/book', { replace: true });
+    }, [navigate, twa]);
 
-    // ── Stable handlers ──
+    // ── One tap: the number arrives from Telegram, already signed ──
+    const linkContact = useCallback(async (contact: string, forceRelink = false) => {
+        setError('');
+        setLoading(true);
+        try {
+            const { data } = await api.post('/telegram/link-contact', {
+                initData: twa?.initData,
+                contact,
+                ...(forceRelink ? { forceRelink: true } : {}),
+            });
+            if (data.token) finish(data);
+        } catch (e: any) {
+            const res = e?.response;
+            if (res?.status === 409 && res.data?.canRelink) {
+                pendingContactRef.current = contact;
+                twa?.HapticFeedback.notificationOccurred('warning');
+                setShowRelinkConfirm(true);
+                return;
+            }
+            setError(res?.data?.message || 'Could not connect your account. Please try again.');
+            twa?.HapticFeedback.notificationOccurred('error');
+        } finally {
+            setLoading(false);
+        }
+    }, [twa, finish]);
+
+    const handleShare = useCallback(() => {
+        if (!twa?.requestContact) return;
+        setError('');
+        setNotice('');
+        twa.HapticFeedback.impactOccurred('medium');
+
+        twa.requestContact((granted, response) => {
+            // Older clients answer with the flag alone and deliver the contact to
+            // the bot instead, where this screen cannot see it — so anything
+            // without a signed payload falls back to typing the number.
+            if (!granted || !response?.response) {
+                setNotice(s.shareDeclined);
+                setStep('phone');
+                return;
+            }
+            void linkContact(response.response);
+        });
+    }, [twa, linkContact, s]);
+
+    // ── Fallback: type the number, verify by SMS ──
     const handleRequestOtp = useCallback(async () => {
         const formatted = phoneRef.current.trim();
         if (!/^0[79]\d{8}$/.test(formatted)) {
@@ -94,13 +146,12 @@ export default function TelegramLogin() {
     }, [twa, s]);
 
     const doLink = useCallback(async (forceRelink = false) => {
-        const currentOtp = otpRef.current;
         setError('');
         setLoading(true);
         try {
-            const payload: Record<string, any> = {
+            const payload: Record<string, unknown> = {
                 phone: phoneRef.current.trim(),
-                otp: currentOtp,
+                otp: otpRef.current,
                 telegramId: telegramIdRef.current,
                 lang: langRef.current,
             };
@@ -115,26 +166,20 @@ export default function TelegramLogin() {
                 setStep('name');
                 return;
             }
-            if (data.token) {
-                sessionStorage.setItem('tg_token', data.token);
-                sessionStorage.setItem('tg_role', data.role);
-                twa?.HapticFeedback.notificationOccurred('success');
-                navigate('/tg/book', { replace: true });
-            }
+            if (data.token) finish(data);
         } catch (e: any) {
-            const resData = e?.response?.data;
-            if (e?.response?.status === 409 && resData?.canRelink) {
-                // Account linked to a different Telegram — show re-link confirmation
+            const res = e?.response;
+            if (res?.status === 409 && res.data?.canRelink) {
                 twa?.HapticFeedback.notificationOccurred('warning');
                 setShowRelinkConfirm(true);
                 return;
             }
-            setError(resData?.message || 'Verification failed. Please try again.');
+            setError(res?.data?.message || 'Verification failed. Please try again.');
             twa?.HapticFeedback.notificationOccurred('error');
         } finally {
             setLoading(false);
         }
-    }, [navigate, twa]);
+    }, [twa, finish]);
 
     const handleVerifyOtp = useCallback(async () => {
         if (otpRef.current.length !== 6) {
@@ -145,60 +190,34 @@ export default function TelegramLogin() {
         await doLink(false);
     }, [doLink, twa, s]);
 
+    useEffect(() => {
+        if (step === 'otp' && otp.length === 6 && !loading) {
+            void handleVerifyOtp();
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [otp]);
+
     const handleConfirmRelink = useCallback(async () => {
         setShowRelinkConfirm(false);
+        const contact = pendingContactRef.current;
+        if (contact) {
+            pendingContactRef.current = '';
+            await linkContact(contact, true);
+            return;
+        }
         await doLink(true);
-    }, [doLink]);
+    }, [doLink, linkContact]);
 
     const handleLinkWithName = useCallback(async () => {
-        const fn = firstNameRef.current.trim();
-        const ln = fatherNameRef.current.trim();
-        const pw = passwordRef.current;
-        const cpw = confirmPasswordRef.current;
-
-        if (!fn || !ln) {
+        if (!firstNameRef.current.trim() || !fatherNameRef.current.trim()) {
             setError(s.nameRequired);
             twa?.HapticFeedback.notificationOccurred('error');
             return;
         }
-        if (!pw || pw.length < 4) {
-            setError(s.passwordWeak);
-            twa?.HapticFeedback.notificationOccurred('error');
-            return;
-        }
-        if (pw !== cpw) {
-            setError(s.passwordMismatch);
-            twa?.HapticFeedback.notificationOccurred('error');
-            return;
-        }
-        setError('');
-        setLoading(true);
-        try {
-            const { data } = await api.post('/telegram/link', {
-                phone: phoneRef.current.trim(),
-                otp: otpRef.current,
-                telegramId: telegramIdRef.current,
-                firstName: fn,
-                fatherName: ln,
-                password: pw,
-                lang: langRef.current,
-            });
-            if (data.token) {
-                sessionStorage.setItem('tg_token', data.token);
-                sessionStorage.setItem('tg_role', data.role);
-                twa?.HapticFeedback.notificationOccurred('success');
-                navigate('/tg/book', { replace: true });
-            }
-        } catch (e: any) {
-            setError(e?.response?.data?.message || 'Failed to create account. Please try again.');
-            twa?.HapticFeedback.notificationOccurred('error');
-        } finally {
-            setLoading(false);
-        }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [navigate, twa, s]);
+        await doLink(false);
+    }, [doLink, twa, s]);
 
-    // ── Single stable MainButton wrapper ──
+    // ── Telegram's own buttons ──
     const currentActionRef = useRef<(() => void) | null>(null);
     const stableMainHandler = useRef(() => { currentActionRef.current?.(); });
 
@@ -212,20 +231,22 @@ export default function TelegramLogin() {
     useEffect(() => {
         const btn = twa?.MainButton;
         if (!btn) return;
-        if (step === 'phone') {
+        if (step === 'welcome') {
+            currentActionRef.current = handleShare;
+            btn.setText(s.shareBtn);
+        } else if (step === 'phone') {
             currentActionRef.current = handleRequestOtp;
             btn.setText(s.sendCode);
-            btn.enable(); btn.show();
         } else if (step === 'otp') {
             currentActionRef.current = handleVerifyOtp;
             btn.setText(s.verify);
-            btn.enable(); btn.show();
-        } else if (step === 'name') {
+        } else {
             currentActionRef.current = handleLinkWithName;
             btn.setText(s.createBtn);
-            btn.enable(); btn.show();
         }
-    }, [step, handleRequestOtp, handleVerifyOtp, handleLinkWithName, twa, s]);
+        btn.enable();
+        btn.show();
+    }, [step, handleShare, handleRequestOtp, handleVerifyOtp, handleLinkWithName, twa, s]);
 
     useEffect(() => {
         const btn = twa?.MainButton;
@@ -237,72 +258,69 @@ export default function TelegramLogin() {
     useEffect(() => {
         const btn = twa?.BackButton;
         if (!btn) return;
-        if (step === 'phone') { btn.hide(); return; }
+        if (step === 'welcome' || (step === 'phone' && !canShareContact)) { btn.hide(); return; }
         const goBack = () => {
             twa?.HapticFeedback.impactOccurred('light');
             setError('');
-            if (step === 'otp') { setStep('phone'); setOtp(''); }
+            if (step === 'phone') setStep('welcome');
+            else if (step === 'otp') { setStep('phone'); setOtp(''); }
             else if (step === 'name') setStep('otp');
         };
         btn.show(); btn.onClick(goBack);
         return () => { btn.offClick(goBack); };
-    }, [step, twa]);
+    }, [step, twa, canShareContact]);
 
-    useEffect(() => {
-        return () => { twa?.MainButton.hide(); twa?.BackButton.hide(); };
-    }, [twa]);
+    useEffect(() => () => { twa?.MainButton.hide(); twa?.BackButton.hide(); }, [twa]);
 
-    // ── Styles ──
+    // ── Styles: Telegram's theme first, brand green only as the accent ──
     const bg = 'var(--tg-theme-bg-color, #ffffff)';
-    const text = 'var(--tg-theme-text-color, #000000)';
-    const hint = 'var(--tg-theme-hint-color, #707579)';
-    const btn = 'var(--tg-theme-button-color, #2481cc)';
-    const inputBg = 'var(--tg-theme-secondary-bg-color, #f1f1f1)';
+    const text = 'var(--tg-theme-text-color, #0f172a)';
+    const hint = 'var(--tg-theme-hint-color, #64748b)';
+    const card = 'var(--tg-theme-secondary-bg-color, #f4f4f5)';
+    const accent = '#059669';
 
     const inputStyle: React.CSSProperties = {
-        width: '100%', padding: '14px 16px', borderRadius: 12, border: 'none',
-        backgroundColor: inputBg, color: text, fontSize: 16, outline: 'none', boxSizing: 'border-box',
+        width: '100%', padding: '15px 16px', borderRadius: 14, border: 'none',
+        backgroundColor: card, color: text, fontSize: 17, outline: 'none', boxSizing: 'border-box',
     };
 
-    const showFallback = !twa;
-    const fallbackBtnStyle: React.CSSProperties = {
-        width: '100%', padding: '14px', borderRadius: 12, border: 'none',
-        backgroundColor: btn, color: 'var(--tg-theme-button-text-color, #ffffff)',
-        fontSize: 16, fontWeight: 600, cursor: loading ? 'not-allowed' : 'pointer',
-        opacity: loading ? 0.6 : 1, marginTop: 8,
+    // Telegram draws its own MainButton; only a plain browser needs one here.
+    const showFallbackButton = !twa;
+    const buttonStyle: React.CSSProperties = {
+        width: '100%', padding: 15, borderRadius: 14, border: 'none',
+        backgroundColor: accent, color: '#ffffff',
+        fontSize: 16, fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer',
+        opacity: loading ? 0.6 : 1,
     };
 
-    const langBtnStyle: React.CSSProperties = {
-        background: 'none', border: `1px solid ${hint}`, color: hint,
-        borderRadius: 8, padding: '4px 10px', fontSize: 12, cursor: 'pointer',
+    const linkStyle: React.CSSProperties = {
+        background: 'none', border: 'none', color: accent,
+        fontSize: 15, fontWeight: 600, cursor: 'pointer', padding: 8,
     };
 
-    const subtitle = step === 'phone' ? s.enterPhone
-        : step === 'otp' ? s.enterOtp(phone)
-        : s.createAccount;
+    const perks = [
+        { icon: Wallet, label: s.perkBooking },
+        { icon: BellRing, label: s.perkReminder },
+        { icon: Users, label: s.perkQueue },
+    ];
 
     return (
-        <div style={{ minHeight: '100vh', backgroundColor: bg, color: text, fontFamily: 'system-ui, sans-serif', padding: '32px 20px 120px' }}>
-            <div style={{ maxWidth: 400, margin: '0 auto' }}>
+        <div style={{ minHeight: '100vh', backgroundColor: bg, color: text, fontFamily: 'system-ui, -apple-system, sans-serif', padding: '20px 20px 120px' }}>
+            <div style={{ maxWidth: 420, margin: '0 auto' }}>
 
-                {/* Re-link confirmation dialog */}
                 {showRelinkConfirm && (
                     <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 200, padding: 20 }}>
-                        <div style={{ backgroundColor: bg, borderRadius: 16, padding: 24, maxWidth: 320, width: '100%' }}>
-                            <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 10, color: '#d97706' }}>
+                        <div style={{ backgroundColor: bg, borderRadius: 18, padding: 24, maxWidth: 330, width: '100%' }}>
+                            <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 10, color: '#b45309' }}>
                                 <TriangleAlert size={15} style={{ display: 'inline-block', verticalAlign: -2, marginRight: 6 }} aria-hidden="true" />
                                 {s.relinkTitle}
                             </div>
-                            <p style={{ fontSize: 13, color: hint, lineHeight: 1.6, margin: '0 0 20px' }}>{s.relinkBody}</p>
+                            <p style={{ fontSize: 13.5, color: hint, lineHeight: 1.6, margin: '0 0 20px' }}>{s.relinkBody}</p>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                                <button
-                                    style={{ padding: '12px', borderRadius: 10, border: 'none', backgroundColor: '#e53935', color: '#fff', fontWeight: 600, cursor: 'pointer', fontSize: 14 }}
-                                    onClick={handleConfirmRelink}>
+                                <button style={{ padding: 13, borderRadius: 12, border: 'none', backgroundColor: '#dc2626', color: '#fff', fontWeight: 700, cursor: 'pointer', fontSize: 14 }} onClick={handleConfirmRelink}>
                                     {s.relinkBtn}
                                 </button>
-                                <button
-                                    style={{ padding: '12px', borderRadius: 10, border: `1px solid ${hint}40`, backgroundColor: 'transparent', color: hint, fontWeight: 600, cursor: 'pointer', fontSize: 14 }}
-                                    onClick={() => setShowRelinkConfirm(false)}>
+                                <button style={{ padding: 13, borderRadius: 12, border: '1px solid rgba(100,116,139,0.35)', backgroundColor: 'transparent', color: hint, fontWeight: 600, cursor: 'pointer', fontSize: 14 }} onClick={() => setShowRelinkConfirm(false)}>
                                     {s.relinkCancelBtn}
                                 </button>
                             </div>
@@ -310,19 +328,77 @@ export default function TelegramLogin() {
                     </div>
                 )}
 
-                {/* Language toggle */}
-                <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
-                    <button style={langBtnStyle} onClick={toggle}>{s.langToggle}</button>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
+                    <button
+                        style={{ background: 'none', border: '1px solid rgba(100,116,139,0.35)', color: hint, borderRadius: 999, padding: '6px 14px', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
+                        onClick={toggle}
+                    >
+                        {s.langToggle}
+                    </button>
                 </div>
 
-                {/* Header */}
-                <div style={{ textAlign: 'center', marginBottom: 36 }}>
-                    <div style={{ fontSize: 48, marginBottom: 12 }}>🇪🇹</div>
-                    <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{s.appName}</h1>
-                    <p style={{ margin: '8px 0 0', color: hint, fontSize: 14 }}>{subtitle}</p>
+                {/* Brand mark — the tile the app and the site already use */}
+                <div style={{ textAlign: 'center', marginBottom: 26 }}>
+                    <div
+                        aria-hidden="true"
+                        style={{
+                            width: 64, height: 64, margin: '0 auto 16px', borderRadius: 18,
+                            background: 'linear-gradient(135deg, #047857, #10b981)',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            color: '#ffffff', fontSize: 36, fontWeight: 700, lineHeight: 1,
+                            boxShadow: '0 8px 24px rgba(5,150,105,0.28)',
+                        }}
+                    >
+                        ተ
+                    </div>
+                    <h1 style={{ margin: 0, fontSize: step === 'welcome' ? 26 : 20, fontWeight: 800, letterSpacing: -0.4 }}>
+                        {step === 'welcome' ? s.welcomeTitle : s.appName}
+                    </h1>
+                    <p style={{ margin: '10px 0 0', color: hint, fontSize: 15, lineHeight: 1.5 }}>
+                        {step === 'welcome' ? s.welcomeBody
+                            : step === 'phone' ? s.enterPhone
+                            : step === 'otp' ? s.enterOtp(phone)
+                            : s.createAccount}
+                    </p>
                 </div>
 
-                {/* ── Phone ── */}
+                {notice && (
+                    <p style={{ margin: '0 0 16px', padding: '12px 14px', borderRadius: 12, backgroundColor: card, color: hint, fontSize: 13.5, lineHeight: 1.5 }}>
+                        {notice}
+                    </p>
+                )}
+
+                {step === 'welcome' && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+                        <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                            {perks.map(({ icon: Icon, label }) => (
+                                <li key={label} style={{ display: 'flex', alignItems: 'center', gap: 13, padding: '13px 15px', borderRadius: 14, backgroundColor: card }}>
+                                    <span style={{ width: 34, height: 34, flexShrink: 0, borderRadius: 10, backgroundColor: 'rgba(5,150,105,0.12)', color: accent, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                        <Icon size={17} aria-hidden="true" />
+                                    </span>
+                                    <span style={{ fontSize: 15, fontWeight: 600 }}>{label}</span>
+                                </li>
+                            ))}
+                        </ul>
+
+                        {error && <p style={{ margin: 0, color: '#dc2626', fontSize: 13.5 }}>{error}</p>}
+
+                        {showFallbackButton && (
+                            <button style={buttonStyle} onClick={handleShare} disabled={loading}>
+                                {loading ? s.sharing : s.shareBtn}
+                            </button>
+                        )}
+
+                        <p style={{ margin: 0, color: hint, fontSize: 13, lineHeight: 1.55, textAlign: 'center' }}>{s.shareWhy}</p>
+
+                        <div style={{ textAlign: 'center' }}>
+                            <button style={linkStyle} onClick={() => { setError(''); setNotice(''); setStep('phone'); }}>
+                                {s.manualLink}
+                            </button>
+                        </div>
+                    </div>
+                )}
+
                 {step === 'phone' && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                         <input
@@ -332,94 +408,71 @@ export default function TelegramLogin() {
                             value={phone}
                             onChange={e => { setPhone(e.target.value); setError(''); }}
                             maxLength={10} autoFocus
+                            aria-label={s.phonePlaceholder}
                         />
-                        {error && <p style={{ margin: 0, color: '#e53935', fontSize: 13 }}>{error}</p>}
-                        {showFallback && (
-                            <button style={fallbackBtnStyle} onClick={handleRequestOtp} disabled={loading}>
+                        {error && <p style={{ margin: 0, color: '#dc2626', fontSize: 13.5 }}>{error}</p>}
+                        {showFallbackButton && (
+                            <button style={buttonStyle} onClick={handleRequestOtp} disabled={loading}>
                                 {loading ? s.sending : s.sendCode}
                             </button>
+                        )}
+                        {canShareContact && (
+                            <div style={{ textAlign: 'center' }}>
+                                <button style={linkStyle} onClick={() => { setError(''); setNotice(''); setStep('welcome'); }}>
+                                    {s.shareInstead}
+                                </button>
+                            </div>
                         )}
                     </div>
                 )}
 
-                {/* ── OTP ── */}
                 {step === 'otp' && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                         <input
-                            style={{ ...inputStyle, textAlign: 'center', letterSpacing: 10, fontSize: 26, fontWeight: 700 }}
+                            style={{ ...inputStyle, textAlign: 'center', letterSpacing: 12, fontSize: 28, fontWeight: 800 }}
                             type="number" inputMode="numeric"
-                            placeholder="· · · · · ·"
+                            placeholder="······"
                             value={otp}
                             onChange={e => { setOtp(e.target.value.slice(0, 6)); setError(''); }}
                             autoFocus
+                            aria-label={s.invalidOtp}
                         />
-                        {error && <p style={{ margin: 0, color: '#e53935', fontSize: 13 }}>{error}</p>}
+                        {error && <p style={{ margin: 0, color: '#dc2626', fontSize: 13.5 }}>{error}</p>}
                         <div style={{ textAlign: 'center' }}>
-                            {resendTimer > 0 ? (
-                                <span style={{ color: hint, fontSize: 13 }}>{s.resendIn(resendTimer)}</span>
-                            ) : (
-                                <button
-                                    style={{ background: 'none', border: 'none', color: btn, cursor: 'pointer', fontSize: 14, padding: 0 }}
-                                    onClick={() => { setStep('phone'); setOtp(''); setError(''); }}
-                                >
-                                    {s.changeOrResend}
-                                </button>
-                            )}
+                            {resendTimer > 0
+                                ? <span style={{ color: hint, fontSize: 13.5 }}>{s.resendIn(resendTimer)}</span>
+                                : <button style={linkStyle} onClick={() => { setStep('phone'); setOtp(''); setError(''); }}>{s.changeOrResend}</button>}
                         </div>
-                        {showFallback && (
-                            <button style={fallbackBtnStyle} onClick={handleVerifyOtp} disabled={loading}>
+                        {showFallbackButton && (
+                            <button style={buttonStyle} onClick={handleVerifyOtp} disabled={loading}>
                                 {loading ? s.verifying : s.verify}
                             </button>
                         )}
                     </div>
                 )}
 
-                {/* ── Name + Password (new users only) ── */}
                 {step === 'name' && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                         <div>
-                            <label style={{ display: 'block', fontSize: 13, color: hint, marginBottom: 6 }}>{s.firstNameLabel}</label>
-                            <input
-                                style={inputStyle}
-                                type="text" placeholder={s.firstNamePlaceholder}
-                                value={firstName}
-                                onChange={e => { setFirstName(e.target.value); setError(''); }}
-                                autoFocus
-                            />
+                            <label htmlFor="tg-first" style={{ display: 'block', fontSize: 13, color: hint, marginBottom: 7, fontWeight: 600 }}>{s.firstNameLabel}</label>
+                            <input id="tg-first" style={inputStyle} type="text" placeholder={s.firstNamePlaceholder}
+                                value={firstName} onChange={e => { setFirstName(e.target.value); setError(''); }} autoFocus />
                         </div>
                         <div>
-                            <label style={{ display: 'block', fontSize: 13, color: hint, marginBottom: 6 }}>{s.fatherNameLabel}</label>
-                            <input
-                                style={inputStyle}
-                                type="text" placeholder={s.fatherNamePlaceholder}
-                                value={fatherName}
-                                onChange={e => { setFatherName(e.target.value); setError(''); }}
-                            />
+                            <label htmlFor="tg-father" style={{ display: 'block', fontSize: 13, color: hint, marginBottom: 7, fontWeight: 600 }}>{s.fatherNameLabel}</label>
+                            <input id="tg-father" style={inputStyle} type="text" placeholder={s.fatherNamePlaceholder}
+                                value={fatherName} onChange={e => { setFatherName(e.target.value); setError(''); }} />
                         </div>
-                        <div>
-                            <label style={{ display: 'block', fontSize: 13, color: hint, marginBottom: 6 }}>{s.passwordLabel}</label>
-                            <input
-                                style={inputStyle}
-                                type="password" placeholder={s.passwordPlaceholder}
-                                value={password}
-                                onChange={e => { setPassword(e.target.value); setError(''); }}
-                            />
-                        </div>
-                        <div>
-                            <label style={{ display: 'block', fontSize: 13, color: hint, marginBottom: 6 }}>{s.confirmPasswordLabel}</label>
-                            <input
-                                style={inputStyle}
-                                type="password" placeholder={s.confirmPasswordPlaceholder}
-                                value={confirmPassword}
-                                onChange={e => { setConfirmPassword(e.target.value); setError(''); }}
-                            />
-                        </div>
-                        {error && <p style={{ margin: 0, color: '#e53935', fontSize: 13 }}>{error}</p>}
-                        {showFallback && (
-                            <button style={fallbackBtnStyle} onClick={handleLinkWithName} disabled={loading}>
+                        {error && <p style={{ margin: 0, color: '#dc2626', fontSize: 13.5 }}>{error}</p>}
+                        {showFallbackButton && (
+                            <button style={buttonStyle} onClick={handleLinkWithName} disabled={loading}>
                                 {loading ? s.creating : s.createBtn}
                             </button>
                         )}
+                        <p style={{ margin: 0, color: hint, fontSize: 13, display: 'flex', alignItems: 'center', gap: 7 }}>
+                            <Check size={14} color={accent} aria-hidden="true" />
+                            {s.perkBooking}
+                        </p>
                     </div>
                 )}
             </div>

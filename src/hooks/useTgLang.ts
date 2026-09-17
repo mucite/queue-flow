@@ -71,6 +71,18 @@ const T = {
         openInMaps: 'Open in Maps',
 
         // Telegram re-link / unlink
+        // Share-contact sign in
+        welcomeTitle: 'Skip the queue',
+        welcomeBody: 'Book your turn at clinics, banks, salons and government offices — free, in about 30 seconds.',
+        shareBtn: 'Share my phone number',
+        sharing: 'Connecting…',
+        shareWhy: 'Telegram shares your number so you never type a code. Nothing is posted, and only you see your bookings.',
+        shareDeclined: 'No problem — you can enter your number instead.',
+        manualLink: 'Enter my number instead',
+        shareInstead: '← Share instead',
+        perkBooking: 'Free for you, always',
+        perkReminder: 'SMS reminder before your turn',
+        perkQueue: 'See how many are ahead of you',
         relinkTitle: 'Account Linked to Another Telegram',
         relinkBody: 'This phone is already connected to a different Telegram account. Do you want to switch access to THIS Telegram instead? The previous Telegram will lose access.',
         relinkBtn: 'Switch to This Telegram',
@@ -190,6 +202,18 @@ const T = {
         openInMaps: 'ካርታ ይክፈቱ',
 
         // Telegram re-link / unlink
+        // Share-contact sign in
+        welcomeTitle: 'ሰልፍ አይጠብቁ',
+        welcomeBody: 'በክሊኒክ፣ በባንክ፣ በሳሎን እና በመንግስት ጽሕፈት ቤቶች ተራዎን ያስይዙ — ነጻ፣ በ30 ሰከንድ።',
+        shareBtn: 'ስልክ ቁጥሬን አጋራ',
+        sharing: 'በመገናኘት ላይ…',
+        shareWhy: 'ቴሌግራም ቁጥርዎን ስለሚያጋራ ኮድ መጻፍ አያስፈልግም። ምንም አይለጠፍም፤ ቀጠሮዎችዎን የሚያዩት እርስዎ ብቻ ነዎት።',
+        shareDeclined: 'ችግር የለም — ቁጥርዎን በእጅ ማስገባት ይችላሉ።',
+        manualLink: 'ቁጥሬን በእጅ አስገባ',
+        shareInstead: '← በምትኩ አጋራ',
+        perkBooking: 'ለእርስዎ ሁሌም ነጻ',
+        perkReminder: 'ከተራዎ በፊት በኤስኤምኤስ ማስታወሻ',
+        perkQueue: 'ስንት ሰው እንደቀደመዎት ይዩ',
         relinkTitle: 'ቴሌግራም ለሌላ መለያ ተያይዟል',
         relinkBody: 'ይህ ስልክ ከሌላ ቴሌግራም ጋር ተሳስሯል። ከዚህ ቴሌግራም ለማዛወር ይፈልጋሉ? የቀደመው ቴሌግራም መዳረሻ ያጣል።',
         relinkBtn: 'ወደዚህ ቴሌግራም ቀይር',
