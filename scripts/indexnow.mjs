@@ -51,8 +51,17 @@ const findKey = () => {
     return key;
 };
 
-const sitemapUrls = () => {
-    const xml = fs.readFileSync(path.join(publicDir, 'sitemap.xml'), 'utf-8');
+/**
+ * Read the deployed sitemap rather than a local file.
+ *
+ * It is generated at build time now, so there is no copy in public/ — and the
+ * live one is the right source anyway: submitting a URL that has not shipped
+ * yet just gets the old page recrawled.
+ */
+const sitemapUrls = async () => {
+    const res = await fetch(`${ORIGIN}/sitemap.xml`);
+    if (!res.ok) throw new Error(`Could not read ${ORIGIN}/sitemap.xml (HTTP ${res.status})`);
+    const xml = await res.text();
     return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].trim());
 };
 
@@ -62,7 +71,7 @@ const main = async () => {
     const args = process.argv.slice(2);
     const urlList = args.length
         ? args.map(a => (a.startsWith('http') ? a : `${ORIGIN}${a.startsWith('/') ? a : `/${a}`}`))
-        : sitemapUrls();
+        : await sitemapUrls();
 
     if (urlList.length === 0) {
         console.error('❌ Nothing to submit.');
