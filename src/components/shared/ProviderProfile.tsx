@@ -17,6 +17,8 @@ interface ProviderProfileData {
     buildingName?: string;
     providerSubCity?: string;
     providerWoreda?: string;
+    telegramChatId?: string;
+    telegramLinkedAt?: string;
 }
 
 
@@ -32,6 +34,7 @@ export default function ProviderProfile() {
     const [success, setSuccess] = useState('');
     const [editMode, setEditMode] = useState(false);
     const [formData, setFormData] = useState<Partial<ProviderProfileData>>({});
+    const [linking, setLinking] = useState(false);
 
     useEffect(() => {
         fetchProfile();
@@ -79,6 +82,44 @@ export default function ProviderProfile() {
             setError(message);
         } finally {
             setSaving(false);
+        }
+    };
+
+    // Account notices (approval, decline) go to Telegram when a chat is linked
+    // and fall back to paid SMS when it is not, so linking is worth offering here.
+    const handleLinkTelegram = async () => {
+        try {
+            setLinking(true);
+            setError('');
+            setSuccess('');
+            const { data } = await axiosInstance.post('/telegram/provider/link-code');
+            window.open(data.deepLink, '_blank', 'noopener,noreferrer');
+            setSuccess(t('profile.telegramLinkOpened', 'Telegram opened — tap Start in the chat to finish linking, then reload this page.'));
+        } catch (err: unknown) {
+            const message = err instanceof Error && 'response' in err
+                ? ((err as { response?: { data?: { message?: string } } }).response?.data?.message || 'Failed to start Telegram linking')
+                : 'Failed to start Telegram linking';
+            setError(message);
+        } finally {
+            setLinking(false);
+        }
+    };
+
+    const handleUnlinkTelegram = async () => {
+        try {
+            setLinking(true);
+            setError('');
+            setSuccess('');
+            await axiosInstance.post('/telegram/unlink');
+            setSuccess(t('profile.telegramUnlinked', 'Telegram unlinked. Account notices will go by SMS.'));
+            await fetchProfile();
+        } catch (err: unknown) {
+            const message = err instanceof Error && 'response' in err
+                ? ((err as { response?: { data?: { message?: string } } }).response?.data?.message || 'Failed to unlink Telegram')
+                : 'Failed to unlink Telegram';
+            setError(message);
+        } finally {
+            setLinking(false);
         }
     };
 
@@ -267,6 +308,41 @@ export default function ProviderProfile() {
                         />
                     </div>
                 </div>
+            </div>
+
+            {/* Telegram notifications */}
+            <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                <h3 className="text-lg font-semibold text-gray-900 mb-1">
+                    {t('profile.telegramTitle', 'Telegram notifications')}
+                </h3>
+                <p className="text-sm text-gray-600 mb-4">
+                    {t('profile.telegramDesc', 'Link Telegram to get account notices instantly and for free. Without it, we send them by SMS.')}
+                </p>
+
+                {profile?.telegramChatId ? (
+                    <div className="flex flex-wrap items-center gap-3">
+                        <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            {t('profile.telegramLinked', 'Linked')}
+                        </span>
+                        <button
+                            onClick={handleUnlinkTelegram}
+                            disabled={linking}
+                            className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition disabled:opacity-50"
+                        >
+                            {t('profile.telegramUnlink', 'Unlink Telegram')}
+                        </button>
+                    </div>
+                ) : (
+                    <button
+                        onClick={handleLinkTelegram}
+                        disabled={linking}
+                        className="px-4 py-2 bg-sky-600 text-white rounded-lg hover:bg-sky-700 transition disabled:opacity-50"
+                    >
+                        {linking
+                            ? t('common.loading', 'Loading...')
+                            : t('profile.telegramLink', 'Connect Telegram')}
+                    </button>
+                )}
             </div>
 
             {/* Action Buttons */}

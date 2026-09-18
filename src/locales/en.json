@@ -1470,7 +1470,14 @@
     "accountNumber": "Account Number",
     "mobileProvider": "Mobile Money Provider",
     "mobilePhone": "Mobile Number",
-    "mobilePhoneHint": "Ethiopian phone number (e.g., 0912345678 or 0712345678)"
+    "mobilePhoneHint": "Ethiopian phone number (e.g., 0912345678 or 0712345678)",
+    "telegramTitle": "Telegram notifications",
+    "telegramDesc": "Link Telegram to get account notices instantly and for free. Without it, we send them by SMS.",
+    "telegramLink": "Connect Telegram",
+    "telegramLinked": "Linked",
+    "telegramUnlink": "Unlink Telegram",
+    "telegramLinkOpened": "Telegram opened — tap Start in the chat to finish linking, then reload this page.",
+    "telegramUnlinked": "Telegram unlinked. Account notices will go by SMS."
   },
   "pwaInstall": {
     "title": "Install ተራዬ - Teraye",
@@ -1637,5 +1644,25 @@
     "directions": "Get directions",
     "ownerPrompt": "Is this your business?",
     "ownerLink": "Manage it on Teraye"
+  },
+  "providerStatus": {
+    "pendingTitle": "Application under review",
+    "pendingSubtitle": "An admin is reviewing your registration. You cannot sign in until it is approved.",
+    "declinedTitle": "Application declined",
+    "declinedSubtitle": "Your registration was not approved. You can fix the details below and submit again.",
+    "reasonLabel": "Reason given",
+    "submittedServices": "What you submitted",
+    "statusActive": "Approved",
+    "statusDeclined": "Declined",
+    "statusPending": "Pending",
+    "submittedOn": "Submitted",
+    "decidedOn": "Reviewed",
+    "nextTitle": "What happens next",
+    "next1": "We notify you on Telegram or by SMS as soon as an admin decides.",
+    "next2": "Once approved, sign in here and pay for the plan you picked.",
+    "next3": "After payment your service goes live for customers.",
+    "resubmit": "Submit again",
+    "backToLogin": "Back to login",
+    "support": "Questions about your application: info@easymaz.com"
   }
 }

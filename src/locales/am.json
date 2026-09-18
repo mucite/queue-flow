@@ -1470,7 +1470,14 @@
     "accountNumber": "የመለያ ቁጥር",
     "mobileProvider": "የሞባይል ገንዘብ አቅራቢ",
     "mobilePhone": "የሞባይል ቁጥር",
-    "mobilePhoneHint": "የኢትዮጵያ ስልክ ቁጥር (ለምሳሌ፣ 0912345678 ወይም 0712345678)"
+    "mobilePhoneHint": "የኢትዮጵያ ስልክ ቁጥር (ለምሳሌ፣ 0912345678 ወይም 0712345678)",
+    "telegramTitle": "የቴሌግራም ማሳወቂያዎች",
+    "telegramDesc": "የመለያ ማሳወቂያዎችን በፍጥነት እና በነጻ ለመቀበል ቴሌግራምን ያገናኙ። ካልተገናኘ በኤስኤምኤስ እንልካለን።",
+    "telegramLink": "ቴሌግራም ያገናኙ",
+    "telegramLinked": "ተገናኝቷል",
+    "telegramUnlink": "ቴሌግራም ያቋርጡ",
+    "telegramLinkOpened": "ቴሌግራም ተከፍቷል — ማገናኘቱን ለመጨረስ በውይይቱ ውስጥ Start ይጫኑ፣ ከዚያ ይህን ገጽ ያድሱ።",
+    "telegramUnlinked": "ቴሌግራም ተቋርጧል። የመለያ ማሳወቂያዎች በኤስኤምኤስ ይላካሉ።"
   },
   "pwaInstall": {
     "title": "ተራዬን ጫን",
@@ -1637,5 +1644,25 @@
     "directions": "አቅጣጫ ያግኙ",
     "ownerPrompt": "ይህ የእርስዎ ንግድ ነው?",
     "ownerLink": "በተራዬ ያስተዳድሩት"
+  },
+  "providerStatus": {
+    "pendingTitle": "ማመልከቻዎ በግምገማ ላይ ነው",
+    "pendingSubtitle": "አስተዳዳሪ ምዝገባዎን በመገምገም ላይ ነው። እስኪፈቀድ ድረስ መግባት አይችሉም።",
+    "declinedTitle": "ማመልከቻዎ አልተፈቀደም",
+    "declinedSubtitle": "ምዝገባዎ አልጸደቀም። ከታች ያለውን መረጃ አስተካክለው በድጋሚ ማስገባት ይችላሉ።",
+    "reasonLabel": "የተሰጠው ምክንያት",
+    "submittedServices": "ያስገቡት መረጃ",
+    "statusActive": "ጸድቋል",
+    "statusDeclined": "አልተፈቀደም",
+    "statusPending": "በመጠባበቅ ላይ",
+    "submittedOn": "የገባበት",
+    "decidedOn": "የተገመገመበት",
+    "nextTitle": "ቀጣይ ደረጃ",
+    "next1": "አስተዳዳሪ ውሳኔ ሲሰጥ ወዲያውኑ በቴሌግራም ወይም በኤስኤምኤስ እናሳውቅዎታለን።",
+    "next2": "ከጸደቀ በኋላ እዚህ ይግቡ እና የመረጡትን እቅድ ይክፈሉ።",
+    "next3": "ከክፍያ በኋላ አገልግሎትዎ ለደንበኞች ይታያል።",
+    "resubmit": "በድጋሚ ያስገቡ",
+    "backToLogin": "ወደ መግቢያ ይመለሱ",
+    "support": "ስለ ማመልከቻዎ ጥያቄ: info@easymaz.com"
   }
 }

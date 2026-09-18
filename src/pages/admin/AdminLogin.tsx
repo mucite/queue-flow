@@ -138,6 +138,15 @@ export default function AdminLogin() {
         } catch (err: unknown) {
             const { message, translationKey } = handleLoginError(err);
 
+            // A pending or declined application is a state, not an error: send
+            // the provider to a page that shows where it stands and what to do
+            // next, instead of leaving them with one red line on the form.
+            const data = (err as { response?: { data?: { error?: string; providerStatus?: unknown } } })?.response?.data;
+            if (data?.providerStatus && (data.error === 'PROVIDER_PENDING' || data.error === 'PROVIDER_DECLINED')) {
+                navigate('/business/status', { state: data.providerStatus });
+                return;
+            }
+
             // Special handling for provider approval (only if logging in as PROVIDER)
             if (translationKey === 'adminLogin.providerPendingApproval' && role !== 'PROVIDER') {
                 setErrorKey('adminLogin.wrongAccountType');

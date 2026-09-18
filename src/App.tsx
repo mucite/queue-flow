@@ -18,6 +18,7 @@ const QueueStatus = lazy(() => import('./pages/customer/QueueStatus'));
 // Marketing / subscription pages
 const Pricing = lazy(() => import('./pages/pricing/Pricing'));
 const Subscribe = lazy(() => import('./pages/business/Subscribe'));
+const ProviderApplicationStatus = lazy(() => import('./pages/business/ProviderApplicationStatus'));
 
 // Auth pages
 const Login = lazy(() => import('./pages/auth/Login'));
@@ -121,6 +122,7 @@ function App() {
                     <Route path="/display/:serviceId" element={<QueueDisplay />} />
                     <Route path="/payment-success" element={<PaymentSuccess />} />
                     <Route path="/provider/register" element={<ProviderRegister />} />
+                    <Route path="/business/status" element={<ProviderApplicationStatus />} />
                     <Route path="/pricing" element={<Pricing />} />
                     <Route path="/book/clinics" element={<ClinicBooking />} />
                     <Route path="/p/:slug" element={<ProviderPage />} />
