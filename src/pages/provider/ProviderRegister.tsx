@@ -5,6 +5,7 @@ import axiosInstance from '../../api/axios';
 import Layout from '../../components/layout/Layout';
 import { useTranslation } from 'react-i18next';
 import Select from '../../components/ui/Select';
+import { Field, FieldShell, Fieldset, TextAreaField } from '../../components/ui/Field';
 import { getSubCityOptions } from '../../data/subcities';
 import { formatPhoneInput } from '../../utils/phoneValidation';
 import { getWoredaNumbers } from '../../data/locations';
@@ -61,11 +62,14 @@ export default function ProviderRegister() {
         subCity: '',
         woreda: '',
 
-        // Service Configuration
-        deskCount: '',
-        slotInterval: ''
+        // Service Configuration — answered with the common case so nobody has to
+        // type a number to get started. One desk, half-hour slots covers most
+        // offices, and both are editable from the dashboard later.
+        deskCount: '1',
+        slotInterval: '30'
     });
 
+    const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
     const [loading, setLoading] = useState(false);
@@ -75,39 +79,46 @@ export default function ProviderRegister() {
     const subcityOptions = getSubCityOptions(currentLanguage);
     const woredaOptions = getWoredaNumbers();
 
+    // Clearing the field's own error as soon as it is touched means a correction
+    // stops looking like a mistake straight away, instead of on the next submit.
+    const clearFieldError = (key: string) => {
+        setFieldErrors(prev => (prev[key] ? { ...prev, [key]: '' } : prev));
+    };
+
     const handleChange = (key: string, value: string) => {
         const normalized = ['businessName', 'areaName'].includes(key) ? value.toUpperCase() : value;
         setForm(prev => ({ ...prev, [key]: normalized }));
+        clearFieldError(key);
     };
 
     const handlePhoneChange = (value: string) => {
         setForm(prev => ({ ...prev, phone: formatPhoneInput(value) }));
+        clearFieldError('phone');
     };
 
     const handleLicenseChange = (value: string) => {
         const digitsOnly = value.replace(/\D/g, '').slice(0, 10);
         setForm(prev => ({ ...prev, licenseNumber: digitsOnly }));
+        clearFieldError('licenseNumber');
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
         setSuccess('');
+        setFieldErrors({});
 
-        // Validate category is selected
+        // Every problem is reported against the field that owns it, in one pass,
+        // so a single submit tells the whole story instead of surfacing one
+        // error at the top of the page at a time.
+        const nextErrors: Record<string, string> = {};
+
         if (!form.category) {
-            setError(t('providerRegister.selectCategoryError', 'Please select a service category'));
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            return;
+            nextErrors.category = t('providerRegister.selectCategoryError', 'Please select a service category');
         }
-
-        // Validate a plan/tier is selected
         if (!chosenTier) {
-            setError(t('providerRegister.selectTierError', 'Please pick a plan before submitting'));
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            return;
+            nextErrors.tier = t('providerRegister.selectTierError', 'Please pick a plan before submitting');
         }
-
 
         // Validate password using business schema (6+ chars, letter + number)
         const validationResult = validateBusinessRegistration({
@@ -118,10 +129,25 @@ export default function ProviderRegister() {
         });
 
         if (validationResult) {
-            // Show the first validation error
-            const firstError = Object.values(validationResult.errors)[0];
-            setError(firstError || t('providerRegister.validationError', 'Please check your information and try again'));
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            const fieldBySchemaKey: Record<string, string> = {
+                firstName: 'contactFirstName',
+                fatherName: 'contactFatherName',
+                phone: 'phone',
+                password: 'password',
+            };
+            Object.entries(validationResult.errors).forEach(([key, message]) => {
+                nextErrors[fieldBySchemaKey[key] ?? key] = message;
+            });
+        }
+
+        if (Object.keys(nextErrors).length > 0) {
+            setFieldErrors(nextErrors);
+            // Take them to the first thing that needs fixing rather than to the
+            // top of a form they have already filled in.
+            const firstKey = Object.keys(nextErrors)[0];
+            document
+                .querySelector<HTMLElement>(`[data-field="${firstKey}"]`)
+                ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
             return;
         }
 
@@ -229,34 +255,36 @@ export default function ProviderRegister() {
                     </div>
                 )}
                 {!success && (
-                <form onSubmit={handleSubmit} className="space-y-6">
+                <form onSubmit={handleSubmit} className="space-y-8">
                     {/* Business Information */}
-                    <div className="space-y-3">
-                        <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wide">{t('providerRegister.businessInfo', 'Business Information')}</h3>
+                    <Fieldset legend={t('providerRegister.businessInfo', 'Business Information')}>
                         <div className="grid sm:grid-cols-2 gap-4">
-                            <input
-                                className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none"
-                                placeholder={t('providerRegister.businessName')}
+                            <Field
+                                label={t('providerRegister.businessName')}
                                 value={form.businessName}
                                 onChange={e=>handleChange('businessName', e.target.value)}
+                                autoComplete="organization"
+                                data-field="businessName"
+                                error={fieldErrors.businessName}
                                 required
                             />
-                            <input
-                                className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none"
-                                placeholder={t('providerRegister.licenseNumber')}
+                            <Field
+                                label={t('providerRegister.licenseNumber')}
                                 value={form.licenseNumber}
                                 onChange={e=>handleLicenseChange(e.target.value)}
                                 inputMode="numeric"
                                 maxLength={10}
+                                data-field="licenseNumber"
+                                error={fieldErrors.licenseNumber}
                                 required
                             />
                         </div>
-                    </div>
+                    </Fieldset>
 
                     {/* Plan selection */}
-                    <div className="space-y-3">
-                        <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wide">
-                            {t('providerRegister.planSection', 'Choose your plan')} *
+                    <div className="space-y-3" data-field="tier">
+                        <h3 className="text-sm font-semibold text-gray-900">
+                            {t('providerRegister.planSection', 'Choose your plan')}
                         </h3>
                         <p className="text-xs text-gray-500">
                             {t('providerRegister.planSectionDesc', 'Pick the tier you\'ll subscribe to after approval. You can still change it at checkout.')}
@@ -292,12 +320,13 @@ export default function ProviderRegister() {
                                 );
                             })}
                         </div>
+                        {fieldErrors.tier && <p role="alert" className="text-sm text-red-600">{fieldErrors.tier}</p>}
                     </div>
 
                     {/* Service Category */}
-                    <div className="space-y-3">
-                        <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wide">
-                            {t('providerRegister.serviceCategory', 'Service Category')} *
+                    <div className="space-y-3" data-field="category">
+                        <h3 className="text-sm font-semibold text-gray-900">
+                            {t('providerRegister.serviceCategory', 'Service Category')}
                         </h3>
                         <p className="text-xs text-gray-500">
                             {t('providerRegister.serviceCategoryDesc', 'Select the primary category that best describes your service')}
@@ -324,52 +353,59 @@ export default function ProviderRegister() {
                                 );
                             })}
                         </div>
+                        {fieldErrors.category && <p role="alert" className="text-sm text-red-600">{fieldErrors.category}</p>}
                     </div>
 
                     {/* Authorized Representative */}
-                    <div className="space-y-3">
-                        <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wide">{t('providerRegister.contactPerson', 'Authorized Representative')}</h3>
+                    <Fieldset legend={t('providerRegister.contactPerson', 'Authorized Representative')}>
                         <div className="grid sm:grid-cols-3 gap-4">
-                            <input
-                                className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none"
-                                placeholder={t('providerRegister.contactFirstName', 'First Name')}
+                            <Field
+                                label={t('providerRegister.contactFirstName', 'First Name')}
                                 value={form.contactFirstName}
                                 onChange={e=>handleChange('contactFirstName', e.target.value)}
+                                autoComplete="given-name"
+                                data-field="contactFirstName"
+                                error={fieldErrors.contactFirstName}
                                 required
                             />
-                            <input
-                                className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none"
-                                placeholder={t('providerRegister.contactFatherName', 'Father Name')}
+                            <Field
+                                label={t('providerRegister.contactFatherName', 'Father Name')}
                                 value={form.contactFatherName}
                                 onChange={e=>handleChange('contactFatherName', e.target.value)}
+                                autoComplete="family-name"
+                                data-field="contactFatherName"
+                                error={fieldErrors.contactFatherName}
                                 required
                             />
-                            <input
-                                className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none"
-                                placeholder={t('providerRegister.contactGrandfatherName', 'Grandfather Name')}
+                            <Field
+                                label={t('providerRegister.contactGrandfatherName', 'Grandfather Name')}
+                                optional
                                 value={form.contactGrandfatherName}
                                 onChange={e=>handleChange('contactGrandfatherName', e.target.value)}
-                                required
+                                autoComplete="additional-name"
+                                data-field="contactGrandfatherName"
+                                error={fieldErrors.contactGrandfatherName}
                             />
                         </div>
-                    </div>
+                    </Fieldset>
 
                     {/* Contact Details */}
-                    <div className="space-y-3">
-                        <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wide">{t('providerRegister.contactDetails', 'Contact Details')}</h3>
+                    <Fieldset legend={t('providerRegister.contactDetails', 'Contact Details')}>
                         <div className="grid sm:grid-cols-2 gap-4">
-                            <input
-                                className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none"
-                                placeholder={t('providerRegister.phone')}
+                            <Field
+                                label={t('providerRegister.phone')}
                                 value={form.phone}
                                 onChange={e=>handlePhoneChange(e.target.value)}
-                                inputMode="numeric"
+                                inputMode="tel"
+                                autoComplete="tel-national"
                                 maxLength={10}
+                                data-field="phone"
+                                error={fieldErrors.phone}
                                 required
                             />
-                            <input
-                                className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none"
-                                placeholder={t('providerRegister.email')}
+                            <Field
+                                label={t('providerRegister.email')}
+                                optional
                                 type="email"
                                 value={form.email}
                                 onChange={e=>handleChange('email', e.target.value)}
@@ -377,12 +413,15 @@ export default function ProviderRegister() {
                                 autoCorrect="off"
                                 spellCheck={false}
                                 autoComplete="email"
-                                required
+                                inputMode="email"
+                                data-field="email"
+                                error={fieldErrors.email}
                             />
-                            <input
-                                className="sm:col-span-2 border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none"
-                                placeholder={t('providerRegister.password')}
+                            <Field
+                                className="sm:col-span-2"
+                                label={t('providerRegister.password')}
                                 type="password"
+                                hint={t('providerRegister.passwordRequirements', 'Min 6 characters with at least one letter and one number')}
                                 value={form.password}
                                 onChange={e=>handleChange('password', e.target.value)}
                                 autoCapitalize="off"
@@ -390,73 +429,93 @@ export default function ProviderRegister() {
                                 spellCheck={false}
                                 autoComplete="new-password"
                                 minLength={6}
+                                data-field="password"
+                                error={fieldErrors.password}
                                 required
                             />
-                            <p className="sm:col-span-2 text-xs text-gray-500 -mt-2 ml-1">
-                                {t('providerRegister.passwordRequirements', 'Min 6 characters with at least one letter and one number')}
-                            </p>
                         </div>
-                    </div>
+                    </Fieldset>
 
                     {/* Location */}
-                    <div className="space-y-3">
-                        <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wide">{t('providerRegister.location', 'Location')}</h3>
+                    <Fieldset legend={t('providerRegister.location', 'Location')}>
                         <div className="grid sm:grid-cols-2 gap-4">
-                            <input
-                                className="sm:col-span-2 border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none"
-                                placeholder={t('providerRegister.areaName')}
+                            <Field
+                                className="sm:col-span-2"
+                                label={t('providerRegister.areaName')}
+                                optional
                                 value={form.areaName}
                                 onChange={e=>handleChange('areaName', e.target.value)}
+                                autoComplete="address-level3"
+                                data-field="areaName"
+                                error={fieldErrors.areaName}
+                            />
+                            <FieldShell
+                                label={t('providerRegister.subCityLabel', 'Sub-city')}
+                                error={fieldErrors.subCity}
+                            >
+                                <Select
+                                    value={form.subCity}
+                                    onChange={(value) => handleChange('subCity', value)}
+                                    options={subcityOptions}
+                                    placeholder={t('providerRegister.subCity')}
+                                />
+                            </FieldShell>
+                            <FieldShell
+                                label={t('providerRegister.woredaLabel', 'Woreda')}
+                                error={fieldErrors.woreda}
+                            >
+                                <Select
+                                    value={form.woreda}
+                                    onChange={(value) => handleChange('woreda', value)}
+                                    options={woredaOptions.map(option => ({ value: option, label: option }))}
+                                    placeholder={t('providerRegister.woreda')}
+                                />
+                            </FieldShell>
+                        </div>
+                    </Fieldset>
+
+                    {/* Service List */}
+                    <TextAreaField
+                        label={t('providerRegister.serviceListLabel')}
+                        placeholder={t('providerRegister.serviceListPlaceholder')}
+                        value={form.serviceList}
+                        onChange={e=>handleChange('serviceList', e.target.value)}
+                        data-field="serviceList"
+                        error={fieldErrors.serviceList}
+                        required
+                    />
+
+                    {/* Queue setup — already answered with the usual case. Kept
+                        collapsed so the sign-up is not held up by two numbers
+                        that are changeable from the dashboard any time. */}
+                    <details className="rounded-xl border border-gray-200 bg-gray-50/60 px-4 py-3">
+                        <summary className="cursor-pointer text-sm font-semibold text-gray-900">
+                            {t('providerRegister.serviceConfig', 'Service Configuration')}
+                            <span className="ml-2 font-normal text-xs text-gray-500">
+                                {t('providerRegister.serviceConfigOptional', 'Defaults work — change only if you need to')}
+                            </span>
+                        </summary>
+                        <div className="mt-4 space-y-4">
+                            <Field
+                                label={t('providerRegister.deskCountLabel', 'Desks serving customers')}
+                                type="number"
+                                min="1"
+                                value={form.deskCount}
+                                onChange={e=>handleChange('deskCount', e.target.value)}
+                                inputMode="numeric"
+                                data-field="deskCount"
+                                error={fieldErrors.deskCount}
                                 required
                             />
-                            <Select
-                                value={form.subCity}
-                                onChange={(value) => handleChange('subCity', value)}
-                                options={[
-                                    { value: '', label: t('providerRegister.subCity') },
-                                    ...subcityOptions
-                                ]}
-                                placeholder={t('providerRegister.subCity')}
-                            />
-                            <Select
-                                value={form.woreda}
-                                onChange={(value) => handleChange('woreda', value)}
-                                options={[
-                                    { value: '', label: t('providerRegister.woreda') },
-                                    ...woredaOptions.map(option => ({
-                                        value: option,
-                                        label: option
-                                    }))
-                                ]}
-                                placeholder={t('providerRegister.woreda')}
-                            />
-                        </div>
-                    </div>
-
-                    {/* Service Configuration */}
-                    <div className="space-y-3">
-                        <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wide">{t('providerRegister.serviceConfig', 'Service Configuration')}</h3>
-                        <div className="space-y-4">
-                            <div>
-                                <label className="block text-xs font-semibold text-gray-600 mb-2">{t('providerRegister.deskCount')}</label>
-                                <input
-                                    className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none"
-                                    type="number"
-                                    min="1"
-                                    value={form.deskCount}
-                                    onChange={e=>handleChange('deskCount', e.target.value)}
-                                    required
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-xs font-semibold text-gray-600 mb-2">{t('providerRegister.timeGap')}</label>
+                            <FieldShell label={t('providerRegister.timeGapLabel', 'Minutes per appointment')}>
                                 <div className="grid grid-cols-4 gap-2">
                                     {['15', '30', '45', '60'].map(option => (
                                         <button
                                             key={option}
                                             type="button"
                                             onClick={() => handleChange('slotInterval', option)}
-                                            className={`px-4 py-3 rounded-xl text-sm font-semibold border-2 transition ${
+                                            aria-pressed={form.slotInterval === option}
+                                            className={`min-h-[46px] px-4 rounded-xl text-base font-medium border transition ${
                                                 form.slotInterval === option
                                                     ? 'bg-emerald-600 text-white border-emerald-600'
                                                     : 'bg-white text-gray-700 border-gray-200 hover:border-gray-300'
@@ -466,22 +525,9 @@ export default function ProviderRegister() {
                                         </button>
                                     ))}
                                 </div>
-                            </div>
+                            </FieldShell>
                         </div>
-                    </div>
-
-                    {/* Service List */}
-                    <div className="space-y-3">
-                        <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wide">{t('providerRegister.serviceListLabel')}</h3>
-                        <textarea
-                            className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none w-full"
-                            rows={3}
-                            placeholder={t('providerRegister.serviceListPlaceholder')}
-                            value={form.serviceList}
-                            onChange={e=>handleChange('serviceList', e.target.value)}
-                            required
-                        />
-                    </div>
+                    </details>
 
                     <button
                         type="submit"
