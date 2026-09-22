@@ -35,14 +35,14 @@ export default function LanguageSwitcher({ variant = 'compact' }: LanguageSwitch
     // Compact version - for desktop and navbar
     if (variant === 'compact') {
         return (
-            <div className="flex items-center gap-0.5 bg-gray-100 rounded-lg p-0.5 shadow-sm">
+            <div className="flex items-center gap-0.5 bg-gray-100 rounded-lg p-0.5">
                 <button
                     onClick={() => changeLanguage('en')}
                     disabled={isChanging}
                     className={`px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-all disabled:opacity-50 ${
                         i18n.language === 'en'
-                            ? 'bg-emerald-600 text-white shadow-sm'
-                            : 'text-gray-600 hover:bg-gray-200'
+                            ? 'bg-white text-gray-900 shadow-sm'
+                            : 'text-gray-500 hover:text-gray-800'
                     }`}
                     title="Switch to English"
                 >
@@ -53,8 +53,8 @@ export default function LanguageSwitcher({ variant = 'compact' }: LanguageSwitch
                     disabled={isChanging}
                     className={`px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-all disabled:opacity-50 ${
                         i18n.language === 'am'
-                            ? 'bg-emerald-600 text-white shadow-sm'
-                            : 'text-gray-600 hover:bg-gray-200'
+                            ? 'bg-white text-gray-900 shadow-sm'
+                            : 'text-gray-500 hover:text-gray-800'
                     }`}
                     title="ወደ አማርኛ ተለወጡ"
                 >

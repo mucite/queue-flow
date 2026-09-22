@@ -145,7 +145,7 @@ export default function Header() {
                     )}
 
                     {/* Desktop Navigation */}
-                    <div className="hidden sm:flex items-center gap-4">
+                    <div className="hidden sm:flex items-center gap-3">
                         {!isAuthenticated && (
                             <div className="flex items-center gap-0.5 bg-gray-100 rounded-lg p-0.5 shadow-sm" role="tablist">
                                 {([
@@ -171,11 +171,12 @@ export default function Header() {
                                 })}
                             </div>
                         )}
+                        {!isAuthenticated && <span aria-hidden="true" className="h-6 w-px bg-gray-200" />}
                         <LanguageSwitcher variant="compact" />
                         {!isAuthenticated ? (
                             <button
                                 onClick={handleLoginClick}
-                                className="text-sm font-medium text-gray-700 hover:text-emerald-600 transition-colors px-4 py-2 rounded-lg hover:bg-emerald-50"
+                                className="text-sm font-semibold text-gray-800 border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-colors px-4 py-2 rounded-lg"
                             >
                                 {t('common.login', 'Log in')}
                             </button>

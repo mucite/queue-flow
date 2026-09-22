@@ -85,44 +85,42 @@ export default function Landing() {
                             The second CTA is here because providers are the only
                             people who pay for any of this, and they were four
                             screens down. */}
-                        {/* Two buttons of the same size and weight, one filled and
-                            one outlined. They were a wide gradient slab next to a
-                            narrower double-bordered box, at different widths, which
-                            is what made the pair look accidental.
-
-                            The "Already have an account? Log in" line under them is
-                            gone: the header carries Log in on every page, so this
-                            was a third call to action competing with the two that
-                            matter. */}
-                        <div className="flex flex-col sm:flex-row gap-3 justify-center items-stretch mb-5">
+                        {/* One filled, one filled-subtle. The secondary was white
+                            with a hairline border, which beside a solid green
+                            button did not read as a button at all. */}
+                        <div className="flex flex-col sm:flex-row gap-3 justify-center items-stretch mb-6">
                             <Link
                                 to="/register"
-                                className="group inline-flex items-center justify-center gap-2 w-full sm:w-auto sm:min-w-[210px] px-8 py-4 rounded-xl bg-emerald-600 text-white font-semibold text-base shadow-sm hover:bg-emerald-700 hover:shadow-md transition-all"
+                                className="group inline-flex items-center justify-center gap-2 w-full sm:w-auto sm:min-w-[212px] px-8 py-4 rounded-xl bg-emerald-600 text-white font-semibold text-base shadow-sm hover:bg-emerald-700 hover:shadow transition-all"
                             >
                                 {t('landing.cta', 'Book Appointment')}
                                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                             </Link>
-                            <button
-                                onClick={() => {
-                                    document.getElementById('provider-section')
-                                        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                                }}
-                                className="inline-flex items-center justify-center w-full sm:w-auto sm:min-w-[210px] px-8 py-4 rounded-xl bg-white text-gray-800 font-semibold text-base border border-gray-200 hover:border-emerald-300 hover:text-emerald-700 transition-all"
+                            {/* A real anchor: it moves to a section of this page, so
+                                the browser can do it without JavaScript and the
+                                keyboard gets it for free. */}
+                            <a
+                                href="#provider-section"
+                                className="inline-flex items-center justify-center w-full sm:w-auto sm:min-w-[212px] px-8 py-4 rounded-xl bg-gray-100 text-gray-900 font-semibold text-base hover:bg-gray-200 transition-all"
                             >
                                 {t('landing.ctaBusiness', 'I run a business')}
-                            </button>
+                            </a>
                         </div>
-                        <p className="text-sm text-gray-500 flex items-center justify-center gap-2 flex-wrap">
-                            <span className="flex items-center gap-1">
-                                <CheckCircle className="w-4 h-4 text-emerald-600" />
+
+                        {/* The separator used to be its own span, so when the line
+                            wrapped it was left stranded on a row of its own under
+                            "Free for customers". Each item now carries its own
+                            icon and there is nothing between them to orphan. */}
+                        <ul className="flex items-center justify-center gap-x-5 gap-y-1 flex-wrap text-sm text-gray-500 list-none p-0">
+                            <li className="flex items-center gap-1.5">
+                                <CheckCircle className="w-4 h-4 text-emerald-600" aria-hidden="true" />
                                 {t('landing.free', 'Free for customers')}
-                            </span>
-                            <span>•</span>
-                            <span className="flex items-center gap-1">
-                                <Clock className="w-4 h-4" />
+                            </li>
+                            <li className="flex items-center gap-1.5">
+                                <Clock className="w-4 h-4 text-gray-400" aria-hidden="true" />
                                 {t('landing.quick', 'Takes 30 seconds')}
-                            </span>
-                        </p>
+                            </li>
+                        </ul>
 
                     </div>
                 </div>
