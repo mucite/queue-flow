@@ -180,7 +180,7 @@ export default function ProviderProfile() {
                         value={formData.businessName}
                     />
                     <StaticValue
-                        label={t('profile.licenseNumber') || 'License Number'}
+                        label={t('profile.licenseNumber') || 'TIN'}
                         value={formData.licenseNumber}
                     />
                     <FieldShell label={t('profile.subCity') || 'Sub-City'}>
