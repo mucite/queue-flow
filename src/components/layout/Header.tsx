@@ -64,15 +64,24 @@ export default function Header() {
         location.pathname === '/pricing' ||
         location.hash === '#business';
 
+    // Someone already on a sign-in or sign-up page is not browsing, they are
+    // trying to get in. Sending them to a marketing section to switch audience
+    // and then back again is why the login page needed its own "Business login"
+    // link. From here the toggle goes straight to the matching door.
+    const AUTH_PATHS = ['/login', '/register', '/forgot-password', '/business/login'];
+    const onAuthPage = AUTH_PATHS.includes(location.pathname);
+
     const handleAudienceClick = (audience: 'private' | 'business') => {
         setMobileMenuOpen(false);
         if (audience === 'business') {
+            if (onAuthPage) { navigate('/business/login'); return; }
             navigate('/#business');
             const providerSection = document.getElementById('provider-section');
             if (providerSection) {
                 providerSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
         } else {
+            if (onAuthPage) { navigate('/login'); return; }
             navigate('/');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -118,7 +127,7 @@ export default function Header() {
                     {/* Desktop Navigation */}
                     <div className="hidden sm:flex items-center gap-4">
                         {!isAuthenticated && (
-                            <div className="flex items-center bg-gray-100 rounded-full p-1" role="tablist">
+                            <div className="flex items-center gap-0.5 bg-gray-100 rounded-lg p-0.5 shadow-sm" role="tablist">
                                 {([
                                     ['private', t('common.private', 'Private')] as const,
                                     ['business', t('common.business', 'Business')] as const,
@@ -130,10 +139,10 @@ export default function Header() {
                                             role="tab"
                                             aria-selected={active}
                                             onClick={() => handleAudienceClick(audience)}
-                                            className={`text-sm font-medium px-4 py-1.5 rounded-full transition-all ${
+                                            className={`px-3.5 py-1.5 rounded-md text-sm font-semibold transition-all ${
                                                 active
-                                                    ? 'bg-white text-gray-900 shadow-sm'
-                                                    : 'text-gray-500 hover:text-gray-900'
+                                                    ? 'bg-emerald-600 text-white shadow-sm'
+                                                    : 'text-gray-600 hover:bg-gray-200'
                                             }`}
                                         >
                                             {label}
@@ -229,10 +238,11 @@ export default function Header() {
                                                 <button
                                                     key={audience}
                                                     onClick={() => handleAudienceClick(audience)}
-                                                    className={`flex-1 text-sm font-medium px-4 py-2.5 rounded-lg transition-all ${
+                                                    aria-selected={active}
+                                                    className={`flex-1 text-sm font-semibold px-4 py-2.5 rounded-lg transition-all ${
                                                         active
-                                                            ? 'bg-white text-gray-900 shadow-sm'
-                                                            : 'text-gray-500'
+                                                            ? 'bg-emerald-600 text-white shadow-sm'
+                                                            : 'text-gray-600'
                                                     }`}
                                                 >
                                                     {label}

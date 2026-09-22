@@ -152,52 +152,34 @@ export default function Login() {
                     </button>
                 </form>
 
-                <div className="mt-3 text-center space-y-2">
-                    <Link to="/forgot-password" className="block text-sm font-bold text-emerald-600 hover:text-emerald-700">
+                {/* Six things competed for attention under one button here: two
+                    links to the same route, a divider, a full-width outlined
+                    button, and a three-line block asking whether you are a
+                    business.
+
+                    The Telegram link pointed at /forgot-password, exactly where
+                    the plain one goes — and that page already opens with "you
+                    booked through Telegram, so you have no password yet" when it
+                    arrives that way, which the login error handler triggers by
+                    itself on PASSWORD_NOT_SET. Saying it twice on the way in
+                    bought nothing.
+
+                    The business block was the only direct route to the business
+                    login, which is why it had grown a heading and a border. The
+                    audience toggle in the header now goes straight there from
+                    this page, so the route survives without a block of its own. */}
+                <div className="mt-4 text-center space-y-3">
+                    <Link to="/forgot-password" className="block text-sm font-semibold text-emerald-600 hover:text-emerald-700">
                         {t('login.forgotPassword', 'Forgot your password?')}
                     </Link>
-                    {/* Someone who joined in Telegram has no password to forget.
-                        Saying so here means they never have to fail a login to
-                        find out why it cannot succeed. */}
-                    <Link
-                        to="/forgot-password"
-                        state={{ reason: 'telegram' }}
-                        className="block text-sm text-gray-500 hover:text-emerald-700"
-                    >
-                        {t('login.telegramSignup', 'Signed up on Telegram? Set a password')}
-                    </Link>
-                </div>
-
-                <div className="mt-6 space-y-3">
-                    <div className="relative flex items-center gap-3">
-                        <div className="flex-1 h-px bg-gray-100" />
-                        <span className="text-xs text-gray-400 font-medium whitespace-nowrap">{t('login.noAccount', 'New here?')}</span>
-                        <div className="flex-1 h-px bg-gray-100" />
-                    </div>
-                    <Link
-                        to="/register"
-                        className="block w-full text-center py-3.5 rounded-xl border-2 border-emerald-500 text-emerald-600 font-bold hover:bg-emerald-50 transition-colors"
-                    >
-                        {t('login.signUp', 'Create a Free Account →')}
-                    </Link>
-                </div>
-
-                {/* This was a 12px text-gray-400 link — 2.54:1 against the page, the
-                    same grey used for disabled controls. It was also the only route
-                    to the business login anywhere in the app, so a returning provider
-                    had to spot it to get in. Given its own separated block, with a
-                    label naming the audience rather than the internal roles. */}
-                <div className="mt-6 pt-5 border-t border-gray-100 text-center">
                     <p className="text-sm text-gray-600">
-                        {t('login.businessPrompt', 'Are you a business, staff member or admin?')}
+                        {t('login.noAccount', 'New here?')}{' '}
+                        <Link to="/register" className="font-semibold text-emerald-600 hover:text-emerald-700">
+                            {t('login.signUp', 'Create a free account')}
+                        </Link>
                     </p>
-                    <Link
-                        to="/business/login"
-                        className="mt-2 inline-block text-sm font-bold text-blue-600 hover:text-blue-700 underline transition-colors"
-                    >
-                        {t('login.businessUser', 'Business login')}
-                    </Link>
                 </div>
+
             </div>
             </div>
             <Footer />
