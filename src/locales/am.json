@@ -30,6 +30,11 @@
     "search": "ፈልግ",
     "months": "ወራት"
   },
+  "form": {
+    "optional": "አማራጭ",
+    "showPassword": "የይለፍ ቃል አሳይ",
+    "hidePassword": "የይለፍ ቃል ደብቅ"
+  },
   "layout": {
     "footer": "© {{year}} ተራዬ - Teraye by Easymaz. መብት የተጠበቀ ነው።"
   },
@@ -100,7 +105,8 @@
     "fetchError": "የQR ኮድ መፍጠር አልተሳካም። እባክዎ እንደገና ይሞክሩ።",
     "securityTitle": "ለምን 2-ደረጃ ማረጋገጫ?",
     "securityMessage": "2FA ተጨማሪ የደህንነት ደረጃ ይጨምራል። የይለፍ ቃልዎን የሚያውቅ ሰው እንኳን ካለማረጋገጫ መተግበሪያዎ ኮድ ወደ መለያዎ መድረስ አይችልም።",
-    "backToLogin": "← ወደ መግቢያ ተመለስ"
+    "backToLogin": "← ወደ መግቢያ ተመለስ",
+    "codeGroupLabel": "ስድስት አሃዝ የማረጋገጫ ኮድ"
   },
   "verifyTOTP": {
     "title": "2-ደረጃ ማረጋገጫ",
@@ -116,7 +122,8 @@
     "securityMessage": "ይህ ኮድ በመሣሪያዎ ላይ ከመስመር ውጭ የሚመረት ሲሆን ከፍተኛ ደህንነት ለማግኘት በየ 30 ሰከንድ ይለወጣል።",
     "lostAccess": "የማረጋገጫ መተግበሪያዎን መድረስ አጥተዋል?",
     "contactAdmin": "ባለ ሥልጣኑን በመገናኘት 2FA ን ዳግም ያስጀምሩ",
-    "backToLogin": "← ወደ መግቢያ ተመለስ"
+    "backToLogin": "← ወደ መግቢያ ተመለስ",
+    "codeGroupLabel": "ስድስት አሃዝ የማረጋገጫ ኮድ"
   },
   "register": {
     "title": "መለያ ፍጠር",
@@ -228,7 +235,12 @@
     "successItemPayment": "ለማስጀመር ገብተው የደንበኝነት ምዝገባ ክፍያዎን ያጠናቅቁ",
     "successItemQueues": "ክፍያ ከተፈጸመ በኋላ ተርታዎችን ማስተዳደር ይጀምሩ",
     "successItemAdmin": "ስራ አስኪያጁ አገልግሎቶችዎን በተመሳሳይ ጊዜ ይመረምራል",
-    "continueToCheckout": "ወደ ክፍያ ይቀጥሉ"
+    "continueToCheckout": "ወደ ክፍያ ይቀጥሉ",
+    "serviceConfigOptional": "ነባሪዎቹ ይሰራሉ — ማስተካከል ካስፈለገዎት ብቻ ይቀይሩ",
+    "subCityLabel": "ክፍለ ከተማ",
+    "woredaLabel": "ወረዳ",
+    "deskCountLabel": "ደንበኞችን የሚያስተናግዱ መስኮቶች",
+    "timeGapLabel": "የአንድ ቀጠሮ ደቂቃዎች"
   },
   "providerDashboard": {
     "title": "የአገልግሎት ሰጪ ዳሽቦርድ",
@@ -404,7 +416,15 @@
     "pageRange": "{{start}}–{{end}} ከ{{total}}",
     "prev": "ቀዳሚ",
     "pageOf": "ገጽ {{page}} ከ{{total}}",
-    "next": "ቀጣይ"
+    "next": "ቀጣይ",
+    "areaLabel": "አካባቢ",
+    "landmarkLabel": "መገለጫ ቦታ",
+    "branchLabel": "ቅርንጫፍ",
+    "mapUrlLabel": "የካርታ አገናኝ",
+    "slotIntervalLabel": "የአንድ ቀጠሮ ደቂቃዎች",
+    "breakTypeLabel": "ዓይነት",
+    "minutesOption": "{{count}} ደቂቃ",
+    "assignAtLeastOneService": "ለዚህ ሰራተኛ ቢያንስ አንድ አገልግሎት ይምረጡ።"
   },
   "bookAppointment": {
     "title": "ቀጠሮ ይይዙ",
@@ -489,7 +509,8 @@
     "faydaIdInvalid": "የፋይዳ መታወቂያ (FAN) በትክክል 12 ቁጥሮች መሆን አለበት።",
     "passportInvalid": "የፓስፖርት ቁጥር ከ6 እስከ 12 ፊደሎች ወይም ቁጥሮች መሆን አለበት።",
     "idNumberInvalid": "የመታወቂያ ቁጥር ከ4 እስከ 20 ፊደሎች ወይም ቁጥሮች መሆን አለበት።",
-    "noAreasYet": "እስካሁን በኦንላይን ቀጠሮ የሚቀበል ንግድ የለም። እባክዎ በቅርቡ ይመልከቱ።"
+    "noAreasYet": "እስካሁን በኦንላይን ቀጠሮ የሚቀበል ንግድ የለም። እባክዎ በቅርቡ ይመልከቱ።",
+    "searchServicesLabel": "አገልግሎቶችን ፈልግ"
   },
   "staffBooking": {
     "title": "በአካል ቀጠሮ",
@@ -1052,7 +1073,9 @@
       "apiRateLimit": "የAPI ጥያቄ ገደብ",
       "allUserTypes": "ሁሉም የተጠቃሚ ዓይነቶች",
       "none": "የደህንነት ክንውን አልተገኘም።",
-      "issues": "{{count}} ችግሮች"
+      "issues": "{{count}} ችግሮች",
+      "filterByType": "በክስተት ዓይነት አጣራ",
+      "filterByUserType": "በተጠቃሚ ዓይነት አጣራ"
     },
     "services": {
       "title": "የአገልግሎት አስተዳደር",
@@ -1063,7 +1086,8 @@
       "statusFrozen": "የታገደ",
       "freeze": "አግድ",
       "unfreeze": "እገዳ አንሳ",
-      "unknownProvider": "ያልታወቀ አገልግሎት ሰጪ"
+      "unknownProvider": "ያልታወቀ አገልግሎት ሰጪ",
+      "searchLabel": "አገልግሎቶችን ፈልግ"
     },
     "users": {
       "title": "የተጠቃሚ አስተዳደር",
@@ -1086,7 +1110,10 @@
       "deleteUser": "ተጠቃሚ ሰርዝ",
       "deleteWarning": "ይህ ተግባር መቀልበስ አይቻልም።",
       "byOwner": "በ{{name}}",
-      "deleteConfirm": "{{name}}ን መሰረዝ እርግጠኛ ነዎት?"
+      "deleteConfirm": "{{name}}ን መሰረዝ እርግጠኛ ነዎት?",
+      "searchLabel": "ተጠቃሚዎችን ፈልግ",
+      "filterByRole": "በሚና አጣራ",
+      "filterByStatus": "በሁኔታ አጣራ"
     },
     "subscriptions": {
       "title": "የአገልግሎት ሰጪ ደንበኝነቶች",
@@ -1132,7 +1159,11 @@
       "updateUserStatus": "የተጠቃሚውን ሁኔታ ማዘመን አልተሳካም",
       "updateFreezeStatus": "የእገዳውን ሁኔታ ማዘመን አልተሳካም",
       "reset2FA": "2FA ዳግም ማስጀመር አልተሳካም"
-    }
+    },
+    "filterBySubcity": "በክፍለ ከተማ አጣራ",
+    "filterByWoreda": "በወረዳ አጣራ",
+    "filterByService": "በአገልግሎት አጣራ",
+    "declineReasonLabel": "የመከልከል ምክንያት"
   },
   "wallet": {
     "title": "ዋሌት",
@@ -1477,7 +1508,9 @@
     "telegramLinked": "ተገናኝቷል",
     "telegramUnlink": "ቴሌግራም ያቋርጡ",
     "telegramLinkOpened": "ቴሌግራም ተከፍቷል — ማገናኘቱን ለመጨረስ በውይይቱ ውስጥ Start ይጫኑ፣ ከዚያ ይህን ገጽ ያድሱ።",
-    "telegramUnlinked": "ቴሌግራም ተቋርጧል። የመለያ ማሳወቂያዎች በኤስኤምኤስ ይላካሉ።"
+    "telegramUnlinked": "ቴሌግራም ተቋርጧል። የመለያ ማሳወቂያዎች በኤስኤምኤስ ይላካሉ።",
+    "selectSubCity": "ክፍለ ከተማ ይምረጡ",
+    "selectWoreda": "ወረዳ ይምረጡ"
   },
   "pwaInstall": {
     "title": "ተራዬን ጫን",

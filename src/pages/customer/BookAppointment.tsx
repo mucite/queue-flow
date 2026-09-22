@@ -1,4 +1,6 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import SearchInput from '../../components/ui/SearchInput';
+import { Field } from '../../components/ui/Field';
 import { useLocation, useNavigate } from 'react-router-dom';
 import axiosInstance from '../../api/axios';
 import axios from 'axios';
@@ -1004,16 +1006,11 @@ export default function BookAppointment() {
                             <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t('bookAppointment.chooseService')}</label>
 
                             <div className="relative">
-                                <svg className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                </svg>
-                                <input
-                                    type="text"
+                                <SearchInput
                                     value={serviceSearch}
-                                    onChange={e => setServiceSearch(e.target.value)}
+                                    onChange={setServiceSearch}
                                     placeholder={t('bookAppointment.searchServicesPlaceholder', 'Search services, branches, landmarks...')}
-                                    autoComplete="off"
-                                    className="w-full pl-10 pr-10 py-3 rounded-xl border-2 border-gray-100 bg-white text-sm focus:outline-none focus:border-blue-400 transition-all"
+                                    label={t('bookAppointment.searchServicesLabel', 'Search services')}
                                 />
                                 {serviceSearch && (
                                     <button
@@ -1415,32 +1412,23 @@ export default function BookAppointment() {
 
                                 {idType && (
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                        <div>
-                                            <label className="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-1">
-                                                {t('bookAppointment.idNumberLabel', 'ID number')}
-                                            </label>
-                                            <input
-                                                type="text"
-                                                value={idNumber}
-                                                onChange={(e) => setIdNumber(e.target.value)}
-                                                placeholder={ID_TYPE_LABELS[idType].hint}
-                                                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-200"
-                                                autoComplete="off"
-                                            />
-                                        </div>
-                                        <div>
-                                            <label className="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-1">
-                                                {t('bookAppointment.idHolderLabel', 'Name as on ID')}
-                                            </label>
-                                            <input
-                                                type="text"
-                                                value={idHolderName}
-                                                onChange={(e) => setIdHolderName(e.target.value)}
-                                                placeholder={t('bookAppointment.idHolderPlaceholder', 'Full name exactly as printed')}
-                                                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-200"
-                                                autoComplete="off"
-                                            />
-                                        </div>
+                                        <Field
+                                            label={t('bookAppointment.idNumberLabel', 'ID number')}
+                                            value={idNumber}
+                                            onChange={(e) => setIdNumber(e.target.value)}
+                                            placeholder={ID_TYPE_LABELS[idType].hint}
+                                            autoCapitalize="characters"
+                                            autoCorrect="off"
+                                            spellCheck={false}
+                                            autoComplete="off"
+                                        />
+                                        <Field
+                                            label={t('bookAppointment.idHolderLabel', 'Name as on ID')}
+                                            value={idHolderName}
+                                            onChange={(e) => setIdHolderName(e.target.value)}
+                                            placeholder={t('bookAppointment.idHolderPlaceholder', 'Full name exactly as printed')}
+                                            autoComplete="off"
+                                        />
                                     </div>
                                 )}
                             </div>

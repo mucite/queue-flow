@@ -30,6 +30,11 @@
     "search": "Search",
     "months": "months"
   },
+  "form": {
+    "optional": "optional",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
   "layout": {
     "footer": "© {{year}} ተራዬ - Teraye by Easymaz. All rights reserved."
   },
@@ -100,7 +105,8 @@
     "fetchError": "Failed to generate QR code. Please try again.",
     "securityTitle": "Why Two-Factor Authentication?",
     "securityMessage": "2FA adds an extra layer of security. Even if someone knows your password, they cannot access your account without the code from your authenticator app.",
-    "backToLogin": "← Back to Login"
+    "backToLogin": "← Back to Login",
+    "codeGroupLabel": "Six digit verification code"
   },
   "verifyTOTP": {
     "title": "Two-Factor Authentication",
@@ -116,7 +122,8 @@
     "securityMessage": "This code is generated offline on your device and changes every 30 seconds for maximum security.",
     "lostAccess": "Lost access to your authenticator app?",
     "contactAdmin": "Contact your administrator to reset 2FA",
-    "backToLogin": "← Back to Login"
+    "backToLogin": "← Back to Login",
+    "codeGroupLabel": "Six digit verification code"
   },
   "register": {
     "title": "Create Account",
@@ -228,7 +235,12 @@
     "successItemPayment": "Log in and complete your subscription payment to activate",
     "successItemQueues": "Start managing queues right after payment",
     "successItemAdmin": "Admin will review your services in parallel",
-    "continueToCheckout": "Continue to Checkout"
+    "continueToCheckout": "Continue to Checkout",
+    "serviceConfigOptional": "Defaults work — change only if you need to",
+    "subCityLabel": "Sub-city",
+    "woredaLabel": "Woreda",
+    "deskCountLabel": "Desks serving customers",
+    "timeGapLabel": "Minutes per appointment"
   },
   "providerDashboard": {
     "title": "Provider Dashboard",
@@ -404,7 +416,15 @@
     "pageRange": "{{start}}–{{end}} of {{total}}",
     "prev": "Previous",
     "pageOf": "Page {{page}} of {{total}}",
-    "next": "Next"
+    "next": "Next",
+    "areaLabel": "Area",
+    "landmarkLabel": "Landmark",
+    "branchLabel": "Branch",
+    "mapUrlLabel": "Map link",
+    "slotIntervalLabel": "Minutes per appointment",
+    "breakTypeLabel": "Type",
+    "minutesOption": "{{count}} minutes",
+    "assignAtLeastOneService": "Choose at least one service for this staff member."
   },
   "bookAppointment": {
     "title": "Book an Appointment",
@@ -489,7 +509,8 @@
     "faydaIdInvalid": "Fayda ID (FAN) must be exactly 12 digits.",
     "passportInvalid": "Passport number must be 6–12 letters or numbers.",
     "idNumberInvalid": "ID number must be 4–20 letters or numbers.",
-    "noAreasYet": "No businesses are taking online bookings yet. Please check back soon."
+    "noAreasYet": "No businesses are taking online bookings yet. Please check back soon.",
+    "searchServicesLabel": "Search services"
   },
   "staffBooking": {
     "title": "Walk-in Booking",
@@ -1052,7 +1073,9 @@
       "apiRateLimit": "API Rate Limit",
       "allUserTypes": "All User Types",
       "none": "No security events found.",
-      "issues": "{{count}} issues"
+      "issues": "{{count}} issues",
+      "filterByType": "Filter by event type",
+      "filterByUserType": "Filter by user type"
     },
     "services": {
       "title": "Service Management",
@@ -1063,7 +1086,8 @@
       "statusFrozen": "Frozen",
       "freeze": "Freeze",
       "unfreeze": "Unfreeze",
-      "unknownProvider": "Unknown Provider"
+      "unknownProvider": "Unknown Provider",
+      "searchLabel": "Search services"
     },
     "users": {
       "title": "User Management",
@@ -1086,7 +1110,10 @@
       "deleteUser": "Delete User",
       "deleteWarning": "This cannot be undone.",
       "byOwner": "by {{name}}",
-      "deleteConfirm": "Are you sure you want to delete {{name}}?"
+      "deleteConfirm": "Are you sure you want to delete {{name}}?",
+      "searchLabel": "Search users",
+      "filterByRole": "Filter by role",
+      "filterByStatus": "Filter by status"
     },
     "subscriptions": {
       "title": "Provider Subscriptions",
@@ -1132,7 +1159,11 @@
       "updateUserStatus": "Failed to update user status",
       "updateFreezeStatus": "Failed to update freeze status",
       "reset2FA": "Failed to reset 2FA"
-    }
+    },
+    "filterBySubcity": "Filter by sub-city",
+    "filterByWoreda": "Filter by woreda",
+    "filterByService": "Filter by service",
+    "declineReasonLabel": "Reason for declining"
   },
   "wallet": {
     "title": "Wallet",
@@ -1477,7 +1508,9 @@
     "telegramLinked": "Linked",
     "telegramUnlink": "Unlink Telegram",
     "telegramLinkOpened": "Telegram opened — tap Start in the chat to finish linking, then reload this page.",
-    "telegramUnlinked": "Telegram unlinked. Account notices will go by SMS."
+    "telegramUnlinked": "Telegram unlinked. Account notices will go by SMS.",
+    "selectSubCity": "Select sub-city",
+    "selectWoreda": "Select woreda"
   },
   "pwaInstall": {
     "title": "Install ተራዬ - Teraye",
