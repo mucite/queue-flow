@@ -1697,5 +1697,26 @@
     "resubmit": "Submit again",
     "backToLogin": "Back to login",
     "support": "Questions about your application: info@easymaz.com"
+  },
+  "embed": {
+    "title": "Put this on your website",
+    "liveOnCount_one": "live on {{count}} site",
+    "liveOnCount_other": "live on {{count}} sites",
+    "explainer": "Shows your live queue and a Book button on your own site. Only the websites you list below are allowed to display it.",
+    "noneYet": "No websites allowed yet, so the widget will not display anywhere. Add your site below.",
+    "addLabel": "Your website address",
+    "add": "Add",
+    "remove": "Remove {{origin}}",
+    "enterDomain": "Enter your website address first.",
+    "invalidDomain": "That does not look like a website address. Use the form example.com",
+    "alreadyAdded": "That website is already on the list.",
+    "saveFailed": "Could not save. Please try again.",
+    "themeLabel": "Match your site",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeAuto": "Follow visitor",
+    "snippetLabel": "Paste this into your page",
+    "copySnippet": "Copy snippet",
+    "copied": "Copied"
   }
 }

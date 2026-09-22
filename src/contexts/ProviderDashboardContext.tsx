@@ -37,6 +37,7 @@ interface Service {
     branch?: string;
     status: 'PENDING' | 'ACTIVE';
     publicSlug?: string;
+    embedAllowedOrigins?: string[];
     availableDays?: number[];
     startTime?: string;
     endTime?: string;
@@ -154,6 +155,7 @@ interface ProviderDashboardContextType {
     toggleAcceptedIdType: (current: IdType[], value: IdType) => IdType[];
     allIdTypes: IdType[];
     copyDisplayUrl: (service: Service) => Promise<void>;
+    setServiceEmbedOrigins: (serviceId: string, origins: string[]) => void;
     copyUnifiedUrl: (type: 'PUBLIC' | 'KIOSK') => Promise<void>;
     handleCreateStaff: (e: React.FormEvent) => Promise<void>;
     resetStaffPassword: (member: StaffMember) => Promise<void>;
@@ -689,6 +691,15 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         }
     };
 
+    // The embed panel has already persisted the change, so this only keeps the
+    // loaded list in step. Refetching every service to learn one field would
+    // cost three requests for something already known.
+    const setServiceEmbedOrigins = (serviceId: string, origins: string[]) => {
+        setServices(current => current.map(s =>
+            s._id === serviceId ? { ...s, embedAllowedOrigins: origins } : s
+        ));
+    };
+
     const copyDisplayUrl = async (service: Service) => {
         if (!service.publicSlug || !displayBaseUrl) return;
         const url = `${displayBaseUrl}/display/${service.publicSlug}`;
@@ -1016,6 +1027,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         handleUpdateService,
         handleEditChange,
         copyDisplayUrl,
+        setServiceEmbedOrigins,
         copyUnifiedUrl,
         handleCreateStaff,
         resetStaffPassword,

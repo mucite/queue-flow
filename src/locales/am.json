@@ -1697,5 +1697,26 @@
     "resubmit": "በድጋሚ ያስገቡ",
     "backToLogin": "ወደ መግቢያ ይመለሱ",
     "support": "ስለ ማመልከቻዎ ጥያቄ: info@easymaz.com"
+  },
+  "embed": {
+    "title": "በእርስዎ ድህረ ገጽ ላይ ያድርጉት",
+    "liveOnCount_one": "በ{{count}} ጣቢያ ላይ ቀጥታ",
+    "liveOnCount_other": "በ{{count}} ጣቢያዎች ላይ ቀጥታ",
+    "explainer": "የቀጥታ ሰልፍዎን እና የቀጠሮ ቁልፍን በእርስዎ ድህረ ገጽ ላይ ያሳያል። ከታች የዘረዘሩት ድህረ ገጾች ብቻ ማሳየት ይችላሉ።",
+    "noneYet": "እስካሁን የተፈቀደ ድህረ ገጽ የለም፣ ስለዚህ መግብሩ በየትም አይታይም። ከታች ጣቢያዎን ያክሉ።",
+    "addLabel": "የድህረ ገጽዎ አድራሻ",
+    "add": "አክል",
+    "remove": "{{origin}}ን አስወግድ",
+    "enterDomain": "በመጀመሪያ የድህረ ገጽዎን አድራሻ ያስገቡ።",
+    "invalidDomain": "ይህ የድህረ ገጽ አድራሻ አይመስልም። example.com በሚለው ቅርጽ ይጠቀሙ",
+    "alreadyAdded": "ይህ ድህረ ገጽ አስቀድሞ በዝርዝሩ ውስጥ አለ።",
+    "saveFailed": "ማስቀመጥ አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+    "themeLabel": "ከጣቢያዎ ጋር አዛምድ",
+    "themeLight": "ብርሃን",
+    "themeDark": "ጨለማ",
+    "themeAuto": "ጎብኚውን ተከተል",
+    "snippetLabel": "ይህንን በገጽዎ ላይ ይለጥፉ",
+    "copySnippet": "ቅንጭብ ቅዳ",
+    "copied": "ተቀድቷል"
   }
 }
