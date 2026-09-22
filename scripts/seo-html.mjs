@@ -249,12 +249,15 @@ const canonicalFor = route => (route === '/' ? `${ORIGIN}/` : `${ORIGIN}${route}
  * boots. Until then it is what a crawler, a slow connection or a failed bundle
  * has to work with. The heading mirrors what the route actually renders; if you
  * change one, change the other.
+ *
+ * The id is what index.html hides on (html[data-js] #seo-stub) so a visitor with
+ * JavaScript never sees it flash before React takes over; keep the two in sync.
  */
 const setRootStub = (html, heading, intro) => {
     if (!heading) return html;
 
     const stub =
-        `<div style="max-width:680px;margin:0 auto;padding:48px 24px;font-family:Manrope,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">` +
+        `<div id="seo-stub" style="max-width:680px;margin:0 auto;padding:48px 24px;font-family:Manrope,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">` +
         `<h1 style="font-size:32px;font-weight:800;color:#111;margin:0 0 16px">${escapeText(heading)}</h1>` +
         `<p style="font-size:17px;line-height:1.6;color:#555;margin:0">${escapeText(intro)}</p>` +
         `</div>`;

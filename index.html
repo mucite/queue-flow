@@ -197,6 +197,29 @@
     }
     </script>
 
+    <!-- Crawler fallback visibility -->
+    <!--
+      The build writes a plain <h1> + intro into #root (scripts/seo-html.mjs) so
+      crawlers and no-JS visitors get real content from the served HTML. React
+      wipes it when it mounts, but that only happens once the bundle has parsed,
+      which is long enough on a slow connection to flash unstyled copy before the
+      real page appears. Hide it the moment we know JavaScript is running, and
+      put it back if the app never mounted.
+    -->
+    <style>
+      html[data-js] #seo-stub { display: none; }
+    </style>
+    <script>
+      document.documentElement.setAttribute('data-js', '');
+      window.addEventListener('load', function () {
+        window.setTimeout(function () {
+          if (document.getElementById('seo-stub')) {
+            document.documentElement.removeAttribute('data-js');
+          }
+        }, 4000);
+      });
+    </script>
+
     <!-- Telegram Mini App SDK — must load before React to expose window.Telegram.WebApp -->
     <!-- https://core.telegram.org/bots/webapps#initializing-mini-apps -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
