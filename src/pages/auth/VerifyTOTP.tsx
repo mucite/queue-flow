@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import OtpInput from '../../components/ui/OtpInput';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Shield, AlertCircle, CheckCircle, RefreshCw, Smartphone } from 'lucide-react';
+import { Shield, AlertCircle, RefreshCw } from 'lucide-react';
 import axiosInstance from '../../api/axios';
 import Header from '../../components/layout/Header';
 import Footer from '../../components/layout/Footer';
@@ -106,23 +106,8 @@ export default function VerifyTOTP() {
                         {t('verifyTOTP.title', 'Two-Factor Authentication')}
                     </h2>
                     <p className="text-gray-500 text-sm">
-                        {t('verifyTOTP.subtitle', 'Account')} <span className="font-bold text-emerald-600">{maskedPhone}</span>
+                        {t('verifyTOTP.instructionMessage', 'Enter the 6-digit code from your authenticator app')} · <span className="font-bold text-emerald-600">{maskedPhone}</span>
                     </p>
-                </div>
-
-                {/* Instruction */}
-                <div className="mb-6 bg-emerald-50 border border-emerald-200 rounded-xl p-4">
-                    <div className="flex items-start gap-3">
-                        <Smartphone className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
-                        <div className="text-sm text-emerald-900">
-                            <p className="font-semibold mb-1">
-                                {t('verifyTOTP.instructionTitle', 'Open Your Authenticator App')}
-                            </p>
-                            <p className="text-xs text-emerald-800">
-                                {t('verifyTOTP.instructionMessage', 'Enter the 6-digit code from your authenticator app (Google Authenticator, Microsoft Authenticator, etc.)')}
-                            </p>
-                        </div>
-                    </div>
                 </div>
 
                 {/* TOTP Input */}
@@ -137,10 +122,6 @@ export default function VerifyTOTP() {
                         disabled={isVerifying}
                         accent="emerald"
                     />
-
-                    <p className="text-center text-xs text-gray-500">
-                        {t('verifyTOTP.codeRefresh', 'Code refreshes every 30 seconds')}
-                    </p>
                 </div>
 
                 {/* Error Message */}
@@ -168,36 +149,13 @@ export default function VerifyTOTP() {
                             {t('verifyTOTP.verifying', 'Verifying...')}
                         </span>
                     ) : (
-                        t('verifyTOTP.verify', 'Verify & Sign In')
+                        t('verifyTOTP.verify', 'Sign in')
                     )}
                 </button>
 
-                {/* Security Info */}
-                <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 mb-6">
-                    <div className="flex items-start gap-3">
-                        <CheckCircle className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
-                        <div className="text-sm text-emerald-900">
-                            <p className="font-semibold mb-1">
-                                {t('verifyTOTP.securityTitle', 'Secure Authentication')}
-                            </p>
-                            <p className="text-xs text-emerald-800">
-                                {t('verifyTOTP.securityMessage', 'This code is generated offline on your device and changes every 30 seconds for maximum security.')}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Recovery Options */}
-                <div className="mb-6 bg-amber-50 border border-amber-200 rounded-xl p-4">
-                    <div className="text-center">
-                        <p className="text-sm text-amber-900 font-semibold mb-2">
-                            {t('verifyTOTP.lostAccess', "Lost access to your authenticator app?")}
-                        </p>
-                        <p className="text-xs text-amber-800">
-                            {t('verifyTOTP.contactAdmin', "Contact your administrator to reset 2FA")}
-                        </p>
-                    </div>
-                </div>
+                <p className="mb-6 text-center text-xs text-gray-500">
+                    {t('verifyTOTP.contactAdmin', 'Lost your authenticator? Ask an admin to reset 2FA.')}
+                </p>
 
                 {/* Back Link */}
                 <div className="text-center">
