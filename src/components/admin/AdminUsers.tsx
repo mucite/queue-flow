@@ -142,7 +142,9 @@ const AdminUsers = memo(function AdminUsers({
                                         )}
                                         <div className="text-gray-500 text-xs mt-1">{user.phone} • {user.role}</div>
                                         <div className="text-xs text-gray-400">
-                                            {user.isActive === false ? t('adminDashboard.users.statusDeactivated') : t('adminDashboard.users.statusActive')}
+                                            {user.deletedAt
+                                                ? <span className="text-red-600 font-semibold">{t('adminDashboard.users.statusDeleted')}</span>
+                                                : user.isActive === false ? t('adminDashboard.users.statusDeactivated') : t('adminDashboard.users.statusActive')}
                                             {user.isFrozen ? ` • ${t('adminDashboard.services.statusFrozen')}` : ''}
                                             {['STAFF', 'ADMIN', 'PROVIDER'].includes(user.role) && (
                                                 <span className={user.twoFactorEnabled ? 'text-emerald-600 font-semibold' : 'text-amber-600'}>
@@ -185,14 +187,17 @@ const AdminUsers = memo(function AdminUsers({
                                                 {t('adminDashboard.users.deactivate')}
                                             </button>
                                         )}
-                                        <button
-                                            type="button"
-                                            onClick={() => handleDeleteClick(user)}
-                                            disabled={isActioning}
-                                            className="px-3 py-1.5 text-xs font-bold rounded-lg border border-red-200 text-red-600 hover:bg-red-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                                        >
-                                            {t('common.delete')}
-                                        </button>
+                                        {/* Admins can't be deleted (the API refuses), and a deleted user has nothing left to delete */}
+                                        {user.role !== 'ADMIN' && !user.deletedAt && (
+                                            <button
+                                                type="button"
+                                                onClick={() => handleDeleteClick(user)}
+                                                disabled={isActioning}
+                                                className="px-3 py-1.5 text-xs font-bold rounded-lg border border-red-200 text-red-600 hover:bg-red-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                                            >
+                                                {t('common.delete')}
+                                            </button>
+                                        )}
                                         {['STAFF', 'ADMIN', 'PROVIDER'].includes(user.role) && user.twoFactorEnabled && (
                                             <button
                                                 type="button"

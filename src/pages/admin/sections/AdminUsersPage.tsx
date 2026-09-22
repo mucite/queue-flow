@@ -62,7 +62,7 @@ export default function AdminUsersPage() {
         try {
             if (action === 'DELETE') {
                 await axiosInstance.delete(`/users/${id}`);
-                setSuccess('User deleted');
+                setSuccess(t('adminDashboard.users.deleteSuccess'));
             } else {
                 // Separate endpoints rather than one /status route, which was
                 // never implemented and returned 404 on every click.

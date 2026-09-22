@@ -1096,6 +1096,8 @@
       "allStatuses": "All statuses",
       "statusActive": "Active",
       "statusDeactivated": "Deactivated",
+      "statusDeleted": "Deleted",
+      "deleteSuccess": "User deleted",
       "statusFrozenDeclined": "Frozen/Declined",
       "none": "No users found.",
       "reason": "Reason:",

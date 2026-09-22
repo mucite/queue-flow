@@ -1096,6 +1096,8 @@
       "allStatuses": "ሁሉም ሁኔታዎች",
       "statusActive": "ገባሪ",
       "statusDeactivated": "የተቦዘነ",
+      "statusDeleted": "ተሰርዟል",
+      "deleteSuccess": "ተጠቃሚው ተሰርዟል",
       "statusFrozenDeclined": "የታገደ/ውድቅ የተደረገ",
       "none": "ተጠቃሚ አልተገኘም።",
       "reason": "ምክንያት፦",
