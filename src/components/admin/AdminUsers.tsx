@@ -177,7 +177,8 @@ const AdminUsers = memo(function AdminUsers({
                                             >
                                                 {t('adminDashboard.users.activate')}
                                             </button>
-                                        ) : (
+                                        ) : user.role !== 'ADMIN' && (
+                                            // Deactivating an admin (yourself included) can lock everyone out; the API refuses it
                                             <button
                                                 type="button"
                                                 onClick={() => onUpdateUserStatus(user._id, 'DEACTIVATE')}
