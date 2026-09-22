@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useMemo, useState, memo } from 'react';
-import Select from '../ui/Select';
+import StaffFormFields from './StaffFormFields';
+import { Field } from '../ui/Field';
 import { useProviderDashboard } from '../../contexts/ProviderDashboardContext';
 
 const ProviderStaff = memo(function ProviderStaff() {
@@ -27,6 +28,7 @@ const ProviderStaff = memo(function ProviderStaff() {
     } = useProviderDashboard();
 
     const [addPhoneError, setAddPhoneError] = useState('');
+    const [addServiceError, setAddServiceError] = useState('');
     const [editPhoneError, setEditPhoneError] = useState('');
     const [editPasswordError, setEditPasswordError] = useState('');
 
@@ -93,7 +95,16 @@ const ProviderStaff = memo(function ProviderStaff() {
             return;
         }
 
+        // The endpoint refuses staff with no service ("Service assignment is
+        // required for staff"), but the form let it through, so filling this in
+        // and pressing Add returned a 400 with no clue which part was wrong.
+        if (services.length > 0 && staffForm.serviceIds.length === 0) {
+            setAddServiceError(t('providerDashboard.assignAtLeastOneService', 'Choose at least one service for this staff member.'));
+            return;
+        }
+
         setAddPhoneError('');
+        setAddServiceError('');
         handleCreateStaff(e);
     };
 
@@ -178,82 +189,39 @@ const ProviderStaff = memo(function ProviderStaff() {
                     <div key={member._id} className="border-2 border-gray-100 rounded-xl p-4">
                         {editingStaffId === member._id ? (
                             <form onSubmit={handleEditSubmit} className="space-y-4">
-                                <div className="grid sm:grid-cols-3 gap-4">
-                                    <input
-                                        className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold"
-                                        placeholder={t('providerDashboard.firstName')}
-                                        value={staffEditForm.firstName}
-                                        onChange={e => handleStaffEditChange('firstName', e.target.value)}
-                                        required
-                                    />
-                                    <input
-                                        className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold"
-                                        placeholder={t('providerDashboard.fatherName')}
-                                        value={staffEditForm.fatherName}
-                                        onChange={e => handleStaffEditChange('fatherName', e.target.value)}
-                                        required
-                                    />
-                                    <input
-                                        className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold"
-                                        placeholder={t('providerDashboard.grandfatherName')}
-                                        value={staffEditForm.grandfatherName}
-                                        onChange={e => handleStaffEditChange('grandfatherName', e.target.value)}
-                                        required
-                                    />
-                                </div>
-                                <div>
-                                    <input
-                                        type="tel"
-                                        className={`w-full border ${editPhoneError ? 'border-red-500' : 'border-gray-200'} bg-white p-3 rounded-xl text-sm font-semibold`}
-                                        placeholder={t('providerDashboard.phone')}
-                                        value={staffEditForm.phone}
-                                        onChange={handleEditPhoneChange}
-                                    />
-                                    {editPhoneError && <p className="text-xs text-red-600 mt-1">{editPhoneError}</p>}
-                                </div>
-                                <input
-                                    className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold"
-                                    placeholder={t('providerDashboard.roleTitle')}
-                                    value={staffEditForm.roleTitle}
-                                    onChange={e => handleStaffEditChange('roleTitle', e.target.value)}
+                                <StaffFormFields
+                                    form={staffEditForm}
+                                    onChange={handleStaffEditChange}
+                                    onPhoneChange={handleEditPhoneChange}
+                                    phoneError={editPhoneError}
+                                    deskOptions={deskOptions}
                                 />
-                                <div>
-                                    <input
-                                        type="password"
-                                        className={`w-full border ${editPasswordError ? 'border-red-500' : 'border-gray-200'} bg-white p-3 rounded-xl text-sm font-semibold`}
-                                        placeholder={t('providerDashboard.newPassword')}
-                                        autoCapitalize="off"
-                                        autoCorrect="off"
-                                        spellCheck={false}
-                                        autoComplete="new-password"
-                                        value={staffEditForm.password}
-                                        onChange={e => {
-                                            const value = e.target.value;
-                                            handleStaffEditChange('password', value);
-                                            if (value.length > 0 && value.length < 6) {
-                                                setEditPasswordError('Password must be at least 6 characters');
-                                            } else if (value.length >= 6 && !/^(?=.*[a-zA-Z])(?=.*\d).{6,}$/.test(value)) {
-                                                setEditPasswordError('Password must contain at least one letter and one number');
-                                            } else {
-                                                setEditPasswordError('');
-                                            }
-                                        }}
-                                    />
-                                    {editPasswordError && <p className="text-xs text-red-600 mt-1">{editPasswordError}</p>}
-                                    {!editPasswordError && staffEditForm.password.length === 0 && (
-                                        <p className="text-xs text-gray-500 mt-1">{t('providerDashboard.staffPasswordRule')}</p>
-                                    )}
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-semibold text-gray-600 mb-2">
-                                        {t('providerDashboard.deskNumberOptional')}
-                                    </label>
-                                    <Select
-                                        value={staffEditForm.deskNumber}
-                                        onChange={(val) => handleStaffEditChange('deskNumber', val)}
-                                        options={deskOptions}
-                                    />
-                                </div>
+
+                                {/* Left blank, the password is unchanged. The server
+                                    generates the original one, so this is only ever a reset. */}
+                                <Field
+                                    label={t('providerDashboard.newPassword')}
+                                    optional
+                                    type="password"
+                                    hint={t('providerDashboard.staffPasswordRule')}
+                                    error={editPasswordError || undefined}
+                                    autoCapitalize="off"
+                                    autoCorrect="off"
+                                    spellCheck={false}
+                                    autoComplete="new-password"
+                                    value={staffEditForm.password}
+                                    onChange={e => {
+                                        const value = e.target.value;
+                                        handleStaffEditChange('password', value);
+                                        if (value.length > 0 && value.length < 6) {
+                                            setEditPasswordError('Password must be at least 6 characters');
+                                        } else if (value.length >= 6 && !/^(?=.*[a-zA-Z])(?=.*\d).{6,}$/.test(value)) {
+                                            setEditPasswordError('Password must contain at least one letter and one number');
+                                        } else {
+                                            setEditPasswordError('');
+                                        }
+                                    }}
+                                />
                                 <div className="flex gap-2">
                                     <button type="submit" className="flex-1 bg-green-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-green-700">
                                         {t('providerDashboard.saveChanges')}
@@ -326,54 +294,27 @@ const ProviderStaff = memo(function ProviderStaff() {
                 <div className="border-t-2 border-gray-200 pt-4 mt-6">
                     <h4 className="text-md font-semibold mb-3">{t('providerDashboard.addNewStaff')}</h4>
                     <form onSubmit={handleAddSubmit} className="space-y-4">
-                        <div className="grid sm:grid-cols-3 gap-4">
-                            <input
-                                className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
-                                placeholder={t('providerDashboard.firstName')}
-                                value={staffForm.firstName}
-                                onChange={e => handleStaffChange('firstName', e.target.value)}
-                                required
-                            />
-                            <input
-                                className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
-                                placeholder={t('providerDashboard.fatherName')}
-                                value={staffForm.fatherName}
-                                onChange={e => handleStaffChange('fatherName', e.target.value)}
-                                required
-                            />
-                            <input
-                                className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
-                                placeholder={t('providerDashboard.grandfatherName')}
-                                value={staffForm.grandfatherName}
-                                onChange={e => handleStaffChange('grandfatherName', e.target.value)}
-                                required
-                            />
-                        </div>
-                        <div>
-                            <input
-                                type="tel"
-                                className={`w-full border ${addPhoneError ? 'border-red-500' : 'border-gray-200'} bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none`}
-                                placeholder={t('providerDashboard.phone')}
-                                value={staffForm.phone}
-                                onChange={handleAddPhoneChange}
-                            />
-                            {addPhoneError && <p className="text-xs text-red-600 mt-1">{addPhoneError}</p>}
-                        </div>
-                        <input
-                            className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
-                            placeholder={t('providerDashboard.roleTitleOptional')}
-                            value={staffForm.roleTitle}
-                            onChange={e => handleStaffChange('roleTitle', e.target.value)}
+                        <StaffFormFields
+                            form={staffForm}
+                            onChange={handleStaffChange}
+                            onPhoneChange={handleAddPhoneChange}
+                            phoneError={addPhoneError}
+                            deskOptions={deskOptions}
                         />
+
                         {services.length > 0 && (
                             <div>
-                                <div className="text-xs font-semibold text-gray-500 mb-2">{t('providerDashboard.assignToServices')}</div>
+                                <div className="text-sm font-medium text-gray-700 mb-2">{t('providerDashboard.assignToServices')}</div>
                                 <div className="flex flex-wrap gap-2">
                                     {services.map((service: any) => (
                                         <button
                                             key={service._id}
                                             type="button"
-                                            onClick={() => handleStaffChange('serviceIds', toggleServiceSelection(staffForm.serviceIds, service._id))}
+                                            aria-pressed={staffForm.serviceIds.includes(service._id)}
+                                            onClick={() => {
+                                                setAddServiceError('');
+                                                handleStaffChange('serviceIds', toggleServiceSelection(staffForm.serviceIds, service._id));
+                                            }}
                                             className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
                                                 staffForm.serviceIds.includes(service._id)
                                                     ? 'bg-blue-600 text-white border-blue-600'
@@ -384,18 +325,9 @@ const ProviderStaff = memo(function ProviderStaff() {
                                         </button>
                                     ))}
                                 </div>
+                                {addServiceError && <p role="alert" className="text-sm text-red-600 mt-2">{addServiceError}</p>}
                             </div>
                         )}
-                        <div>
-                            <label className="block text-xs font-semibold text-gray-600 mb-2">
-                                {t('providerDashboard.deskNumberOptional')}
-                            </label>
-                            <Select
-                                value={staffForm.deskNumber}
-                                onChange={(val) => handleStaffChange('deskNumber', val)}
-                                options={deskOptions}
-                            />
-                        </div>
                         <button type="submit" className="w-full bg-blue-600 text-white px-4 py-3 rounded-xl font-bold hover:bg-blue-700 transition">
                             {t('providerDashboard.addStaff')}
                         </button>

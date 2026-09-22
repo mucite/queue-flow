@@ -1,4 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import CopyableUrl from '../../components/ui/CopyableUrl';
+import SearchInput from '../../components/ui/SearchInput';
+import Select from '../../components/ui/Select';
+import { FieldShell } from '../../components/ui/Field';
+import QueueRowActions from '../../components/staff/QueueRowActions';
 import axiosInstance from '../../api/axios';
 import axios from 'axios';
 import Layout from '../../components/layout/Layout';
@@ -6,7 +11,6 @@ import { useTranslation } from 'react-i18next';
 import { formatEthiopianDateTime } from '../../utils/ethiopian';
 import StaffAssistedBookingModal from '../../components/staff/StaffAssistedBookingModal';
 import Calendar from '../../components/ui/Calendar';
-import { Check } from 'lucide-react';
 
 interface Appointment {
     _id: string;
@@ -526,64 +530,22 @@ export default function StaffQueue() {
                         <h3 className="text-lg font-semibold mb-4">{t('staffQueue.queueDisplay')}</h3>
                         {combinedSlug ? (
                             <div className="space-y-4 text-sm text-gray-700">
-                                <div className="flex flex-wrap items-center gap-2 relative">
-                                    <span className="font-semibold">{t('staffQueue.publicUrl')}</span>
-                                    <button
-                                        type="button"
-                                        onClick={() => copyToClipboard(queueDisplayUrl, 'public')}
-                                        title={t('staffQueue.copy')}
-                                        className={`text-gray-700 break-all text-left rounded-md px-2 py-1 -mx-2 transition border ${copiedField === 'public' ? 'bg-emerald-50 border-emerald-200' : 'border-transparent hover:bg-blue-50 hover:border-blue-100'}`}
-                                    >
-                                        {queueDisplayUrl}
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => copyToClipboard(queueDisplayUrl, 'public')}
-                                        className="text-xs font-semibold rounded-full border border-blue-100 px-2.5 py-1 text-blue-700 hover:border-blue-200"
-                                    >
-                                        {copiedField === 'public' ? (
-                                            <span className="inline-flex items-center gap-1">
-                                                <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                                                {t('staffQueue.copied', 'Copied!')}
-                                            </span>
-                                        ) : t('staffQueue.copy')}
-                                    </button>
-                                    {copiedField === 'public' && (
-                                        <span className="absolute -top-6 left-0 pointer-events-none text-xs font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full shadow-sm animate-fade-slide-up">
-                                            <Check className="w-3.5 h-3.5 inline-block -mt-0.5 mr-0.5" aria-hidden="true" />
-                                            {t('staffQueue.copied', 'Copied!')}
-                                        </span>
-                                    )}
-                                </div>
-                                <div className="flex flex-wrap items-center gap-2 relative">
-                                    <span className="font-semibold">{t('staffQueue.kioskUrl')}</span>
-                                    <button
-                                        type="button"
-                                        onClick={() => copyToClipboard(queueKioskUrl, 'kiosk')}
-                                        title={t('staffQueue.copy')}
-                                        className={`text-gray-700 break-all text-left rounded-md px-2 py-1 -mx-2 transition border ${copiedField === 'kiosk' ? 'bg-emerald-50 border-emerald-200' : 'border-transparent hover:bg-blue-50 hover:border-blue-100'}`}
-                                    >
-                                        {queueKioskUrl}
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => copyToClipboard(queueKioskUrl, 'kiosk')}
-                                        className="text-xs font-semibold rounded-full border border-blue-100 px-2.5 py-1 text-blue-700 hover:border-blue-200"
-                                    >
-                                        {copiedField === 'kiosk' ? (
-                                            <span className="inline-flex items-center gap-1">
-                                                <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                                                {t('staffQueue.copied', 'Copied!')}
-                                            </span>
-                                        ) : t('staffQueue.copy')}
-                                    </button>
-                                    {copiedField === 'kiosk' && (
-                                        <span className="absolute -top-6 left-0 pointer-events-none text-xs font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full shadow-sm animate-fade-slide-up">
-                                            <Check className="w-3.5 h-3.5 inline-block -mt-0.5 mr-0.5" aria-hidden="true" />
-                                            {t('staffQueue.copied', 'Copied!')}
-                                        </span>
-                                    )}
-                                </div>
+                                <CopyableUrl
+                                    label={t('staffQueue.publicUrl')}
+                                    url={queueDisplayUrl}
+                                    copied={copiedField === 'public'}
+                                    onCopy={() => copyToClipboard(queueDisplayUrl, 'public')}
+                                    copyLabel={t('staffQueue.copy')}
+                                    copiedLabel={t('staffQueue.copied', 'Copied!')}
+                                />
+                                <CopyableUrl
+                                    label={t('staffQueue.kioskUrl')}
+                                    url={queueKioskUrl}
+                                    copied={copiedField === 'kiosk'}
+                                    onCopy={() => copyToClipboard(queueKioskUrl, 'kiosk')}
+                                    copyLabel={t('staffQueue.copy')}
+                                    copiedLabel={t('staffQueue.copied', 'Copied!')}
+                                />
                                 {assignedServiceNames.length > 0 && (
                                     <div className="text-xs text-gray-500">{t('staffQueue.includes', { services: assignedServiceNames.join(', ') })}</div>
                                 )}
@@ -657,15 +619,14 @@ export default function StaffQueue() {
                         </div>
 
                         <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
-                            <label className="block text-sm font-semibold text-gray-700 mb-2">
+                            <div className="text-sm font-medium text-gray-700 mb-2">
                                 {t('staffQueue.quickSearch')}
-                            </label>
-                            <input
-                                type="text"
+                            </div>
+                            <SearchInput
                                 value={offlineSearch}
-                                onChange={e => setOfflineSearch(e.target.value)}
+                                onChange={setOfflineSearch}
                                 placeholder={t('staffQueue.searchPlaceholder')}
-                                className="w-full border-2 border-blue-300 bg-white p-3 rounded-lg text-sm font-medium focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                                label={t('staffQueue.quickSearch')}
                             />
                             {offlineSearch && (
                                 <div className="mt-2 text-xs text-gray-600">
@@ -795,49 +756,18 @@ export default function StaffQueue() {
                                         </span>
                                     </div>
                                     <div className="mt-4 grid grid-cols-2 gap-2">
-                                        {isViewingToday && (a.status === 'SCHEDULED' || a.status === 'WAITING') && (
-                                            <>
-                                                <button onClick={()=>serve(a._id)} className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">
-                                                    {t('staffQueue.buttons.serve')}
-                                                </button>
-                                                <button onClick={()=>miss(a._id)} className="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">
-                                                    {t('staffQueue.buttons.miss')}
-                                                </button>
-                                                <button onClick={()=>release(a._id)} className="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">
-                                                    {t('staffQueue.buttons.release')}
-                                                </button>
-                                                {canStaffCancel(a) && (
-                                                    <button onClick={()=>openCancelModal(a._id, `${a.userId?.firstName} ${a.userId?.fatherName} - ${a.serviceId?.name}`)} className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">
-                                                        {t('staffQueue.buttons.cancel')}
-                                                    </button>
-                                                )}
-                                            </>
-                                        )}
-                                        {a.status === 'SERVING' && (
-                                            <>
-                                                <button onClick={()=>complete(a._id)} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">
-                                                    {t('staffQueue.buttons.complete')}
-                                                </button>
-                                                <button onClick={()=>requeue(a._id)} className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">
-                                                    {t('staffQueue.buttons.requeue')}
-                                                </button>
-                                                {isViewingToday && (
-                                                  <>
-                                                <button onClick={()=>miss(a._id)} className="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">
-                                                    {t('staffQueue.buttons.miss')}
-                                                </button>
-                                                <button onClick={()=>release(a._id)} className="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">
-                                                    {t('staffQueue.buttons.release')}
-                                                </button>
-                                                  </>
-                                                )}
-                                                {canStaffCancel(a) && (
-                                                    <button onClick={()=>openCancelModal(a._id, `${a.userId?.firstName} ${a.userId?.fatherName} - ${a.serviceId?.name}`)} className="col-span-2 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">
-                                                        {t('staffQueue.buttons.cancel')}
-                                                    </button>
-                                                )}
-                                            </>
-                                        )}
+                                        <QueueRowActions
+                                            appointment={a}
+                                            isViewingToday={isViewingToday}
+                                            canCancel={canStaffCancel(a)}
+                                            layout="card"
+                                            onServe={serve}
+                                            onMiss={miss}
+                                            onRelease={release}
+                                            onComplete={complete}
+                                            onRequeue={requeue}
+                                            onCancel={openCancelModal}
+                                        />
                                     </div>
                                 </div>
                             ))}
@@ -963,49 +893,18 @@ export default function StaffQueue() {
                                         </td>
                                         <td className="border px-3 py-2 text-center">
                                             <div className="flex flex-wrap justify-center gap-1">
-                                                {isViewingToday && (a.status === 'SCHEDULED' || a.status === 'WAITING') && (
-                                                    <>
-                                                        <button onClick={()=>serve(a._id)} className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm transition">
-                                                            {t('staffQueue.buttons.serve')}
-                                                        </button>
-                                                        <button onClick={()=>miss(a._id)} className="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1 rounded text-sm transition">
-                                                            {t('staffQueue.buttons.miss')}
-                                                        </button>
-                                                        <button onClick={()=>release(a._id)} className="bg-yellow-600 hover:bg-yellow-700 text-white px-3 py-1 rounded text-sm transition">
-                                                            {t('staffQueue.buttons.release')}
-                                                        </button>
-                                                        {canStaffCancel(a) && (
-                                                            <button onClick={()=>openCancelModal(a._id, `${a.userId?.firstName} ${a.userId?.fatherName} - ${a.serviceId?.name}`)} className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm transition">
-                                                                {t('staffQueue.buttons.cancel')}
-                                                            </button>
-                                                        )}
-                                                    </>
-                                                )}
-                                                {a.status === 'SERVING' && (
-                                                    <>
-                                                        <button onClick={()=>complete(a._id)} className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm transition">
-                                                            {t('staffQueue.buttons.complete')}
-                                                        </button>
-                                                        <button onClick={()=>requeue(a._id)} className="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1 rounded text-sm transition">
-                                                            {t('staffQueue.buttons.requeue')}
-                                                        </button>
-                                                        {isViewingToday && (
-                                                          <>
-                                                        <button onClick={()=>miss(a._id)} className="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1 rounded text-sm transition">
-                                                            {t('staffQueue.buttons.miss')}
-                                                        </button>
-                                                        <button onClick={()=>release(a._id)} className="bg-yellow-600 hover:bg-yellow-700 text-white px-3 py-1 rounded text-sm transition">
-                                                            {t('staffQueue.buttons.release')}
-                                                        </button>
-                                                          </>
-                                                        )}
-                                                        {canStaffCancel(a) && (
-                                                            <button onClick={()=>openCancelModal(a._id, `${a.userId?.firstName} ${a.userId?.fatherName} - ${a.serviceId?.name}`)} className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm transition">
-                                                                {t('staffQueue.buttons.cancel')}
-                                                            </button>
-                                                        )}
-                                                    </>
-                                                )}
+                                                <QueueRowActions
+                                                    appointment={a}
+                                                    isViewingToday={isViewingToday}
+                                                    canCancel={canStaffCancel(a)}
+                                                    layout="table"
+                                                    onServe={serve}
+                                                    onMiss={miss}
+                                                    onRelease={release}
+                                                    onComplete={complete}
+                                                    onRequeue={requeue}
+                                                    onCancel={openCancelModal}
+                                                />
                                             </div>
                                         </td>
                                     </tr>
@@ -1137,23 +1036,23 @@ export default function StaffQueue() {
                             </p>
                         </div>
 
-                        <div className="mb-4">
-                            <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                {t('staffQueue.cancelModal.reasonLabel')} <span className="text-red-500">*</span>
-                            </label>
-                            <select
+                        <FieldShell
+                            className="mb-4"
+                            label={t('staffQueue.cancelModal.reasonLabel')}
+                        >
+                            <Select
                                 value={cancelReason}
-                                onChange={(e) => setCancelReason(e.target.value)}
-                                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500"
-                            >
-                                <option value="">{t('staffQueue.cancelModal.selectReason')}</option>
-                                <option value="NO_SHOW">{t('staffQueue.cancelModal.reasons.noShow')}</option>
-                                <option value="CITIZEN_REQUESTED">{t('staffQueue.cancelModal.reasons.citizenRequested')}</option>
-                                <option value="WRONG_BOOKING">{t('staffQueue.cancelModal.reasons.wrongBooking')}</option>
-                                <option value="DUPLICATE">{t('staffQueue.cancelModal.reasons.duplicate')}</option>
-                                <option value="OTHER">{t('staffQueue.cancelModal.reasons.other')}</option>
-                            </select>
-                        </div>
+                                onChange={setCancelReason}
+                                placeholder={t('staffQueue.cancelModal.selectReason')}
+                                options={[
+                                    { value: 'NO_SHOW', label: t('staffQueue.cancelModal.reasons.noShow') },
+                                    { value: 'CITIZEN_REQUESTED', label: t('staffQueue.cancelModal.reasons.citizenRequested') },
+                                    { value: 'WRONG_BOOKING', label: t('staffQueue.cancelModal.reasons.wrongBooking') },
+                                    { value: 'DUPLICATE', label: t('staffQueue.cancelModal.reasons.duplicate') },
+                                    { value: 'OTHER', label: t('staffQueue.cancelModal.reasons.other') },
+                                ]}
+                            />
+                        </FieldShell>
 
                         <div className="flex items-center justify-end gap-3">
                             <button

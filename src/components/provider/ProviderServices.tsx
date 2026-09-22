@@ -1,48 +1,31 @@
 import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Building2, Check, IdCard, MapPin } from 'lucide-react';
-import EthiopianTimeInput from '../ui/EthiopianTimeInput';
-import Select from '../ui/Select';
+import ServiceFormFields from './ServiceFormFields';
+import EmbedWidgetPanel from './EmbedWidgetPanel';
 import { useProviderDashboard, ID_TYPE_LABELS, type IdType } from '../../contexts/ProviderDashboardContext';
 import axiosInstance from '../../api/axios';
 import { TIERS, isUnlimited, type TierKey } from '../../config/pricing';
-
-interface BreakPeriod {
-    startTime: string;
-    endTime: string;
-    type: 'lunch' | 'coffee' | 'meeting' | 'custom';
-    label?: string;
-    daysOfWeek?: number[];
-}
 
 const ProviderServices = memo(function ProviderServices() {
     const { t, i18n } = useTranslation();
     const lang = (i18n.language?.startsWith('am') ? 'am' : 'en') as 'am' | 'en';
     const {
         services,
-        addServiceForm,
         editingServiceId,
-        editForm,
         serviceError,
         serviceSuccess,
         copiedServiceId,
         copiedUnifiedLink,
         handleAddService,
-        handleAddServiceChange,
         openEditService,
         handleUpdateService,
-        handleEditChange,
         copyDisplayUrl,
+        setServiceEmbedOrigins,
         copyUnifiedUrl,
         openConfirm,
-        toggleDaySelection,
-        toggleAcceptedIdType,
-        allIdTypes,
         unifiedDisplayUrl,
         setEditingServiceId,
-        addBreakPeriod,
-        removeBreakPeriod,
-        updateBreakPeriod
     } = useProviderDashboard();
 
     const dayOptions = [
@@ -80,13 +63,6 @@ const ProviderServices = memo(function ProviderServices() {
         ? t('common.unlimited', 'Unlimited')
         : String(tier.maxBranches);
 
-    const slotIntervalOptions = [
-        { value: '15', label: '15 minutes' },
-        { value: '20', label: '20 minutes' },
-        { value: '30', label: '30 minutes' },
-        { value: '45', label: '45 minutes' },
-        { value: '60', label: '60 minutes' }
-    ];
 
     return (
         <div className="space-y-6">
@@ -196,251 +172,7 @@ const ProviderServices = memo(function ProviderServices() {
                     <div key={service._id} className="border-2 border-gray-100 rounded-xl p-4">
                         {editingServiceId === service._id ? (
                             <form onSubmit={handleUpdateService} className="space-y-4">
-                                <input
-                                    className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold"
-                                    placeholder={t('providerDashboard.serviceName')}
-                                    value={editForm.name}
-                                    onChange={e => handleEditChange('name', e.target.value)}
-                                    required
-                                />
-                                <input
-                                    className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold"
-                                    placeholder={t('providerDashboard.address')}
-                                    value={editForm.address}
-                                    onChange={e => handleEditChange('address', e.target.value)}
-                                    required
-                                />
-                                <div className="grid sm:grid-cols-2 gap-3">
-                                    <input
-                                        className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold"
-                                        placeholder={t('providerDashboard.areaPlaceholder')}
-                                        value={editForm.area}
-                                        onChange={e => handleEditChange('area', e.target.value)}
-                                    />
-                                    <input
-                                        className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold"
-                                        placeholder={t('providerDashboard.landmarkPlaceholder')}
-                                        value={editForm.landmark}
-                                        onChange={e => handleEditChange('landmark', e.target.value)}
-                                    />
-                                </div>
-                                <div>
-                                    <input
-                                        className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold"
-                                        placeholder={t('providerDashboard.branchPlaceholder')}
-                                        value={editForm.branch}
-                                        onChange={e => handleEditChange('branch', e.target.value)}
-                                        list="existing-branches"
-                                    />
-                                    <p className="text-[11px] text-gray-500 mt-1">{t('providerDashboard.branchHelper')}</p>
-                                </div>
-                                <input
-                                    className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold"
-                                    placeholder={t('providerDashboard.mapUrlPlaceholder')}
-                                    value={editForm.mapUrl}
-                                    onChange={e => handleEditChange('mapUrl', e.target.value)}
-                                />
-                                <div className="grid sm:grid-cols-2 gap-4">
-                                    <input
-                                        type="number"
-                                        min="1"
-                                        className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold"
-                                        placeholder={t('providerDashboard.deskCount')}
-                                        value={editForm.deskCount}
-                                        onChange={e => handleEditChange('deskCount', e.target.value)}
-                                        required
-                                    />
-                                    <Select
-                                        value={editForm.slotInterval}
-                                        onChange={(val) => handleEditChange('slotInterval', val)}
-                                        options={slotIntervalOptions}
-                                        placeholder={t('providerDashboard.selectSlotInterval')}
-                                    />
-                                </div>
-                                <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-3">
-                                    <label className="flex items-start gap-2 cursor-pointer">
-                                        <input
-                                            type="checkbox"
-                                            className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                                            checked={editForm.walkInBookingEnabled}
-                                            onChange={e => handleEditChange('walkInBookingEnabled', e.target.checked)}
-                                        />
-                                        <span className="text-sm">
-                                            <span className="font-semibold text-gray-800">{t('providerDashboard.walkInEnabledLabel')}</span>
-                                            <span className="block text-xs text-gray-500">{t('providerDashboard.walkInEnabledHelp')}</span>
-                                        </span>
-                                    </label>
-                                    {editForm.walkInBookingEnabled && (
-                                        <div>
-                                            <label className="block text-xs font-semibold text-gray-500 mb-1">
-                                                {t('providerDashboard.walkInCapLabel')} <span className="font-normal text-gray-400">{t('providerDashboard.walkInCapHint')}</span>
-                                            </label>
-                                            <input
-                                                type="number"
-                                                min="0"
-                                                className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold"
-                                                placeholder="20"
-                                                value={editForm.maxWalkInsPerDay}
-                                                onChange={e => handleEditChange('maxWalkInsPerDay', e.target.value)}
-                                            />
-                                        </div>
-                                    )}
-                                </div>
-                                <div>
-                                    <div className="text-xs font-semibold text-gray-500 mb-2">{t('providerDashboard.availableDays')}</div>
-                                    <div className="flex flex-wrap gap-2">
-                                        {dayOptions.map(day => (
-                                            <button
-                                                key={day.value}
-                                                type="button"
-                                                onClick={() => handleEditChange('availableDays', toggleDaySelection(editForm.availableDays, day.value))}
-                                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
-                                                    editForm.availableDays.includes(day.value)
-                                                        ? 'bg-blue-600 text-white border-blue-600'
-                                                        : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
-                                                }`}
-                                            >
-                                                {day.label}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-                                <div className="grid sm:grid-cols-2 gap-4">
-                                    <EthiopianTimeInput
-                                        value={editForm.startTime}
-                                        onChange={val => handleEditChange('startTime', val)}
-                                        label={t('providerDashboard.startTime')}
-                                    />
-                                    <EthiopianTimeInput
-                                        value={editForm.endTime}
-                                        onChange={val => handleEditChange('endTime', val)}
-                                        label={t('providerDashboard.endTime')}
-                                    />
-                                </div>
-
-                                {/* Break Periods */}
-                                <div>
-                                    <div className="flex items-center justify-between mb-2">
-                                        <div className="text-xs font-semibold text-gray-500">{t('providerDashboard.breakPeriods')}</div>
-                                        <button
-                                            type="button"
-                                            onClick={() => addBreakPeriod(true)}
-                                            className="text-xs bg-blue-50 text-blue-600 px-3 py-1 rounded-lg font-semibold hover:bg-blue-100"
-                                        >
-                                            {t('providerDashboard.addBreak')}
-                                        </button>
-                                    </div>
-                                    {editForm.breakPeriods && editForm.breakPeriods.length > 0 && (
-                                        <div className="space-y-3">
-                                            {editForm.breakPeriods.map((bp: BreakPeriod, index: number) => (
-                                                <div key={index} className="border border-gray-200 rounded-lg p-3 space-y-2">
-                                                    <div className="grid grid-cols-2 gap-2">
-                                                        <select
-                                                            value={bp.type}
-                                                            onChange={e => updateBreakPeriod(index, 'type', e.target.value as any, true)}
-                                                            className="border border-gray-200 bg-white p-2 rounded-lg text-xs font-semibold"
-                                                        >
-                                                            <option value="lunch">{t('providerDashboard.breakTypeLunch')}</option>
-                                                            <option value="coffee">{t('providerDashboard.breakTypeCoffee')}</option>
-                                                            <option value="meeting">{t('providerDashboard.breakTypeMeeting')}</option>
-                                                            <option value="custom">{t('providerDashboard.breakTypeCustom')}</option>
-                                                        </select>
-                                                        <input
-                                                            type="text"
-                                                            placeholder={t('providerDashboard.breakLabel')}
-                                                            value={bp.label || ''}
-                                                            onChange={e => updateBreakPeriod(index, 'label', e.target.value, true)}
-                                                            className="border border-gray-200 bg-white p-2 rounded-lg text-xs"
-                                                        />
-                                                    </div>
-                                                    <div className="grid grid-cols-2 gap-2">
-                                                        <EthiopianTimeInput
-                                                            value={bp.startTime}
-                                                            onChange={val => updateBreakPeriod(index, 'startTime', val, true)}
-                                                            label={t('providerDashboard.breakStartTime')}
-                                                        />
-                                                        <EthiopianTimeInput
-                                                            value={bp.endTime}
-                                                            onChange={val => updateBreakPeriod(index, 'endTime', val, true)}
-                                                            label={t('providerDashboard.breakEndTime')}
-                                                        />
-                                                    </div>
-                                                    <div>
-                                                        <div className="text-xs text-gray-500 mb-1">{t('providerDashboard.breakApplyOn')}</div>
-                                                        <div className="flex flex-wrap gap-1">
-                                                            {dayOptions.map(day => (
-                                                                <button
-                                                                    key={day.value}
-                                                                    type="button"
-                                                                    onClick={() => updateBreakPeriod(index, 'daysOfWeek', toggleDaySelection(bp.daysOfWeek || [], day.value), true)}
-                                                                    className={`px-2 py-1 rounded text-xs font-semibold border ${
-                                                                        (bp.daysOfWeek || []).includes(day.value)
-                                                                            ? 'bg-blue-600 text-white border-blue-600'
-                                                                            : 'bg-white text-gray-600 border-gray-200'
-                                                                    }`}
-                                                                >
-                                                                    {day.label.substring(0, 3)}
-                                                                </button>
-                                                            ))}
-                                                        </div>
-                                                    </div>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => removeBreakPeriod(index, true)}
-                                                        className="w-full text-xs text-red-600 hover:text-red-700 font-semibold"
-                                                    >
-                                                        {t('providerDashboard.removeBreak')}
-                                                    </button>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
-
-                                <div className="border-2 border-purple-100 rounded-xl p-4 bg-purple-50/40">
-                                    <label className="flex items-start gap-3 cursor-pointer">
-                                        <input
-                                            type="checkbox"
-                                            checked={editForm.requireIdVerification}
-                                            onChange={e => handleEditChange('requireIdVerification', e.target.checked)}
-                                            className="mt-1 h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
-                                        />
-                                        <span>
-                                            <div className="text-sm font-semibold text-gray-900">
-                                                {t('providerDashboard.requireIdTitle', 'Require ID at check-in')}
-                                            </div>
-                                            <div className="text-xs text-gray-600 mt-0.5">
-                                                {t('providerDashboard.requireIdHelp', 'Customer must present a matching ID when they arrive. Blocks bots and resale scams.')}
-                                            </div>
-                                        </span>
-                                    </label>
-                                    {editForm.requireIdVerification && (
-                                        <div className="mt-3 ml-7">
-                                            <div className="text-xs font-semibold text-gray-500 mb-2">
-                                                {t('providerDashboard.acceptedIdsLabel', 'Accepted IDs')}
-                                            </div>
-                                            <div className="flex flex-wrap gap-2">
-                                                {allIdTypes.map((idType: IdType) => {
-                                                    const selected = editForm.acceptedIdTypes.includes(idType);
-                                                    return (
-                                                        <button
-                                                            key={idType}
-                                                            type="button"
-                                                            onClick={() => handleEditChange('acceptedIdTypes', toggleAcceptedIdType(editForm.acceptedIdTypes, idType))}
-                                                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
-                                                                selected
-                                                                    ? 'bg-purple-600 text-white border-purple-600'
-                                                                    : 'bg-white text-gray-600 border-gray-200 hover:border-purple-300'
-                                                            }`}
-                                                        >
-                                                            {ID_TYPE_LABELS[idType][lang]}
-                                                        </button>
-                                                    );
-                                                })}
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
+                                <ServiceFormFields mode="edit" />
 
                                 <div className="flex gap-2">
                                     <button type="submit" className="flex-1 bg-green-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-green-700">
@@ -529,7 +261,15 @@ const ProviderServices = memo(function ProviderServices() {
                                         </button>
                                     </div>
                                 )}
-                                <div className="flex gap-2">
+                                {service.publicSlug && (
+                                    <EmbedWidgetPanel
+                                        serviceId={service._id}
+                                        publicSlug={service.publicSlug}
+                                        allowedOrigins={service.embedAllowedOrigins ?? []}
+                                        onSaved={origins => setServiceEmbedOrigins(service._id, origins)}
+                                    />
+                                )}
+                                <div className="flex gap-2 mt-3">
                                     <button
                                         onClick={() => openEditService(service)}
                                         className="flex-1 bg-blue-50 border border-blue-200 text-blue-700 px-3 py-2 rounded-lg text-xs font-semibold hover:bg-blue-100"
@@ -552,251 +292,7 @@ const ProviderServices = memo(function ProviderServices() {
                 <div className="border-t-2 border-gray-200 pt-4 mt-6">
                     <h4 className="text-md font-semibold mb-3">{t('providerDashboard.addNewService')}</h4>
                     <form onSubmit={handleAddService} className="space-y-4">
-                        <input
-                            className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
-                            placeholder={t('providerDashboard.serviceName')}
-                            value={addServiceForm.name}
-                            onChange={e => handleAddServiceChange('name', e.target.value)}
-                            required
-                        />
-                        <input
-                            className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
-                            placeholder={t('providerDashboard.address')}
-                            value={addServiceForm.address}
-                            onChange={e => handleAddServiceChange('address', e.target.value)}
-                            required
-                        />
-                        <div className="grid sm:grid-cols-2 gap-3">
-                            <input
-                                className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
-                                placeholder={t('providerDashboard.areaPlaceholder')}
-                                value={addServiceForm.area}
-                                onChange={e => handleAddServiceChange('area', e.target.value)}
-                            />
-                            <input
-                                className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
-                                placeholder={t('providerDashboard.landmarkPlaceholder')}
-                                value={addServiceForm.landmark}
-                                onChange={e => handleAddServiceChange('landmark', e.target.value)}
-                            />
-                        </div>
-                        <div>
-                            <input
-                                className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
-                                placeholder={t('providerDashboard.branchPlaceholder')}
-                                value={addServiceForm.branch}
-                                onChange={e => handleAddServiceChange('branch', e.target.value)}
-                                list="existing-branches"
-                            />
-                            <p className="text-[11px] text-gray-500 mt-1">{t('providerDashboard.branchHelper')}</p>
-                        </div>
-                        <input
-                            className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
-                            placeholder={t('providerDashboard.mapUrlPlaceholder')}
-                            value={addServiceForm.mapUrl}
-                            onChange={e => handleAddServiceChange('mapUrl', e.target.value)}
-                        />
-                        <div className="grid sm:grid-cols-2 gap-4">
-                            <input
-                                type="number"
-                                min="1"
-                                className="border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
-                                placeholder={t('providerDashboard.deskCount')}
-                                value={addServiceForm.deskCount}
-                                onChange={e => handleAddServiceChange('deskCount', e.target.value)}
-                                required
-                            />
-                            <Select
-                                value={addServiceForm.slotInterval}
-                                onChange={(val) => handleAddServiceChange('slotInterval', val)}
-                                options={slotIntervalOptions}
-                                placeholder={t('providerDashboard.selectSlotInterval')}
-                            />
-                        </div>
-                        <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-3">
-                            <label className="flex items-start gap-2 cursor-pointer">
-                                <input
-                                    type="checkbox"
-                                    className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                                    checked={addServiceForm.walkInBookingEnabled}
-                                    onChange={e => handleAddServiceChange('walkInBookingEnabled', e.target.checked)}
-                                />
-                                <span className="text-sm">
-                                    <span className="font-semibold text-gray-800">{t('providerDashboard.walkInEnabledLabel')}</span>
-                                    <span className="block text-xs text-gray-500">{t('providerDashboard.walkInEnabledHelp')}</span>
-                                </span>
-                            </label>
-                            {addServiceForm.walkInBookingEnabled && (
-                                <div>
-                                    <label className="block text-xs font-semibold text-gray-500 mb-1">
-                                        {t('providerDashboard.walkInCapLabel')} <span className="font-normal text-gray-400">{t('providerDashboard.walkInCapHint')}</span>
-                                    </label>
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
-                                        placeholder="20"
-                                        value={addServiceForm.maxWalkInsPerDay}
-                                        onChange={e => handleAddServiceChange('maxWalkInsPerDay', e.target.value)}
-                                    />
-                                </div>
-                            )}
-                        </div>
-                        <div>
-                            <div className="text-xs font-semibold text-gray-500 mb-2">{t('providerDashboard.availableDays')}</div>
-                            <div className="flex flex-wrap gap-2">
-                                {dayOptions.map(day => (
-                                    <button
-                                        key={day.value}
-                                        type="button"
-                                        onClick={() => handleAddServiceChange('availableDays', toggleDaySelection(addServiceForm.availableDays, day.value))}
-                                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
-                                            addServiceForm.availableDays.includes(day.value)
-                                                ? 'bg-blue-600 text-white border-blue-600'
-                                                : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
-                                        }`}
-                                    >
-                                        {day.label}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                        <div className="grid sm:grid-cols-2 gap-4">
-                            <EthiopianTimeInput
-                                value={addServiceForm.startTime}
-                                onChange={val => handleAddServiceChange('startTime', val)}
-                                label={t('providerDashboard.startTime')}
-                            />
-                            <EthiopianTimeInput
-                                value={addServiceForm.endTime}
-                                onChange={val => handleAddServiceChange('endTime', val)}
-                                label={t('providerDashboard.endTime')}
-                            />
-                        </div>
-
-                        {/* Break Periods */}
-                        <div>
-                            <div className="flex items-center justify-between mb-2">
-                                <div className="text-xs font-semibold text-gray-500">{t('providerDashboard.breakPeriods')}</div>
-                                <button
-                                    type="button"
-                                    onClick={() => addBreakPeriod(false)}
-                                    className="text-xs bg-blue-50 text-blue-600 px-3 py-1 rounded-lg font-semibold hover:bg-blue-100"
-                                >
-                                    {t('providerDashboard.addBreak')}
-                                </button>
-                            </div>
-                            {addServiceForm.breakPeriods && addServiceForm.breakPeriods.length > 0 && (
-                                <div className="space-y-3">
-                                    {addServiceForm.breakPeriods.map((bp: BreakPeriod, index: number) => (
-                                        <div key={index} className="border border-gray-200 rounded-lg p-3 space-y-2">
-                                            <div className="grid grid-cols-2 gap-2">
-                                                <select
-                                                    value={bp.type}
-                                                    onChange={e => updateBreakPeriod(index, 'type', e.target.value as any, false)}
-                                                    className="border border-gray-200 bg-white p-2 rounded-lg text-xs font-semibold"
-                                                >
-                                                    <option value="lunch">{t('providerDashboard.breakTypeLunch')}</option>
-                                                    <option value="coffee">{t('providerDashboard.breakTypeCoffee')}</option>
-                                                    <option value="meeting">{t('providerDashboard.breakTypeMeeting')}</option>
-                                                    <option value="custom">{t('providerDashboard.breakTypeCustom')}</option>
-                                                </select>
-                                                <input
-                                                    type="text"
-                                                    placeholder={t('providerDashboard.breakLabel')}
-                                                    value={bp.label || ''}
-                                                    onChange={e => updateBreakPeriod(index, 'label', e.target.value, false)}
-                                                    className="border border-gray-200 bg-white p-2 rounded-lg text-xs"
-                                                />
-                                            </div>
-                                            <div className="grid grid-cols-2 gap-2">
-                                                <EthiopianTimeInput
-                                                    value={bp.startTime}
-                                                    onChange={val => updateBreakPeriod(index, 'startTime', val, false)}
-                                                    label={t('providerDashboard.breakStartTime')}
-                                                />
-                                                <EthiopianTimeInput
-                                                    value={bp.endTime}
-                                                    onChange={val => updateBreakPeriod(index, 'endTime', val, false)}
-                                                    label={t('providerDashboard.breakEndTime')}
-                                                />
-                                            </div>
-                                            <div>
-                                                <div className="text-xs text-gray-500 mb-1">{t('providerDashboard.breakApplyOn')}</div>
-                                                <div className="flex flex-wrap gap-1">
-                                                    {dayOptions.map(day => (
-                                                        <button
-                                                            key={day.value}
-                                                            type="button"
-                                                            onClick={() => updateBreakPeriod(index, 'daysOfWeek', toggleDaySelection(bp.daysOfWeek || [], day.value), false)}
-                                                            className={`px-2 py-1 rounded text-xs font-semibold border ${
-                                                                (bp.daysOfWeek || []).includes(day.value)
-                                                                    ? 'bg-blue-600 text-white border-blue-600'
-                                                                    : 'bg-white text-gray-600 border-gray-200'
-                                                            }`}
-                                                        >
-                                                            {day.label.substring(0, 3)}
-                                                        </button>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                            <button
-                                                type="button"
-                                                onClick={() => removeBreakPeriod(index, false)}
-                                                className="w-full text-xs text-red-600 hover:text-red-700 font-semibold"
-                                            >
-                                                {t('providerDashboard.removeBreak')}
-                                            </button>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-
-                        <div className="border-2 border-purple-100 rounded-xl p-4 bg-purple-50/40">
-                            <label className="flex items-start gap-3 cursor-pointer">
-                                <input
-                                    type="checkbox"
-                                    checked={addServiceForm.requireIdVerification}
-                                    onChange={e => handleAddServiceChange('requireIdVerification', e.target.checked)}
-                                    className="mt-1 h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
-                                />
-                                <span>
-                                    <div className="text-sm font-semibold text-gray-900">
-                                        {t('providerDashboard.requireIdTitle', 'Require ID at check-in')}
-                                    </div>
-                                    <div className="text-xs text-gray-600 mt-0.5">
-                                        {t('providerDashboard.requireIdHelp', 'Customer must present a matching ID when they arrive. Blocks bots and resale scams.')}
-                                    </div>
-                                </span>
-                            </label>
-                            {addServiceForm.requireIdVerification && (
-                                <div className="mt-3 ml-7">
-                                    <div className="text-xs font-semibold text-gray-500 mb-2">
-                                        {t('providerDashboard.acceptedIdsLabel', 'Accepted IDs')}
-                                    </div>
-                                    <div className="flex flex-wrap gap-2">
-                                        {allIdTypes.map((idType: IdType) => {
-                                            const selected = addServiceForm.acceptedIdTypes.includes(idType);
-                                            return (
-                                                <button
-                                                    key={idType}
-                                                    type="button"
-                                                    onClick={() => handleAddServiceChange('acceptedIdTypes', toggleAcceptedIdType(addServiceForm.acceptedIdTypes, idType))}
-                                                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
-                                                        selected
-                                                            ? 'bg-purple-600 text-white border-purple-600'
-                                                            : 'bg-white text-gray-600 border-gray-200 hover:border-purple-300'
-                                                    }`}
-                                                >
-                                                    {ID_TYPE_LABELS[idType][lang]}
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            )}
-                        </div>
+                        <ServiceFormFields mode="add" />
 
                         <button type="submit" className="w-full bg-blue-600 text-white px-4 py-3 rounded-xl font-bold hover:bg-blue-700 transition">
                             {t('providerDashboard.addService')}

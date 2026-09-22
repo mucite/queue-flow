@@ -1,0 +1,91 @@
+import { useTranslation } from 'react-i18next';
+import Select from '../ui/Select';
+import { Field, FieldShell } from '../ui/Field';
+import type { SelectOption } from '../ui/Select';
+
+/*
+ * The name / phone / role / desk block of a staff member, written once instead
+ * of once per direction. Add and edit had drifted apart: the add copy carried
+ * focus rings the edit copy did not, and the same role field was labelled
+ * "Role title" in one and "Role title (optional)" in the other.
+ *
+ * What genuinely differs between the two — the password field when editing, the
+ * service assignment when adding — stays with the caller.
+ */
+
+export interface StaffFormValues {
+    firstName: string;
+    fatherName: string;
+    grandfatherName: string;
+    phone: string;
+    roleTitle: string;
+    deskNumber: string;
+}
+
+export default function StaffFormFields({
+    form,
+    onChange,
+    onPhoneChange,
+    phoneError,
+    deskOptions,
+}: {
+    form: StaffFormValues;
+    onChange: (key: string, value: string) => void;
+    onPhoneChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+    phoneError?: string;
+    deskOptions: SelectOption[];
+}) {
+    const { t } = useTranslation();
+
+    return (
+        <>
+            <div className="grid sm:grid-cols-3 gap-4">
+                <Field
+                    label={t('providerDashboard.firstName')}
+                    value={form.firstName}
+                    onChange={e => onChange('firstName', e.target.value)}
+                    autoComplete="off"
+                    required
+                />
+                <Field
+                    label={t('providerDashboard.fatherName')}
+                    value={form.fatherName}
+                    onChange={e => onChange('fatherName', e.target.value)}
+                    autoComplete="off"
+                    required
+                />
+                {/* The model defaults this to '' and no endpoint validates it.
+                    It was required by these two forms alone. */}
+                <Field
+                    label={t('providerDashboard.grandfatherName')}
+                    optional
+                    value={form.grandfatherName}
+                    onChange={e => onChange('grandfatherName', e.target.value)}
+                    autoComplete="off"
+                />
+            </div>
+            <Field
+                label={t('providerDashboard.phone')}
+                type="tel"
+                inputMode="tel"
+                value={form.phone}
+                onChange={onPhoneChange}
+                error={phoneError}
+                required
+            />
+            <Field
+                label={t('providerDashboard.roleTitle')}
+                optional
+                value={form.roleTitle}
+                onChange={e => onChange('roleTitle', e.target.value)}
+            />
+            <FieldShell label={t('providerDashboard.deskNumberOptional')}>
+                <Select
+                    value={form.deskNumber}
+                    onChange={val => onChange('deskNumber', val)}
+                    options={deskOptions}
+                />
+            </FieldShell>
+        </>
+    );
+}
