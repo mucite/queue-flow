@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import OtpInput from '../../components/ui/OtpInput';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Shield, AlertCircle, CheckCircle, RefreshCw, Smartphone } from 'lucide-react';
@@ -126,23 +127,16 @@ export default function VerifyTOTP() {
 
                 {/* TOTP Input */}
                 <div className="mb-6">
-                    <div className="flex gap-3 justify-center mb-4">
-                        {totp.map((digit, index) => (
-                            <input
-                                key={index}
-                                ref={el => { inputRefs.current[index] = el; }}
-                                type="text"
-                                inputMode="numeric"
-                                maxLength={1}
-                                value={digit}
-                                onChange={e => handleTotpChange(index, e.target.value)}
-                                onKeyDown={e => handleKeyDown(index, e)}
-                                onPaste={index === 0 ? handlePaste : undefined}
-                                className="w-12 h-14 text-center text-2xl font-bold border-2 border-gray-200 rounded-xl focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition-all"
-                                disabled={isVerifying}
-                            />
-                        ))}
-                    </div>
+                    <OtpInput
+                        label={t('verifyTOTP.codeGroupLabel', 'Six digit verification code')}
+                        digits={totp}
+                        onChange={handleTotpChange}
+                        onKeyDown={handleKeyDown}
+                        onPaste={handlePaste}
+                        inputRefs={inputRefs}
+                        disabled={isVerifying}
+                        accent="emerald"
+                    />
 
                     <p className="text-center text-xs text-gray-500">
                         {t('verifyTOTP.codeRefresh', 'Code refreshes every 30 seconds')}

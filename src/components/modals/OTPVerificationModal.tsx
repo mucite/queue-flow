@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Field } from '../ui/Field';
 import { useTranslation } from 'react-i18next';
 import axiosInstance from '../../api/axios';
 import { Smartphone } from 'lucide-react';
@@ -147,21 +148,17 @@ export default function OTPVerificationModal({ phone, onVerificationSuccess, onC
                 ) : (
                     // Step 2: Verify OTP
                     <div className="space-y-4">
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">
-                                {t('otp.enterCode', 'Enter 6-digit code')}
-                            </label>
-                            <input
-                                type="text"
-                                inputMode="numeric"
-                                value={otp}
-                                onChange={(e) => handleOtpChange(e.target.value)}
-                                placeholder="000000"
-                                className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none text-center text-2xl font-bold tracking-widest"
-                                maxLength={6}
-                                autoFocus
-                            />
-                        </div>
+                        <Field
+                            label={t('otp.enterCode', 'Enter 6-digit code')}
+                            inputMode="numeric"
+                            autoComplete="one-time-code"
+                            value={otp}
+                            onChange={(e) => handleOtpChange(e.target.value)}
+                            placeholder="000000"
+                            inputClassName="text-center text-2xl font-semibold tracking-widest"
+                            maxLength={6}
+                            autoFocus
+                        />
 
                         <button
                             onClick={verifyOTP}

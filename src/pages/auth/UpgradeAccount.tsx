@@ -1,7 +1,7 @@
 import { useState } from 'react';
+import { Field } from '../../components/ui/Field';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Eye, EyeOff } from 'lucide-react';
 import axiosInstance from '../../api/axios';
 import Header from '../../components/layout/Header';
 import Footer from '../../components/layout/Footer';
@@ -20,8 +20,6 @@ export default function UpgradeAccount() {
     const [otp, setOtp] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
-    const [showPassword, setShowPassword] = useState(false);
-    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
     const [loading, setLoading] = useState(false);
@@ -164,20 +162,16 @@ export default function UpgradeAccount() {
 
                     {step === 'phone' && (
                         <form onSubmit={requestOTP} className="space-y-5">
-                            <div className="space-y-1">
-                                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
-                                    {t('login.phoneLabel', 'Phone Number')}
-                                </label>
-                                <input
-                                    type="text"
-                                    placeholder={t('login.phonePlaceholder', '0911223344')}
-                                    className="w-full border-2 border-gray-50 bg-gray-50/50 p-3.5 rounded-xl focus:border-emerald-500 focus:bg-white outline-none transition-all"
-                                    value={phone}
-                                    onChange={handlePhoneChange}
-                                    maxLength={10}
-                                    required
-                                />
-                            </div>
+                            <Field
+                                label={t('login.phoneLabel', 'Phone Number')}
+                                placeholder={t('login.phonePlaceholder', '0911223344')}
+                                value={phone}
+                                onChange={handlePhoneChange}
+                                inputMode="tel"
+                                autoComplete="tel-national"
+                                maxLength={10}
+                                required
+                            />
 
                             <button
                                 type="submit"
@@ -195,22 +189,18 @@ export default function UpgradeAccount() {
 
                     {step === 'otp' && (
                         <form onSubmit={verifyOTP} className="space-y-5">
-                            <div className="space-y-1">
-                                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
-                                    {t('otp.enterCode', 'Enter 6-digit code')}
-                                </label>
-                                <input
-                                    type="text"
-                                    inputMode="numeric"
-                                    value={otp}
-                                    onChange={(e) => handleOtpChange(e.target.value)}
-                                    placeholder="000000"
-                                    className="w-full px-4 py-3 border-2 border-gray-50 bg-gray-50/50 rounded-xl focus:border-emerald-500 focus:bg-white outline-none text-center text-2xl font-bold tracking-widest"
-                                    maxLength={6}
-                                    autoFocus
-                                    required
-                                />
-                            </div>
+                            <Field
+                                label={t('otp.enterCode', 'Enter 6-digit code')}
+                                inputMode="numeric"
+                                autoComplete="one-time-code"
+                                value={otp}
+                                onChange={(e) => handleOtpChange(e.target.value)}
+                                placeholder="000000"
+                                inputClassName="text-center text-2xl font-semibold tracking-widest"
+                                maxLength={6}
+                                autoFocus
+                                required
+                            />
 
                             <button
                                 type="submit"
@@ -246,64 +236,38 @@ export default function UpgradeAccount() {
 
                     {step === 'password' && (
                         <form onSubmit={setPasswordAndLogin} className="space-y-5">
-                            <div className="space-y-1">
-                                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
-                                    {t('register.passwordLabel', 'Password')}
-                                </label>
-                                <div className="relative">
-                                    <input
-                                        type={showPassword ? "text" : "password"}
-                                        placeholder={t('register.passwordPlaceholder')}
-                                        className="w-full border-2 border-gray-50 bg-gray-50/50 p-3.5 pr-12 rounded-xl focus:border-emerald-500 focus:bg-white outline-none transition-all"
-                                        value={password}
-                                        onChange={e => setPassword(e.target.value)}
-                                        minLength={4}
-                                        autoCapitalize="off"
-                                        autoCorrect="off"
-                                        autoComplete="new-password"
-                                        required
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowPassword(!showPassword)}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
-                                        tabIndex={-1}
-                                    >
-                                        {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                                    </button>
-                                </div>
-                                <p className="text-xs text-gray-500 ml-1">
-                                    {t('register.passwordRequirements', 'Min 4 characters, any combination')}
-                                </p>
-                            </div>
+                            <Field
+                                label={t('register.passwordLabel', 'Password')}
+                                type="password"
+                                hint={t('register.passwordRequirements', 'Min 4 characters, any combination')}
+                                placeholder={t('register.passwordPlaceholder')}
+                                value={password}
+                                onChange={e => setPassword(e.target.value)}
+                                minLength={4}
+                                autoCapitalize="off"
+                                autoCorrect="off"
+                                autoComplete="new-password"
+                                required
+                            />
 
-                            <div className="space-y-1">
-                                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
-                                    {t('otp.confirmPassword', 'Confirm Password')}
-                                </label>
-                                <div className="relative">
-                                    <input
-                                        type={showConfirmPassword ? "text" : "password"}
-                                        placeholder={t('otp.confirmPasswordPlaceholder', 'Confirm Password')}
-                                        className="w-full border-2 border-gray-50 bg-gray-50/50 p-3.5 pr-12 rounded-xl focus:border-emerald-500 focus:bg-white outline-none transition-all"
-                                        value={confirmPassword}
-                                        onChange={e => setConfirmPassword(e.target.value)}
-                                        minLength={4}
-                                        autoCapitalize="off"
-                                        autoCorrect="off"
-                                        autoComplete="new-password"
-                                        required
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
-                                        tabIndex={-1}
-                                    >
-                                        {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                                    </button>
-                                </div>
-                            </div>
+                            {/* A reset is one-shot: get it wrong and the only way
+                                back is another SMS round trip. The confirm stays
+                                here, unlike on sign-up, where a password that was
+                                mistyped can simply be reset. */}
+                            <Field
+                                label={t('otp.confirmPassword', 'Confirm Password')}
+                                type="password"
+                                value={confirmPassword}
+                                onChange={e => setConfirmPassword(e.target.value)}
+                                error={confirmPassword && confirmPassword !== password
+                                    ? t('register.passwordMismatch', 'Passwords do not match')
+                                    : undefined}
+                                minLength={4}
+                                autoCapitalize="off"
+                                autoCorrect="off"
+                                autoComplete="new-password"
+                                required
+                            />
 
                             <button
                                 type="submit"

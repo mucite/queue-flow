@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import FilterSelect from '../ui/FilterSelect';
 import { useTranslation } from 'react-i18next';
 import { Calendar, CircleCheck, Clock, CircleX, UserX } from 'lucide-react';
 import IconBadge from '../ui/IconBadge';
@@ -123,58 +124,53 @@ const AdminOverview = memo(function AdminOverview({
 
                 {/* Filters */}
                 <div className="flex flex-col sm:flex-row gap-3">
-                    <select
+                    <FilterSelect
+                        className="flex-1"
                         value={filterSubcity}
-                        onChange={e => {
-                            onFilterSubcityChange(e.target.value);
+                        onChange={value => {
+                            onFilterSubcityChange(value);
                             onFilterWoredaChange('');
                             onFilterServiceIdChange('');
                         }}
-                        className="border border-gray-200 rounded-lg p-2 text-sm"
-                    >
-                        <option value="">{t('adminDashboard.allSubcities')}</option>
-                        {Array.from(new Set(safeServices.map(s => s.subCity || s.subcity).filter(Boolean) as string[]))
+                        label={t('adminDashboard.filterBySubcity', 'Filter by sub-city')}
+                        allLabel={t('adminDashboard.allSubcities')}
+                        options={Array.from(new Set(safeServices.map(s => s.subCity || s.subcity).filter(Boolean) as string[]))
                             .sort()
-                            .map(sub => (
-                                <option key={sub} value={sub}>{sub}</option>
-                            ))}
-                    </select>
-                    <select
+                            .map(sub => ({ value: sub, label: sub }))}
+                    />
+                    <FilterSelect
+                        className="flex-1"
                         value={filterWoreda}
-                        onChange={e => {
-                            onFilterWoredaChange(e.target.value);
+                        onChange={value => {
+                            onFilterWoredaChange(value);
                             onFilterServiceIdChange('');
                         }}
-                        className="border border-gray-200 rounded-lg p-2 text-sm"
-                    >
-                        <option value="">{t('adminDashboard.allWoredas')}</option>
-                        {Array.from(new Set(
+                        label={t('adminDashboard.filterByWoreda', 'Filter by woreda')}
+                        allLabel={t('adminDashboard.allWoredas')}
+                        options={Array.from(new Set(
                             safeServices
                                 .filter(s => !filterSubcity || (s.subCity || s.subcity) === filterSubcity)
                                 .map(s => s.woreda)
                                 .filter(Boolean) as string[]
                         ))
                             .sort()
-                            .map(w => (
-                                <option key={w} value={w}>{w}</option>
-                            ))}
-                    </select>
-                    <select
+                            .map(w => ({ value: w, label: w }))}
+                    />
+                    <FilterSelect
+                        className="flex-1"
                         value={filterServiceId}
-                        onChange={e => onFilterServiceIdChange(e.target.value)}
-                        className="border border-gray-200 rounded-lg p-2 text-sm"
-                    >
-                        <option value="">{t('adminDashboard.allServices')}</option>
-                        {safeServices
+                        onChange={onFilterServiceIdChange}
+                        label={t('adminDashboard.filterByService', 'Filter by service')}
+                        allLabel={t('adminDashboard.allServices')}
+                        options={safeServices
                             .filter(s => !filterSubcity || (s.subCity || s.subcity) === filterSubcity)
                             .filter(s => !filterWoreda || s.woreda === filterWoreda)
                             .sort((a, b) => (a.name || '').localeCompare(b.name || ''))
-                            .map(service => (
-                                <option key={service._id} value={service._id}>
-                                    {service.name} • {service.providerName || t('common.dash')}
-                                </option>
-                            ))}
-                    </select>
+                            .map(service => ({
+                                value: service._id,
+                                label: `${service.name} • ${service.providerName || t('common.dash')}`,
+                            }))}
+                    />
                 </div>
 
                 {/* View Tabs */}

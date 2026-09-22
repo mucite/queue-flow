@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Field } from '../../components/ui/Field';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
@@ -70,8 +71,6 @@ export default function ForgotPassword() {
         }
     };
 
-    const inputClass = 'w-full border-2 border-gray-50 bg-gray-50/50 p-3.5 rounded-xl focus:border-emerald-500 focus:bg-white outline-none transition-all';
-
     return (
         <div className="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 via-white to-emerald-50">
             <Header />
@@ -103,20 +102,16 @@ export default function ForgotPassword() {
 
                     {step === 'PHONE' ? (
                         <form onSubmit={requestCode} className="space-y-4">
-                            <div className="space-y-1">
-                                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
-                                    {t('login.phoneLabel', 'Phone Number')}
-                                </label>
-                                <input
-                                    type="tel"
-                                    inputMode="tel"
-                                    placeholder="09xxxxxxxx"
-                                    className={inputClass}
-                                    value={phone}
-                                    onChange={e => setPhone(e.target.value)}
-                                    required
-                                />
-                            </div>
+                            <Field
+                                label={t('login.phoneLabel', 'Phone Number')}
+                                type="tel"
+                                inputMode="tel"
+                                autoComplete="tel-national"
+                                placeholder="09xxxxxxxx"
+                                value={phone}
+                                onChange={e => setPhone(e.target.value)}
+                                required
+                            />
                             <button
                                 type="submit"
                                 disabled={busy}
@@ -127,53 +122,39 @@ export default function ForgotPassword() {
                         </form>
                     ) : (
                         <form onSubmit={submitReset} className="space-y-4">
-                            <div className="space-y-1">
-                                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
-                                    {t('forgotPassword.codeLabel', 'Verification code')}
-                                </label>
-                                <input
-                                    type="text"
-                                    inputMode="numeric"
-                                    maxLength={6}
-                                    placeholder="123456"
-                                    className={`${inputClass} tracking-[0.4em] text-center font-bold`}
-                                    value={otp}
-                                    onChange={e => setOtp(e.target.value.replace(/\D/g, ''))}
-                                    required
-                                />
-                            </div>
-                            <div className="space-y-1">
-                                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
-                                    {t('forgotPassword.newPassword', 'New password')}
-                                </label>
-                                <input
-                                    type="password"
-                                    className={inputClass}
-                                    value={password}
-                                    onChange={e => setPassword(e.target.value)}
-                                    minLength={4}
-                                    autoCapitalize="off"
-                                    autoCorrect="off"
-                                    autoComplete="new-password"
-                                    required
-                                />
-                            </div>
-                            <div className="space-y-1">
-                                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
-                                    {t('register.confirmPasswordLabel', 'Confirm Password')}
-                                </label>
-                                <input
-                                    type="password"
-                                    className={inputClass}
-                                    value={confirmPassword}
-                                    onChange={e => setConfirmPassword(e.target.value)}
-                                    minLength={4}
-                                    autoCapitalize="off"
-                                    autoCorrect="off"
-                                    autoComplete="new-password"
-                                    required
-                                />
-                            </div>
+                            <Field
+                                label={t('forgotPassword.codeLabel', 'Verification code')}
+                                inputMode="numeric"
+                                autoComplete="one-time-code"
+                                maxLength={6}
+                                placeholder="123456"
+                                inputClassName="tracking-[0.4em] text-center font-semibold"
+                                value={otp}
+                                onChange={e => setOtp(e.target.value.replace(/\D/g, ''))}
+                                required
+                            />
+                            <Field
+                                label={t('forgotPassword.newPassword', 'New password')}
+                                type="password"
+                                value={password}
+                                onChange={e => setPassword(e.target.value)}
+                                minLength={4}
+                                autoCapitalize="off"
+                                autoCorrect="off"
+                                autoComplete="new-password"
+                                required
+                            />
+                            <Field
+                                label={t('register.confirmPasswordLabel', 'Confirm Password')}
+                                type="password"
+                                value={confirmPassword}
+                                onChange={e => setConfirmPassword(e.target.value)}
+                                minLength={4}
+                                autoCapitalize="off"
+                                autoCorrect="off"
+                                autoComplete="new-password"
+                                required
+                            />
                             <button
                                 type="submit"
                                 disabled={busy}

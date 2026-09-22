@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Field } from '../../components/ui/Field';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import axiosInstance from '../../api/axios';
@@ -42,8 +43,6 @@ export default function ChangePassword() {
         }
     };
 
-    const inputClass = 'w-full border-2 border-gray-50 bg-gray-50/50 p-3.5 rounded-xl focus:border-emerald-500 focus:bg-white outline-none transition-all';
-
     return (
         <Layout>
             <div className="max-w-md mx-auto mt-10 bg-white p-8 rounded-2xl shadow-xl border border-gray-100">
@@ -66,20 +65,18 @@ export default function ChangePassword() {
                         { label: t('forgotPassword.newPassword', 'New password'), value: password, set: setPassword, ac: 'new-password' },
                         { label: t('register.confirmPasswordLabel', 'Confirm Password'), value: confirmPassword, set: setConfirmPassword, ac: 'new-password' },
                     ].map(f => (
-                        <div key={f.label} className="space-y-1">
-                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{f.label}</label>
-                            <input
-                                type="password"
-                                className={inputClass}
-                                value={f.value}
-                                onChange={e => f.set(e.target.value)}
-                                minLength={4}
-                                autoCapitalize="off"
-                                autoCorrect="off"
-                                autoComplete={f.ac}
-                                required
-                            />
-                        </div>
+                        <Field
+                            key={f.label}
+                            label={f.label}
+                            type="password"
+                            value={f.value}
+                            onChange={e => f.set(e.target.value)}
+                            minLength={4}
+                            autoCapitalize="off"
+                            autoCorrect="off"
+                            autoComplete={f.ac}
+                            required
+                        />
                     ))}
                     <button
                         type="submit"

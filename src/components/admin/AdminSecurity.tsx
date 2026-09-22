@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import FilterSelect from '../ui/FilterSelect';
 import { useTranslation } from 'react-i18next';
 import { Building2, Crown, User, UserCog, Users } from 'lucide-react';
 import { formatEthiopianDateTime } from '../../utils/ethiopian';
@@ -92,27 +93,29 @@ const AdminSecurity = memo(function AdminSecurity({
                             </button>
                         </div>
                         <div className="flex flex-col sm:flex-row gap-2">
-                            <select
+                            <FilterSelect
                                 value={securityEventTypeFilter}
-                                onChange={e => onTypeFilterChange(e.target.value)}
-                                className="border border-gray-200 rounded-lg px-3 py-2 text-sm"
-                            >
-                                <option value="">{t('adminDashboard.security.allEventTypes')}</option>
-                                <option value="LOGIN_FAILED">{t('adminDashboard.security.loginFailed')}</option>
-                                <option value="LOGIN_RATE_LIMIT">{t('adminDashboard.security.loginRateLimit')}</option>
-                                <option value="API_RATE_LIMIT">{t('adminDashboard.security.apiRateLimit')}</option>
-                            </select>
-                            <select
+                                onChange={onTypeFilterChange}
+                                label={t('adminDashboard.security.filterByType', 'Filter by event type')}
+                                allLabel={t('adminDashboard.security.allEventTypes')}
+                                options={[
+                                    { value: 'LOGIN_FAILED', label: t('adminDashboard.security.loginFailed') },
+                                    { value: 'LOGIN_RATE_LIMIT', label: t('adminDashboard.security.loginRateLimit') },
+                                    { value: 'API_RATE_LIMIT', label: t('adminDashboard.security.apiRateLimit') },
+                                ]}
+                            />
+                            <FilterSelect
                                 value={securityEventRoleFilter}
-                                onChange={e => onRoleFilterChange(e.target.value)}
-                                className="border border-gray-200 rounded-lg px-3 py-2 text-sm"
-                            >
-                                <option value="">{t('adminDashboard.security.allUserTypes')}</option>
-                                <option value="CUSTOMER">{t('adminDashboard.roles.customer')}</option>
-                                <option value="PROVIDER">{t('adminDashboard.roles.provider')}</option>
-                                <option value="STAFF">{t('adminDashboard.roles.staff')}</option>
-                                <option value="ADMIN">{t('adminDashboard.roles.admin')}</option>
-                            </select>
+                                onChange={onRoleFilterChange}
+                                label={t('adminDashboard.security.filterByUserType', 'Filter by user type')}
+                                allLabel={t('adminDashboard.security.allUserTypes')}
+                                options={[
+                                    { value: 'CUSTOMER', label: t('adminDashboard.roles.customer') },
+                                    { value: 'PROVIDER', label: t('adminDashboard.roles.provider') },
+                                    { value: 'STAFF', label: t('adminDashboard.roles.staff') },
+                                    { value: 'ADMIN', label: t('adminDashboard.roles.admin') },
+                                ]}
+                            />
                         </div>
                     </div>
                     {securityEvents

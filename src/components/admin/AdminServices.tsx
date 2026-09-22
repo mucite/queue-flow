@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import SearchInput from '../ui/SearchInput';
 import { useTranslation } from 'react-i18next';
 import { Check, Clock, Lock, MapPin } from 'lucide-react';
 
@@ -60,15 +61,15 @@ const AdminServices = memo(function AdminServices({
 
                     {/* Search and Controls */}
                     <div className="flex flex-col sm:flex-row gap-3">
-                        <input
-                            type="text"
+                        <SearchInput
+                            className="flex-1"
                             value={serviceSearch}
-                            onChange={(e) => {
-                                onSearchChange(e.target.value);
+                            onChange={value => {
+                                onSearchChange(value);
                                 onPageChange(1); // Reset to first page on search
                             }}
                             placeholder={t('adminDashboard.services.searchPlaceholder')}
-                            className="flex-1 border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
+                            label={t('adminDashboard.services.searchLabel', 'Search services')}
                         />
                         <button
                             type="button"

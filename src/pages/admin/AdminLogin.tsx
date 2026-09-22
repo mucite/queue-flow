@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Shield, Lock, AlertTriangle, Eye, EyeOff } from 'lucide-react';
+import { Shield, Lock, AlertTriangle } from 'lucide-react';
 import axiosInstance from '../../api/axios';
 import Header from '../../components/layout/Header';
 import Footer from '../../components/layout/Footer';
 import Select from '../../components/ui/Select';
+import { Field, FieldShell } from '../../components/ui/Field';
 import { formatPhoneInput } from '../../utils/phoneValidation';
 import { handleLoginError } from '../../utils/errorHandler';
 import { getDefaultRoute } from '../../utils/auth';
@@ -16,7 +17,6 @@ export default function AdminLogin() {
     const [searchParams, setSearchParams] = useSearchParams();
     const [phone, setPhone] = useState('');
     const [password, setPassword] = useState('');
-    const [showPassword, setShowPassword] = useState(false);
     const [role, setRole] = useState('STAFF');
     const [error, setError] = useState('');
     const [errorKey, setErrorKey] = useState<string | null>(null); // Store translation key
@@ -208,10 +208,7 @@ export default function AdminLogin() {
 
                 <form onSubmit={handleSubmit} className="space-y-5">
                     {/* Role Selector */}
-                    <div className="space-y-1">
-                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
-                            {t('adminLogin.roleLabel', 'Account Type')}
-                        </label>
+                    <FieldShell label={t('adminLogin.roleLabel', 'Account Type')}>
                         <Select
                             value={role}
                             onChange={setRole}
@@ -221,55 +218,32 @@ export default function AdminLogin() {
                                 { value: 'ADMIN', label: t('login.roleAdmin', 'Administrator') }
                             ]}
                         />
-                    </div>
+                    </FieldShell>
 
                     {/* Phone */}
-                    <div className="space-y-1">
-                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
-                            {t('login.phoneLabel', 'Phone Number')}
-                        </label>
-                        <input
-                            type="text"
-                            placeholder={t('login.phonePlaceholder', '09XXXXXXXX')}
-                            className="w-full border-2 border-gray-50 bg-gray-50/50 p-3.5 rounded-xl focus:border-emerald-500 focus:bg-white outline-none transition-all"
-                            value={phone}
-                            onChange={handlePhoneChange}
-                            maxLength={10}
-                            required
-                        />
-                    </div>
+                    <Field
+                        label={t('login.phoneLabel', 'Phone Number')}
+                        placeholder={t('login.phonePlaceholder', '09XXXXXXXX')}
+                        value={phone}
+                        onChange={handlePhoneChange}
+                        inputMode="tel"
+                        autoComplete="tel-national"
+                        maxLength={10}
+                        required
+                    />
 
                     {/* Password */}
-                    <div className="space-y-1">
-                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
-                            {t('login.passwordLabel', 'Password')}
-                        </label>
-                        <div className="relative">
-                            <input
-                                type={showPassword ? "text" : "password"}
-                                placeholder={t('login.passwordPlaceholder', '••••••••')}
-                                className="w-full border-2 border-gray-50 bg-gray-50/50 p-3.5 pr-12 rounded-xl focus:border-emerald-500 focus:bg-white outline-none transition-all"
-                                value={password}
-                                onChange={e => setPassword(e.target.value)}
-                                autoCapitalize="off"
-                                autoCorrect="off"
-                                autoComplete="current-password"
-                                required
-                            />
-                            <button
-                                type="button"
-                                onClick={() => setShowPassword(!showPassword)}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
-                                tabIndex={-1}
-                            >
-                                {showPassword ? (
-                                    <EyeOff className="w-5 h-5" />
-                                ) : (
-                                    <Eye className="w-5 h-5" />
-                                )}
-                            </button>
-                        </div>
-                    </div>
+                    <Field
+                        label={t('login.passwordLabel', 'Password')}
+                        type="password"
+                        placeholder={t('login.passwordPlaceholder', '••••••••')}
+                        value={password}
+                        onChange={e => setPassword(e.target.value)}
+                        autoCapitalize="off"
+                        autoCorrect="off"
+                        autoComplete="current-password"
+                        required
+                    />
 
                     {/* Submit Button */}
                     <button

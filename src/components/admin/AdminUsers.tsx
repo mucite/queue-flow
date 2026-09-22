@@ -1,4 +1,6 @@
 import { memo, useState } from 'react';
+import SearchInput from '../ui/SearchInput';
+import FilterSelect from '../ui/FilterSelect';
 import { useTranslation } from 'react-i18next';
 import { KeyRound, ShieldAlert, ShieldCheck } from 'lucide-react';
 
@@ -71,34 +73,35 @@ const AdminUsers = memo(function AdminUsers({
             <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm space-y-4">
                 <h3 className="text-lg font-semibold">{t('adminDashboard.users.title')}</h3>
                 <div className="grid gap-3 sm:grid-cols-3">
-                    <input
-                        type="text"
+                    <SearchInput
                         value={userQuery}
-                        onChange={e => onQueryChange(e.target.value)}
+                        onChange={onQueryChange}
                         placeholder={t('adminDashboard.users.searchPlaceholder')}
-                        className="border border-gray-200 rounded-lg p-2"
+                        label={t('adminDashboard.users.searchLabel', 'Search users')}
                     />
-                    <select
+                    <FilterSelect
                         value={userRoleFilter}
-                        onChange={e => onRoleFilterChange(e.target.value)}
-                        className="border border-gray-200 rounded-lg p-2"
-                    >
-                        <option value="">{t('adminDashboard.users.allRoles')}</option>
-                        <option value="ADMIN">{t('adminDashboard.roles.admin')}</option>
-                        <option value="PROVIDER">{t('adminDashboard.roles.provider')}</option>
-                        <option value="STAFF">{t('adminDashboard.roles.staff')}</option>
-                        <option value="CUSTOMER">{t('adminDashboard.roles.customer')}</option>
-                    </select>
-                    <select
+                        onChange={onRoleFilterChange}
+                        label={t('adminDashboard.users.filterByRole', 'Filter by role')}
+                        allLabel={t('adminDashboard.users.allRoles')}
+                        options={[
+                            { value: 'ADMIN', label: t('adminDashboard.roles.admin') },
+                            { value: 'PROVIDER', label: t('adminDashboard.roles.provider') },
+                            { value: 'STAFF', label: t('adminDashboard.roles.staff') },
+                            { value: 'CUSTOMER', label: t('adminDashboard.roles.customer') },
+                        ]}
+                    />
+                    <FilterSelect
                         value={userStatusFilter}
-                        onChange={e => onStatusFilterChange(e.target.value)}
-                        className="border border-gray-200 rounded-lg p-2"
-                    >
-                        <option value="">{t('adminDashboard.users.allStatuses')}</option>
-                        <option value="ACTIVE">{t('adminDashboard.users.statusActive')}</option>
-                        <option value="DEACTIVATED">{t('adminDashboard.users.statusDeactivated')}</option>
-                        <option value="FROZEN">{t('adminDashboard.users.statusFrozenDeclined')}</option>
-                    </select>
+                        onChange={onStatusFilterChange}
+                        label={t('adminDashboard.users.filterByStatus', 'Filter by status')}
+                        allLabel={t('adminDashboard.users.allStatuses')}
+                        options={[
+                            { value: 'ACTIVE', label: t('adminDashboard.users.statusActive') },
+                            { value: 'DEACTIVATED', label: t('adminDashboard.users.statusDeactivated') },
+                            { value: 'FROZEN', label: t('adminDashboard.users.statusFrozenDeclined') },
+                        ]}
+                    />
                 </div>
                 <div className="flex gap-2">
                     <button

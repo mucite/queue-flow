@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
+import { TextAreaField } from '../../../components/ui/Field';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 import axiosInstance from '../../../api/axios';
@@ -79,14 +80,18 @@ export default function AdminProvidersPage() {
                         <h3 className="text-lg font-bold text-gray-900 mb-4">
                             {t('adminDashboard.declineServiceTitle', 'Decline Provider Service')}
                         </h3>
-                        <p className="text-sm text-gray-600 mb-4">
-                            {t('adminDashboard.declineServiceMessage', 'Please provide a reason for declining.')}
-                        </p>
-                        <textarea
-                            className="w-full border border-gray-300 rounded-lg p-3 text-sm mb-4 min-h-[120px] focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none"
+                        {/* The reason reaches the provider, so it is labelled as
+                            what it is rather than left as a bare box under a
+                            sentence of instructions. */}
+                        <TextAreaField
+                            className="mb-4"
+                            label={t('adminDashboard.declineReasonLabel', 'Reason for declining')}
+                            hint={t('adminDashboard.declineServiceMessage', 'Please provide a reason for declining.')}
                             placeholder={t('adminDashboard.declineReasonPlaceholder', 'e.g., Business license does not match')}
                             value={declineReason}
                             onChange={(e) => setDeclineReason(e.target.value)}
+                            rows={4}
+                            required
                         />
                         <div className="flex gap-3">
                             <button

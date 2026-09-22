@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Eye, EyeOff } from 'lucide-react';
 import axiosInstance from '../../api/axios';
 import Header from '../../components/layout/Header';
 import Footer from '../../components/layout/Footer';
+import { Field } from '../../components/ui/Field';
 import { formatPhoneInput } from '../../utils/phoneValidation';
 import { validateLogin } from '../../utils/validation';
 import { handleLoginError } from '../../utils/errorHandler';
@@ -14,7 +14,6 @@ export default function Login() {
     const [searchParams, setSearchParams] = useSearchParams();
     const [phone, setPhone] = useState('');
     const [password, setPassword] = useState('');
-    const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const [errorKey, setErrorKey] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -118,47 +117,27 @@ export default function Login() {
                 )}
 
                 <form onSubmit={handleSubmit} className="space-y-5">
-                    <div className="space-y-1">
-                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t('login.phoneLabel')}</label>
-                        <input
-                            type="text"
-                            placeholder={t('login.phonePlaceholder')}
-                            className="w-full border-2 border-gray-50 bg-gray-50/50 p-3.5 rounded-xl focus:border-emerald-500 focus:bg-white outline-none transition-all"
-                            value={phone}
-                            onChange={handlePhoneChange}
-                            maxLength={10}
-                            required
-                        />
-                    </div>
+                    <Field
+                        label={t('login.phoneLabel')}
+                        placeholder={t('login.phonePlaceholder')}
+                        value={phone}
+                        onChange={handlePhoneChange}
+                        inputMode="tel"
+                        autoComplete="tel-national"
+                        maxLength={10}
+                        required
+                    />
 
-                    <div className="space-y-1">
-                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t('login.passwordLabel')}</label>
-                        <div className="relative">
-                            <input
-                                type={showPassword ? "text" : "password"}
-                                placeholder={t('login.passwordPlaceholder')}
-                                className="w-full border-2 border-gray-50 bg-gray-50/50 p-3.5 pr-12 rounded-xl focus:border-emerald-500 focus:bg-white outline-none transition-all"
-                                value={password}
-                                onChange={e => setPassword(e.target.value)}
-                                autoCapitalize="off"
-                                autoCorrect="off"
-                                autoComplete="current-password"
-                                required
-                            />
-                            <button
-                                type="button"
-                                onClick={() => setShowPassword(!showPassword)}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
-                                tabIndex={-1}
-                            >
-                                {showPassword ? (
-                                    <EyeOff className="w-5 h-5" />
-                                ) : (
-                                    <Eye className="w-5 h-5" />
-                                )}
-                            </button>
-                        </div>
-                    </div>
+                    <Field
+                        label={t('login.passwordLabel')}
+                        type="password"
+                        value={password}
+                        onChange={e => setPassword(e.target.value)}
+                        autoCapitalize="off"
+                        autoCorrect="off"
+                        autoComplete="current-password"
+                        required
+                    />
 
                     <button
                         type="submit"

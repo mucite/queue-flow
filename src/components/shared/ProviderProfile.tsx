@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import axiosInstance from '../../api/axios';
 import Select from '../ui/Select';
+import { Field, FieldShell, StaticValue } from '../ui/Field';
 import { WOREDA_OPTIONS } from '../../data/locations';
 import { getSubCityOptions } from '../../data/subcities';
 
@@ -172,76 +173,48 @@ export default function ProviderProfile() {
                     {t('profile.businessInfo') || 'Business Information'}
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                            {t('profile.businessName') || 'Business Name'}
-                        </label>
-                        <input
-                            type="text"
-                            value={formData.businessName || ''}
-                            disabled={true}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-500"
-                        />
-                    </div>
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                            {t('profile.licenseNumber') || 'License Number'}
-                        </label>
-                        <input
-                            type="text"
-                            value={formData.licenseNumber || ''}
-                            disabled={true}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-500"
-                        />
-                    </div>
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                            {t('profile.subCity') || 'Sub-City'}
-                        </label>
+                    {/* Set at registration and not editable here. Shown as
+                        values rather than as inputs nobody can use. */}
+                    <StaticValue
+                        label={t('profile.businessName') || 'Business Name'}
+                        value={formData.businessName}
+                    />
+                    <StaticValue
+                        label={t('profile.licenseNumber') || 'License Number'}
+                        value={formData.licenseNumber}
+                    />
+                    <FieldShell label={t('profile.subCity') || 'Sub-City'}>
                         <Select
                             value={formData.providerSubCity || ''}
                             onChange={(value: string) => setFormData({ ...formData, providerSubCity: value })}
                             options={SUBCITY_OPTIONS}
-                            placeholder="Select sub-city..."
+                            placeholder={t('profile.selectSubCity', 'Select sub-city')}
                             disabled={!editMode}
                         />
-                    </div>
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                            {t('profile.woreda') || 'Woreda'}
-                        </label>
+                    </FieldShell>
+                    <FieldShell label={t('profile.woreda') || 'Woreda'}>
                         <Select
                             value={formData.providerWoreda || ''}
                             onChange={(value: string) => setFormData({ ...formData, providerWoreda: value })}
                             options={WOREDA_OPTIONS}
-                            placeholder="Select woreda..."
+                            placeholder={t('profile.selectWoreda', 'Select woreda')}
                             disabled={!editMode}
                         />
-                    </div>
-                    <div className="md:col-span-2">
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                            {t('profile.address') || 'Address'}
-                        </label>
-                        <input
-                            type="text"
-                            value={formData.address || ''}
-                            onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                            disabled={!editMode}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
-                        />
-                    </div>
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                            {t('profile.buildingName') || 'Building Name'}
-                        </label>
-                        <input
-                            type="text"
-                            value={formData.buildingName || ''}
-                            onChange={(e) => setFormData({ ...formData, buildingName: e.target.value })}
-                            disabled={!editMode}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
-                        />
-                    </div>
+                    </FieldShell>
+                    <Field
+                        className="md:col-span-2"
+                        label={t('profile.address') || 'Address'}
+                        value={formData.address || ''}
+                        onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                        disabled={!editMode}
+                    />
+                    <Field
+                        label={t('profile.buildingName') || 'Building Name'}
+                        optional
+                        value={formData.buildingName || ''}
+                        onChange={(e) => setFormData({ ...formData, buildingName: e.target.value })}
+                        disabled={!editMode}
+                    />
                 </div>
             </div>
 
@@ -251,62 +224,25 @@ export default function ProviderProfile() {
                     {t('profile.contactInfo') || 'Contact Information'}
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                            {t('profile.firstName') || 'First Name'}
-                        </label>
-                        <input
-                            type="text"
-                            value={formData.firstName || ''}
-                            disabled={true}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-500"
-                        />
-                    </div>
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                            {t('profile.fatherName') || 'Father Name'}
-                        </label>
-                        <input
-                            type="text"
-                            value={formData.fatherName || ''}
-                            disabled={true}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-500"
-                        />
-                    </div>
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                            {t('profile.grandfatherName') || 'Grandfather Name'}
-                        </label>
-                        <input
-                            type="text"
-                            value={formData.grandfatherName || ''}
-                            disabled={true}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-500"
-                        />
-                    </div>
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                            {t('profile.phone') || 'Phone'}
-                        </label>
-                        <input
-                            type="text"
-                            value={formData.phone || ''}
-                            disabled={true}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-500"
-                        />
-                    </div>
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                            {t('profile.email') || 'Email'}
-                        </label>
-                        <input
-                            type="email"
-                            value={formData.email || ''}
-                            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                            disabled={!editMode}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
-                        />
-                    </div>
+                    {/* Identity, fixed at registration. Changing a name or a
+                        phone is a support action, not a profile edit. */}
+                    <StaticValue label={t('profile.firstName') || 'First Name'} value={formData.firstName} />
+                    <StaticValue label={t('profile.fatherName') || 'Father Name'} value={formData.fatherName} />
+                    <StaticValue label={t('profile.grandfatherName') || 'Grandfather Name'} value={formData.grandfatherName} />
+                    <StaticValue label={t('profile.phone') || 'Phone'} value={formData.phone} />
+                    <Field
+                        label={t('profile.email') || 'Email'}
+                        optional
+                        type="email"
+                        inputMode="email"
+                        autoComplete="email"
+                        autoCapitalize="off"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        value={formData.email || ''}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        disabled={!editMode}
+                    />
                 </div>
             </div>
 

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import OtpInput from '../../components/ui/OtpInput';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Shield, Smartphone, Copy, CheckCircle, AlertCircle, RefreshCw } from 'lucide-react';
@@ -240,22 +241,17 @@ export default function SetupAuthenticator() {
                                 </p>
 
                                 {/* TOTP Input */}
-                                <div className="flex gap-2 justify-center mb-4">
-                                    {verificationCode.map((digit, index) => (
-                                        <input
-                                            key={index}
-                                            ref={el => { inputRefs.current[index] = el; }}
-                                            type="text"
-                                            inputMode="numeric"
-                                            maxLength={1}
-                                            value={digit}
-                                            onChange={e => handleCodeChange(index, e.target.value)}
-                                            onKeyDown={e => handleKeyDown(index, e)}
-                                            onPaste={index === 0 ? handlePaste : undefined}
-                                            className="w-11 h-12 text-center text-xl font-bold border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none transition-all"
-                                            disabled={isVerifying}
-                                        />
-                                    ))}
+                                <div className="mb-4">
+                                    <OtpInput
+                                        label={t('setup2FA.codeGroupLabel', 'Six digit verification code')}
+                                        digits={verificationCode}
+                                        onChange={handleCodeChange}
+                                        onKeyDown={handleKeyDown}
+                                        onPaste={handlePaste}
+                                        inputRefs={inputRefs}
+                                        disabled={isVerifying}
+                                        accent="purple"
+                                    />
                                 </div>
 
                                 {error && (

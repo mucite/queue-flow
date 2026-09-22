@@ -1,4 +1,6 @@
 import { memo, useEffect, useState } from 'react';
+import Select from '../ui/Select';
+import { Field, FieldShell, TextAreaField } from '../ui/Field';
 import axiosInstance from '../../api/axios';
 import { TIERS, listAllTiers, type TierKey } from '../../config/pricing';
 import { extractEthiopianDate, type BackendDateResponse } from '../../utils/dateResponse';
@@ -173,49 +175,54 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
                         <h3 className="text-lg font-bold mb-4">{t('adminDashboard.subscriptions.recordManualPayment')}</h3>
                         <p className="text-sm text-gray-600 mb-4">{providerName(manualFor.providerId)}</p>
 
-                        <label className="block text-sm font-semibold text-gray-700 mb-1">{t('adminDashboard.subscriptions.tier')}</label>
-                        <select
-                            value={manualTier}
-                            onChange={e => setManualTier(e.target.value as TierKey)}
-                            className="w-full border border-gray-300 rounded-lg p-2 text-sm mb-4"
-                        >
-                            {listAllTiers().map(tier => <option key={tier.key} value={tier.key}>{tier.label} — {tier.priceEtb > 0 ? t('adminDashboard.subscriptions.perMonth', { price: tier.priceEtb.toLocaleString() }) : t('adminDashboard.subscriptions.custom')}</option>)}
-                        </select>
+                        <div className="space-y-4 mb-4">
+                            <FieldShell label={t('adminDashboard.subscriptions.tier')}>
+                                <Select
+                                    value={manualTier}
+                                    onChange={val => setManualTier(val as TierKey)}
+                                    options={listAllTiers().map(tier => ({
+                                        value: tier.key,
+                                        label: `${tier.label} — ${tier.priceEtb > 0
+                                            ? t('adminDashboard.subscriptions.perMonth', { price: tier.priceEtb.toLocaleString() })
+                                            : t('adminDashboard.subscriptions.custom')}`,
+                                    }))}
+                                />
+                            </FieldShell>
 
-                        <label className="block text-sm font-semibold text-gray-700 mb-1">{t('adminDashboard.subscriptions.months')}</label>
-                        <input
-                            type="number"
-                            min={1}
-                            max={12}
-                            value={manualMonths}
-                            onChange={e => setManualMonths(Number(e.target.value))}
-                            className="w-full border border-gray-300 rounded-lg p-2 text-sm mb-4"
-                        />
+                            <Field
+                                label={t('adminDashboard.subscriptions.months')}
+                                type="number"
+                                inputMode="numeric"
+                                min={1}
+                                max={12}
+                                value={manualMonths}
+                                onChange={e => setManualMonths(Number(e.target.value))}
+                            />
 
-                        <label className="block text-sm font-semibold text-gray-700 mb-1">
-                            {t('adminDashboard.subscriptions.amountLabel')} <span className="text-xs font-normal text-gray-500">
-                                {TIERS[manualTier].priceEtb > 0
+                            <Field
+                                label={t('adminDashboard.subscriptions.amountLabel')}
+                                hint={TIERS[manualTier].priceEtb > 0
                                     ? t('adminDashboard.subscriptions.amountHintTier')
                                     : t('adminDashboard.subscriptions.amountHintEnterprise')}
-                            </span>
-                        </label>
-                        <input
-                            type="number"
-                            min={0}
-                            value={manualAmount}
-                            onChange={e => setManualAmount(e.target.value === '' ? '' : Number(e.target.value))}
-                            placeholder={TIERS[manualTier].priceEtb > 0 ? `${TIERS[manualTier].priceEtb * manualMonths}` : t('adminDashboard.subscriptions.amountPlaceholderCustom')}
-                            className="w-full border border-gray-300 rounded-lg p-2 text-sm mb-4"
-                        />
+                                type="number"
+                                inputMode="numeric"
+                                min={0}
+                                value={manualAmount}
+                                onChange={e => setManualAmount(e.target.value === '' ? '' : Number(e.target.value))}
+                                placeholder={TIERS[manualTier].priceEtb > 0
+                                    ? `${TIERS[manualTier].priceEtb * manualMonths}`
+                                    : t('adminDashboard.subscriptions.amountPlaceholderCustom')}
+                            />
 
-                        <label className="block text-sm font-semibold text-gray-700 mb-1">{t('adminDashboard.subscriptions.notes')}</label>
-                        <textarea
-                            value={manualNotes}
-                            onChange={e => setManualNotes(e.target.value)}
-                            placeholder={t('adminDashboard.subscriptions.notesPlaceholder')}
-                            rows={3}
-                            className="w-full border border-gray-300 rounded-lg p-2 text-sm mb-4"
-                        />
+                            <TextAreaField
+                                label={t('adminDashboard.subscriptions.notes')}
+                                optional
+                                value={manualNotes}
+                                onChange={e => setManualNotes(e.target.value)}
+                                placeholder={t('adminDashboard.subscriptions.notesPlaceholder')}
+                                rows={3}
+                            />
+                        </div>
 
                         <div className="flex gap-3">
                             <button onClick={recordManual} disabled={loading} className="flex-1 bg-green-600 hover:bg-green-700 disabled:bg-gray-300 text-white py-2 rounded-lg font-semibold">

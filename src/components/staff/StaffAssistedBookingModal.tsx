@@ -3,6 +3,7 @@ import axiosInstance from '../../api/axios';
 import Modal from '../ui/Modal';
 import EthiopianDateInput from '../ui/EthiopianDateInput';
 import Select from '../ui/Select';
+import { Field, FieldShell, TextAreaField } from '../ui/Field';
 import { generateEthiopianTimeSlots, getCurrentEthiopianTime, formatEthiopianTimeWithPeriod, formatEthiopianDateOnly, standardToEthiopianTime } from '../../utils/ethiopian';
 import { formatPhoneInput, isValidEthiopianPhone } from '../../utils/phoneValidation';
 import { useTranslation } from 'react-i18next';
@@ -515,31 +516,25 @@ export default function StaffAssistedBookingModal({
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
-                {/* Phone Number */}
+                {/* Phone Number — the whole form hangs off this one answer, so it
+                    is asked first and on its own. A match fills the name in and
+                    the two name boxes stop being questions at all. */}
                 <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1">
-                        {t('staffBooking.fields.phone')} <span className="text-red-500">*</span>
-                    </label>
-                    <input
+                    <Field
+                        label={t('staffBooking.fields.phone')}
                         type="tel"
                         value={formData.citizenPhone}
                         onChange={(e) => handleInputChange('citizenPhone', e.target.value)}
                         placeholder={t('staffBooking.fields.phonePlaceholder')}
-                        required
+                        inputMode="tel"
                         maxLength={10}
-                        className={`w-full border-2 rounded-lg px-3 py-2 text-sm focus:ring-2 ${
-                            formData.citizenPhone && !isValidEthiopianPhone(formData.citizenPhone)
-                                ? 'border-red-300 focus:border-red-500 focus:ring-red-200'
-                                : 'border-gray-300 focus:border-blue-500 focus:ring-blue-200'
-                        }`}
+                        required
+                        error={formData.citizenPhone && !isValidEthiopianPhone(formData.citizenPhone)
+                            ? t('staffBooking.phoneValidation')
+                            : undefined}
                     />
                     {checkingUser && (
                         <div className="mt-1 text-xs text-gray-500">{t('staffBooking.checkingUser')}</div>
-                    )}
-                    {formData.citizenPhone && !isValidEthiopianPhone(formData.citizenPhone) && (
-                        <div className="mt-1 text-xs text-red-600">
-                            {t('staffBooking.phoneValidation')}
-                        </div>
                     )}
                     {existingUser && (
                         <div className={`mt-2 inline-block px-3 py-1 rounded-full text-xs font-semibold ${
@@ -554,47 +549,28 @@ export default function StaffAssistedBookingModal({
 
                 {/* Name Fields */}
                 <div className="grid grid-cols-2 gap-3">
-                    <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-1">
-                            {t('staffBooking.fields.firstName')} {existingUser && <span className="text-xs text-gray-500">({t('staffBooking.autoFilled')})</span>}
-                        </label>
-                        <input
-                            type="text"
-                            value={formData.citizenFirstName}
-                            onChange={(e) => handleInputChange('citizenFirstName', e.target.value)}
-                            placeholder={t('staffBooking.fields.firstNamePlaceholder')}
-                            disabled={!!existingUser}
-                            className={`w-full border-2 rounded-lg px-3 py-2 text-sm ${
-                                existingUser
-                                    ? 'border-gray-200 bg-gray-50 text-gray-600 cursor-not-allowed'
-                                    : 'border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'
-                            }`}
-                        />
-                    </div>
-                    <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-1">
-                            {t('staffBooking.fields.fatherName')} {existingUser && <span className="text-xs text-gray-500">({t('staffBooking.autoFilled')})</span>}
-                        </label>
-                        <input
-                            type="text"
-                            value={formData.citizenFatherName}
-                            onChange={(e) => handleInputChange('citizenFatherName', e.target.value)}
-                            placeholder={t('staffBooking.fields.fatherNamePlaceholder')}
-                            disabled={!!existingUser}
-                            className={`w-full border-2 rounded-lg px-3 py-2 text-sm ${
-                                existingUser
-                                    ? 'border-gray-200 bg-gray-50 text-gray-600 cursor-not-allowed'
-                                    : 'border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'
-                            }`}
-                        />
-                    </div>
+                    <Field
+                        label={t('staffBooking.fields.firstName')}
+                        hint={existingUser ? t('staffBooking.autoFilled') : undefined}
+                        value={formData.citizenFirstName}
+                        onChange={(e) => handleInputChange('citizenFirstName', e.target.value)}
+                        placeholder={t('staffBooking.fields.firstNamePlaceholder')}
+                        autoComplete="off"
+                        disabled={!!existingUser}
+                    />
+                    <Field
+                        label={t('staffBooking.fields.fatherName')}
+                        hint={existingUser ? t('staffBooking.autoFilled') : undefined}
+                        value={formData.citizenFatherName}
+                        onChange={(e) => handleInputChange('citizenFatherName', e.target.value)}
+                        placeholder={t('staffBooking.fields.fatherNamePlaceholder')}
+                        autoComplete="off"
+                        disabled={!!existingUser}
+                    />
                 </div>
 
                 {/* Service Selection */}
-                <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
-                        {t('staffBooking.fields.service')} <span className="text-red-500">*</span>
-                    </label>
+                <FieldShell label={t('staffBooking.fields.service')}>
                     <Select
                         value={formData.serviceId}
                         onChange={(value) => handleInputChange('serviceId', value)}
@@ -612,7 +588,7 @@ export default function StaffAssistedBookingModal({
                             }
                         </div>
                     )}
-                </div>
+                </FieldShell>
 
                 {/* ID Verification (service-controlled) */}
                 {selectedService?.requireIdVerification && (
@@ -621,10 +597,7 @@ export default function StaffAssistedBookingModal({
                             <IdCard className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
                             {t('staffBooking.idRequiredBanner')}
                         </p>
-                        <div>
-                            <label className="block text-sm font-semibold text-gray-700 mb-1">
-                                {t('staffBooking.idTypeLabel')} <span className="text-red-500">*</span>
-                            </label>
+                        <FieldShell label={t('staffBooking.idTypeLabel')}>
                             <Select
                                 value={formData.idType}
                                 onChange={(value) => setFormData(prev => ({ ...prev, idType: value as IdType }))}
@@ -637,35 +610,23 @@ export default function StaffAssistedBookingModal({
                                 }))}
                                 placeholder={t('staffBooking.idTypePlaceholder')}
                             />
-                        </div>
+                        </FieldShell>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-1">
-                                    {t('staffBooking.idNumberLabel')} <span className="text-red-500">*</span>
-                                </label>
-                                <input
-                                    type="text"
-                                    value={formData.idNumber}
-                                    onChange={(e) => setFormData(prev => ({ ...prev, idNumber: e.target.value }))}
-                                    placeholder={formData.idType ? ID_FORMAT_HINTS[formData.idType] : t('staffBooking.idNumberPlaceholder')}
-                                    autoCapitalize="characters"
-                                    autoCorrect="off"
-                                    spellCheck={false}
-                                    className="w-full border-2 border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-1">
-                                    {t('staffBooking.idHolderLabel')}
-                                </label>
-                                <input
-                                    type="text"
-                                    value={formData.idHolderName}
-                                    onChange={(e) => setFormData(prev => ({ ...prev, idHolderName: e.target.value }))}
-                                    placeholder={t('staffBooking.idHolderPlaceholder')}
-                                    className="w-full border-2 border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
-                                />
-                            </div>
+                            <Field
+                                label={t('staffBooking.idNumberLabel')}
+                                value={formData.idNumber}
+                                onChange={(e) => setFormData(prev => ({ ...prev, idNumber: e.target.value }))}
+                                placeholder={formData.idType ? ID_FORMAT_HINTS[formData.idType] : t('staffBooking.idNumberPlaceholder')}
+                                autoCapitalize="characters"
+                                autoCorrect="off"
+                                spellCheck={false}
+                            />
+                            <Field
+                                label={t('staffBooking.idHolderLabel')}
+                                value={formData.idHolderName}
+                                onChange={(e) => setFormData(prev => ({ ...prev, idHolderName: e.target.value }))}
+                                placeholder={t('staffBooking.idHolderPlaceholder')}
+                            />
                         </div>
                     </div>
                 )}
@@ -679,21 +640,15 @@ export default function StaffAssistedBookingModal({
 
                 {/* Date & Time */}
                 <div className="grid grid-cols-2 gap-3">
-                    <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">
-                            {t('staffBooking.fields.date')} <span className="text-red-500">*</span>
-                        </label>
+                    <FieldShell label={t('staffBooking.fields.date')}>
                         <EthiopianDateInput
                             value={formData.appointmentDate}
                             onChange={(date) => handleInputChange('appointmentDate', date)}
                             placeholder={t('staffBooking.selectDate')}
                             shouldDisableDate={shouldDisableDate}
                         />
-                    </div>
-                    <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">
-                            {t('staffBooking.fields.time')} <span className="text-red-500">*</span>
-                        </label>
+                    </FieldShell>
+                    <FieldShell label={t('staffBooking.fields.time')}>
                         {!formData.appointmentDate ? (
                             <div className="text-xs text-gray-500 italic py-2">
                                 {t('staffBooking.selectDateFirst')}
@@ -718,22 +673,18 @@ export default function StaffAssistedBookingModal({
                                 </div>
                             </>
                         )}
-                    </div>
+                    </FieldShell>
                 </div>
 
                 {/* Notes */}
-                <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1">
-                        {t('staffBooking.fields.notes')}
-                    </label>
-                    <textarea
-                        value={formData.notes}
-                        onChange={(e) => handleInputChange('notes', e.target.value)}
-                        placeholder={t('staffBooking.fields.notesPlaceholder')}
-                        rows={2}
-                        className="w-full border-2 border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
-                    />
-                </div>
+                <TextAreaField
+                    label={t('staffBooking.fields.notes')}
+                    optional
+                    value={formData.notes}
+                    onChange={(e) => handleInputChange('notes', e.target.value)}
+                    placeholder={t('staffBooking.fields.notesPlaceholder')}
+                    rows={2}
+                />
 
                 {/* Needs Assistance checkbox */}
                 <div className="flex items-start gap-2">

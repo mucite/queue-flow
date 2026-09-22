@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Sparkles, Eye, EyeOff } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import axiosInstance from '../../api/axios';
 import Header from '../../components/layout/Header';
 import Footer from '../../components/layout/Footer';
+import { Field } from '../../components/ui/Field';
 import { formatPhoneInput } from '../../utils/phoneValidation';
 import { validateRegistration } from '../../utils/validation';
 import { Smartphone } from 'lucide-react';
@@ -15,8 +16,6 @@ export default function Register() {
     const [fatherName, setFatherName] = useState('');
     const [phone, setPhone] = useState('');
     const [password, setPassword] = useState('');
-    const [confirmPassword, setConfirmPassword] = useState('');
-    const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const navigate = useNavigate();
@@ -48,13 +47,6 @@ export default function Register() {
             // Show first validation error
             const firstError = Object.values(validationResult.errors)[0];
             setError(firstError || t('register.validationError'));
-            return;
-        }
-
-        // Registration sets the password in one shot and there is no way to see
-        // what was stored, so an unnoticed typo locked the account for good.
-        if (password !== confirmPassword) {
-            setError(t('register.passwordMismatch', 'Passwords do not match'));
             return;
         }
 
@@ -114,112 +106,54 @@ export default function Register() {
                 )}
 
                 <form onSubmit={handleSubmit} className="space-y-4">
-                    <div className="space-y-1">
-                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
-                            {t('register.firstNameLabel', 'First Name')}
-                        </label>
-                        <input
-                            type="text"
-                            placeholder={t('register.firstNamePlaceholder')}
-                            className="w-full border-2 border-gray-50 bg-gray-50/50 p-3.5 rounded-xl focus:border-emerald-500 focus:bg-white outline-none transition-all"
-                            value={firstName}
-                            onChange={handleNameChange(setFirstName)}
-                            maxLength={50}
-                            required
-                        />
-                    </div>
+                    <Field
+                        label={t('register.firstNameLabel', 'First Name')}
+                        value={firstName}
+                        onChange={handleNameChange(setFirstName)}
+                        autoComplete="given-name"
+                        maxLength={50}
+                        required
+                    />
 
-                    <div className="space-y-1">
-                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
-                            {t('register.fatherNameLabel', 'Father Name')}
-                        </label>
-                        <input
-                            type="text"
-                            placeholder={t('register.fatherNamePlaceholder')}
-                            className="w-full border-2 border-gray-50 bg-gray-50/50 p-3.5 rounded-xl focus:border-emerald-500 focus:bg-white outline-none transition-all"
-                            value={fatherName}
-                            onChange={handleNameChange(setFatherName)}
-                            maxLength={50}
-                            required
-                        />
-                    </div>
+                    <Field
+                        label={t('register.fatherNameLabel', 'Father Name')}
+                        value={fatherName}
+                        onChange={handleNameChange(setFatherName)}
+                        autoComplete="family-name"
+                        maxLength={50}
+                        required
+                    />
 
-                    <div className="space-y-1">
-                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
-                            {t('register.phoneLabel', 'Phone Number')}
-                        </label>
-                        <input
-                            type="text"
-                            placeholder={t('register.phonePlaceholder')}
-                            className="w-full border-2 border-gray-50 bg-gray-50/50 p-3.5 rounded-xl focus:border-emerald-500 focus:bg-white outline-none transition-all"
-                            value={phone}
-                            onChange={handlePhoneChange}
-                            maxLength={10}
-                            required
-                        />
-                    </div>
+                    <Field
+                        label={t('register.phoneLabel', 'Phone Number')}
+                        placeholder={t('register.phonePlaceholder')}
+                        value={phone}
+                        onChange={handlePhoneChange}
+                        inputMode="tel"
+                        autoComplete="tel-national"
+                        maxLength={10}
+                        required
+                    />
 
-                    <div className="space-y-1">
-                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
-                            {t('register.passwordLabel', 'Password')}
-                        </label>
-                        <div className="relative">
-                            <input
-                                type={showPassword ? "text" : "password"}
-                                placeholder={t('register.passwordPlaceholder')}
-                                className="w-full border-2 border-gray-50 bg-gray-50/50 p-3.5 pr-12 rounded-xl focus:border-emerald-500 focus:bg-white outline-none transition-all"
-                                value={password}
-                                onChange={e => setPassword(e.target.value)}
-                                minLength={4}
-                                autoCapitalize="off"
-                                autoCorrect="off"
-                                autoComplete="new-password"
-                                required
-                            />
-                            <button
-                                type="button"
-                                onClick={() => setShowPassword(!showPassword)}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
-                                tabIndex={-1}
-                            >
-                                {showPassword ? (
-                                    <EyeOff className="w-5 h-5" />
-                                ) : (
-                                    <Eye className="w-5 h-5" />
-                                )}
-                            </button>
-                        </div>
-                        <p className="text-xs text-gray-500 ml-1">
-                            {t('register.passwordRequirements', 'Min 4 characters, any combination')}
-                        </p>
-                    </div>
-
-                    <div className="space-y-1">
-                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
-                            {t('register.confirmPasswordLabel', 'Confirm Password')}
-                        </label>
-                        <input
-                            type={showPassword ? 'text' : 'password'}
-                            placeholder={t('register.confirmPasswordPlaceholder', 'Repeat your password')}
-                            className={`w-full border-2 bg-gray-50/50 p-3.5 rounded-xl focus:bg-white outline-none transition-all ${
-                                confirmPassword && confirmPassword !== password
-                                    ? 'border-red-300 focus:border-red-500'
-                                    : 'border-gray-50 focus:border-emerald-500'
-                            }`}
-                            value={confirmPassword}
-                            onChange={e => setConfirmPassword(e.target.value)}
-                            minLength={4}
-                            autoCapitalize="off"
-                            autoCorrect="off"
-                            autoComplete="new-password"
-                            required
-                        />
-                        {confirmPassword && confirmPassword !== password && (
-                            <p className="text-xs text-red-600 ml-1">
-                                {t('register.passwordMismatch', 'Passwords do not match')}
-                            </p>
-                        )}
-                    </div>
+                    {/* One password box, not two. The reason the confirm field was
+                        here — a silent typo locking the account with nothing to
+                        check it against — is answered better by the reveal toggle
+                        the field now carries, and by the password reset that
+                        exists either way. Two boxes only ever cost a third of the
+                        sign-up's typing. */}
+                    <Field
+                        label={t('register.passwordLabel', 'Password')}
+                        type="password"
+                        placeholder={t('register.passwordPlaceholder')}
+                        hint={t('register.passwordRequirements', 'Min 4 characters, any combination')}
+                        value={password}
+                        onChange={e => setPassword(e.target.value)}
+                        minLength={4}
+                        autoCapitalize="off"
+                        autoCorrect="off"
+                        autoComplete="new-password"
+                        required
+                    />
 
                     <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 mt-4">
                         <p className="text-xs text-emerald-800">

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Field } from '../ui/Field';
 import { useTranslation } from 'react-i18next';
 import axiosInstance from '../../api/axios';
 
@@ -64,18 +65,16 @@ export default function ProviderNoShowPolicy() {
     }
 
     const numInput = (label: string, key: keyof Policy, hint: string, min: number, max: number) => (
-        <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1">{label}</label>
-            <input
-                type="number"
-                min={min}
-                max={max}
-                value={policy[key] as number}
-                onChange={e => update(key, Number(e.target.value) as Policy[typeof key])}
-                className="w-full border border-gray-300 bg-white p-3 rounded-lg text-sm font-medium text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
-            />
-            <p className="text-xs text-gray-500 mt-1">{hint}</p>
-        </div>
+        <Field
+            label={label}
+            hint={hint}
+            type="number"
+            inputMode="numeric"
+            min={min}
+            max={max}
+            value={policy[key] as number}
+            onChange={e => update(key, Number(e.target.value) as Policy[typeof key])}
+        />
     );
 
     return (
