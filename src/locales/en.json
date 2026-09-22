@@ -1608,7 +1608,9 @@
     "faq4A": "Plans start at 1,500 ETB/month (Single Location — up to 2 staff, 1,000 appts/month), 5,500 ETB for Multi-Staff (up to 10 staff, 3 branches), and 12,000 ETB for Multi-Branch (unlimited staff and branches). Enterprise starts from 75,000 ETB/month. Minimum 3-month commitment; pay 6 or 12 months upfront to save 15–20%. Every plan includes SMS booking confirmations; Multi-Branch and above add proactive SMS queue reminders, and Multi-Staff and above include the Telegram Mini App.",
     "faq5Q": "Can customers book in Amharic?",
     "faq5A": "Yes. Teraye is fully bilingual — customers can book in Amharic or English. SMS messages and the Telegram Mini App support both languages.",
-    "businessHaveAccount": "Already registered your business?"
+    "businessHaveAccount": "Already registered your business?",
+    "ctaBusiness": "I run a business",
+    "haveAccount": "Already have an account?"
   },
   "forgotPassword": {
     "title": "Reset your password",

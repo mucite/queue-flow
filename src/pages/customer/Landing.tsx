@@ -7,16 +7,10 @@ import {
     Check,
     CheckCircle,
     XCircle,
-    Search,
-    CalendarCheck,
-    Bell,
     ArrowRight,
     Star,
-    Building2,
-    Landmark,
     Hospital,
     Banknote,
-    FileText,
     ShieldCheck,
     Stethoscope,
     Scissors,
@@ -79,11 +73,23 @@ export default function Landing() {
                             {t('landing.subSolution', 'Arrive when it\'s your turn. Save 3-5 hours every visit.')}
                         </p>
 
-                        {/* CTA */}
-                        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-4">
+                        {/* Straight to the first real step.
+                            This pointed at /book, which for a signed-out visitor
+                            is a second marketing page saying the same things this
+                            one just said — the same "free for customers" badge,
+                            the same promise of reserving from home in thirty
+                            seconds — and only then offering Create an account.
+                            Pressing Book Appointment now opens the account, which
+                            is what the next screen asked for anyway. /book stays
+                            where search traffic lands on it.
+
+                            The second CTA is here because providers are the only
+                            people who pay for any of this, and they were four
+                            screens down. */}
+                        <div className="flex flex-col sm:flex-row gap-3 justify-center items-center mb-5">
                             <button
-                                onClick={() => navigate('/book')}
-                                className="group relative bg-gradient-to-r from-emerald-600 to-emerald-500 text-white px-12 py-5 rounded-2xl font-bold text-xl shadow-xl hover:shadow-2xl transition-all hover:scale-[1.02] overflow-hidden"
+                                onClick={() => navigate('/register')}
+                                className="group relative bg-gradient-to-r from-emerald-600 to-emerald-500 text-white px-10 py-4 rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl transition-all hover:scale-[1.02] overflow-hidden"
                             >
                                 <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
                                 <span className="relative flex items-center gap-2">
@@ -91,7 +97,25 @@ export default function Landing() {
                                     <ArrowRight className="w-5 h-5" />
                                 </span>
                             </button>
+                            <button
+                                onClick={() => {
+                                    document.getElementById('provider-section')
+                                        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                }}
+                                className="px-8 py-4 rounded-2xl font-bold text-lg text-teal-800 bg-white border-2 border-teal-200 hover:border-teal-400 hover:bg-teal-50 transition-all"
+                            >
+                                {t('landing.ctaBusiness', 'I run a business')}
+                            </button>
                         </div>
+                        <p className="text-sm text-gray-600 mb-3">
+                            {t('landing.haveAccount', 'Already have an account?')}{' '}
+                            <button
+                                onClick={() => navigate('/login')}
+                                className="font-semibold text-emerald-700 hover:text-emerald-800 underline"
+                            >
+                                {t('common.login', 'Log in')}
+                            </button>
+                        </p>
                         <p className="text-sm text-gray-500 flex items-center justify-center gap-2 flex-wrap">
                             <span className="flex items-center gap-1">
                                 <CheckCircle className="w-4 h-4 text-emerald-600" />
@@ -158,79 +182,6 @@ export default function Landing() {
                                 {t('landing.result', 'Save 3-5 hours!')}
                             </p>
                         </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* How It Works */}
-            <section className="py-16 px-4 sm:px-6 bg-white">
-                <div className="max-w-5xl mx-auto">
-                    <div className="text-center mb-12">
-                        <h2 className="text-3xl sm:text-4xl font-black text-gray-900 mb-2">
-                            {t('landing.howTitle', 'How It Works')}
-                        </h2>
-                        <p className="text-lg text-gray-600">
-                            {t('landing.howSubtitle', 'Three simple steps')}
-                        </p>
-                    </div>
-
-                    <div className="grid md:grid-cols-3 gap-6">
-                        {[
-                            {
-                                num: '1',
-                                icon: Search,
-                                title: t('landing.step1Title', 'Pick Service'),
-                                desc: t('landing.step1Desc', 'Choose what you need')
-                            },
-                            {
-                                num: '2',
-                                icon: CalendarCheck,
-                                title: t('landing.step2Title', 'Confirm Booking'),
-                                desc: t('landing.step2Desc', 'Get your queue number — no payment needed')
-                            },
-                            {
-                                num: '3',
-                                icon: Bell,
-                                title: t('landing.step3Title', 'Get Notified'),
-                                desc: t('landing.step3Desc', 'Arrive when ready')
-                            }
-                        ].map((step) => (
-                            <div key={step.num} className="text-center bg-gray-50 rounded-xl p-6 border border-gray-100">
-                                <div className="w-12 h-12 bg-emerald-600 text-white rounded-lg flex items-center justify-center text-xl font-bold mx-auto mb-4">
-                                    {step.num}
-                                </div>
-                                <step.icon className="w-12 h-12 mx-auto mb-4 text-gray-400" strokeWidth={1.5} />
-                                <h3 className="text-lg font-bold text-gray-900 mb-2">{step.title}</h3>
-                                <p className="text-gray-600 text-sm">{step.desc}</p>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
-
-            {/* Services Showcase */}
-            <section className="py-16 px-4 sm:px-6 bg-gray-50">
-                <div className="max-w-5xl mx-auto text-center">
-                    <h2 className="text-3xl sm:text-4xl font-black text-gray-900 mb-3">
-                        {t('landing.servicesTitle', 'Works Everywhere')}
-                    </h2>
-                    <p className="text-lg text-gray-600 mb-10">
-                        {t('landing.servicesSubtitle', 'Government offices, banks, hospitals, and more')}
-                    </p>
-                    <div className="flex flex-wrap justify-center gap-3">
-                        {[
-                            { icon: Landmark, name: t('landing.passport', 'Passport') },
-                            { icon: Banknote, name: t('landing.banks', 'Banks') },
-                            { icon: Hospital, name: t('landing.hospitals', 'Hospitals') },
-                            { icon: ShieldCheck, name: t('landing.id', 'Fayda & IDs') },
-                            { icon: FileText, name: t('landing.license', 'License') },
-                            { icon: Building2, name: t('landing.kebele', 'Kebele') }
-                        ].map((service, i) => (
-                            <div key={i} className="bg-white rounded-lg px-5 py-3 shadow-sm border border-gray-200 flex items-center gap-2">
-                                <service.icon className="w-5 h-5 text-emerald-600" />
-                                <span className="font-semibold text-gray-900">{service.name}</span>
-                            </div>
-                        ))}
                     </div>
                 </div>
             </section>
