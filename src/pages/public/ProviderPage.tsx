@@ -137,6 +137,15 @@ export default function ProviderPage() {
             ? `Book an appointment at ${displayName}${where ? `, ${where}` : ''}. Free for customers, with SMS reminders and live queue position on Teraye.`
             : 'Book appointments at clinics, banks, salons and government offices across Ethiopia.',
         structuredData: schema,
+        // A listing that is gone still answers 200 with "this listing is not
+        // available", which Google counts as a soft 404 and keeps indexed as a
+        // thin page. Once the lookup has come back empty, say so.
+        //
+        // Only on 'missing'. Testing `!provider` as well looked equivalent and
+        // was not: provider is also null while the request is in flight, so a
+        // real listing advertised noindex until its fetch landed, and a crawler
+        // that snapshotted early would have taken it at its word.
+        robots: state === 'missing' ? 'noindex, follow' : undefined,
     });
 
     if (state === 'loading') {

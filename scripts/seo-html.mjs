@@ -351,19 +351,38 @@ const API = process.env.PUBLIC_API_ORIGIN || 'https://queue-flow-api-production.
  * A build must never fail because the API is down or empty. No providers means
  * no provider pages, and the marketing pages ship regardless.
  */
+/*
+ * Provider pages come from the live directory, so a blip while building drops
+ * every one of them from the sitemap without failing the build. That used to
+ * pass as a one-line note among the successes. It is not a detail: URLs
+ * vanishing from a sitemap is a signal to Google, and a deploy that quietly
+ * publishes a smaller sitemap than the last one is worth being loud about.
+ *
+ * Still not fatal — shipping the app matters more than shipping every URL in
+ * one go, and the next deploy repairs it — but it is retried, reported as a
+ * warning, and surfaced again in the summary at the end.
+ */
 const fetchProviders = async () => {
-    try {
-        const res = await fetch(`${API}/api/public/providers`, { signal: AbortSignal.timeout(15000) });
-        if (!res.ok) {
-            console.log(`   · provider directory unavailable (HTTP ${res.status}) — skipping provider pages`);
-            return [];
+    const attempts = 3;
+    for (let attempt = 1; attempt <= attempts; attempt += 1) {
+        try {
+            const res = await fetch(`${API}/api/public/providers`, { signal: AbortSignal.timeout(15000) });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const items = Array.isArray(data?.items) ? data.items : [];
+            return { items, failed: false };
+        } catch (err) {
+            const last = attempt === attempts;
+            console.log(
+                last
+                    ? `   ! provider directory unreachable after ${attempts} tries (${err.message})`
+                    : `   · provider directory attempt ${attempt} failed (${err.message}), retrying`
+            );
+            if (last) return { items: [], failed: true };
+            await new Promise(resolve => setTimeout(resolve, attempt * 1000));
         }
-        const data = await res.json();
-        return Array.isArray(data?.items) ? data.items : [];
-    } catch (err) {
-        console.log(`   · provider directory unreachable (${err.message}) — skipping provider pages`);
-        return [];
     }
+    return { items: [], failed: true };
 };
 
 const providerRoute = provider => {
@@ -423,7 +442,7 @@ const main = async () => {
 
     const shell = fs.readFileSync(shellPath, 'utf-8');
 
-    const providers = await fetchProviders();
+    const { items: providers, failed: providersFailed } = await fetchProviders();
     if (providers.length) console.log(`   · ${providers.length} provider page(s) from the directory\n`);
 
     const indexable = [];
@@ -464,7 +483,16 @@ const main = async () => {
     }
 
     writeSitemap(indexable);
-    console.log(`\n✨ SEO head written for ${indexable.length} indexable routes\n`);
+    console.log(`\n✨ SEO head written for ${indexable.length} indexable routes`);
+    if (providersFailed) {
+        console.log(
+            '\n⚠️  The provider directory could not be read, so this sitemap contains no\n' +
+            '   /p/<slug> pages. The build is fine and the next deploy will restore them,\n' +
+            '   but if this keeps happening the directory pages are not being indexed.\n'
+        );
+    } else {
+        console.log('');
+    }
 };
 
 await main();
