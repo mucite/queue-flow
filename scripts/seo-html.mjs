@@ -54,26 +54,6 @@ const faqSchema = lang => {
     };
 };
 
-/** The brand itself, so the two names resolve to one entity. */
-const ORGANIZATION = {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: 'Teraye',
-    alternateName: ['ተራዬ', 'Teraye by Easymaz'],
-    url: `${ORIGIN}/`,
-    logo: `${ORIGIN}/icons/icon-512.png`,
-    areaServed: { '@type': 'Country', name: 'Ethiopia' },
-    description:
-        "Online appointment booking and queue management for clinics, hospitals, banks, salons, driving schools and government offices in Ethiopia.",
-};
-
-const WEBSITE = {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: 'Teraye',
-    url: `${ORIGIN}/`,
-    inLanguage: ['en', 'am'],
-};
 
 // Keep in sync with public/sitemap.xml and the useCanonical/usePageMeta calls
 // in the corresponding page components.
@@ -84,8 +64,6 @@ const ROUTES = [
         // page, so only the canonical needs adding here.
         heading: 'Your time is too valuable',
         intro: 'Reserve your turn from home. Free online appointment booking for clinics, hospitals, banks, salons and government offices across Ethiopia.',
-        // The home page renders five questions and had no markup for them.
-        schemas: [ORGANIZATION, WEBSITE, faqSchema('en')],
     },
     {
         route: '/register',
@@ -148,7 +126,6 @@ const ROUTES = [
     },
 ];
 
-
 // Amharic gets its own URLs rather than a query parameter. Two independent
 // sources say the demand is real: ቀጠሮ ranks 8th and a Amharic salon-booking
 // query 4th on Bing, and /?lang=am had the best CTR of any page on Google.
@@ -161,7 +138,8 @@ const AM_ROUTES = [
         description: 'በክሊኒክ፣ በሆስፒታል፣ በባንክ፣ በሳሎን እና በመንግስት ጽሕፈት ቤቶች ቀጠሮ ከቤትዎ ሆነው ያስይዙ። ለደንበኞች ነጻ ነው። ቀጠሮ ማስያዝ በአንድ ክሊክ።',
         heading: 'ጊዜዎ ክቡር ነው',
         intro: 'ተራዎን ከቤትዎ ያዙ። በክሊኒክ፣ በሆስፒታል፣ በባንክ፣ በሳሎን እና በመንግስት ጽሕፈት ቤቶች ነጻ የቀጠሮ አገልግሎት።',
-        schemas: [ORGANIZATION, WEBSITE, faqSchema('am')],
+        // Only the FAQ differs: the shell's copy is in English.
+        schemas: [faqSchema('am')],
     },
     {
         route: '/am/book',
@@ -224,18 +202,45 @@ const setOgUrl = (html, url) =>
     );
 
 /**
- * JSON-LD goes into the served HTML rather than being added by the runtime
- * hooks, so it is present before any JavaScript executes.
+ * JSON-LD is merged into what the shell already carries, not swapped for it.
+ *
+ * index.html ships Organization, SoftwareApplication (with the plan Offers) and
+ * an English FAQPage by hand. An earlier version of this function replaced every
+ * block it found, which quietly downgraded the home page: the SoftwareApplication
+ * markup and its offers disappeared in favour of a thinner pair. So a block is
+ * only dropped when a replacement of the same @type is being supplied, and
+ * anything else in the shell is left where it is.
+ *
+ * The case that actually needs this is /am, which inherits the shell's English
+ * FAQPage while rendering Amharic questions. Google wants FAQPage markup to
+ * match the text on the page, so the Amharic page swaps that one block and keeps
+ * the rest.
  */
 const setSchema = (html, schemas) => {
-    const blocks = schemas
-        .filter(Boolean)
+    const incoming = schemas.filter(Boolean);
+    if (!incoming.length) return html;
+
+    const replacedTypes = new Set(incoming.map(s => s['@type']).filter(Boolean));
+
+    const stripped = html.replace(
+        /\s*<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi,
+        (match, body) => {
+            let type;
+            try {
+                type = JSON.parse(body)['@type'];
+            } catch {
+                // Unparseable, so leave it alone rather than guess.
+                return match;
+            }
+            return replacedTypes.has(type) ? '' : match;
+        }
+    );
+
+    const blocks = incoming
         .map(schema => `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>`)
         .join('\n    ');
-    // Strip anything a previous run left behind so rebuilds do not stack up.
-    const cleaned = html.replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/gi, '');
-    if (!blocks) return cleaned;
-    return cleaned.replace(/<\/head>/i, () => `    ${blocks}\n  </head>`);
+
+    return stripped.replace(/<\/head>/i, () => `    ${blocks}\n  </head>`);
 };
 
 const setCanonical = (html, url) => {
@@ -271,7 +276,6 @@ const setRobots = (html, noindex) => {
         () => '<meta name="robots" content="noindex, follow" />'
     );
 };
-
 
 /** <html lang> has to match the page, or the Amharic pages claim to be English. */
 const setHtmlLang = (html, lang) =>
@@ -332,7 +336,6 @@ const setRootStub = (html, heading, intro) => {
 
     return html.replace(/<div id="root">\s*<\/div>/i, () => `<div id="root">${stub}</div>`);
 };
-
 
 const API = process.env.PUBLIC_API_ORIGIN || 'https://queue-flow-api-production.up.railway.app';
 
