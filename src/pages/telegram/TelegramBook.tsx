@@ -123,7 +123,18 @@ export default function TelegramBook() {
 
     // Only offer sub-cities with something bookable. Rendering all eleven and
     // then reporting "no services here" makes the user commit to a dead end.
-    const [availableSubcities, setAvailableSubcities] = useState<Set<string> | null>(null);
+    //
+    // Loading, answered and failed have to be three separate states. When one
+    // null stood for both "not asked yet" and "ask failed", and both fell back
+    // to the full list, the step painted all eleven sub-cities on first frame
+    // and then collapsed to the two that exist — or to an empty panel — the
+    // moment the lookup landed. Nothing was wrong with the filtering; the list
+    // was simply being shown before there was anything to filter it with.
+    type AreaLookup =
+        | { status: 'loading' }
+        | { status: 'ready'; subcities: Set<string> }
+        | { status: 'failed' };
+    const [areaLookup, setAreaLookup] = useState<AreaLookup>({ status: 'loading' });
 
     useEffect(() => {
         let cancelled = false;
@@ -131,16 +142,16 @@ export default function TelegramBook() {
             .then(({ data }) => {
                 if (cancelled) return;
                 const names = (data?.items || []).map((a: { subCity: string }) => a.subCity);
-                setAvailableSubcities(new Set(names));
+                setAreaLookup({ status: 'ready', subcities: new Set<string>(names) });
             })
             // A failed lookup should not hide the whole list: fall back to
             // showing everything, which is how this behaved before.
-            .catch(() => { if (!cancelled) setAvailableSubcities(null); });
+            .catch(() => { if (!cancelled) setAreaLookup({ status: 'failed' }); });
         return () => { cancelled = true; };
     }, []);
 
-    const subcitiesToShow = availableSubcities
-        ? ADDIS_ABABA_SUBCITIES.filter(sc => availableSubcities.has(sc.nameEn))
+    const subcitiesToShow = areaLookup.status === 'ready'
+        ? ADDIS_ABABA_SUBCITIES.filter(sc => areaLookup.subcities.has(sc.nameEn))
         : ADDIS_ABABA_SUBCITIES;
 
     const loadServices = useCallback(async (subCity: string) => {
@@ -456,12 +467,26 @@ export default function TelegramBook() {
                     <>
                         <h1 style={{ margin: '0 0 6px', fontSize: 20, fontWeight: 700 }}>{s.selectArea}</h1>
                         <p style={{ margin: '0 0 20px', color: hint, fontSize: 14 }}>{s.chooseSubcity}</p>
-                        {availableSubcities && subcitiesToShow.length === 0 && (
+                        {/* Placeholders while the lookup is in flight. They hold
+                            the same space the real cards will take, so the step
+                            does not jump, and no choice is offered that might be
+                            withdrawn a moment later. */}
+                        {areaLookup.status === 'loading' && [0, 1, 2].map(i => (
+                            <div
+                                key={`sk-${i}`}
+                                aria-hidden="true"
+                                style={{ ...card(false), opacity: 0.55, pointerEvents: 'none' }}
+                            >
+                                <div style={{ height: 15, width: '55%', borderRadius: 6, backgroundColor: 'rgba(128,128,128,0.22)' }} />
+                                <div style={{ height: 12, width: '35%', borderRadius: 6, backgroundColor: 'rgba(128,128,128,0.14)', marginTop: 8 }} />
+                            </div>
+                        ))}
+                        {areaLookup.status === 'ready' && subcitiesToShow.length === 0 && (
                             <p style={{ margin: 0, padding: '18px 16px', borderRadius: 14, backgroundColor: secondaryBg, color: hint, fontSize: 14, lineHeight: 1.55 }}>
                                 {s.noServices}
                             </p>
                         )}
-                        {subcitiesToShow.map(sc => (
+                        {areaLookup.status !== 'loading' && subcitiesToShow.map(sc => (
                             <div
                                 key={sc.id}
                                 style={card(selectedSubcity === sc.nameEn)}

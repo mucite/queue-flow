@@ -191,25 +191,33 @@ export default function BookAppointment() {
     // which ten are dead ends: /services/areas is asked directly, an empty
     // answer is stated in words below, and a failed request falls back to the
     // full list so a lookup problem can never hide the step.
-    const [availableSubcities, setAvailableSubcities] = useState<Set<string> | null>(null);
+    //
+    // Loading, answered and failed are three states, not two. One null standing
+    // for both "not asked yet" and "ask failed", with both falling back to the
+    // full list, painted all eleven sub-cities on the first frame and then
+    // collapsed them the moment the lookup landed.
+    const [areaLookup, setAreaLookup] = useState<
+        { status: 'loading' } | { status: 'ready'; subcities: Set<string> } | { status: 'failed' }
+    >({ status: 'loading' });
 
     useEffect(() => {
         let cancelled = false;
         axiosInstance.get('/services/areas')
             .then(({ data }) => {
                 if (cancelled) return;
-                setAvailableSubcities(new Set((data?.items || []).map((a: { subCity: string }) => a.subCity)));
+                const names: string[] = (data?.items || []).map((a: { subCity: string }) => a.subCity);
+                setAreaLookup({ status: 'ready', subcities: new Set(names) });
             })
-            .catch(() => { if (!cancelled) setAvailableSubcities(null); });
+            .catch(() => { if (!cancelled) setAreaLookup({ status: 'failed' }); });
         return () => { cancelled = true; };
     }, []);
 
     const subcities = useMemo(
         () => ADDIS_ABABA_SUBCITIES
             .map(sc => sc.nameEn)
-            .filter(name => !availableSubcities || availableSubcities.has(name))
+            .filter(name => areaLookup.status !== 'ready' || areaLookup.subcities.has(name))
             .sort(),
-        [availableSubcities]
+        [areaLookup]
     );
 
     const areas = useMemo(() => {
@@ -873,14 +881,27 @@ export default function BookAppointment() {
                     <div className="space-y-8">
                         {/* Subcity cards */}
                         <div className="space-y-3">
-                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t('bookAppointment.subcityLabel')}</label>
-                            {availableSubcities && subcities.length === 0 && (
+                            <div className="text-sm font-medium text-gray-700">{t('bookAppointment.subcityLabel')}</div>
+                            {areaLookup.status === 'ready' && subcities.length === 0 && (
                                 <p className="text-sm text-gray-600 bg-gray-50 border border-gray-100 rounded-xl px-4 py-4 leading-relaxed">
                                     {t('bookAppointment.noAreasYet', 'No businesses are taking online bookings yet. Please check back soon.')}
                                 </p>
                             )}
+                            {/* Placeholders hold the grid's shape while the lookup
+                                is in flight, so nothing is offered that could be
+                                withdrawn a moment later. */}
+                            {areaLookup.status === 'loading' && (
+                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3" aria-hidden="true">
+                                    {[0, 1, 2, 3].map(i => (
+                                        <div key={i} className="rounded-xl border border-gray-100 bg-gray-50 px-4 py-5 animate-pulse">
+                                            <div className="h-3.5 w-3/5 rounded bg-gray-200" />
+                                            <div className="mt-2 h-3 w-2/5 rounded bg-gray-200/80" />
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                                {subcities.map(sc => {
+                                {areaLookup.status !== 'loading' && subcities.map(sc => {
                                     const subcityData = ADDIS_ABABA_SUBCITIES.find(
                                         s => s.nameEn.toLowerCase() === sc.toLowerCase()
                                     );
