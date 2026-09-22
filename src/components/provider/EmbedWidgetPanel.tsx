@@ -97,7 +97,7 @@ export default function EmbedWidgetPanel({
             await navigator.clipboard.writeText(snippet);
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
-        } catch { /* clipboard blocked — the snippet is on screen to copy by hand */ }
+        } catch { /* clipboard blocked, the snippet is on screen to copy by hand */ }
     };
 
     return (

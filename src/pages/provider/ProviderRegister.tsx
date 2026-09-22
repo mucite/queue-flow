@@ -492,7 +492,7 @@ export default function ProviderRegister() {
                         <summary className="cursor-pointer text-sm font-semibold text-gray-900">
                             {t('providerRegister.serviceConfig', 'Service Configuration')}
                             <span className="ml-2 font-normal text-xs text-gray-500">
-                                {t('providerRegister.serviceConfigOptional', 'Defaults work — change only if you need to')}
+                                {t('providerRegister.serviceConfigOptional', 'Defaults work, change only if you need to')}
                             </span>
                         </summary>
                         <div className="mt-4 space-y-4">

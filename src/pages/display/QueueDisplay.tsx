@@ -77,7 +77,7 @@ export default function QueueDisplay() {
     }, []);
 
     const formatNumber = (value: number | undefined) => {
-        if (value === undefined || value === null) return '—';
+        if (value === undefined || value === null) return ', ';
         return String(value); // Simple numbers: 1, 2, 3... not 001, 002, 003
     };
 
@@ -774,7 +774,7 @@ export default function QueueDisplay() {
             <div className="bg-slate-900/90 border-t-2 border-slate-700/60 px-8 py-4 flex-shrink-0 flex items-center gap-6">
                 <Megaphone className="w-8 h-8 flex-shrink-0 text-emerald-400" aria-hidden="true" />
                 <span className="flex-1 text-2xl text-white font-semibold">
-                    {hasNews ? newsItems[safeNewsIndex] : 'Welcome — እንኳን ደህና መጡ'}
+                    {hasNews ? newsItems[safeNewsIndex] : 'Welcome, እንኳን ደህና መጡ'}
                 </span>
             </div>
         </div>

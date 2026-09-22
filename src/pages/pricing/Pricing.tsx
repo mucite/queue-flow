@@ -12,7 +12,7 @@ import {
 const PRICING_SCHEMA = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    name: 'Pricing — ተራዬ Teraye | Appointment Booking for Ethiopian Businesses',
+    name: 'Pricing, ተራዬ Teraye | Appointment Booking for Ethiopian Businesses',
     url: 'https://teraye.com/pricing',
     description: 'Teraye plans start at 1,500 ETB/month for clinics and driving schools in Ethiopia. No commissions. SMS & Telegram reminders. Free for customers.',
     mainEntity: {
@@ -63,12 +63,12 @@ const FAQ_SCHEMA = {
         {
             '@type': 'Question',
             name: 'How much does appointment booking software cost in Ethiopia?',
-            acceptedAnswer: { '@type': 'Answer', text: 'Teraye starts at 1,500 ETB per month (Single Location — up to 2 staff, 1,000 appointments/month). Multi-Staff is 5,500 ETB/month for up to 10 staff across 3 branches. Multi-Branch is 12,000 ETB/month with unlimited staff and branches. Minimum 3-month commitment; pay 6 or 12 months upfront to save 15–20%. Booking is always free for customers.' },
+            acceptedAnswer: { '@type': 'Answer', text: 'Teraye starts at 1,500 ETB per month (Single Location, up to 2 staff, 1,000 appointments/month). Multi-Staff is 5,500 ETB/month for up to 10 staff across 3 branches. Multi-Branch is 12,000 ETB/month with unlimited staff and branches. Minimum 3-month commitment; pay 6 or 12 months upfront to save 15–20%. Booking is always free for customers.' },
         },
         {
             '@type': 'Question',
             name: 'Is booking free for customers?',
-            acceptedAnswer: { '@type': 'Answer', text: 'Yes — customers never pay to book. Businesses pay one flat monthly fee with no per-booking charges or commissions.' },
+            acceptedAnswer: { '@type': 'Answer', text: 'Yes, customers never pay to book. Businesses pay one flat monthly fee with no per-booking charges or commissions.' },
         },
         {
             '@type': 'Question',
@@ -78,7 +78,7 @@ const FAQ_SCHEMA = {
         {
             '@type': 'Question',
             name: 'Can I cancel my Teraye subscription at any time?',
-            acceptedAnswer: { '@type': 'Answer', text: 'Yes — no contract required. Cancel from your dashboard at any time. Your account stays active through the period you already paid for.' },
+            acceptedAnswer: { '@type': 'Answer', text: 'Yes, no contract required. Cancel from your dashboard at any time. Your account stays active through the period you already paid for.' },
         },
         {
             '@type': 'Question',
@@ -111,7 +111,7 @@ function Check() {
 }
 
 function Dash() {
-    return <><span aria-hidden="true">—</span><span className="sr-only">No</span></>;
+    return <><span aria-hidden="true">, </span><span className="sr-only">No</span></>;
 }
 
 function FeatureRow({ label, value }: { label: string; value: ReactNode }) {
@@ -186,7 +186,7 @@ function PlanCard({ tier, billingPeriod }: { tier: Tier; billingPeriod: BillingP
     return (
         <article
             className={`relative bg-white rounded-2xl border-2 p-6 shadow-sm flex flex-col ${HIGHLIGHT[tier.key]}`}
-            aria-label={`${tierLabel} — ${monthlyPrice.toLocaleString()} ${currency} ${t('pricing.perMonth', 'per month')}`}
+            aria-label={`${tierLabel}, ${monthlyPrice.toLocaleString()} ${currency} ${t('pricing.perMonth', 'per month')}`}
         >
             {badgeKey && badgeColor && (
                 <span aria-hidden="true" className={`absolute -top-3 left-6 px-3 py-1 rounded-full text-xs font-bold ${badgeColor}`}>
@@ -222,7 +222,7 @@ function PlanCard({ tier, billingPeriod }: { tier: Tier; billingPeriod: BillingP
             </ul>
             <Link
                 to={ctaHref}
-                aria-label={`${ctaLabel} — ${tierLabel}`}
+                aria-label={`${ctaLabel}, ${tierLabel}`}
                 className={`mt-6 w-full text-center py-3 rounded-xl font-bold transition ${
                     tier.key === 'GROWTH'
                         ? 'bg-blue-600 text-white hover:bg-blue-700'
@@ -255,7 +255,7 @@ function EnterpriseCard() {
     return (
         <article
             className="relative bg-gray-900 rounded-2xl border-2 border-gray-900 p-6 shadow-sm flex flex-col text-white"
-            aria-label={`${tierLabel} — ${t('pricing.custom', 'Custom')} pricing`}
+            aria-label={`${tierLabel}, ${t('pricing.custom', 'Custom')} pricing`}
         >
             <span aria-hidden="true" className="absolute -top-3 left-6 px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-gray-900">
                 {t('pricing.badgeEnterprise', 'Hospitals & Banks')}
@@ -264,7 +264,7 @@ function EnterpriseCard() {
             <p className="text-sm text-gray-300 mt-1">{t('pricing.tier_ENTERPRISE_target', 'Hospitals · Banks · Enterprise chains')}</p>
             <div className="mt-6">
                 <span className="text-4xl font-black">{t('pricing.custom', 'Custom')}</span>
-                <div className="text-gray-300 font-medium mt-1 text-sm">{t('pricing.enterpriseContactNote', 'Priced by size and needs — contact us')}</div>
+                <div className="text-gray-300 font-medium mt-1 text-sm">{t('pricing.enterpriseContactNote', 'Priced by size and needs, contact us')}</div>
                 <div className="mt-1 text-xs text-amber-400 font-semibold">{t('pricing.enterprisePriceFloor', 'Implementations from 75,000 ETB/month')}</div>
             </div>
             <p className="text-sm text-gray-200 mt-6 font-semibold">{t('pricing.entEverythingInPro', 'Everything in Multi-Branch, plus:')}</p>
@@ -289,7 +289,7 @@ function EnterpriseCard() {
 
 export default function Pricing() {
     usePageMeta({
-        title: 'ዋጋ · Pricing — ተራዬ Teraye | Booking for Ethiopian Businesses',
+        title: 'ዋጋ · Pricing, ተራዬ Teraye | Booking for Ethiopian Businesses',
         description: 'Teraye plans start at 1,500 ETB/month for clinics and driving schools in Ethiopia. Prepay 3–12 months and save up to 20%. No commissions. SMS & Telegram reminders. Free for customers.',
         structuredData: [PRICING_SCHEMA, FAQ_SCHEMA],
     });
@@ -300,11 +300,11 @@ export default function Pricing() {
     const faqs = [
         {
             q: t('pricing.faq1Q', 'How much does appointment booking software cost in Ethiopia?'),
-            a: t('pricing.faq1A', 'Teraye starts at 1,500 ETB/month (Single Location — up to 2 staff, 1,000 appointments/month). Multi-Staff is 5,500 ETB/month for up to 10 staff across 3 branches. Multi-Branch is 12,000 ETB/month with unlimited staff and branches. All plans require a minimum 3-month commitment; pay 6 or 12 months upfront to save 15–20%. Booking is always free for customers.'),
+            a: t('pricing.faq1A', 'Teraye starts at 1,500 ETB/month (Single Location, up to 2 staff, 1,000 appointments/month). Multi-Staff is 5,500 ETB/month for up to 10 staff across 3 branches. Multi-Branch is 12,000 ETB/month with unlimited staff and branches. All plans require a minimum 3-month commitment; pay 6 or 12 months upfront to save 15–20%. Booking is always free for customers.'),
         },
         {
             q: t('pricing.faq2Q', 'Is booking free for customers?'),
-            a: t('pricing.faq2A', 'Yes — customers never pay to book. Businesses pay one flat monthly fee with no per-booking charges or commissions.'),
+            a: t('pricing.faq2A', 'Yes, customers never pay to book. Businesses pay one flat monthly fee with no per-booking charges or commissions.'),
         },
         {
             q: t('pricing.faq3Q', 'Can I pay with Telebirr, CBE Birr, or a bank card?'),
@@ -312,7 +312,7 @@ export default function Pricing() {
         },
         {
             q: t('pricing.faq4Q', 'Can I cancel at any time?'),
-            a: t('pricing.faq4A', 'Yes — no contract required. Cancel from your dashboard any time. Your account stays active through the period you already paid for.'),
+            a: t('pricing.faq4A', 'Yes, no contract required. Cancel from your dashboard any time. Your account stays active through the period you already paid for.'),
         },
         {
             q: t('pricing.faq5Q', 'Does Teraye work for clinics in Addis Ababa?'),
@@ -329,7 +329,7 @@ export default function Pricing() {
                             {t('pricing.title', 'Simple, predictable pricing for Ethiopian businesses')}
                         </h1>
                         <p className="mt-4 text-lg text-gray-600 max-w-2xl mx-auto">
-                            {t('pricing.subtitle', 'Booking is free for your customers. You pay one flat monthly fee — no per-booking fees, no commissions.')}
+                            {t('pricing.subtitle', 'Booking is free for your customers. You pay one flat monthly fee, no per-booking fees, no commissions.')}
                         </p>
                     </header>
 
@@ -346,7 +346,7 @@ export default function Pricing() {
                             <EnterpriseCard />
                         </div>
                         <p className="mt-8 text-center text-sm text-gray-500">
-                            {t('pricing.footer', 'All prices in ETB. Paid via Chapa. Cancel anytime — keeps running through the period you already paid for.')}
+                            {t('pricing.footer', 'All prices in ETB. Paid via Chapa. Cancel anytime, keeps running through the period you already paid for.')}
                         </p>
                     </section>
 

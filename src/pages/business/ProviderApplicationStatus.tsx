@@ -49,7 +49,7 @@ export default function ProviderApplicationStatus() {
 
     const declined = state.kind === 'DECLINED';
     const formatDate = (iso?: string) => {
-        if (!iso) return '—';
+        if (!iso) return ', ';
         try {
             return formatEthiopianDateOnly(iso, lang);
         } catch {
@@ -105,9 +105,9 @@ export default function ProviderApplicationStatus() {
                                     <li key={service.id} className="p-4">
                                         <div className="flex items-start justify-between gap-3">
                                             <div>
-                                                <p className="font-medium text-gray-900">{service.name || '—'}</p>
+                                                <p className="font-medium text-gray-900">{service.name || ', '}</p>
                                                 <p className="text-sm text-gray-500">
-                                                    {[service.subCity, service.woreda].filter(Boolean).join(', ') || '—'}
+                                                    {[service.subCity, service.woreda].filter(Boolean).join(', ') || ', '}
                                                 </p>
                                             </div>
                                             <span className={`shrink-0 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${

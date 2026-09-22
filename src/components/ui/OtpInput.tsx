@@ -49,7 +49,7 @@ export default function OtpInput({
                     type="text"
                     inputMode="numeric"
                     autoComplete={index === 0 ? 'one-time-code' : 'off'}
-                    aria-label={`${label} — ${index + 1}`}
+                    aria-label={`${label}, ${index + 1}`}
                     maxLength={1}
                     value={digit}
                     onChange={e => onChange(index, e.target.value)}

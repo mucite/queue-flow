@@ -182,7 +182,7 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
                                     onChange={val => setManualTier(val as TierKey)}
                                     options={listAllTiers().map(tier => ({
                                         value: tier.key,
-                                        label: `${tier.label} — ${tier.priceEtb > 0
+                                        label: `${tier.label}, ${tier.priceEtb > 0
                                             ? t('adminDashboard.subscriptions.perMonth', { price: tier.priceEtb.toLocaleString() })
                                             : t('adminDashboard.subscriptions.custom')}`,
                                     }))}

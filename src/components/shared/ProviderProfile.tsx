@@ -95,7 +95,7 @@ export default function ProviderProfile() {
             setSuccess('');
             const { data } = await axiosInstance.post('/telegram/provider/link-code');
             window.open(data.deepLink, '_blank', 'noopener,noreferrer');
-            setSuccess(t('profile.telegramLinkOpened', 'Telegram opened — tap Start in the chat to finish linking, then reload this page.'));
+            setSuccess(t('profile.telegramLinkOpened', 'Telegram opened, tap Start in the chat to finish linking, then reload this page.'));
         } catch (err: unknown) {
             const message = err instanceof Error && 'response' in err
                 ? ((err as { response?: { data?: { message?: string } } }).response?.data?.message || 'Failed to start Telegram linking')

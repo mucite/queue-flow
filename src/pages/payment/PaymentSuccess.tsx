@@ -135,7 +135,7 @@ export default function PaymentSuccess() {
                             <div className="flex justify-between text-sm">
                                 <span className="text-gray-500">{t('paymentSuccess.plan', 'Plan')}</span>
                                 <span className="font-bold text-gray-900">
-                                    {details.tier ? t(`pricing.tier_${details.tier}_label`, TIERS[details.tier as TierKey]?.label || details.tier) : '—'}
+                                    {details.tier ? t(`pricing.tier_${details.tier}_label`, TIERS[details.tier as TierKey]?.label || details.tier) : ', '}
                                 </span>
                             </div>
                             <div className="flex justify-between text-sm">

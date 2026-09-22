@@ -154,7 +154,7 @@ const ProviderStaff = memo(function ProviderStaff() {
             </div>
             {/* Shown once and not recoverable: the server stores only a hash. */}
             <p className="text-xs text-amber-800 mt-2">
-                {t('providerDashboard.credentialNote', 'Give this to them now — it is shown only once. They will be asked to choose their own password when they first sign in.')}
+                {t('providerDashboard.credentialNote', 'Give this to them now, it is shown only once. They will be asked to choose their own password when they first sign in.')}
             </p>
         </div>
     );

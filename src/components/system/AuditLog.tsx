@@ -103,7 +103,7 @@ const AuditLog = ({ endpoint, title, showUser = true, filters: initialFilters }:
                 });
             }
         }
-        return '—';
+        return ', ';
     };
 
     const getActionColor = (action: string) => {

@@ -62,14 +62,14 @@ const STEPS = [
     {
         icon: CheckCircle2,
         en: { title: 'Turn up at your slot', body: 'We send an SMS reminder before your turn, so you skip the queue entirely.' },
-        am: { title: 'በሰዓትዎ ይምጡ', body: 'ከተራዎ በፊት በኤስኤምኤስ እናስታውስዎታለን — ሰልፍ አይጠብቁም።' },
+        am: { title: 'በሰዓትዎ ይምጡ', body: 'ከተራዎ በፊት በኤስኤምኤስ እናስታውስዎታለን, ሰልፍ አይጠብቁም።' },
     },
 ];
 
 const BOOK_SCHEMA = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    name: 'Book an appointment in Ethiopia — ተራዬ Teraye',
+    name: 'Book an appointment in Ethiopia, ተራዬ Teraye',
     url: 'https://teraye.com/book',
     description:
         'Book appointments at clinics, hospitals, banks, salons, driving schools and government offices across Ethiopia. Free for customers, with SMS reminders before your turn.',
@@ -79,7 +79,7 @@ const BOOK_SCHEMA = {
 
 export default function BookLanding() {
     usePageMeta({
-        title: 'ቀጠሮ ማስያዝ · Book an Appointment in Ethiopia — ተራዬ Teraye',
+        title: 'ቀጠሮ ማስያዝ · Book an Appointment in Ethiopia, ተራዬ Teraye',
         description:
             'Book appointments at clinics, banks, salons, driving schools and government offices across Ethiopia. Free for customers · SMS reminders · ቀጠሮ ማስያዝ በአንድ ክሊክ።',
         structuredData: [BOOK_SCHEMA],
@@ -104,7 +104,7 @@ export default function BookLanding() {
                     <p className="mt-5 text-lg text-gray-600 leading-relaxed">
                         {t(
                             'book.subheading',
-                            'Reserve your turn at clinics, hospitals, banks, salons and government offices across Ethiopia — from home, in about 30 seconds.'
+                            'Reserve your turn at clinics, hospitals, banks, salons and government offices across Ethiopia, from home, in about 30 seconds.'
                         )}
                     </p>
 

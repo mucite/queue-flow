@@ -192,7 +192,7 @@ const ProviderServices = memo(function ProviderServices() {
                                         {(service.area || service.landmark) && (
                                             <p className="text-xs text-gray-700 mt-0.5">
                                                 {service.area && <span className="font-semibold">{service.area}</span>}
-                                                {service.area && service.landmark && <span> — </span>}
+                                                {service.area && service.landmark && <span>, </span>}
                                                 {service.landmark && <span>{service.landmark}</span>}
                                             </p>
                                         )}

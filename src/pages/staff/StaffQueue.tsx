@@ -410,8 +410,8 @@ export default function StaffQueue() {
                     <div>
                         <h2 className="text-2xl font-bold text-gray-800">{t('staffQueue.title')}</h2>
                         <div className="text-sm text-gray-500 mt-1">
-                            {assignedServiceNames.length > 0 ? `${t('staffQueue.services')}: ${assignedServiceNames.join(', ')}` : `${t('staffQueue.services')}: —`}
-                            {staffProfile?.assignedDeskNumber ? ` • ${t('staffQueue.counter')} ${staffProfile.assignedDeskNumber}` : ` • ${t('staffQueue.counter')} —`}
+                            {assignedServiceNames.length > 0 ? `${t('staffQueue.services')}: ${assignedServiceNames.join(', ')}` : `${t('staffQueue.services')}:, `}
+                            {staffProfile?.assignedDeskNumber ? ` • ${t('staffQueue.counter')} ${staffProfile.assignedDeskNumber}` : ` • ${t('staffQueue.counter')}, `}
                             {staffProfile?.staffRoleTitle ? ` • ${staffProfile.staffRoleTitle}` : ''}
                         </div>
                     </div>
@@ -446,7 +446,7 @@ export default function StaffQueue() {
                         <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        <span>{t('staffQueue.viewOnlyMode', 'View only — switch back to today to serve, miss, or release appointments.')}</span>
+                        <span>{t('staffQueue.viewOnlyMode', 'View only, switch back to today to serve, miss, or release appointments.')}</span>
                     </div>
                 )}
                 <div className="flex flex-wrap gap-2 justify-center md:justify-start mb-6">

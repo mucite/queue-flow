@@ -12,7 +12,7 @@ import {
 } from '../../utils/ethiopian';
 
 function formatAppointmentTime(iso: string, lang: 'en' | 'am'): string {
-    if (!iso) return '—';
+    if (!iso) return ', ';
     try {
         const parts = new Intl.DateTimeFormat('en-CA', {
             timeZone: 'Africa/Addis_Ababa',

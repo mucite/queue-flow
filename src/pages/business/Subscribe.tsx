@@ -265,12 +265,12 @@ export default function Subscribe() {
                                     defaultValue: 'Active until {{date}}. Pick a different plan to change, or come back near renewal.' })
                                 : isCurrentTier
                                     ? t('subscribe.extendNote', { date: periodEndDate,
-                                        defaultValue: 'Your remaining time is kept — the new months are added on top of {{date}}.' })
+                                        defaultValue: 'Your remaining time is kept, the new months are added on top of {{date}}.' })
                                     : t('subscribe.upgradeNote', 'Your remaining time carries over, converted to the new plan\'s rate.')}
                         </p>
                     )}
                     <p className="text-xs text-gray-500 text-center mt-2">
-                        {t('subscribe.secureNote', 'Secure payment via Chapa — pay with Telebirr, CBE Birr, M-Pesa, or your bank app.')}
+                        {t('subscribe.secureNote', 'Secure payment via Chapa, pay with Telebirr, CBE Birr, M-Pesa, or your bank app.')}
                     </p>
                 </div>
             </div>

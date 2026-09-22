@@ -47,7 +47,7 @@ const FAQ_SCHEMA = {
 const PAGE_SCHEMA = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    name: 'Clinic & Hospital Appointment Booking in Ethiopia — ተራዬ Teraye',
+    name: 'Clinic & Hospital Appointment Booking in Ethiopia, ተራዬ Teraye',
     url: 'https://teraye.com/book/clinics',
     description:
         'Book appointments at clinics, hospitals and dental offices across Ethiopia. Free for patients, with SMS reminders and live queue position.',
@@ -94,7 +94,7 @@ const FOR_CLINICS = [
 
 export default function ClinicBooking() {
     usePageMeta({
-        title: 'ቀጠሮ ክሊኒክ · Clinic & Hospital Booking in Ethiopia — ተራዬ Teraye',
+        title: 'ቀጠሮ ክሊኒክ · Clinic & Hospital Booking in Ethiopia, ተራዬ Teraye',
         description:
             'Book clinic and hospital appointments online in Ethiopia. Skip the queue at clinics, hospitals and dental offices in Addis Ababa. Free for patients · SMS reminders · ቀጠሮ ማስያዝ።',
         structuredData: [PAGE_SCHEMA, FAQ_SCHEMA],

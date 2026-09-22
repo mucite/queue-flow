@@ -136,8 +136,8 @@ export default function Register() {
                     />
 
                     {/* One password box, not two. The reason the confirm field was
-                        here — a silent typo locking the account with nothing to
-                        check it against — is answered better by the reveal toggle
+                        here, a silent typo locking the account with nothing to
+                        check it against, is answered better by the reveal toggle
                         the field now carries, and by the password reset that
                         exists either way. Two boxes only ever cost a third of the
                         sign-up's typing. */}

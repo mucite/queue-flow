@@ -89,7 +89,7 @@ export default function ProviderPage() {
     const state = !settled ? 'loading' : provider ? 'ready' : 'missing';
 
     const displayName = provider
-        ? [provider.providerName, provider.name].filter(Boolean).join(' — ')
+        ? [provider.providerName, provider.name].filter(Boolean).join(', ')
         : '';
     const category = provider?.category ? CATEGORY_LABEL[provider.category] ?? 'Service' : '';
     const where = provider ? locationLine(provider) : '';
@@ -131,7 +131,7 @@ export default function ProviderPage() {
 
     usePageMeta({
         title: provider
-            ? `${displayName} — Book Online · ተራዬ Teraye`
+            ? `${displayName}, Book Online · ተራዬ Teraye`
             : 'Book Online · ተራዬ Teraye',
         description: provider
             ? `Book an appointment at ${displayName}${where ? `, ${where}` : ''}. Free for customers, with SMS reminders and live queue position on Teraye.`

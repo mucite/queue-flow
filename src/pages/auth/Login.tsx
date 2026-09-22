@@ -158,7 +158,7 @@ export default function Login() {
                     business.
 
                     The Telegram link pointed at /forgot-password, exactly where
-                    the plain one goes — and that page already opens with "you
+                    the plain one goes, and that page already opens with "you
                     booked through Telegram, so you have no password yet" when it
                     arrives that way, which the login error handler triggers by
                     itself on PASSWORD_NOT_SET. Saying it twice on the way in

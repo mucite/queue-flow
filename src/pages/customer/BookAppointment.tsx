@@ -409,7 +409,7 @@ export default function BookAppointment() {
                 selectedSubcity, selectedArea, selectedCategory, serviceId, date, selectedTime,
                 savedAt: Date.now(),
             }));
-        } catch { /* storage unavailable — resuming is a convenience, not required */ }
+        } catch { /* storage unavailable, resuming is a convenience, not required */ }
     }, [confirmation, selectedSubcity, selectedArea, selectedCategory, serviceId, date, selectedTime]);
 
     // A "book again" hand-off from the appointment history: the service is
@@ -704,7 +704,7 @@ export default function BookAppointment() {
                     area: selectedArea,
                     serviceId,
                 }));
-            } catch { /* storage unavailable — smart defaults are optional */ }
+            } catch { /* storage unavailable, smart defaults are optional */ }
 
             setConfirmation({
                 appointmentId: response.data?._id,
@@ -1108,7 +1108,7 @@ export default function BookAppointment() {
                                                                         {s.subCity && <span className="font-semibold">{s.subCity}</span>}
                                                                         {s.subCity && (s.area || s.landmark) && <span className="text-gray-400"> · </span>}
                                                                         {s.area && <span>{s.area}</span>}
-                                                                        {s.area && s.landmark && <span className="text-gray-400"> — </span>}
+                                                                        {s.area && s.landmark && <span className="text-gray-400">, </span>}
                                                                         {s.landmark && <span>{s.landmark}</span>}
                                                                     </div>
                                                                 )}
@@ -1377,7 +1377,7 @@ export default function BookAppointment() {
                                         </h3>
                                     </div>
                                     <p className="text-xs text-gray-600 leading-relaxed">
-                                        {t('bookAppointment.idRequiredHelp', 'This business requires a valid ID at check-in. The appointment will be bound to the ID holder — it cannot be transferred or sold.')}
+                                        {t('bookAppointment.idRequiredHelp', 'This business requires a valid ID at check-in. The appointment will be bound to the ID holder, it cannot be transferred or sold.')}
                                     </p>
                                 </div>
 
@@ -1450,7 +1450,7 @@ export default function BookAppointment() {
 
                         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 pt-6 border-t border-gray-50 mt-10">
                             <div className="text-xs text-gray-500 max-w-xs">
-                                {t('bookAppointment.freePolicyNote', 'Booking is free. Please arrive on time — repeated no-shows may lead the business to temporarily block your bookings.')}
+                                {t('bookAppointment.freePolicyNote', 'Booking is free. Please arrive on time, repeated no-shows may lead the business to temporarily block your bookings.')}
                             </div>
                             <div className="flex items-center gap-3">
                                 <button type="button" onClick={prevStep} className="px-6 py-3 rounded-xl border-2 border-gray-200 font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-900 transition-all active:scale-95">
