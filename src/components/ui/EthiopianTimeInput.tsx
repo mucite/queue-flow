@@ -51,7 +51,7 @@ export default function EthiopianTimeInput({ value, onChange, label, className, 
 
             {/* HTML time input for selection */}
             <input
-                className="w-full border border-gray-200 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
+                className="w-full border border-gray-500 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
                 type="time"
                 value={value}
                 onChange={(e) => onChange(e.target.value)}

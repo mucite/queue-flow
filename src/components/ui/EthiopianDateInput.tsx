@@ -163,7 +163,7 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
             <button
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-left bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border border-gray-500 rounded-lg px-3 py-2 text-left bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
                 <span className={displayText ? 'text-gray-900' : 'text-gray-400'}>
                     {displayText || placeholder || 'Select date'}
@@ -171,13 +171,13 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
             </button>
 
             {isOpen && (
-                <div className="absolute z-50 mt-1 w-80 bg-white border border-gray-200 rounded-lg shadow-lg p-4">
+                <div className="absolute z-50 mt-1 w-80 bg-white border border-gray-500 rounded-lg shadow-lg p-4">
                     {/* Year and Month Selectors */}
                     <div className="grid grid-cols-2 gap-2 mb-3">
                         <select
                             value={viewYear}
                             onChange={(e) => setViewYear(Number(e.target.value))}
-                            className="border border-gray-300 rounded px-2 py-1 text-sm"
+                            className="border border-gray-500 rounded px-2 py-1 text-sm"
                         >
                             {yearRange.map(year => (
                                 <option key={year} value={year}>{year}</option>
@@ -187,7 +187,7 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
                         <select
                             value={viewMonth}
                             onChange={(e) => setViewMonth(Number(e.target.value))}
-                            className="border border-gray-300 rounded px-2 py-1 text-sm"
+                            className="border border-gray-500 rounded px-2 py-1 text-sm"
                         >
                             {months.map(month => (
                                 <option key={month.num} value={month.num}>{month.name}</option>

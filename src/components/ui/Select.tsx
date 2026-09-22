@@ -43,10 +43,10 @@ export default function Select({ value, onChange, options, placeholder = 'Select
                 type="button"
                 onClick={() => !disabled && setIsOpen(!isOpen)}
                 disabled={disabled}
-                className={`w-full rounded-xl border-2 px-4 py-3 text-left text-sm font-semibold transition-all flex items-center justify-between ${
+                className={`w-full min-h-[46px] rounded-xl border px-3.5 py-2.5 text-left text-base transition-colors flex items-center justify-between ${
                     disabled
-                        ? 'border-gray-100 bg-gray-50 text-gray-400 cursor-not-allowed'
-                        : 'border-gray-50 bg-gray-50/50 text-gray-800 hover:border-gray-200 focus:border-emerald-500 focus:bg-white outline-none'
+                        ? 'border-gray-300 bg-gray-50 text-gray-500 cursor-not-allowed'
+                        : 'border-gray-500 bg-white text-gray-900 hover:border-gray-600 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none'
                 } ${!value ? 'text-gray-400' : ''}`}
             >
                 <span>{displayText}</span>
@@ -58,7 +58,7 @@ export default function Select({ value, onChange, options, placeholder = 'Select
             </button>
 
             {isOpen && !disabled && (
-                <div className="absolute z-50 mt-2 w-full rounded-xl bg-white border-2 border-gray-100 shadow-lg overflow-hidden max-h-60 overflow-y-auto">
+                <div className="absolute z-50 mt-2 w-full rounded-xl bg-white border border-gray-300 shadow-lg overflow-hidden max-h-60 overflow-y-auto">
                     {options.map((option) => (
                         <button
                             key={option.value}
@@ -67,7 +67,7 @@ export default function Select({ value, onChange, options, placeholder = 'Select
                                 onChange(option.value);
                                 setIsOpen(false);
                             }}
-                            className={`w-full px-4 py-3 text-left text-sm font-semibold transition-colors flex items-center justify-between ${
+                            className={`w-full px-4 py-3 text-left text-base transition-colors flex items-center justify-between ${
                                 value?.trim() === option.value.trim()
                                     ? 'bg-emerald-50 text-emerald-700'
                                     : 'text-gray-700 hover:bg-gray-50'

@@ -28,9 +28,18 @@ import { useTranslation } from 'react-i18next';
 const CONTROL_BASE =
     'w-full min-h-[46px] rounded-xl border bg-white px-3.5 py-2.5 text-base text-gray-900 ' +
     'placeholder:text-gray-400 placeholder:font-normal outline-none transition-colors ' +
-    'disabled:bg-gray-50 disabled:text-gray-400';
+    'disabled:bg-gray-50 disabled:text-gray-500 disabled:border-gray-300';
 
-const CONTROL_QUIET = 'border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100';
+/*
+ * gray-500, not gray-200.
+ *
+ * The resting border was #e5e7eb, which is 1.24:1 against white. WCAG 1.4.11
+ * asks for 3:1 on the boundary of a control you are meant to find and click,
+ * and nothing lighter than gray-500 (4.83:1) clears it — gray-300 is 1.47:1 and
+ * gray-400 is 2.54:1, so both still fail. At 1px it reads as a normal outlined
+ * input rather than a heavy one.
+ */
+const CONTROL_QUIET = 'border-gray-500 hover:border-gray-600 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100';
 const CONTROL_INVALID = 'border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-100';
 
 /** Shared label + hint + error shell. Wrap any control, including Select or Calendar. */

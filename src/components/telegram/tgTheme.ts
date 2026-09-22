@@ -26,7 +26,10 @@ export const tgControlStyle = (invalid = false): CSSProperties => ({
     boxSizing: 'border-box',
     padding: '13px 14px',
     borderRadius: 12,
-    border: `1px solid ${invalid ? TG.danger : `${TG.hint}40`}`,
+    // The hint colour at 40% was barely there. Telegram gives no border token,
+    // so this leans on the hint colour at full strength, which tracks the theme
+    // and is actually visible in both.
+    border: `1px solid ${invalid ? TG.danger : TG.hint}`,
     backgroundColor: TG.card,
     color: TG.text,
     // At least 16px: below that, iOS zooms the Mini App when a field focuses.

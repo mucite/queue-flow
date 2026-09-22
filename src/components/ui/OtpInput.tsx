@@ -36,8 +36,8 @@ export default function OtpInput({
 }) {
     const groupId = useId();
     const accentClass = accent === 'purple'
-        ? 'border-purple-300 focus:border-purple-500 focus:ring-purple-200'
-        : 'border-gray-200 focus:border-emerald-500 focus:ring-emerald-200';
+        ? 'border-purple-400 focus:border-purple-600 focus:ring-purple-200'
+        : 'border-gray-500 focus:border-emerald-600 focus:ring-emerald-200';
 
     return (
         <div role="group" aria-labelledby={groupId} className="flex gap-2 sm:gap-3 justify-center">
