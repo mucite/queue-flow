@@ -4,6 +4,7 @@ import { Building2, IdCard, MapPin, PartyPopper } from 'lucide-react';
 import { getHolidaysInMonth } from 'kenat';
 import api from '../../api/axios';
 import { ADDIS_ABABA_SUBCITIES } from '../../data/subcities';
+import TelegramField, { TelegramSearch } from '../../components/telegram/TelegramField';
 import { useTgLang } from '../../hooks/useTgLang';
 import * as tg from './tgTheme';
 import { safeExternalUrl } from '../../utils/sanitize';
@@ -519,17 +520,11 @@ export default function TelegramBook() {
                         {!loadingServices && services.length > 0 && (
                             <>
                                 {areas.length > 0 && (
-                                    <input
-                                        type="text"
+                                    <TelegramSearch
                                         value={areaSearchQuery}
-                                        onChange={e => setAreaSearchQuery(e.target.value)}
+                                        onChange={setAreaSearchQuery}
                                         placeholder={s.searchAreas}
-                                        style={{
-                                            width: '100%', boxSizing: 'border-box',
-                                            padding: '10px 14px', borderRadius: 10, border: `1px solid ${hint}40`,
-                                            backgroundColor: secondaryBg, color: text, fontSize: 14,
-                                            marginBottom: 12, outline: 'none',
-                                        }}
+                                        label={s.searchAreas}
                                     />
                                 )}
                                 <div
@@ -574,17 +569,12 @@ export default function TelegramBook() {
                         <p style={{ margin: '0 0 16px', color: hint, fontSize: 14 }}>{selectedSubcity}{selectedArea ? ` · ${selectedArea}` : ''}</p>
 
                         {/* Search bar */}
-                        <input
-                            type="text"
+                        <TelegramSearch
                             value={searchQuery}
-                            onChange={e => setSearchQuery(e.target.value)}
+                            onChange={setSearchQuery}
                             placeholder={s.searchServices}
-                            style={{
-                                width: '100%', boxSizing: 'border-box',
-                                padding: '10px 14px', borderRadius: 10, border: `1px solid ${hint}40`,
-                                backgroundColor: secondaryBg, color: text, fontSize: 14,
-                                marginBottom: 16, outline: 'none',
-                            }}
+                            label={s.searchServices}
+                            marginBottom={16}
                         />
 
                         {loadingServices && <p style={{ color: hint }}>{s.loadingServices}</p>}
@@ -771,7 +761,7 @@ export default function TelegramBook() {
                                         display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start',
                                         paddingBottom: i < arr.length - 1 ? 12 : 0,
                                         marginBottom: i < arr.length - 1 ? 12 : 0,
-                                        borderBottom: i < arr.length - 1 ? '1px solid rgba(0,0,0,0.07)' : 'none',
+                                        borderBottom: i < arr.length - 1 ? `1px solid ${hint}25` : 'none',
                                     }}
                                 >
                                     <span style={{ fontSize: 13, color: hint }}>{row.label}</span>
@@ -803,10 +793,11 @@ export default function TelegramBook() {
                                         <button
                                             key={opt}
                                             type="button"
+                                            aria-pressed={idType === opt}
                                             onClick={() => { twa?.HapticFeedback.selectionChanged(); setIdType(opt); }}
                                             style={{
                                                 padding: '10px 8px', borderRadius: 10, fontSize: 12, fontWeight: 600,
-                                                border: '1px solid ' + (idType === opt ? btnColor : 'rgba(0,0,0,0.1)'),
+                                                border: `1px solid ${idType === opt ? btnColor : `${hint}40`}`,
                                                 backgroundColor: idType === opt ? btnColor : secondaryBg,
                                                 color: idType === opt ? btnText : text,
                                                 cursor: 'pointer',
@@ -817,40 +808,30 @@ export default function TelegramBook() {
                                     ))}
                                 </div>
 
-                                <div style={{ fontSize: 12, fontWeight: 600, color: hint, marginBottom: 6, display: 'flex', justifyContent: 'space-between' }}>
-                                    <span>{lang === 'am' ? 'የመታወቂያ ቁጥር' : 'ID number'}</span>
-                                    {idType === 'FAYDA' && (
-                                        <span style={{ fontWeight: 400, color: idNumber.replace(/[^0-9]/g, '').length === 12 ? '#22c55e' : hint }}>
+                                <TelegramField
+                                    label={lang === 'am' ? 'የመታወቂያ ቁጥር' : 'ID number'}
+                                    labelAside={idType === 'FAYDA' ? (
+                                        <span style={{
+                                            fontSize: 12,
+                                            color: idNumber.replace(/[^0-9]/g, '').length === 12 ? '#22c55e' : hint,
+                                        }}>
                                             {idNumber.replace(/[^0-9]/g, '').length}/12
                                         </span>
-                                    )}
-                                </div>
-                                <input
-                                    type="text"
+                                    ) : undefined}
                                     inputMode={idType === 'FAYDA' ? 'numeric' : 'text'}
                                     value={idNumber}
                                     onChange={e => setIdNumber(e.target.value)}
                                     placeholder={idType ? ID_TYPE_LABELS[idType as IdType]?.hint : ''}
-                                    style={{
-                                        width: '100%', boxSizing: 'border-box', padding: '10px 12px',
-                                        borderRadius: 10, border: '1px solid rgba(0,0,0,0.1)',
-                                        fontSize: 14, backgroundColor: secondaryBg, color: text, marginBottom: 12,
-                                    }}
+                                    autoCapitalize="characters"
+                                    autoCorrect="off"
+                                    spellCheck={false}
                                 />
 
-                                <div style={{ fontSize: 12, fontWeight: 600, color: hint, marginBottom: 6 }}>
-                                    {lang === 'am' ? 'በመታወቂያው ላይ ያለ ስም' : 'Name on ID'}
-                                </div>
-                                <input
-                                    type="text"
+                                <TelegramField
+                                    label={lang === 'am' ? 'በመታወቂያው ላይ ያለ ስም' : 'Name on ID'}
                                     value={idHolderName}
                                     onChange={e => setIdHolderName(e.target.value)}
                                     placeholder={lang === 'am' ? 'እንደመታወቂያው ልክ' : 'Exactly as printed'}
-                                    style={{
-                                        width: '100%', boxSizing: 'border-box', padding: '10px 12px',
-                                        borderRadius: 10, border: '1px solid rgba(0,0,0,0.1)',
-                                        fontSize: 14, backgroundColor: secondaryBg, color: text,
-                                    }}
                                 />
                             </div>
                         )}

@@ -40,6 +40,8 @@ const T = {
         passwordMismatch: 'Passwords do not match',
         passwordWeak: 'Password must be at least 4 characters',
         phonePlaceholder: '09xxxxxxxx',
+        phoneLabel: 'Phone number',
+        otpLabel: 'Six digit code',
 
         // TelegramBook
         selectArea: 'Select Neighborhood',
@@ -171,6 +173,8 @@ const T = {
         passwordMismatch: 'የይለፍ ቃሎቹ አይዛመዱም',
         passwordWeak: 'የይለፍ ቃል ቢያንስ 4 ቁምፊዎች መሆን አለበት',
         phonePlaceholder: '09xxxxxxxx',
+        phoneLabel: 'ስልክ ቁጥር',
+        otpLabel: 'ስድስት አሃዝ ኮድ',
 
         // TelegramBook
         selectArea: 'ሰፈር ይምረጡ',

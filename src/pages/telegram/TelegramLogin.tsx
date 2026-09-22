@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import TelegramField from '../../components/telegram/TelegramField';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { BellRing, Check, TriangleAlert, Users, Wallet } from 'lucide-react';
 import api from '../../api/axios';
@@ -279,10 +280,6 @@ export default function TelegramLogin() {
     const card = 'var(--tg-theme-secondary-bg-color, #f4f4f5)';
     const accent = '#059669';
 
-    const inputStyle: React.CSSProperties = {
-        width: '100%', padding: '15px 16px', borderRadius: 14, border: 'none',
-        backgroundColor: card, color: text, fontSize: 17, outline: 'none', boxSizing: 'border-box',
-    };
 
     // Telegram draws its own MainButton; only a plain browser needs one here.
     const showFallbackButton = !twa;
@@ -401,16 +398,18 @@ export default function TelegramLogin() {
 
                 {step === 'phone' && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                        <input
-                            style={inputStyle}
-                            type="tel" inputMode="numeric"
+                        <TelegramField
+                            label={s.phoneLabel}
+                            type="tel"
+                            inputMode="tel"
+                            autoComplete="tel-national"
                             placeholder={s.phonePlaceholder}
                             value={phone}
                             onChange={e => { setPhone(e.target.value); setError(''); }}
-                            maxLength={10} autoFocus
-                            aria-label={s.phonePlaceholder}
+                            maxLength={10}
+                            autoFocus
+                            error={error || undefined}
                         />
-                        {error && <p style={{ margin: 0, color: '#dc2626', fontSize: 13.5 }}>{error}</p>}
                         {showFallbackButton && (
                             <button style={buttonStyle} onClick={handleRequestOtp} disabled={loading}>
                                 {loading ? s.sending : s.sendCode}
@@ -428,16 +427,18 @@ export default function TelegramLogin() {
 
                 {step === 'otp' && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                        <input
-                            style={{ ...inputStyle, textAlign: 'center', letterSpacing: 12, fontSize: 28, fontWeight: 800 }}
-                            type="number" inputMode="numeric"
+                        <TelegramField
+                            label={s.otpLabel}
+                            inputMode="numeric"
+                            autoComplete="one-time-code"
+                            maxLength={6}
                             placeholder="······"
                             value={otp}
-                            onChange={e => { setOtp(e.target.value.slice(0, 6)); setError(''); }}
+                            onChange={e => { setOtp(e.target.value.replace(/\D/g, '').slice(0, 6)); setError(''); }}
                             autoFocus
-                            aria-label={s.invalidOtp}
+                            error={error || undefined}
+                            inputStyle={{ textAlign: 'center', letterSpacing: 12, fontSize: 28, fontWeight: 700 }}
                         />
-                        {error && <p style={{ margin: 0, color: '#dc2626', fontSize: 13.5 }}>{error}</p>}
                         <div style={{ textAlign: 'center' }}>
                             {resendTimer > 0
                                 ? <span style={{ color: hint, fontSize: 13.5 }}>{s.resendIn(resendTimer)}</span>
@@ -453,17 +454,24 @@ export default function TelegramLogin() {
 
                 {step === 'name' && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                        <div>
-                            <label htmlFor="tg-first" style={{ display: 'block', fontSize: 13, color: hint, marginBottom: 7, fontWeight: 600 }}>{s.firstNameLabel}</label>
-                            <input id="tg-first" style={inputStyle} type="text" placeholder={s.firstNamePlaceholder}
-                                value={firstName} onChange={e => { setFirstName(e.target.value); setError(''); }} autoFocus />
-                        </div>
-                        <div>
-                            <label htmlFor="tg-father" style={{ display: 'block', fontSize: 13, color: hint, marginBottom: 7, fontWeight: 600 }}>{s.fatherNameLabel}</label>
-                            <input id="tg-father" style={inputStyle} type="text" placeholder={s.fatherNamePlaceholder}
-                                value={fatherName} onChange={e => { setFatherName(e.target.value); setError(''); }} />
-                        </div>
-                        {error && <p style={{ margin: 0, color: '#dc2626', fontSize: 13.5 }}>{error}</p>}
+                        <TelegramField
+                            id="tg-first"
+                            label={s.firstNameLabel}
+                            placeholder={s.firstNamePlaceholder}
+                            autoComplete="given-name"
+                            value={firstName}
+                            onChange={e => { setFirstName(e.target.value); setError(''); }}
+                            autoFocus
+                        />
+                        <TelegramField
+                            id="tg-father"
+                            label={s.fatherNameLabel}
+                            placeholder={s.fatherNamePlaceholder}
+                            autoComplete="family-name"
+                            value={fatherName}
+                            onChange={e => { setFatherName(e.target.value); setError(''); }}
+                            error={error || undefined}
+                        />
                         {showFallbackButton && (
                             <button style={buttonStyle} onClick={handleLinkWithName} disabled={loading}>
                                 {loading ? s.creating : s.createBtn}
