@@ -1,11 +1,37 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect, memo } from 'react';
 import { getDefaultRoute } from '../../utils/auth';
 
+/*
+ * The footer, with links in it.
+ *
+ * It had none. Not one anchor on any page in the site — the logo was a <button>
+ * calling navigate(), the rest was a tagline and a copyright line. So every
+ * indexable page sat at the end of whatever single path led to it, and /book
+ * was reachable by a crawler from exactly one place (a provider page) plus the
+ * sitemap. Google's own starter guide is blunt about this: "Links are a great
+ * way to connect your users and search engines to other parts of your site."
+ *
+ * Two rules followed from that guide here. The anchors say where they go —
+ * "Book an appointment", not "click here" — because that text is what tells
+ * Google what the target page is about. And they are real <Link>s, which render
+ * <a href>, so they are crawlable; a button that calls navigate() is invisible
+ * to a crawler.
+ *
+ * The Amharic pages are linked from the English ones and vice versa. They are
+ * separate indexable URLs with reciprocal hreflang already, and the Amharic
+ * side is where the search demand showed up, so leaving them discoverable only
+ * through the sitemap was wasting them.
+ *
+ * Shown only to signed-out visitors: every authenticated page is noindex, and a
+ * dashboard does not need a column of marketing links. A crawler is never
+ * signed in, so nothing is hidden from it.
+ */
+
 const Footer = memo(function Footer() {
     const navigate = useNavigate();
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [isAuthenticated, setIsAuthenticated] = useState(() => Boolean(localStorage.getItem('role')));
     const [role, setRole] = useState<string | null>(() => localStorage.getItem('role'));
 
@@ -25,42 +51,121 @@ const Footer = memo(function Footer() {
         };
     }, []);
 
-    const handleLogoClick = () => {
-        if (isAuthenticated) {
-            navigate(getDefaultRoute(role));
-        } else {
-            navigate('/');
-        }
-    };
+    const isAmharic = i18n.language?.startsWith('am');
+
+    // Each column is one intent, and every label names its destination.
+    const customerLinks = isAmharic
+        ? [
+            { to: '/am/book', label: 'ቀጠሮ ማስያዝ' },
+            { to: '/am/book/clinics', label: 'የክሊኒክ ቀጠሮ' },
+        ]
+        : [
+            { to: '/book', label: t('footer.bookAppointment', 'Book an appointment') },
+            { to: '/book/clinics', label: t('footer.bookClinic', 'Book a clinic appointment') },
+        ];
+
+    const businessLinks = isAmharic
+        ? [
+            { to: '/am/provider/register', label: 'ንግድዎን ያስመዝግቡ' },
+            { to: '/am/pricing', label: 'ዋጋ' },
+        ]
+        : [
+            { to: '/provider/register', label: t('footer.listBusiness', 'List your business') },
+            { to: '/pricing', label: t('footer.pricing', 'Pricing for businesses') },
+        ];
+
+    const linkClass = 'text-sm text-gray-400 hover:text-white transition-colors';
 
     return (
-        <footer className="bg-gray-900 text-gray-400 py-8 sm:py-10 px-4">
+        <footer className="bg-gray-900 text-gray-400 py-10 px-4">
             <div className="max-w-7xl mx-auto">
-                <div className="flex flex-col md:flex-row justify-between items-center gap-4 sm:gap-6">
-                    {/* Logo */}
-                    <button
-                        onClick={handleLogoClick}
-                        className="flex items-center gap-2 sm:gap-3 hover:scale-105 transition-transform cursor-pointer group"
+                {!isAuthenticated && (
+                    <nav
+                        aria-label={t('footer.navLabel', 'Site links')}
+                        className="grid gap-8 sm:grid-cols-3 pb-8 mb-8 border-b border-gray-800"
                     >
-                        <div className="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-lg sm:rounded-xl flex items-center justify-center group-hover:shadow-lg transition-shadow">
-                            <span className="text-white font-bold text-lg sm:text-xl">ተ</span>
+                        <div>
+                            <h2 className="text-white font-semibold text-sm mb-3">
+                                {t('footer.forCustomers', 'For customers')}
+                            </h2>
+                            <ul className="space-y-2 list-none p-0">
+                                {customerLinks.map(link => (
+                                    <li key={link.to}>
+                                        <Link to={link.to} className={linkClass}>{link.label}</Link>
+                                    </li>
+                                ))}
+                            </ul>
                         </div>
-                        <span className="text-white font-bold text-base sm:text-lg">ተራዬ - Teraye</span>
-                    </button>
 
-                    {/* Tagline */}
-                    <div className="text-xs sm:text-sm text-center">
+                        <div>
+                            <h2 className="text-white font-semibold text-sm mb-3">
+                                {t('footer.forBusiness', 'For businesses')}
+                            </h2>
+                            <ul className="space-y-2 list-none p-0">
+                                {businessLinks.map(link => (
+                                    <li key={link.to}>
+                                        <Link to={link.to} className={linkClass}>{link.label}</Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        <div>
+                            <h2 className="text-white font-semibold text-sm mb-3">
+                                {t('footer.language', 'Language')}
+                            </h2>
+                            <ul className="space-y-2 list-none p-0">
+                                {/* Points at the other language's home page, which is
+                                    a separate indexable URL, not a toggle. */}
+                                <li>
+                                    <Link to={isAmharic ? '/' : '/am'} className={linkClass}>
+                                        {isAmharic ? 'Teraye in English' : 'ተራዬ በአማርኛ'}
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link to={isAmharic ? '/am' : '/'} className={linkClass}>
+                                        {isAmharic ? 'ተራዬ መግቢያ ገጽ' : t('footer.home', 'Teraye home')}
+                                    </Link>
+                                </li>
+                            </ul>
+                        </div>
+                    </nav>
+                )}
+
+                <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+                    {/* A real anchor when signed out, so the crawler can follow it
+                        home from every page; still a button for a signed-in user,
+                        whose home is their own dashboard. */}
+                    {isAuthenticated ? (
+                        <button
+                            onClick={() => navigate(getDefaultRoute(role))}
+                            className="flex items-center gap-3 hover:opacity-90 transition-opacity"
+                        >
+                            <FooterMark />
+                        </button>
+                    ) : (
+                        <Link to="/" className="flex items-center gap-3 hover:opacity-90 transition-opacity">
+                            <FooterMark />
+                        </Link>
+                    )}
+
+                    <div className="text-sm text-center">
                         {t('landing.footer', 'Smart appointment booking for Ethiopia')}
                     </div>
 
-                    {/* Copyright */}
-                    <div className="text-xs sm:text-sm">
-                        © 2026 Easymaz
+                    <div className="text-sm">
+                        {t('layout.footer', { year: new Date().getFullYear() })}
                     </div>
                 </div>
             </div>
         </footer>
     );
 });
+
+function FooterMark() {
+    // One ተ, not two. The badge glyph sat immediately left of a wordmark that
+    // already starts with the same character, so the lockup read "ተ ተራዬ".
+    return <span className="text-white font-bold text-lg">ተራዬ - Teraye</span>;
+}
 
 export default Footer;

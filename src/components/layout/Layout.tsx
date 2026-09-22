@@ -2,6 +2,7 @@ import type {ReactNode} from 'react';
 import { useEffect, useState, memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import Navbar from './Navbar';
+import Footer from './Footer';
 
 interface Props {
     children: ReactNode;
@@ -82,9 +83,13 @@ const Layout = memo(({ children, disableLoadingOverlay = false }: Props) => {
                 )}
                 {children}
             </main>
-            <footer className="p-6 text-center text-gray-600 bg-white/80 border-t border-gray-100 mt-auto">
-                <p className="text-sm">{t('layout.footer', { year: new Date().getFullYear() })}</p>
-            </footer>
+            {/* Was a bare copyright line. Every indexable marketing page —
+                /book, /pricing, /provider/register, the provider directory and
+                all the Amharic twins, wraps in this Layout, so they all ended
+                with a footer containing no links at all, while the shared
+                Footer component (with the site nav in it) reached only the home
+                page and the auth screens. */}
+            <Footer />
         </div>
     );
 });

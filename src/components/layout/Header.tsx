@@ -1,9 +1,26 @@
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { Menu, X, LogOut, User } from 'lucide-react';
 import { getDefaultRoute } from '../../utils/auth';
 import LanguageSwitcher from '../ui/LanguageSwitcher';
+
+function HeaderMark() {
+    return (
+        <>
+            <div aria-hidden="true" className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-xl flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow">
+                <span className="text-white font-bold text-xl sm:text-2xl">ተ</span>
+            </div>
+            <div className="text-left leading-none">
+                {/* One wordmark, not a bilingual pair: the Amharic name already
+                    sits in the tile beside it. "by Easymaz" stays visible at
+                    every width, which is exactly where the brand needs saying. */}
+                <div className="font-bold text-gray-900 text-lg sm:text-xl">Teraye</div>
+                <div className="text-[10px] sm:text-[11px] text-emerald-600 font-medium mt-0.5">by Easymaz</div>
+            </div>
+        </>
+    );
+}
 
 export default function Header() {
     const navigate = useNavigate();
@@ -107,22 +124,25 @@ export default function Header() {
             <header className="fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-lg border-b border-gray-100 z-50 shadow-sm">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex justify-between items-center">
                     {/* Logo - Clickable */}
+                    {/* The logo points home from every page, the most-followed
+                        internal link on the site, and as a button calling
+                        navigate() no crawler could follow it. Signed in, home is
+                        a dashboard, so it stays a button there. */}
+                    {isAuthenticated ? (
                     <button
                         onClick={handleLogoClick}
                         className="flex items-center gap-2 sm:gap-3 hover:scale-105 transition-transform cursor-pointer group"
                     >
-                        <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-xl flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow">
-                            <span className="text-white font-bold text-xl sm:text-2xl">ተ</span>
-                        </div>
-                        <div className="text-left leading-none">
-                            {/* One wordmark, not a bilingual pair: the Amharic name
-                                already sits in the tile beside it. "by Easymaz"
-                                stays visible at every width — it was hidden below
-                                xs, which is exactly where the brand needs saying. */}
-                            <div className="font-bold text-gray-900 text-lg sm:text-xl">Teraye</div>
-                            <div className="text-[10px] sm:text-[11px] text-emerald-600 font-medium mt-0.5">by Easymaz</div>
-                        </div>
+                        <HeaderMark />
                     </button>
+                    ) : (
+                    <Link
+                        to="/"
+                        className="flex items-center gap-2 sm:gap-3 hover:scale-105 transition-transform cursor-pointer group"
+                    >
+                        <HeaderMark />
+                    </Link>
+                    )}
 
                     {/* Desktop Navigation */}
                     <div className="hidden sm:flex items-center gap-4">

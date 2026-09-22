@@ -6,6 +6,20 @@ import LanguageSwitcher from '../ui/LanguageSwitcher';
 import axiosInstance from '../../api/axios';
 import { getDefaultRoute } from '../../utils/auth';
 
+function NavbarMark() {
+    return (
+        <>
+            <div aria-hidden="true" className="w-10 h-10 sm:w-11 sm:h-11 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-xl flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow">
+                <span className="text-white font-bold text-xl sm:text-2xl">ተ</span>
+            </div>
+            <div className="flex flex-col leading-none text-left">
+                <span className="font-bold text-gray-900 text-lg sm:text-xl">Teraye</span>
+                <span className="text-[10px] sm:text-[11px] text-emerald-600 font-medium mt-0.5">by Easymaz</span>
+            </div>
+        </>
+    );
+}
+
 const Navbar = memo(function Navbar() {
     const { t } = useTranslation();
     const navigate = useNavigate();
@@ -30,8 +44,12 @@ const Navbar = memo(function Navbar() {
         };
     }, []);
 
-    // Close mobile menu on route change
+    // Close mobile menu on route change. Resetting state from an effect is what
+    // the rule is warning about, but the trigger here is a route change rather
+    // than a prop, and the alternative (resetting in every caller that can
+    // navigate) misses back and forward. Same exemption the login page uses.
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setMobileMenuOpen(false);
     }, [location.pathname]);
 
@@ -103,18 +121,21 @@ const Navbar = memo(function Navbar() {
                 <div className="max-w-7xl mx-auto px-4 sm:px-6">
                     <div className="flex justify-between items-center h-16">
                         {/* Logo */}
+                        {isAuthenticated ? (
                         <button
                             onClick={handleLogoClick}
                             className="flex items-center gap-2 sm:gap-3 hover:scale-105 transition-transform cursor-pointer group"
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-xl flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow">
-                                <span className="text-white font-bold text-xl sm:text-2xl">ተ</span>
-                            </div>
-                            <div className="flex flex-col leading-none text-left">
-                                <span className="font-bold text-gray-900 text-lg sm:text-xl">Teraye</span>
-                                <span className="text-[10px] sm:text-[11px] text-emerald-600 font-medium mt-0.5">by Easymaz</span>
-                            </div>
+                            <NavbarMark />
                         </button>
+                        ) : (
+                        <Link
+                            to="/"
+                            className="flex items-center gap-2 sm:gap-3 hover:scale-105 transition-transform cursor-pointer group"
+                        >
+                            <NavbarMark />
+                        </Link>
+                        )}
 
                         {/* Desktop Navigation */}
                         <div className="hidden md:flex items-center gap-2">

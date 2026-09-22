@@ -25,6 +25,56 @@ const distDir = path.join(__dirname, '..', 'dist');
 
 const ORIGIN = 'https://teraye.com';
 
+/**
+ * Structured data is built from the same locale files the page renders from.
+ *
+ * Google requires FAQPage markup to match the question and answer text a
+ * visitor actually sees; hand-copying it into this script would drift from the
+ * rendered copy the first time either side was edited. Reading en.json and
+ * am.json means the two cannot disagree.
+ */
+const localeDir = path.join(__dirname, '..', 'src', 'locales');
+const locale = lang =>
+    JSON.parse(fs.readFileSync(path.join(localeDir, `${lang}.json`), 'utf-8'));
+
+const faqSchema = lang => {
+    const l = locale(lang).landing ?? {};
+    const entries = [1, 2, 3, 4, 5]
+        .map(n => ({ q: l[`faq${n}Q`], a: l[`faq${n}A`] }))
+        .filter(e => e.q && e.a);
+    if (!entries.length) return null;
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: entries.map(e => ({
+            '@type': 'Question',
+            name: e.q,
+            acceptedAnswer: { '@type': 'Answer', text: e.a },
+        })),
+    };
+};
+
+/** The brand itself, so the two names resolve to one entity. */
+const ORGANIZATION = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'Teraye',
+    alternateName: ['ተራዬ', 'Teraye by Easymaz'],
+    url: `${ORIGIN}/`,
+    logo: `${ORIGIN}/icons/icon-512.png`,
+    areaServed: { '@type': 'Country', name: 'Ethiopia' },
+    description:
+        "Online appointment booking and queue management for clinics, hospitals, banks, salons, driving schools and government offices in Ethiopia.",
+};
+
+const WEBSITE = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Teraye',
+    url: `${ORIGIN}/`,
+    inLanguage: ['en', 'am'],
+};
+
 // Keep in sync with public/sitemap.xml and the useCanonical/usePageMeta calls
 // in the corresponding page components.
 const ROUTES = [
@@ -34,6 +84,8 @@ const ROUTES = [
         // page, so only the canonical needs adding here.
         heading: 'Your time is too valuable',
         intro: 'Reserve your turn from home. Free online appointment booking for clinics, hospitals, banks, salons and government offices across Ethiopia.',
+        // The home page renders five questions and had no markup for them.
+        schemas: [ORGANIZATION, WEBSITE, faqSchema('en')],
     },
     {
         route: '/register',
@@ -109,6 +161,7 @@ const AM_ROUTES = [
         description: 'በክሊኒክ፣ በሆስፒታል፣ በባንክ፣ በሳሎን እና በመንግስት ጽሕፈት ቤቶች ቀጠሮ ከቤትዎ ሆነው ያስይዙ። ለደንበኞች ነጻ ነው። ቀጠሮ ማስያዝ በአንድ ክሊክ።',
         heading: 'ጊዜዎ ክቡር ነው',
         intro: 'ተራዎን ከቤትዎ ያዙ። በክሊኒክ፣ በሆስፒታል፣ በባንክ፣ በሳሎን እና በመንግስት ጽሕፈት ቤቶች ነጻ የቀጠሮ አገልግሎት።',
+        schemas: [ORGANIZATION, WEBSITE, faqSchema('am')],
     },
     {
         route: '/am/book',
@@ -169,6 +222,21 @@ const setOgUrl = (html, url) =>
         /<meta\s+property="og:url"\s+content="[\s\S]*?"\s*\/?>/i,
         () => `<meta property="og:url" content="${escapeAttr(url)}" />`
     );
+
+/**
+ * JSON-LD goes into the served HTML rather than being added by the runtime
+ * hooks, so it is present before any JavaScript executes.
+ */
+const setSchema = (html, schemas) => {
+    const blocks = schemas
+        .filter(Boolean)
+        .map(schema => `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>`)
+        .join('\n    ');
+    // Strip anything a previous run left behind so rebuilds do not stack up.
+    const cleaned = html.replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/gi, '');
+    if (!blocks) return cleaned;
+    return cleaned.replace(/<\/head>/i, () => `    ${blocks}\n  </head>`);
+};
 
 const setCanonical = (html, url) => {
     const tag = `<link rel="canonical" href="${escapeAttr(url)}" />`;
@@ -357,7 +425,7 @@ const main = async () => {
 
     const indexable = [];
 
-    for (const { route, title, description, heading, intro, noindex, lang } of [
+    for (const { route, title, description, heading, intro, noindex, lang, schemas } of [
         ...ROUTES,
         ...AM_ROUTES,
         ...providers.map(providerRoute),
@@ -371,6 +439,7 @@ const main = async () => {
         html = setCanonical(html, canonical);
         html = setRootStub(html, heading, intro);
         html = setRobots(html, noindex);
+        if (schemas?.length) html = setSchema(html, schemas);
         if (lang) html = setHtmlLang(html, lang);
 
         // Only the marketing pages have a translation; sign-in screens do not,

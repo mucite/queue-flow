@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCanonical } from '../../hooks/useCanonical';
@@ -24,7 +24,6 @@ import { TIERS } from '../../config/pricing';
 export default function Landing() {
     useCanonical();
     const { t, i18n } = useTranslation();
-    const navigate = useNavigate();
     const location = useLocation();
 
     // The header's Business tab points at /#business rather than its own route,
@@ -76,9 +75,9 @@ export default function Landing() {
                         {/* Straight to the first real step.
                             This pointed at /book, which for a signed-out visitor
                             is a second marketing page saying the same things this
-                            one just said — the same "free for customers" badge,
+                            one just said, the same "free for customers" badge,
                             the same promise of reserving from home in thirty
-                            seconds — and only then offering Create an account.
+                            seconds, and only then offering Create an account.
                             Pressing Book Appointment now opens the account, which
                             is what the next screen asked for anyway. /book stays
                             where search traffic lands on it.
@@ -86,36 +85,33 @@ export default function Landing() {
                             The second CTA is here because providers are the only
                             people who pay for any of this, and they were four
                             screens down. */}
-                        <div className="flex flex-col sm:flex-row gap-3 justify-center items-center mb-5">
-                            <button
-                                onClick={() => navigate('/register')}
-                                className="group relative bg-gradient-to-r from-emerald-600 to-emerald-500 text-white px-10 py-4 rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl transition-all hover:scale-[1.02] overflow-hidden"
+                        {/* Two buttons of the same size and weight, one filled and
+                            one outlined. They were a wide gradient slab next to a
+                            narrower double-bordered box, at different widths, which
+                            is what made the pair look accidental.
+
+                            The "Already have an account? Log in" line under them is
+                            gone: the header carries Log in on every page, so this
+                            was a third call to action competing with the two that
+                            matter. */}
+                        <div className="flex flex-col sm:flex-row gap-3 justify-center items-stretch mb-5">
+                            <Link
+                                to="/register"
+                                className="group inline-flex items-center justify-center gap-2 w-full sm:w-auto sm:min-w-[210px] px-8 py-4 rounded-xl bg-emerald-600 text-white font-semibold text-base shadow-sm hover:bg-emerald-700 hover:shadow-md transition-all"
                             >
-                                <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
-                                <span className="relative flex items-center gap-2">
-                                    {t('landing.cta', 'Book Appointment')}
-                                    <ArrowRight className="w-5 h-5" />
-                                </span>
-                            </button>
+                                {t('landing.cta', 'Book Appointment')}
+                                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                            </Link>
                             <button
                                 onClick={() => {
                                     document.getElementById('provider-section')
                                         ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                 }}
-                                className="px-8 py-4 rounded-2xl font-bold text-lg text-teal-800 bg-white border-2 border-teal-200 hover:border-teal-400 hover:bg-teal-50 transition-all"
+                                className="inline-flex items-center justify-center w-full sm:w-auto sm:min-w-[210px] px-8 py-4 rounded-xl bg-white text-gray-800 font-semibold text-base border border-gray-200 hover:border-emerald-300 hover:text-emerald-700 transition-all"
                             >
                                 {t('landing.ctaBusiness', 'I run a business')}
                             </button>
                         </div>
-                        <p className="text-sm text-gray-600 mb-3">
-                            {t('landing.haveAccount', 'Already have an account?')}{' '}
-                            <button
-                                onClick={() => navigate('/login')}
-                                className="font-semibold text-emerald-700 hover:text-emerald-800 underline"
-                            >
-                                {t('common.login', 'Log in')}
-                            </button>
-                        </p>
                         <p className="text-sm text-gray-500 flex items-center justify-center gap-2 flex-wrap">
                             <span className="flex items-center gap-1">
                                 <CheckCircle className="w-4 h-4 text-emerald-600" />
@@ -245,41 +241,41 @@ export default function Landing() {
                                     </div>
                                 ))}
                                 <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-center">
-                                    {t('landing.setupFeeNote', '★ Setup fee: 500–800 birr (collect before setup day) — applies to all tiers')}
+                                    {t('landing.setupFeeNote', '★ Setup fee: 500–800 birr (collect before setup day), applies to all tiers')}
                                 </p>
-                                <button
-                                    onClick={() => navigate('/pricing')}
-                                    className="w-full text-center text-sm font-bold text-teal-700 hover:text-teal-800 py-2"
+                                <Link
+                                    to="/pricing"
+                                    className="block w-full text-center text-sm font-bold text-teal-700 hover:text-teal-800 py-2"
                                 >
                                     {t('landing.seeFullPricing', 'See full pricing comparison →')}
-                                </button>
+                                </Link>
                             </div>
                         </div>
                     </div>
 
                     <div className="text-center">
-                        <button
-                            onClick={() => navigate('/provider/register')}
+                        <Link
+                            to="/provider/register"
                             className="group relative bg-gradient-to-r from-emerald-600 to-emerald-500 text-white px-12 py-5 rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl transition-all hover:scale-[1.02] inline-flex items-center gap-2"
                         >
                             <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 rounded-2xl"></div>
                             <span className="relative">{t('landing.getStartedProvider', 'Register your business')} <ArrowRight className="w-5 h-5 inline ml-2" /></span>
-                        </button>
+                        </Link>
                         {/* Was a text-sm inline link: the only way back for a
                             returning provider, at a size and tap target that made
-                            it easy to miss on a phone. Same hierarchy — Register
-                            stays the primary — but with a real button to hit. */}
+                            it easy to miss on a phone. Same hierarchy, Register
+                            stays the primary, but with a real button to hit. */}
                         <div className="mt-6 flex flex-col items-center gap-3">
                             <p className="text-base text-gray-700">
                                 {t('landing.businessHaveAccount', 'Already registered your business?')}
                             </p>
-                            <button
-                                onClick={() => navigate('/business/login')}
+                            <Link
+                                to="/business/login"
                                 className="inline-flex items-center gap-2 text-base font-bold text-teal-700 bg-white border-2 border-teal-200 px-6 py-3 rounded-xl hover:bg-teal-50 hover:border-teal-400 active:scale-[0.98] transition-all"
                             >
                                 {t('common.login', 'Log in')}
                                 <ArrowRight className="w-4 h-4" />
-                            </button>
+                            </Link>
                         </div>
                     </div>
                 </div>
@@ -328,7 +324,7 @@ export default function Landing() {
                             {t('landing.useCasesTitle', 'Online appointment booking for every business in Ethiopia')}
                         </h2>
                         <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-                            {t('landing.useCasesSubtitle', 'From Addis Ababa clinics to regional banks — Teraye handles queues and bookings for service providers across Ethiopia.')}
+                            {t('landing.useCasesSubtitle', 'From Addis Ababa clinics to regional banks, Teraye handles queues and bookings for service providers across Ethiopia.')}
                         </p>
                     </div>
                     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
