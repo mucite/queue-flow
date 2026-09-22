@@ -172,7 +172,10 @@ export default function ProviderRegister() {
                 serviceList: form.serviceList,
                 deskCount: Number(form.deskCount),
                 slotInterval: Number(form.slotInterval),
-                preferredTier: chosenTier
+                preferredTier: chosenTier,
+                // So the "application received" and decision SMS arrive in the
+                // language they applied in
+                preferredLanguage: i18n.language === 'en' ? 'en' : 'am'
             });
 
             setSuccess(t('providerRegister.successMessage'));
