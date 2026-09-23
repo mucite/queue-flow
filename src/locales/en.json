@@ -1731,6 +1731,7 @@
     "listBusiness": "List your business",
     "pricing": "Pricing for businesses",
     "home": "Teraye home",
-    "navLabel": "Site links"
+    "navLabel": "Site links",
+    "businessLogin": "Business login"
   }
 }

@@ -164,9 +164,13 @@ function BillingToggle({ value, onChange }: { value: BillingPeriod; onChange: (v
 function PlanCard({ tier, billingPeriod }: { tier: Tier; billingPeriod: BillingPeriod }) {
     const { t } = useTranslation();
     const role = localStorage.getItem('role');
+    const subscribeHref = `/provider/subscribe?tier=${tier.key}&billing=${billingPeriod}`;
+    // Signed out, the plan goes through business login like every other way
+    // in: a returning provider lands on checkout for it, and a new one's
+    // Register button carries it on to the sign-up form.
     const ctaHref = role === 'PROVIDER'
-        ? `/provider/subscribe?tier=${tier.key}&billing=${billingPeriod}`
-        : `/provider/register?tier=${tier.key}&billing=${billingPeriod}`;
+        ? subscribeHref
+        : `/business/login?next=${encodeURIComponent(subscribeHref)}&tier=${tier.key}&billing=${billingPeriod}`;
     const badgeColor = BADGE_COLOR[tier.key];
     const badgeKey = BADGE_KEY[tier.key];
     const unlimitedLabel = t('common.unlimited');

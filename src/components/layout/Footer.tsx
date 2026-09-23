@@ -66,11 +66,11 @@ const Footer = memo(function Footer() {
 
     const businessLinks = isAmharic
         ? [
-            { to: '/am/provider/register', label: 'ንግድዎን ያስመዝግቡ' },
+            { to: '/business/login', label: 'የንግድ መግቢያ' },
             { to: '/am/pricing', label: 'ዋጋ' },
         ]
         : [
-            { to: '/provider/register', label: t('footer.listBusiness', 'List your business') },
+            { to: '/business/login', label: t('footer.businessLogin', 'Business login') },
             { to: '/pricing', label: t('footer.pricing', 'Pricing for businesses') },
         ];
 

@@ -1731,6 +1731,7 @@
     "listBusiness": "ንግድዎን ያስመዝግቡ",
     "pricing": "ለንግዶች ዋጋ",
     "home": "የተራዬ መግቢያ ገጽ",
-    "navLabel": "የጣቢያ አገናኞች"
+    "navLabel": "የጣቢያ አገናኞች",
+    "businessLogin": "የንግድ መግቢያ"
   }
 }

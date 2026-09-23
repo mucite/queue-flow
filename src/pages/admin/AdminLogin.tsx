@@ -43,6 +43,15 @@ export default function AdminLogin() {
         }
     }, [searchParams]);
 
+    // A plan picked on the pricing page rides through to the sign-up form
+    const registerParams = new URLSearchParams();
+    for (const key of ['tier', 'billing']) {
+        const value = searchParams.get(key);
+        if (value) registerParams.set(key, value);
+    }
+    const registerQuery = registerParams.toString();
+    const registerHref = `/provider/register${registerQuery ? `?${registerQuery}` : ''}`;
+
     const consumeNextUrl = (userRole: string): string | null => {
         const next = sessionStorage.getItem('auth_next_url');
         if (next && userRole === 'PROVIDER') {
@@ -233,7 +242,7 @@ export default function AdminLogin() {
                     dropdown, so a new business landing here saw no way in. */}
                 <div className="mt-6 pt-6 border-t border-gray-100 text-center">
                     <Link
-                        to="/provider/register"
+                        to={registerHref}
                         className="inline-block w-full p-4 rounded-xl font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-all active:scale-[0.98]"
                     >
                         {t('adminLogin.registerBusiness', 'Register your business')}
