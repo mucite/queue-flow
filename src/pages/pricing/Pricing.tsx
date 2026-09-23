@@ -12,7 +12,7 @@ import {
 const PRICING_SCHEMA = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    name: 'Pricing, ተራዬ Teraye | Appointment Booking for Ethiopian Businesses',
+    name: 'Pricing, ተራዬ Teraye | Appointment booking for Ethiopian businesses',
     url: 'https://teraye.com/pricing',
     description: 'Teraye plans start at 1,500 ETB/month for clinics and driving schools in Ethiopia. No commissions. SMS & Telegram reminders. Free for customers.',
     mainEntity: {
@@ -293,7 +293,7 @@ function EnterpriseCard() {
 
 export default function Pricing() {
     usePageMeta({
-        title: 'ዋጋ · Pricing, ተራዬ Teraye | Booking for Ethiopian Businesses',
+        title: 'ዋጋ · Pricing, ተራዬ Teraye | Booking for Ethiopian businesses',
         description: 'Teraye plans start at 1,500 ETB/month for clinics and driving schools in Ethiopia. Prepay 3–12 months and save up to 20%. No commissions. SMS & Telegram reminders. Free for customers.',
         structuredData: [PRICING_SCHEMA, FAQ_SCHEMA],
     });

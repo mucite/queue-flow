@@ -105,7 +105,7 @@ const ROUTES = [
     },
     {
         route: '/pricing',
-        title: 'ዋጋ · Pricing — ተራዬ Teraye | Booking for Ethiopian Businesses',
+        title: 'ዋጋ · Pricing — ተራዬ Teraye | Booking for Ethiopian businesses',
         description: 'Teraye plans start at 1,500 ETB/month for clinics and driving schools in Ethiopia. Prepay 3–12 months and save up to 20%. No commissions. SMS & Telegram reminders. Free for customers.',
         heading: 'Simple, predictable pricing for Ethiopian businesses',
         intro: 'Plans start at 1,500 ETB per month. No commissions and no per-booking fees. Booking is always free for your customers.',
