@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigationType } from 'react-router-dom';
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { getDefaultRoute } from './utils/auth';
 import NetworkStatus from './components/system/NetworkStatus';
@@ -72,6 +72,21 @@ const LegacyAdminLoginRedirect = () => {
     return <Navigate to={`/business/login${search}${hash}`} replace />;
 };
 
+// A client-side navigation keeps the window's scroll position, so a link near
+// the bottom of one page (Register your business, under the business login)
+// opened the next page scrolled to its end. New pages start at the top. A #hash
+// link is left to scroll to its section, and back/forward (POP) to the
+// browser's own restoration.
+const ScrollToTop = () => {
+    const { pathname, hash } = useLocation();
+    const navigationType = useNavigationType();
+    useEffect(() => {
+        if (hash || navigationType === 'POP') return;
+        window.scrollTo(0, 0);
+    }, [pathname, hash, navigationType]);
+    return null;
+};
+
 // Loading fallback component
 const LoadingFallback = () => (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 flex items-center justify-center">
@@ -113,6 +128,7 @@ function App() {
 
     return (
         <Router>
+            <ScrollToTop />
             <NetworkStatus />
             <PWAInstallPrompt />
             <MaintenanceMode />

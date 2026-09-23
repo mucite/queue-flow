@@ -47,7 +47,7 @@
     "maxAhead": "(Max {{months}} months ahead)"
   },
   "login": {
-    "title": "Welcome Back",
+    "title": "Welcome back",
     "subtitle": "Log in to your ተራዬ - Teraye account",
     "phoneLabel": "Phone Number",
     "phonePlaceholder": "0911223344",
@@ -56,7 +56,7 @@
     "roleStaff": "Staff",
     "roleAdmin": "Administrator",
     "roleProvider": "Service Provider",
-    "signInButton": "Sign In",
+    "signInButton": "Sign in",
     "noAccount": "New here?",
     "signUp": "Create a free account",
     "providerPrompt": "New provider?",
@@ -80,7 +80,7 @@
     "securityNotice": "Enhanced Security",
     "securityMessage": "Two-Factor Authentication (2FA) is required for all business accounts.",
     "roleLabel": "Account Type",
-    "signInButton": "Continue to Verification",
+    "signInButton": "Continue to verification",
     "customerUser": "Looking to book a service?",
     "useCustomerLogin": "Use Customer Login →",
     "notAuthorized": "You are not authorized to access this area. Please use customer login.",
@@ -122,7 +122,7 @@
     "codeGroupLabel": "Six digit verification code"
   },
   "register": {
-    "title": "Create Account",
+    "title": "Create account",
     "subtitle": "Join ተራዬ - Teraye for smart appointments",
     "firstNameLabel": "First Name",
     "firstNamePlaceholder": "First Name",
@@ -179,7 +179,7 @@
     "codeReceivedSetPassword": "Code received! Now set your password."
   },
   "providerRegister": {
-    "title": "Provider Registration",
+    "title": "Provider registration",
     "subtitle": "Submit your service details for admin approval.",
     "bannerMessage": "Prepay subscription via Chapa, 3-month minimum, no per-booking fees, no commissions. Save up to 20% on longer periods.",
     "businessInfo": "Business Information",
@@ -213,7 +213,7 @@
     "mobilePhone": "Mobile phone number",
     "serviceListLabel": "Service List (official names, comma separated)",
     "serviceListPlaceholder": "e.g. Passport Service, Payment Service",
-    "submit": "Submit Registration",
+    "submit": "Submit registration",
     "alreadyApproved": "Already approved?",
     "login": "Log in",
     "successTitle": "Registration Submitted!",
@@ -1533,7 +1533,7 @@
     "heroHighlight": "too valuable",
     "solution": "Reserve your turn from home.",
     "subSolution": "Arrive when it's your turn. Save 3-5 hours every visit.",
-    "cta": "Book Appointment",
+    "cta": "Book appointment",
     "free": "Free for customers",
     "quick": "Takes 30 seconds",
     "beforeTitle": "Before Teraye",

@@ -94,7 +94,7 @@ export default function Landing() {
                                 to="/login"
                                 className="group inline-flex items-center justify-center gap-2 w-full sm:w-auto sm:min-w-[212px] px-8 py-4 rounded-xl bg-emerald-600 text-white font-semibold text-base shadow-sm hover:bg-emerald-700 hover:shadow transition-all"
                             >
-                                {t('landing.cta', 'Book Appointment')}
+                                {t('landing.cta', 'Book appointment')}
                                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                             </Link>
                             {/* A real anchor: it moves to a section of this page, so
@@ -252,30 +252,24 @@ export default function Landing() {
                         </div>
                     </div>
 
-                    {/* Log in first, register second, the order people already
-                        expect from any sign-in. Business login itself carries
-                        "Register your business" under its form, so a new
-                        provider is one tap further, never lost. */}
-                    <div className="text-center">
+                    {/* Log in first, register second, side by side as the hero
+                        does it: one filled, one filled-subtle. Stacked with a
+                        line of text between them, the pair read as a column on
+                        desktop and the second looked like an afterthought. */}
+                    <div className="flex flex-col sm:flex-row gap-3 justify-center items-stretch">
                         <Link
                             to="/business/login"
-                            className="group relative bg-gradient-to-r from-emerald-600 to-emerald-500 text-white px-12 py-5 rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl transition-all hover:scale-[1.02] inline-flex items-center gap-2"
+                            className="group inline-flex items-center justify-center gap-2 w-full sm:w-auto sm:min-w-[212px] px-8 py-4 rounded-xl bg-emerald-600 text-white font-semibold text-base shadow-sm hover:bg-emerald-700 hover:shadow transition-all"
                         >
-                            <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 rounded-2xl"></div>
-                            <span className="relative">{t('landing.businessLogin', 'Business login')} <ArrowRight className="w-5 h-5 inline ml-2" /></span>
+                            {t('landing.businessLogin', 'Business login')}
+                            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                         </Link>
-                        <div className="mt-6 flex flex-col items-center gap-3">
-                            <p className="text-base text-gray-700">
-                                {t('landing.businessNew', 'New to Teraye?')}
-                            </p>
-                            <Link
-                                to="/provider/register"
-                                className="inline-flex items-center gap-2 text-base font-bold text-teal-700 bg-white border-2 border-teal-200 px-6 py-3 rounded-xl hover:bg-teal-50 hover:border-teal-400 active:scale-[0.98] transition-all"
-                            >
-                                {t('landing.getStartedProvider', 'Register your business')}
-                                <ArrowRight className="w-4 h-4" />
-                            </Link>
-                        </div>
+                        <Link
+                            to="/provider/register"
+                            className="inline-flex items-center justify-center w-full sm:w-auto sm:min-w-[212px] px-8 py-4 rounded-xl bg-gray-100 text-gray-900 font-semibold text-base hover:bg-gray-200 transition-all"
+                        >
+                            {t('landing.getStartedProvider', 'Register your business')}
+                        </Link>
                     </div>
                 </div>
             </section>
