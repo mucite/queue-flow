@@ -200,7 +200,7 @@ export default function Landing() {
                                 <span className="w-8 h-8 bg-emerald-600 rounded-full flex items-center justify-center text-white">
                                     <Check className="w-5 h-5" aria-hidden="true" />
                                 </span>
-                                {t('landing.providerFeatures', 'What You Get')}
+                                {t('landing.providerFeatures', 'What you get')}
                             </h3>
                             <ul className="space-y-4">
                                 {[
@@ -224,7 +224,7 @@ export default function Landing() {
                         <div className="bg-white rounded-2xl p-8 shadow-lg border-2 border-teal-200">
                             <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
                                 <div className="w-8 h-8 bg-teal-700 rounded-lg flex items-center justify-center text-white font-bold">$</div>
-                                {t('landing.providerPricing', 'Prepay Plans')}
+                                {t('landing.providerPricing', 'Prepay plans')}
                             </h3>
                             <div className="space-y-4">
                                 {[TIERS.STARTER, TIERS.GROWTH, TIERS.PRO].map(tier => (
@@ -278,7 +278,7 @@ export default function Landing() {
             <section className="py-16 px-4 sm:px-6 bg-white">
                 <div className="max-w-5xl mx-auto">
                     <h2 className="text-3xl sm:text-4xl font-black text-gray-900 text-center mb-10">
-                        {t('landing.testimonialsTitle', 'What Customers Say')}
+                        {t('landing.testimonialsTitle', 'What customers say')}
                     </h2>
                     <div className="grid md:grid-cols-3 gap-4">
                         {[
