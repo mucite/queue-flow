@@ -144,7 +144,7 @@ export default function ProviderApplicationStatus() {
                             <ol className="space-y-2">
                                 {[
                                     t('providerStatus.next1', 'We notify you on Telegram or by SMS as soon as an admin decides.'),
-                                    t('providerStatus.next2', 'Once approved, sign in here and pay for the plan you picked.'),
+                                    t('providerStatus.next2', 'Once approved, sign in here, choose your plan and pay.'),
                                     t('providerStatus.next3', 'After payment your service goes live for customers.')
                                 ].map((step, index) => (
                                     <li key={index} className="flex gap-2 text-sm text-gray-600">
