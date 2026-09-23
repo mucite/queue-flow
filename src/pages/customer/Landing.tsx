@@ -78,9 +78,10 @@ export default function Landing() {
                             one just said, the same "free for customers" badge,
                             the same promise of reserving from home in thirty
                             seconds, and only then offering Create an account.
-                            Pressing Book Appointment now opens the account, which
-                            is what the next screen asked for anyway. /book stays
-                            where search traffic lands on it.
+                            Pressing Book Appointment now opens sign-in, which
+                            is what the next screen asked for anyway, with
+                            "Create new account" one button below for anyone new.
+                            /book stays where search traffic lands on it.
 
                             The second CTA is here because providers are the only
                             people who pay for any of this, and they were four
@@ -90,7 +91,7 @@ export default function Landing() {
                             button did not read as a button at all. */}
                         <div className="flex flex-col sm:flex-row gap-3 justify-center items-stretch mb-6">
                             <Link
-                                to="/register"
+                                to="/login"
                                 className="group inline-flex items-center justify-center gap-2 w-full sm:w-auto sm:min-w-[212px] px-8 py-4 rounded-xl bg-emerald-600 text-white font-semibold text-base shadow-sm hover:bg-emerald-700 hover:shadow transition-all"
                             >
                                 {t('landing.cta', 'Book Appointment')}
@@ -251,27 +252,27 @@ export default function Landing() {
                         </div>
                     </div>
 
+                    {/* Log in first, register second, the order people already
+                        expect from any sign-in. Business login itself carries
+                        "Register your business" under its form, so a new
+                        provider is one tap further, never lost. */}
                     <div className="text-center">
                         <Link
-                            to="/provider/register"
+                            to="/business/login"
                             className="group relative bg-gradient-to-r from-emerald-600 to-emerald-500 text-white px-12 py-5 rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl transition-all hover:scale-[1.02] inline-flex items-center gap-2"
                         >
                             <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 rounded-2xl"></div>
-                            <span className="relative">{t('landing.getStartedProvider', 'Register your business')} <ArrowRight className="w-5 h-5 inline ml-2" /></span>
+                            <span className="relative">{t('landing.businessLogin', 'Business login')} <ArrowRight className="w-5 h-5 inline ml-2" /></span>
                         </Link>
-                        {/* Was a text-sm inline link: the only way back for a
-                            returning provider, at a size and tap target that made
-                            it easy to miss on a phone. Same hierarchy, Register
-                            stays the primary, but with a real button to hit. */}
                         <div className="mt-6 flex flex-col items-center gap-3">
                             <p className="text-base text-gray-700">
-                                {t('landing.businessHaveAccount', 'Already registered your business?')}
+                                {t('landing.businessNew', 'New to Teraye?')}
                             </p>
                             <Link
-                                to="/business/login"
+                                to="/provider/register"
                                 className="inline-flex items-center gap-2 text-base font-bold text-teal-700 bg-white border-2 border-teal-200 px-6 py-3 rounded-xl hover:bg-teal-50 hover:border-teal-400 active:scale-[0.98] transition-all"
                             >
-                                {t('common.login', 'Log in')}
+                                {t('landing.getStartedProvider', 'Register your business')}
                                 <ArrowRight className="w-4 h-4" />
                             </Link>
                         </div>

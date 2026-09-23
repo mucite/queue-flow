@@ -71,7 +71,8 @@
     "forgotPassword": "Forgot your password?",
     "noAccountFound": "No account found for this phone number. Create one below.",
     "wrongPassword": "Incorrect password. Try again, or reset it below.",
-    "telegramSignup": "Signed up on Telegram? Set a password"
+    "telegramSignup": "Signed up on Telegram? Set a password",
+    "createAccount": "Create new account"
   },
   "adminLogin": {
     "title": "Business Login",
@@ -85,7 +86,8 @@
     "notAuthorized": "You are not authorized to access this area. Please use customer login.",
     "wrongAccountType": "This account is not a staff or admin account. Please select the correct account type.",
     "accountDeactivated": "Your account has been deactivated. Please contact support.",
-    "providerPendingApproval": "Your provider account is pending approval. Please wait for admin approval."
+    "providerPendingApproval": "Your provider account is pending approval. Please wait for admin approval.",
+    "registerBusiness": "Register your business"
   },
   "setup2FA": {
     "title": "Setup Two-Factor Authentication",
@@ -234,7 +236,8 @@
     "subCityLabel": "Sub-city",
     "woredaLabel": "Woreda",
     "deskCountLabel": "Desks serving customers",
-    "timeGapLabel": "Minutes per appointment"
+    "timeGapLabel": "Minutes per appointment",
+    "selectSubCityError": "Please select a sub-city"
   },
   "providerDashboard": {
     "title": "Provider Dashboard",
@@ -1605,7 +1608,9 @@
     "faq5Q": "Can customers book in Amharic?",
     "faq5A": "Yes. Teraye is fully bilingual, customers can book in Amharic or English. SMS messages and the Telegram Mini App support both languages.",
     "businessHaveAccount": "Already registered your business?",
-    "ctaBusiness": "I run a business"
+    "ctaBusiness": "I run a business",
+    "businessLogin": "Business login",
+    "businessNew": "New to Teraye?"
   },
   "forgotPassword": {
     "title": "Reset your password",
@@ -1644,7 +1649,8 @@
     "ctaBody": "Booking is free, takes about 30 seconds, and we remind you by SMS before your turn.",
     "ctaButton": "Book an appointment",
     "providerPrompt": "Run a business that takes appointments?",
-    "providerLink": "List it on Teraye"
+    "providerLink": "List it on Teraye",
+    "signIn": "Log in to book"
   },
   "clinics": {
     "badge": "For clinics, hospitals & dental offices",

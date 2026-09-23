@@ -110,16 +110,16 @@ export default function BookLanding() {
 
                     <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
                         <Link
-                            to="/register"
+                            to="/login"
                             className="px-7 py-3.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition shadow-sm"
                         >
-                            {t('book.createAccount', 'Create a free account')}
+                            {t('book.signIn', 'Log in to book')}
                         </Link>
                         <Link
-                            to="/login"
+                            to="/register"
                             className="px-7 py-3.5 rounded-xl bg-white text-emerald-700 font-bold border-2 border-emerald-200 hover:border-emerald-400 transition"
                         >
-                            {t('book.haveAccount', 'I already have an account')}
+                            {t('book.createAccount', 'Create a free account')}
                         </Link>
                     </div>
 
@@ -196,7 +196,7 @@ export default function BookLanding() {
                             {t('book.ctaBody', 'Booking is free, takes about 30 seconds, and we remind you by SMS before your turn.')}
                         </p>
                         <Link
-                            to="/register"
+                            to="/login"
                             className="inline-block px-8 py-3.5 rounded-xl bg-white text-emerald-700 font-bold hover:bg-emerald-50 transition"
                         >
                             {t('book.ctaButton', 'Book an appointment')}
@@ -205,7 +205,7 @@ export default function BookLanding() {
 
                     <p className="mt-8 text-sm text-gray-600">
                         {t('book.providerPrompt', 'Run a business that takes appointments?')}{' '}
-                        <Link to="/provider/register" className="text-emerald-700 font-semibold hover:underline">
+                        <Link to="/business/login" className="text-emerald-700 font-semibold hover:underline">
                             {t('book.providerLink', 'List it on Teraye')}
                         </Link>
                     </p>

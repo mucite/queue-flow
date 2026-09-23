@@ -8,9 +8,8 @@ import Select from '../../components/ui/Select';
 import { Field, FieldShell, Fieldset, TextAreaField } from '../../components/ui/Field';
 import { getSubCityOptions } from '../../data/subcities';
 import { formatPhoneInput } from '../../utils/phoneValidation';
-import { getWoredaNumbers } from '../../data/locations';
 import { validateBusinessRegistration } from '../../utils/validation';
-import { TIERS, listTiers, type TierKey } from '../../config/pricing';
+import { TIERS, type TierKey } from '../../config/pricing';
 import { Banknote, BookOpen, Briefcase, Building, Car, Check, ClipboardList, Globe, Hospital, Landmark, Package, Rocket, Scale, Scissors, Sparkles } from 'lucide-react';
 
 // Service category options
@@ -34,39 +33,25 @@ export default function ProviderRegister() {
     const { t, i18n } = useTranslation();
     const [searchParams] = useSearchParams();
     const tierParam = searchParams.get('tier') as TierKey | null;
-    const [chosenTier, setChosenTier] = useState<TierKey | null>(
-        tierParam && TIERS[tierParam] ? tierParam : null
-    );
-    const selectedTier = chosenTier ? TIERS[chosenTier] : null;
+    // The plan is picked at checkout, after approval. A tier chosen on the
+    // pricing page still rides along so checkout opens on it.
+    const selectedTier = tierParam && TIERS[tierParam] ? TIERS[tierParam] : null;
     const nextUrl = selectedTier ? `/provider/subscribe?tier=${selectedTier.key}` : '/provider/subscribe';
     const loginHref = `/business/login?next=${encodeURIComponent(nextUrl)}`;
+    // Only what approval and the first booking need. Grandfather name, email,
+    // area, woreda, desk count and slot length all live on the dashboard's
+    // profile and service screens, where they can be filled in once approved,
+    // and the backend defaults the queue to one desk and half-hour slots.
     const [form, setForm] = useState({
-        // Business Information
         businessName: '',
         licenseNumber: '',
+        category: '',
         serviceList: '',
-        category: '', // NEW: Service category
-
-        // Contact Person (Authorized Representative)
         contactFirstName: '',
         contactFatherName: '',
-        contactGrandfatherName: '',
-
-        // Contact Details
         phone: '',
-        email: '',
         password: '',
-
-        // Location
-        areaName: '',
         subCity: '',
-        woreda: '',
-
-        // Service Configuration — answered with the common case so nobody has to
-        // type a number to get started. One desk, half-hour slots covers most
-        // offices, and both are editable from the dashboard later.
-        deskCount: '1',
-        slotInterval: '30'
     });
 
     const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -77,7 +62,6 @@ export default function ProviderRegister() {
     // Get options based on current language
     const currentLanguage = i18n.language as 'en' | 'am';
     const subcityOptions = getSubCityOptions(currentLanguage);
-    const woredaOptions = getWoredaNumbers();
 
     // Clearing the field's own error as soon as it is touched means a correction
     // stops looking like a mistake straight away, instead of on the next submit.
@@ -86,7 +70,7 @@ export default function ProviderRegister() {
     };
 
     const handleChange = (key: string, value: string) => {
-        const normalized = ['businessName', 'areaName'].includes(key) ? value.toUpperCase() : value;
+        const normalized = key === 'businessName' ? value.toUpperCase() : value;
         setForm(prev => ({ ...prev, [key]: normalized }));
         clearFieldError(key);
     };
@@ -116,8 +100,8 @@ export default function ProviderRegister() {
         if (!form.category) {
             nextErrors.category = t('providerRegister.selectCategoryError', 'Please select a service category');
         }
-        if (!chosenTier) {
-            nextErrors.tier = t('providerRegister.selectTierError', 'Please pick a plan before submitting');
+        if (!form.subCity) {
+            nextErrors.subCity = t('providerRegister.selectSubCityError', 'Please select a sub-city');
         }
 
         // Validate password using business schema (6+ chars, letter + number)
@@ -157,22 +141,14 @@ export default function ProviderRegister() {
                 // Contact person (authorized representative)
                 firstName: form.contactFirstName,
                 fatherName: form.contactFatherName,
-                grandfatherName: form.contactGrandfatherName,
-
-                // Contact details
                 phone: form.phone,
                 password: form.password,
-                email: form.email,
                 businessName: form.businessName,
                 licenseNumber: form.licenseNumber,
-                category: form.category, // Service category
-                address: form.areaName,
+                category: form.category,
                 subCity: form.subCity,
-                woreda: form.woreda,
                 serviceList: form.serviceList,
-                deskCount: Number(form.deskCount),
-                slotInterval: Number(form.slotInterval),
-                preferredTier: chosenTier,
+                preferredTier: selectedTier?.key,
                 // So the "application received" and decision SMS arrive in the
                 // language they applied in
                 preferredLanguage: i18n.language === 'en' ? 'en' : 'am'
@@ -197,18 +173,17 @@ export default function ProviderRegister() {
                 <h1 className="text-2xl font-bold text-gray-900 mb-2">{t('providerRegister.title')}</h1>
                 <p className="text-sm text-gray-500 mb-4">{t('providerRegister.subtitle')}</p>
 
-                {/* Pricing Info Banner */}
-                <div className="rounded-xl p-4 mb-6 bg-blue-50 border-2 border-blue-200">
-                    <p className="text-sm text-blue-900 font-medium flex items-start gap-2">
-                        <Sparkles className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
-                        <span>{selectedTier
-                            ? t('providerRegister.bannerSelectedTier', {
+                {selectedTier && (
+                    <div className="rounded-xl p-4 mb-6 bg-blue-50 border-2 border-blue-200">
+                        <p className="text-sm text-blue-900 font-medium flex items-start gap-2">
+                            <Sparkles className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                            <span>{t('providerRegister.bannerSelectedTier', {
                                 tier: t(`pricing.tier_${selectedTier.key}_label`, selectedTier.label),
                                 price: selectedTier.priceEtb.toLocaleString(),
-                            })
-                            : t('providerRegister.bannerMessage')}</span>
-                    </p>
-                </div>
+                            })}</span>
+                        </p>
+                    </div>
+                )}
                 {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm font-medium">{error}</div>}
                 {success && (
                     <div className="bg-emerald-50 border-2 border-emerald-300 rounded-xl p-6 mb-4">
@@ -284,48 +259,6 @@ export default function ProviderRegister() {
                         </div>
                     </Fieldset>
 
-                    {/* Plan selection */}
-                    <div className="space-y-3" data-field="tier">
-                        <h3 className="text-sm font-semibold text-gray-900">
-                            {t('providerRegister.planSection', 'Choose your plan')}
-                        </h3>
-                        <p className="text-xs text-gray-500">
-                            {t('providerRegister.planSectionDesc', 'Pick the tier you\'ll subscribe to after approval. You can still change it at checkout.')}
-                        </p>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            {listTiers().map(tier => {
-                                const tierLabel = t(`pricing.tier_${tier.key}_label`, tier.label);
-                                const tierTarget = t(`pricing.tier_${tier.key}_target`, tier.target);
-                                return (
-                                    <button
-                                        key={tier.key}
-                                        type="button"
-                                        onClick={() => setChosenTier(tier.key)}
-                                        className={`text-left p-4 rounded-xl border-2 transition ${
-                                            chosenTier === tier.key
-                                                ? 'bg-emerald-50 border-emerald-500 shadow-md'
-                                                : 'bg-white border-gray-200 hover:border-emerald-300'
-                                        }`}
-                                    >
-                                        <div className="flex items-center justify-between mb-1">
-                                            <span className="text-base font-black text-gray-900">{tierLabel}</span>
-                                            {chosenTier === tier.key && (
-                                                <span className="text-[10px] font-bold text-white bg-emerald-600 px-2 py-0.5 rounded-full">
-                                                    {t('subscribe.selected')}
-                                                </span>
-                                            )}
-                                        </div>
-                                        <div className="text-xs text-gray-500 mb-2">{tierTarget}</div>
-                                        <div className="text-lg font-black text-gray-900">
-                                            {tier.priceEtb.toLocaleString()} <span className="text-xs font-semibold text-gray-500">ETB/{t('subscribe.monthShort')} · 3{t('subscribe.monthShort')} {i18n.language === 'am' ? 'በትንሹ' : 'min'}</span>
-                                        </div>
-                                    </button>
-                                );
-                            })}
-                        </div>
-                        {fieldErrors.tier && <p role="alert" className="text-sm text-red-600">{fieldErrors.tier}</p>}
-                    </div>
-
                     {/* Service Category */}
                     <div className="space-y-3" data-field="category">
                         <h3 className="text-sm font-semibold text-gray-900">
@@ -361,7 +294,7 @@ export default function ProviderRegister() {
 
                     {/* Authorized Representative */}
                     <Fieldset legend={t('providerRegister.contactPerson', 'Authorized Representative')}>
-                        <div className="grid sm:grid-cols-3 gap-4">
+                        <div className="grid sm:grid-cols-2 gap-4">
                             <Field
                                 label={t('providerRegister.contactFirstName', 'First Name')}
                                 value={form.contactFirstName}
@@ -379,15 +312,6 @@ export default function ProviderRegister() {
                                 data-field="contactFatherName"
                                 error={fieldErrors.contactFatherName}
                                 required
-                            />
-                            <Field
-                                label={t('providerRegister.contactGrandfatherName', 'Grandfather Name')}
-                                optional
-                                value={form.contactGrandfatherName}
-                                onChange={e=>handleChange('contactGrandfatherName', e.target.value)}
-                                autoComplete="additional-name"
-                                data-field="contactGrandfatherName"
-                                error={fieldErrors.contactGrandfatherName}
                             />
                         </div>
                     </Fieldset>
@@ -407,21 +331,6 @@ export default function ProviderRegister() {
                                 required
                             />
                             <Field
-                                label={t('providerRegister.email')}
-                                optional
-                                type="email"
-                                value={form.email}
-                                onChange={e=>handleChange('email', e.target.value)}
-                                autoCapitalize="off"
-                                autoCorrect="off"
-                                spellCheck={false}
-                                autoComplete="email"
-                                inputMode="email"
-                                data-field="email"
-                                error={fieldErrors.email}
-                            />
-                            <Field
-                                className="sm:col-span-2"
                                 label={t('providerRegister.password')}
                                 type="password"
                                 hint={t('providerRegister.passwordRequirements', 'Min 6 characters with at least one letter and one number')}
@@ -441,17 +350,7 @@ export default function ProviderRegister() {
 
                     {/* Location */}
                     <Fieldset legend={t('providerRegister.location', 'Location')}>
-                        <div className="grid sm:grid-cols-2 gap-4">
-                            <Field
-                                className="sm:col-span-2"
-                                label={t('providerRegister.areaName')}
-                                optional
-                                value={form.areaName}
-                                onChange={e=>handleChange('areaName', e.target.value)}
-                                autoComplete="address-level3"
-                                data-field="areaName"
-                                error={fieldErrors.areaName}
-                            />
+                        <div data-field="subCity">
                             <FieldShell
                                 label={t('providerRegister.subCityLabel', 'Sub-city')}
                                 error={fieldErrors.subCity}
@@ -461,17 +360,6 @@ export default function ProviderRegister() {
                                     onChange={(value) => handleChange('subCity', value)}
                                     options={subcityOptions}
                                     placeholder={t('providerRegister.subCity')}
-                                />
-                            </FieldShell>
-                            <FieldShell
-                                label={t('providerRegister.woredaLabel', 'Woreda')}
-                                error={fieldErrors.woreda}
-                            >
-                                <Select
-                                    value={form.woreda}
-                                    onChange={(value) => handleChange('woreda', value)}
-                                    options={woredaOptions.map(option => ({ value: option, label: option }))}
-                                    placeholder={t('providerRegister.woreda')}
                                 />
                             </FieldShell>
                         </div>
@@ -485,52 +373,8 @@ export default function ProviderRegister() {
                         onChange={e=>handleChange('serviceList', e.target.value)}
                         data-field="serviceList"
                         error={fieldErrors.serviceList}
-                        required
+                        optional
                     />
-
-                    {/* Queue setup — already answered with the usual case. Kept
-                        collapsed so the sign-up is not held up by two numbers
-                        that are changeable from the dashboard any time. */}
-                    <details className="rounded-xl border border-gray-200 bg-gray-50/60 px-4 py-3">
-                        <summary className="cursor-pointer text-sm font-semibold text-gray-900">
-                            {t('providerRegister.serviceConfig', 'Service Configuration')}
-                            <span className="ml-2 font-normal text-xs text-gray-500">
-                                {t('providerRegister.serviceConfigOptional', 'Defaults work, change only if you need to')}
-                            </span>
-                        </summary>
-                        <div className="mt-4 space-y-4">
-                            <Field
-                                label={t('providerRegister.deskCountLabel', 'Desks serving customers')}
-                                type="number"
-                                min="1"
-                                value={form.deskCount}
-                                onChange={e=>handleChange('deskCount', e.target.value)}
-                                inputMode="numeric"
-                                data-field="deskCount"
-                                error={fieldErrors.deskCount}
-                                required
-                            />
-                            <FieldShell label={t('providerRegister.timeGapLabel', 'Minutes per appointment')}>
-                                <div className="grid grid-cols-4 gap-2">
-                                    {['15', '30', '45', '60'].map(option => (
-                                        <button
-                                            key={option}
-                                            type="button"
-                                            onClick={() => handleChange('slotInterval', option)}
-                                            aria-pressed={form.slotInterval === option}
-                                            className={`min-h-[46px] px-4 rounded-xl text-base font-medium border transition ${
-                                                form.slotInterval === option
-                                                    ? 'bg-emerald-600 text-white border-emerald-600'
-                                                    : 'bg-white text-gray-700 border-gray-200 hover:border-gray-300'
-                                            }`}
-                                        >
-                                            {option}
-                                        </button>
-                                    ))}
-                                </div>
-                            </FieldShell>
-                        </div>
-                    </details>
 
                     <button
                         type="submit"

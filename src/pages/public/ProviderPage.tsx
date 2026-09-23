@@ -232,7 +232,7 @@ export default function ProviderPage() {
                     <p className="text-emerald-50 mb-7 max-w-md mx-auto">
                         {t('provider.bookBody', 'Reserve your turn and arrive at your time. Free, with an SMS reminder before your turn.')}
                     </p>
-                    <Link to="/register" className="inline-block px-8 py-3.5 rounded-xl bg-white text-emerald-700 font-bold hover:bg-emerald-50 transition">
+                    <Link to="/login" className="inline-block px-8 py-3.5 rounded-xl bg-white text-emerald-700 font-bold hover:bg-emerald-50 transition">
                         {t('provider.bookCta', 'Book now')}
                     </Link>
                 </div>
@@ -253,7 +253,7 @@ export default function ProviderPage() {
 
                 <p className="text-center text-sm text-gray-500 pb-10">
                     {t('provider.ownerPrompt', 'Is this your business?')}{' '}
-                    <Link to="/provider/register" className="text-emerald-700 font-semibold hover:underline">
+                    <Link to="/business/login" className="text-emerald-700 font-semibold hover:underline">
                         {t('provider.ownerLink', 'Manage it on Teraye')}
                     </Link>
                 </p>

@@ -1,12 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Shield, Lock, AlertTriangle } from 'lucide-react';
+import { Shield, AlertTriangle } from 'lucide-react';
 import axiosInstance from '../../api/axios';
 import Header from '../../components/layout/Header';
 import Footer from '../../components/layout/Footer';
-import Select from '../../components/ui/Select';
-import { Field, FieldShell } from '../../components/ui/Field';
+import { Field } from '../../components/ui/Field';
 import { formatPhoneInput } from '../../utils/phoneValidation';
 import { handleLoginError } from '../../utils/errorHandler';
 import { getDefaultRoute } from '../../utils/auth';
@@ -17,7 +16,6 @@ export default function AdminLogin() {
     const [searchParams, setSearchParams] = useSearchParams();
     const [phone, setPhone] = useState('');
     const [password, setPassword] = useState('');
-    const [role, setRole] = useState('STAFF');
     const [error, setError] = useState('');
     const [errorKey, setErrorKey] = useState<string | null>(null); // Store translation key
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -82,15 +80,17 @@ export default function AdminLogin() {
         setErrorKey(null);
 
         try {
+            // No role sent: the account already knows whether it is staff, a
+            // provider or an admin, so asking the person to pick it only added
+            // a way to get "Incorrect account role" with the right password.
             const res = await axiosInstance.post('/auth/business-login', {
                 phone,
-                password,
-                role
+                password
             });
 
             // Check if 2FA is required
             if (res.data.requires2FA || res.data.requiresTOTP) {
-                const userRole = res.data.role || role;
+                const userRole = res.data.role;
 
                 // Store temporary token and user info
                 sessionStorage.setItem('otp_temp_token', res.data.tempToken || res.data.token);
@@ -147,11 +147,7 @@ export default function AdminLogin() {
                 return;
             }
 
-            // Special handling for provider approval (only if logging in as PROVIDER)
-            if (translationKey === 'adminLogin.providerPendingApproval' && role !== 'PROVIDER') {
-                setErrorKey('adminLogin.wrongAccountType');
-                setError('');
-            } else if (!message && !translationKey) {
+            if (!message && !translationKey) {
                 // Default fallback for admin login
                 setErrorKey('adminLogin.accountDeactivated');
                 setError('');
@@ -184,21 +180,6 @@ export default function AdminLogin() {
                     </p>
                 </div>
 
-                {/* Security Notice */}
-                <div className="mb-6 bg-amber-50 border border-amber-200 rounded-xl p-4">
-                    <div className="flex items-start gap-3">
-                        <Lock className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-                        <div className="text-sm text-amber-900">
-                            <p className="font-semibold mb-1">
-                                {t('adminLogin.securityNotice', 'Enhanced Security')}
-                            </p>
-                            <p className="text-xs text-amber-800">
-                                {t('adminLogin.securityMessage', 'You will receive a verification code via SMS after entering your credentials.')}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
                 {(error || errorKey) && (
                     <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6 text-sm font-medium flex items-start gap-2">
                         <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" />
@@ -207,19 +188,6 @@ export default function AdminLogin() {
                 )}
 
                 <form onSubmit={handleSubmit} className="space-y-5">
-                    {/* Role Selector */}
-                    <FieldShell label={t('adminLogin.roleLabel', 'Account Type')}>
-                        <Select
-                            value={role}
-                            onChange={setRole}
-                            options={[
-                                { value: 'STAFF', label: t('login.roleStaff', 'Staff') },
-                                { value: 'PROVIDER', label: t('login.roleProvider', 'Service Provider') },
-                                { value: 'ADMIN', label: t('login.roleAdmin', 'Administrator') }
-                            ]}
-                        />
-                    </FieldShell>
-
                     {/* Phone */}
                     <Field
                         label={t('login.phoneLabel', 'Phone Number')}
@@ -259,23 +227,23 @@ export default function AdminLogin() {
                     </button>
                 </form>
 
-                {/* Footer Links */}
-                <div className="mt-8 space-y-4 text-center pt-6 border-t border-gray-100">
-                    {role === 'PROVIDER' && (
-                        <p className="text-sm text-gray-500 font-medium">
-                            {t('login.providerPrompt', 'New provider?')}{' '}
-                            <Link to="/provider/register" className="text-emerald-600 hover:text-emerald-700 font-bold ml-1">
-                                {t('login.providerRegister', 'Register here')}
-                            </Link>
-                        </p>
-                    )}
-
-                    <div className="text-sm text-gray-600 pt-2">
-                        <p className="mb-2">{t('adminLogin.customerUser', 'Looking to book a service?')}</p>
-                        <Link to="/login" className="text-emerald-600 hover:text-emerald-700 font-bold underline">
+                {/* Log in first, create an account second, the same order every
+                    sign-in page people already know uses. The register link used
+                    to appear only after choosing "Service Provider" from a
+                    dropdown, so a new business landing here saw no way in. */}
+                <div className="mt-6 pt-6 border-t border-gray-100 text-center">
+                    <Link
+                        to="/provider/register"
+                        className="inline-block w-full p-4 rounded-xl font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-all active:scale-[0.98]"
+                    >
+                        {t('adminLogin.registerBusiness', 'Register your business')}
+                    </Link>
+                    <p className="mt-5 text-sm text-gray-600">
+                        {t('adminLogin.customerUser', 'Looking to book a service?')}{' '}
+                        <Link to="/login" className="text-emerald-600 hover:text-emerald-700 font-semibold">
                             {t('adminLogin.useCustomerLogin', 'Use Customer Login →')}
                         </Link>
-                    </div>
+                    </p>
                 </div>
             </div>
             </div>

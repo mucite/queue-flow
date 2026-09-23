@@ -125,10 +125,10 @@ export default function ClinicBooking() {
                     </p>
 
                     <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-                        <Link to="/register" className="px-7 py-3.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition shadow-sm">
+                        <Link to="/login" className="px-7 py-3.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition shadow-sm">
                             {t('clinics.bookCta', 'Book an appointment')}
                         </Link>
-                        <Link to="/provider/register" className="px-7 py-3.5 rounded-xl bg-white text-emerald-700 font-bold border-2 border-emerald-200 hover:border-emerald-400 transition">
+                        <Link to="/business/login" className="px-7 py-3.5 rounded-xl bg-white text-emerald-700 font-bold border-2 border-emerald-200 hover:border-emerald-400 transition">
                             {t('clinics.clinicCta', 'List your clinic')}
                         </Link>
                     </div>
@@ -202,7 +202,7 @@ export default function ClinicBooking() {
                         <p className="text-emerald-50 mb-8 max-w-xl mx-auto">
                             {t('clinics.ctaBody', 'Booking is free for patients and takes about 30 seconds.')}
                         </p>
-                        <Link to="/register" className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-white text-emerald-700 font-bold hover:bg-emerald-50 transition">
+                        <Link to="/login" className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-white text-emerald-700 font-bold hover:bg-emerald-50 transition">
                             <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
                             {t('clinics.ctaButton', 'Book an appointment')}
                         </Link>

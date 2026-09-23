@@ -8,7 +8,6 @@ import Footer from '../../components/layout/Footer';
 import { Field } from '../../components/ui/Field';
 import { formatPhoneInput } from '../../utils/phoneValidation';
 import { validateRegistration } from '../../utils/validation';
-import { Smartphone } from 'lucide-react';
 
 export default function Register() {
     const { t } = useTranslation();
@@ -155,12 +154,6 @@ export default function Register() {
                         required
                     />
 
-                    <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 mt-4">
-                        <p className="text-xs text-emerald-800">
-                            <Smartphone className="w-4 h-4 inline-block -mt-0.5 mr-1" aria-hidden="true" />
-                            {t('register.phoneVerificationNote', 'You\'ll verify your phone with a one-time SMS code when you make your first booking.')}
-                        </p>
-                    </div>
 
                     <button
                         type="submit"

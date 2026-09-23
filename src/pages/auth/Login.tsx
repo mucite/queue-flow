@@ -152,32 +152,24 @@ export default function Login() {
                     </button>
                 </form>
 
-                {/* Six things competed for attention under one button here: two
-                    links to the same route, a divider, a full-width outlined
-                    button, and a three-line block asking whether you are a
-                    business.
-
-                    The Telegram link pointed at /forgot-password, exactly where
-                    the plain one goes, and that page already opens with "you
-                    booked through Telegram, so you have no password yet" when it
-                    arrives that way, which the login error handler triggers by
-                    itself on PASSWORD_NOT_SET. Saying it twice on the way in
-                    bought nothing.
-
-                    The business block was the only direct route to the business
-                    login, which is why it had grown a heading and a border. The
-                    audience toggle in the header now goes straight there from
-                    this page, so the route survives without a block of its own. */}
-                <div className="mt-4 text-center space-y-3">
-                    <Link to="/forgot-password" className="block text-sm font-semibold text-emerald-600 hover:text-emerald-700">
+                <div className="mt-4 text-center">
+                    <Link to="/forgot-password" className="text-sm font-semibold text-emerald-600 hover:text-emerald-700">
                         {t('login.forgotPassword', 'Forgot your password?')}
                     </Link>
-                    <p className="text-sm text-gray-600">
-                        {t('login.noAccount', 'New here?')}{' '}
-                        <Link to="/register" className="font-semibold text-emerald-600 hover:text-emerald-700">
-                            {t('login.signUp', 'Create a free account')}
-                        </Link>
-                    </p>
+                </div>
+
+                {/* Sign in is the page; creating an account is the one other
+                    door, a button of its own under a rule, the order every
+                    sign-in page people already know uses. Every "Book" button
+                    on the site lands here rather than on the sign-up form, so a
+                    returning customer is never asked to register again. */}
+                <div className="mt-6 pt-6 border-t border-gray-100 text-center">
+                    <Link
+                        to="/register"
+                        className="inline-block w-full p-4 rounded-xl font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-all active:scale-[0.98]"
+                    >
+                        {t('login.createAccount', 'Create new account')}
+                    </Link>
                 </div>
 
             </div>

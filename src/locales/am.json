@@ -71,7 +71,8 @@
     "forgotPassword": "የይለፍ ቃልዎን ረሱ?",
     "noAccountFound": "በዚህ ስልክ ቁጥር መለያ አልተገኘም። ከታች መለያ ይፍጠሩ።",
     "wrongPassword": "የተሳሳተ የይለፍ ቃል። ዳግም ይሞክሩ ወይም ከታች ያስተካክሉት።",
-    "telegramSignup": "በቴሌግራም ተመዝግበዋል? የይለፍ ቃል ያዘጋጁ"
+    "telegramSignup": "በቴሌግራም ተመዝግበዋል? የይለፍ ቃል ያዘጋጁ",
+    "createAccount": "አዲስ መለያ ይፍጠሩ"
   },
   "adminLogin": {
     "title": "የንግድ መግቢያ",
@@ -85,7 +86,8 @@
     "notAuthorized": "ይህንን አካባቢ ለመድረስ ፍቃድ የለዎትም። እባክዎ የደንበኛ መግቢያን ይጠቀሙ።",
     "wrongAccountType": "ይህ መለያ የሰራተኛ ወይም የአስተዳዳሪ መለያ አይደለም። እባክዎ ትክክለኛውን የመለያ አይነት ይምረጡ።",
     "accountDeactivated": "መለያዎ ተሰናክሏል። እባክዎ ድጋፍን ያነጋግሩ።",
-    "providerPendingApproval": "የአገልግሎት ሰጪ መለያዎ ፈቃድ በመጠበቅ ላይ ነው። እባክዎ የአስተዳዳሪ ፈቃድን ይጠብቁ።"
+    "providerPendingApproval": "የአገልግሎት ሰጪ መለያዎ ፈቃድ በመጠበቅ ላይ ነው። እባክዎ የአስተዳዳሪ ፈቃድን ይጠብቁ።",
+    "registerBusiness": "ንግድዎን ያስመዝግቡ"
   },
   "setup2FA": {
     "title": "2-ደረጃ ማረጋገጫ ያዘጋጁ",
@@ -234,7 +236,8 @@
     "subCityLabel": "ክፍለ ከተማ",
     "woredaLabel": "ወረዳ",
     "deskCountLabel": "ደንበኞችን የሚያስተናግዱ መስኮቶች",
-    "timeGapLabel": "የአንድ ቀጠሮ ደቂቃዎች"
+    "timeGapLabel": "የአንድ ቀጠሮ ደቂቃዎች",
+    "selectSubCityError": "እባክዎ ክፍለ ከተማ ይምረጡ"
   },
   "providerDashboard": {
     "title": "የአገልግሎት ሰጪ ዳሽቦርድ",
@@ -1605,7 +1608,9 @@
     "faq5Q": "ደንበኞች በአማርኛ መመዝገብ ይችላሉ?",
     "faq5A": "አዎ። ተራዬ ሙሉ በሙሉ ባለሁለት ቋንቋ ነው። ደንበኞች በአማርኛ ወይም በእንግሊዝኛ ቀጠሮ ማስያዝ ይችላሉ። SMS ማሳሰቢያዎችና Telegram Mini App ሁለቱንም ቋንቋዎች ይደግፋሉ።",
     "businessHaveAccount": "ንግድዎን አስቀድመው መዝግበዋል?",
-    "ctaBusiness": "ንግድ አለኝ"
+    "ctaBusiness": "ንግድ አለኝ",
+    "businessLogin": "የንግድ መግቢያ",
+    "businessNew": "ቴራዬ ላይ አዲስ ነዎት?"
   },
   "forgotPassword": {
     "title": "የይለፍ ቃልዎን ዳግም ያስተካክሉ",
@@ -1644,7 +1649,8 @@
     "ctaBody": "ቀጠሮ ማስያዝ ነጻ ነው፣ 30 ሰከንድ ይወስዳል፣ ከተራዎ በፊትም በኤስኤምኤስ እናስታውስዎታለን።",
     "ctaButton": "ቀጠሮ ያስይዙ",
     "providerPrompt": "ቀጠሮ የሚቀበል ንግድ አለዎት?",
-    "providerLink": "በተራዬ ያስመዝግቡት"
+    "providerLink": "በተራዬ ያስመዝግቡት",
+    "signIn": "ለመያዝ ይግቡ"
   },
   "clinics": {
     "badge": "ለክሊኒኮች፣ ሆስፒታሎች እና የጥርስ ሕክምና ቤቶች",
