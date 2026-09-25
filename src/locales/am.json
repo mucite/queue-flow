@@ -425,6 +425,10 @@
     "assignAtLeastOneService": "ለዚህ ሰራተኛ ቢያንስ አንድ አገልግሎት ይምረጡ።"
   },
   "bookAppointment": {
+    "servicesIn": "በ{{subcity}} {{count}} አገልግሎቶች",
+    "changeSubcity": "ቀይር",
+    "allCategories": "ሁሉም",
+    "categories": "ምድቦች",
     "showAllServices": "ሁሉንም አሳይ ({{count}})",
     "otherSubcities": "በሌሎች ክፍለ ከተሞች",
     "title": "ቀጠሮ ይይዙ",
@@ -457,7 +461,7 @@
     "optional": "አማራጭ",
     "nextStep": "ቀጥል",
     "chooseService": "አገልግሎት ይምረጡ",
-    "searchServicesPlaceholder": "በአገልግሎት፣ በድርጅት ወይም በቦታ ይፈልጉ...",
+    "searchServicesPlaceholder": "አገልግሎት ወይም ድርጅት ይፈልጉ",
     "minutesShort": "ደቂቃ",
     "feeLabel": "ዋጋ: {{fee}} {{currency}}",
     "noServices": "ለዚህ ምርጫ አገልግሎት የለም።",

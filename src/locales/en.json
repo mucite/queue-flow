@@ -425,6 +425,10 @@
     "assignAtLeastOneService": "Choose at least one service for this staff member."
   },
   "bookAppointment": {
+    "servicesIn": "{{count}} services in {{subcity}}",
+    "changeSubcity": "Change",
+    "allCategories": "All",
+    "categories": "Categories",
     "showAllServices": "Show all {{count}}",
     "otherSubcities": "In other subcities",
     "title": "Book an Appointment",
@@ -457,7 +461,7 @@
     "optional": "optional",
     "nextStep": "Continue",
     "chooseService": "Choose a Service",
-    "searchServicesPlaceholder": "Search by service, business or place...",
+    "searchServicesPlaceholder": "Search service or business",
     "minutesShort": "mins",
     "feeLabel": "Fee: {{fee}} {{currency}}",
     "noServices": "No services available for this selection.",

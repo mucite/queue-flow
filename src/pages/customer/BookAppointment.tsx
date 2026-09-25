@@ -255,6 +255,11 @@ export default function BookAppointment() {
         return () => { window.clearTimeout(timer); controller.abort(); };
     }, [trimmedSearch, step]);
 
+    const totalServicesInSubcity = useMemo(
+        () => groupedServices.reduce((n, c) => n + c.count, 0),
+        [groupedServices]
+    );
+
     const otherSubcityResults = useMemo(() => {
         if (trimmedSearch.length < 2 || globalSearch.q !== trimmedSearch) return [];
         return globalSearch.items.filter(s => getSubcity(s) !== selectedSubcity).slice(0, 8);
@@ -288,6 +293,12 @@ export default function BookAppointment() {
             })
             .filter(cat => cat.services.length > 0);
     }, [groupedServices, selectedArea, serviceSearch]);
+
+    // A category chip only narrows the list while it still has matches
+    const activeCategory = !trimmedSearch && groupedServices.some(c => c._id === selectedCategory) ? selectedCategory : '';
+    const visibleCategories = activeCategory
+        ? filteredGroupedServices.filter(c => c._id === activeCategory)
+        : filteredGroupedServices;
 
     const nextStep = () => {
         setError('');
@@ -373,12 +384,6 @@ export default function BookAppointment() {
     const handleAreaChange = (value: string) => {
         setSelectedArea(value);
         setSelectedCategory('');
-        setServiceId('');
-        setSelectedTime('');
-    };
-
-    const handleCategoryChange = (category: string) => {
-        setSelectedCategory(selectedCategory === category ? '' : category);
         setServiceId('');
         setSelectedTime('');
     };
@@ -899,14 +904,6 @@ export default function BookAppointment() {
                     </div>
                 )}
 
-                <div className="mb-8 text-center">
-                    <span className="bg-blue-50 text-blue-700 px-4 py-1.5 rounded-full text-sm font-bold tracking-wide uppercase">
-                        {step === 1 && (t('bookAppointment.stepLabels.location') || 'Select Location')}
-                        {step === 2 && (t('bookAppointment.stepLabels.selectService') || 'Choose Service')}
-                        {step === 3 && (t('bookAppointment.stepLabels.dateTime') || 'Date & Time')}
-                    </span>
-                </div>
-
                 {error && (
                     <div ref={alertRef} className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl relative mb-6 text-sm font-medium" role="alert">
                         {error}
@@ -1037,7 +1034,24 @@ export default function BookAppointment() {
                 {step === 2 && (
                     <div className="space-y-6">
                         <div className="space-y-4">
-                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t('bookAppointment.chooseService')}</label>
+                            <div className="flex items-center justify-between gap-3 px-1">
+                                <div className="text-sm text-gray-600">
+                                    {t('bookAppointment.servicesIn', {
+                                        count: totalServicesInSubcity,
+                                        subcity: i18n.language === 'am'
+                                            ? (ADDIS_ABABA_SUBCITIES.find(sc => sc.nameEn.toLowerCase() === selectedSubcity.toLowerCase())?.nameAm || selectedSubcity)
+                                            : selectedSubcity,
+                                        defaultValue: '{{count}} services in {{subcity}}',
+                                    })}
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => { setError(''); setStep(1); }}
+                                    className="text-sm font-semibold text-blue-600 hover:text-blue-700 shrink-0"
+                                >
+                                    {t('bookAppointment.changeSubcity', 'Change')}
+                                </button>
+                            </div>
 
                             <div className="relative">
                                 <SearchInput
@@ -1060,43 +1074,48 @@ export default function BookAppointment() {
                                 )}
                             </div>
 
-                            {filteredGroupedServices.length > 0 ? (
-                                <div className="space-y-3">
-                                    {filteredGroupedServices.map((category: ServiceCategory) => {
+                            {!trimmedSearch && groupedServices.length > 1 && (
+                                <div className="flex gap-2 overflow-x-auto -mx-1 px-1 pb-1" role="tablist" aria-label={t('bookAppointment.categories', 'Categories')}>
+                                    {[{ _id: '', count: groupedServices.reduce((n, c) => n + c.count, 0) }, ...groupedServices].map(cat => {
+                                        const info = cat._id ? (CATEGORY_INFO[cat._id] || CATEGORY_INFO['OTHER']) : null;
+                                        const label = info ? (i18n.language === 'am' ? info.labelAm : info.label) : t('bookAppointment.allCategories', 'All');
+                                        const active = activeCategory === cat._id;
+                                        return (
+                                            <button
+                                                key={cat._id || 'all'}
+                                                type="button"
+                                                role="tab"
+                                                aria-selected={active}
+                                                onClick={() => setSelectedCategory(cat._id)}
+                                                className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-semibold border transition ${
+                                                    active ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-gray-200 text-gray-700 hover:border-blue-300'
+                                                }`}
+                                            >
+                                                {info && <info.icon className="w-4 h-4" aria-hidden="true" />}
+                                                {label}
+                                                <span className={active ? 'text-blue-100' : 'text-gray-400'}>{cat.count}</span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            )}
+
+                            {visibleCategories.length > 0 ? (
+                                <div className="space-y-6">
+                                    {visibleCategories.map((category: ServiceCategory) => {
                                         const categoryInfo = CATEGORY_INFO[category._id] || CATEGORY_INFO['OTHER'];
                                         const categoryLabel = i18n.language === 'am' ? categoryInfo.labelAm : categoryInfo.label;
-                                        const isExpanded = serviceSearch.trim() ? true : selectedCategory === category._id;
 
                                         return (
-                                            <div key={category._id} className="border-2 border-gray-100 rounded-2xl overflow-hidden transition-all">
-                                                {/* Category Header */}
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleCategoryChange(category._id)}
-                                                    className="w-full p-4 bg-gradient-to-r from-gray-50 to-white hover:from-blue-50 hover:to-blue-50/30 transition-all flex items-center justify-between"
-                                                >
-                                                    <div className="flex items-center gap-3">
-                                                        <categoryInfo.icon className="w-6 h-6 flex-shrink-0" aria-hidden="true" />
-                                                        <div className="text-left">
-                                                            <div className="font-bold text-gray-900">{categoryLabel}</div>
-                                                            <div className="text-xs text-gray-500 mt-0.5">
-                                                                {category.count} {category.count === 1 ? t('bookAppointment.service') : t('bookAppointment.services')}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <svg
-                                                        className={`w-5 h-5 text-gray-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
-                                                        fill="none"
-                                                        stroke="currentColor"
-                                                        viewBox="0 0 24 24"
-                                                    >
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                                                    </svg>
-                                                </button>
-
-                                                {/* Services List (Expandable) */}
-                                                {isExpanded && (
-                                                    <div className="p-4 bg-white space-y-3 border-t border-gray-100">
+                                            <section key={category._id} className="space-y-3">
+                                                {visibleCategories.length > 1 && (
+                                                    <h3 className="flex items-center gap-2 px-1 text-sm font-bold text-gray-700">
+                                                        <categoryInfo.icon className="w-4 h-4 text-gray-500" aria-hidden="true" />
+                                                        {categoryLabel}
+                                                        <span className="font-semibold text-gray-400">{category.count}</span>
+                                                    </h3>
+                                                )}
+                                                    <div className="space-y-3">
                                                         {(() => {
                                                             const svcs: Service[] = category.services;
                                                             const branches = Array.from(new Set(svcs.map(s => (s.branch || '').trim()).filter(Boolean)));
@@ -1105,7 +1124,8 @@ export default function BookAppointment() {
                                                                 ? [...svcs].sort((a, b) => (a.branch || '\uFFFF').localeCompare(b.branch || '\uFFFF'))
                                                                 : svcs;
                                                             const CATEGORY_PREVIEW = 5;
-                                                            const showAll = !!trimmedSearch || expandedCategories[category._id] || sorted.length <= CATEGORY_PREVIEW + 1;
+                                                            // Previews only in the mixed "All" view; a picked category or a search shows everything
+                                                            const showAll = !!trimmedSearch || !!activeCategory || expandedCategories[category._id] || sorted.length <= CATEGORY_PREVIEW + 1;
                                                             const visible = showAll ? sorted : sorted.slice(0, CATEGORY_PREVIEW);
                                                             let prevBranch: string | null = null;
                                                             return (<>{visible.map((s: Service) => {
@@ -1121,8 +1141,12 @@ export default function BookAppointment() {
                                                                             </div>
                                                                         )}
                                                             <div
+                                                                role="button"
+                                                                tabIndex={0}
+                                                                aria-pressed={serviceId === s._id}
                                                                 onClick={() => handleServiceChange(s._id)}
-                                                                className={`p-4 border-2 rounded-xl cursor-pointer transition-all ${
+                                                                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleServiceChange(s._id); } }}
+                                                                className={`p-4 border-2 rounded-xl cursor-pointer transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                                                                     serviceId === s._id
                                                                         ? 'border-blue-600 bg-blue-50/50 shadow-sm'
                                                                         : 'border-gray-100 hover:border-blue-200 hover:bg-blue-50/20'
@@ -1189,8 +1213,7 @@ export default function BookAppointment() {
                                                             </>);
                                                         })()}
                                                     </div>
-                                                )}
-                                            </div>
+                                            </section>
                                         );
                                     })}
                                 </div>
@@ -1231,7 +1254,7 @@ export default function BookAppointment() {
                                 </div>
                             )}
                         </div>
-                        <div className="flex justify-between items-center pt-6 border-t border-gray-50 mt-8">
+                        <div className="sticky bottom-0 z-10 -mx-4 px-4 sm:mx-0 sm:px-0 bg-white/95 backdrop-blur flex justify-between items-center py-4 border-t border-gray-100 mt-8">
                             <button onClick={prevStep} className="px-6 py-3 rounded-xl border-2 border-gray-200 font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-900 transition-all active:scale-95">
                                     &larr; {t('common.back')}
                                 </button>
