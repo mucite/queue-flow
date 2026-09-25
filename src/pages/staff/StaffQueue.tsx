@@ -41,10 +41,12 @@ interface StaffProfile {
     fatherName: string;
     role: string;
     assignedDeskNumber?: number;
-    assignedServiceIds?: Array<{ _id?: string; name?: string; publicSlug?: string }>;
+    assignedServiceIds?: Array<{ _id?: string; name?: string; publicSlug?: string; deskCount?: number }>;
     assignedServiceId?: { _id?: string; name?: string; publicSlug?: string };
     staffRoleTitle?: string;
 }
+
+const PROVIDER_DESK_KEY = 'provider_queue_window';
 
 const getAddisToday = () =>
     new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Addis_Ababa' }).format(new Date());
@@ -149,6 +151,17 @@ export default function StaffQueue() {
         }
     };
     const isProvider = staffProfile?.role === 'PROVIDER';
+    // A provider has no fixed window. With several desks they can say which one
+    // they are at (remembered on this device); with one desk there is nothing to pick.
+    const providerDeskCount = isProvider
+        ? Math.max(1, ...(staffProfile?.assignedServiceIds || []).map(s => s.deskCount || 1))
+        : 0;
+    const [providerDesk, setProviderDesk] = useState<number | null>(() => {
+        try {
+            const v = Number(localStorage.getItem(PROVIDER_DESK_KEY));
+            return Number.isInteger(v) && v > 0 ? v : null;
+        } catch { return null; }
+    });
 
     useEffect(() => {
         // Clean up old localStorage entries (keep only last 3 days to prevent memory issues)
@@ -302,14 +315,14 @@ export default function StaffQueue() {
 
     const isViewingToday = selectedDate === today;
 
-    const updateStatusOptimistic = async (id: string, nextStatus: Appointment['status'], endpoint: string) => {
+    const updateStatusOptimistic = async (id: string, nextStatus: Appointment['status'], endpoint: string, body?: Record<string, unknown>) => {
         setError('');
         const previous = appointments;
         setAppointments(current => current.map(app => (
             app._id === id ? { ...app, status: nextStatus } : app
         )));
         try {
-            await axiosInstance.patch(`/appointments/${id}/${endpoint}`);
+            await axiosInstance.patch(`/appointments/${id}/${endpoint}`, body);
         } catch (err: unknown) {
             const message = axios.isAxiosError(err) ? err.response?.data?.message : '';
             setError(message || t('staffQueue.errors.updateFailed'));
@@ -318,7 +331,8 @@ export default function StaffQueue() {
     };
 
     const serve = async (id: string) => {
-        await updateStatusOptimistic(id, 'SERVING', 'serve');
+        // Staff serve at their assigned window; a provider sends the one picked on this device
+        await updateStatusOptimistic(id, 'SERVING', 'serve', isProvider && providerDesk ? { deskNumber: providerDesk } : undefined);
         // Refetch to ensure display is updated
         await fetchAppointments();
     };
@@ -429,10 +443,32 @@ export default function StaffQueue() {
                         )}
                         <h2 className="text-2xl font-bold text-gray-800">{isProvider ? t('staffQueue.providerTitle') : t('staffQueue.title')}</h2>
                         <div className="text-sm text-gray-500 mt-1">
-                            {assignedServiceNames.length > 0 ? `${t('staffQueue.services')}: ${assignedServiceNames.join(', ')}` : `${t('staffQueue.services')}:, `}
-                            {isProvider ? '' : staffProfile?.assignedDeskNumber ? ` • ${t('staffQueue.counter')} ${staffProfile.assignedDeskNumber}` : ` • ${t('staffQueue.counter')}, `}
+                            {assignedServiceNames.length > 0 ? `${t('staffQueue.services')}: ${assignedServiceNames.join(', ')}` : ''}
+                            {!isProvider && staffProfile?.assignedDeskNumber ? ` • ${t('staffQueue.counter')} ${staffProfile.assignedDeskNumber}` : ''}
                             {staffProfile?.staffRoleTitle ? ` • ${staffProfile.staffRoleTitle}` : ''}
                         </div>
+                        {isProvider && providerDeskCount > 1 && (
+                            <label className="mt-2 inline-flex items-center gap-2 text-sm text-gray-700">
+                                <span className="font-semibold">{t('staffQueue.myWindow', 'My window')}:</span>
+                                <select
+                                    value={providerDesk ?? ''}
+                                    onChange={e => {
+                                        const value = e.target.value ? Number(e.target.value) : null;
+                                        setProviderDesk(value);
+                                        try {
+                                            if (value) localStorage.setItem(PROVIDER_DESK_KEY, String(value));
+                                            else localStorage.removeItem(PROVIDER_DESK_KEY);
+                                        } catch { /* private mode: the choice lasts this visit only */ }
+                                    }}
+                                    className="rounded-lg border border-gray-200 bg-white px-2 py-1 text-sm font-semibold"
+                                >
+                                    <option value="">{t('staffQueue.noWindow', 'No number')}</option>
+                                    {Array.from({ length: providerDeskCount }, (_, i) => i + 1).map(n => (
+                                        <option key={n} value={n}>{n}</option>
+                                    ))}
+                                </select>
+                            </label>
+                        )}
                     </div>
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
                         <div className="flex items-center gap-2">

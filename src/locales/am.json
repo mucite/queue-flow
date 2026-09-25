@@ -240,6 +240,17 @@
     "selectSubCityError": "እባክዎ ክፍለ ከተማ ይምረጡ"
   },
   "providerDashboard": {
+    "attentionPending": "{{count}} አገልግሎት(ቶች) የአስተዳዳሪ ፈቃድ በመጠበቅ ላይ",
+    "attentionNoStaff": "እስካሁን ሰራተኛ የለም። ሰራተኞች በራሳቸው መሳሪያ ወረፋውን እንዲያስተዳድሩ ያክሏቸው።",
+    "open": "ክፈት",
+    "walkIns": "በአካል የመጡ",
+    "nobodyWaiting": "አሁን የሚጠብቅ የለም።",
+    "nextUp": "ቀጣይ",
+    "moreWaiting": "+{{count}} ተጨማሪ በወረፋ ውስጥ",
+    "manage": "አስተዳድር",
+    "serviceActive": "ንቁ",
+    "servicePending": "ፈቃድ በመጠበቅ ላይ",
+    "serviceDeclined": "ውድቅ ተደርጓል",
     "title": "የአገልግሎት ሰጪ ዳሽቦርድ",
     "welcomeBack": "እንኳን ደህና መጡ!",
     "overviewSubtitle": "የአገልግሎቶችዎ እና ቀጠሮዎችዎ አጠቃላይ እይታ",
@@ -670,6 +681,8 @@
     "bookAgain": "እንደገና ያዙ"
   },
   "staffQueue": {
+    "myWindow": "የእኔ መስኮት",
+    "noWindow": "ቁጥር የለም",
     "providerTitle": "የወረፋ አስተዳደር",
     "backToDashboard": "ወደ ዳሽቦርድ ተመለስ",
     "title": "የወረፋ አስተዳደር",
