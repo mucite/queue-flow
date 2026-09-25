@@ -124,6 +124,7 @@ interface ProviderDashboardContextType {
     appointmentStatusFilter: string;
     appointmentServiceFilter: string;
     appointmentDateFilter: string;
+    appointmentSearch: string;
     appointmentPage: number;
     appointmentLimit: number;
     appointmentTotal: number;
@@ -176,6 +177,7 @@ interface ProviderDashboardContextType {
     setAppointmentStatusFilter: (status: string) => void;
     setAppointmentServiceFilter: (serviceId: string) => void;
     setAppointmentDateFilter: (date: string) => void;
+    setAppointmentSearch: (search: string) => void;
     setAppointmentPage: (page: number) => void;
     addBreakPeriod: (isEdit?: boolean) => void;
     removeBreakPeriod: (index: number, isEdit?: boolean) => void;
@@ -197,7 +199,8 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
     const [appointmentFilter, setAppointmentFilter] = useState({
         date: '',
         serviceId: '',
-        status: ''
+        status: '',
+        search: ''
     });
     const APPOINTMENT_PAGE_LIMIT = 20;
     const [appointmentPage, setAppointmentPageState] = useState(1);
@@ -344,6 +347,8 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         if (appointmentFilter.date) params.append('date', appointmentFilter.date);
         if (appointmentFilter.serviceId) params.append('serviceId', appointmentFilter.serviceId);
         if (appointmentFilter.status) params.append('status', appointmentFilter.status);
+        const searching = appointmentFilter.search.trim().length > 0;
+        if (searching) params.append('q', appointmentFilter.search.trim());
         params.append('page', String(appointmentPage));
         params.append('limit', String(APPOINTMENT_PAGE_LIMIT));
 
@@ -370,7 +375,8 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         }
 
         // Load from localStorage
-        const stored = localStorage.getItem(storageKey);
+        // Searches are not cached offline: they would pile up in storage
+        const stored = searching ? null : localStorage.getItem(storageKey);
         if (stored) {
             try {
                 const { data } = JSON.parse(stored);
@@ -392,7 +398,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
                 setAppointments(data);
                 setAppointmentTotal(total);
                 const now = new Date();
-                localStorage.setItem(storageKey, JSON.stringify({ data, timestamp: now.toISOString() }));
+                if (!searching) localStorage.setItem(storageKey, JSON.stringify({ data, timestamp: now.toISOString() }));
             })
             .catch(err => {
                 if (err.name === 'CanceledError' || err.code === 'ERR_CANCELED') {
@@ -406,7 +412,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
             // Cleanup: abort request when component unmounts or filter changes
             abortController.abort();
         };
-    }, [appointmentFilter.date, appointmentFilter.serviceId, appointmentFilter.status, appointmentPage, appointmentsRefreshKey]);
+    }, [appointmentFilter.date, appointmentFilter.serviceId, appointmentFilter.status, appointmentFilter.search, appointmentPage, appointmentsRefreshKey]);
 
     // SSE connection — refetch appointments when provider-scoped events arrive
     useEffect(() => {
@@ -1004,6 +1010,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         appointmentStatusFilter: appointmentFilter.status,
         appointmentServiceFilter: appointmentFilter.serviceId,
         appointmentDateFilter: appointmentFilter.date,
+        appointmentSearch: appointmentFilter.search,
         appointmentPage,
         appointmentLimit: APPOINTMENT_PAGE_LIMIT,
         appointmentTotal,
@@ -1058,6 +1065,10 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         setAppointmentDateFilter: (date: string) => {
             setAppointmentPageState(1);
             setAppointmentFilter(prev => ({ ...prev, date }));
+        },
+        setAppointmentSearch: (search: string) => {
+            setAppointmentPageState(1);
+            setAppointmentFilter(prev => ({ ...prev, search }));
         },
         setAppointmentPage: (page: number) => setAppointmentPageState(Math.max(1, page)),
         addBreakPeriod,

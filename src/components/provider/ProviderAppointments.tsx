@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { useMemo, memo } from 'react';
+import { useEffect, useMemo, useState, memo } from 'react';
+import SearchInput from '../ui/SearchInput';
 import Select from '../ui/Select';
 import EthiopianDateInput from '../ui/EthiopianDateInput';
 import { useProviderDashboard } from '../../contexts/ProviderDashboardContext';
@@ -32,14 +33,24 @@ const ProviderAppointments = memo(function ProviderAppointments() {
         appointmentStatusFilter,
         appointmentServiceFilter,
         appointmentDateFilter,
+        appointmentSearch,
         appointmentPage,
         appointmentLimit,
         appointmentTotal,
         setAppointmentStatusFilter,
         setAppointmentServiceFilter,
         setAppointmentDateFilter,
+        setAppointmentSearch,
         setAppointmentPage
     } = useProviderDashboard();
+
+    // Typed text is sent once typing pauses, so each key press is not a request
+    const [searchDraft, setSearchDraft] = useState(appointmentSearch);
+    useEffect(() => {
+        if (searchDraft === appointmentSearch) return;
+        const timer = window.setTimeout(() => setAppointmentSearch(searchDraft), 300);
+        return () => window.clearTimeout(timer);
+    }, [searchDraft, appointmentSearch, setAppointmentSearch]);
 
     const totalPages = Math.max(1, Math.ceil(appointmentTotal / appointmentLimit));
     const pageStart = appointmentTotal === 0 ? 0 : (appointmentPage - 1) * appointmentLimit + 1;
@@ -77,6 +88,13 @@ const ProviderAppointments = memo(function ProviderAppointments() {
 
     return (
         <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
+            <SearchInput
+                value={searchDraft}
+                onChange={setSearchDraft}
+                placeholder={t('providerDashboard.searchAppointments', 'Search by name, phone or queue number')}
+                label={t('providerDashboard.searchAppointmentsLabel', 'Search appointments')}
+            />
+
             <div className="flex gap-2 overflow-x-auto -mx-1 px-1 pb-1" role="tablist">
                 {statusChips.map(chip => (
                     <button
@@ -129,8 +147,16 @@ const ProviderAppointments = memo(function ProviderAppointments() {
             {appointments.length === 0 ? (
                 <div className="text-center py-12">
                     <IconBadge icon={Calendar} tone="gray" size="lg" className="mb-3" />
-                    <p className="text-gray-500 font-semibold">{t('providerDashboard.noAppointments')}</p>
-                    <p className="text-sm text-gray-400 mt-1">{t('providerDashboard.noAppointmentsDesc')}</p>
+                    {appointmentSearch ? (
+                        <p className="text-gray-500 font-semibold">
+                            {t('providerDashboard.noSearchMatches', { query: appointmentSearch, defaultValue: 'No appointments match "{{query}}"' })}
+                        </p>
+                    ) : (
+                        <>
+                            <p className="text-gray-500 font-semibold">{t('providerDashboard.noAppointments')}</p>
+                            <p className="text-sm text-gray-400 mt-1">{t('providerDashboard.noAppointmentsDesc')}</p>
+                        </>
+                    )}
                 </div>
             ) : (
                 <ul className="divide-y divide-gray-100 border-t border-gray-100">
