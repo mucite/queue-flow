@@ -240,6 +240,10 @@
     "selectSubCityError": "እባክዎ ክፍለ ከተማ ይምረጡ"
   },
   "providerDashboard": {
+    "addStaffButton": "ሰራተኛ ጨምር",
+    "phoneFormatError": "ስልክ በ09 ወይም 07 መጀመር እና 10 አሃዝ መሆን አለበት",
+    "passwordTooShort": "የይለፍ ቃል ቢያንስ 6 ቁምፊዎች መሆን አለበት",
+    "passwordNeedsLetterDigit": "የይለፍ ቃል ቢያንስ አንድ ፊደል እና አንድ ቁጥር መያዝ አለበት",
     "linkCopied": "ሊንኩ ተቀድቷል",
     "copyDisplayLink": "የማሳያ ሊንክ ቅዳ",
     "copyAllDisplayLink": "ለሁሉም አገልግሎቶች የማሳያ ሊንክ",
@@ -307,7 +311,7 @@
     "status": "ሁኔታ",
     "desk": "መስኮት",
     "deskNumber": "መስኮት {{number}}",
-    "servicesTitle": "የእርስዎ አገልግሎቶች",
+    "servicesTitle": "አገልግሎቶች",
     "noServices": "አገልግሎቶች አልተገኙም።",
     "desks": "መስኮቶች",
     "minutes": "ደቂቃ",
@@ -383,7 +387,7 @@
     "saveChanges": "ለውጦችን አስቀምጥ",
     "updateServiceSuccess": "አገልግሎት ተዘምኗል።",
     "updateServiceError": "አገልግሎት ማዘምን አልተሳካም።",
-    "staffTitle": "የሰራተኛ መለያዎች",
+    "staffTitle": "ሰራተኞች",
     "noStaff": "የሰራተኛ መለያ የለም።",
     "addStaff": "የሰራተኛ መለያ ፍጠር",
     "staffSuccess": "የሰራተኛ መለያ ተፈጥሯል።",

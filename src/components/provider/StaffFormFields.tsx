@@ -79,13 +79,16 @@ export default function StaffFormFields({
                 value={form.roleTitle}
                 onChange={e => onChange('roleTitle', e.target.value)}
             />
-            <FieldShell label={t('providerDashboard.deskNumberOptional')}>
-                <Select
-                    value={form.deskNumber}
-                    onChange={val => onChange('deskNumber', val)}
-                    options={deskOptions}
-                />
-            </FieldShell>
+            {/* No list when no service has more than one desk: there is no window to pick */}
+            {deskOptions.length > 0 && (
+                <FieldShell label={t('providerDashboard.deskNumberOptional')}>
+                    <Select
+                        value={form.deskNumber}
+                        onChange={val => onChange('deskNumber', val)}
+                        options={deskOptions}
+                    />
+                </FieldShell>
+            )}
         </>
     );
 }

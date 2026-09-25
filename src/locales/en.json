@@ -240,6 +240,10 @@
     "selectSubCityError": "Please select a sub-city"
   },
   "providerDashboard": {
+    "addStaffButton": "Add staff",
+    "phoneFormatError": "Phone must start with 09 or 07 and be 10 digits",
+    "passwordTooShort": "Password must be at least 6 characters",
+    "passwordNeedsLetterDigit": "Password must contain at least one letter and one number",
     "linkCopied": "Link copied",
     "copyDisplayLink": "Copy display link",
     "copyAllDisplayLink": "Display link for all services",
@@ -307,7 +311,7 @@
     "status": "Status",
     "desk": "Desk",
     "deskNumber": "Window {{number}}",
-    "servicesTitle": "Your Services",
+    "servicesTitle": "Services",
     "noServices": "No services found.",
     "desks": "Desks",
     "minutes": "mins",
@@ -383,7 +387,7 @@
     "saveChanges": "Save changes",
     "updateServiceSuccess": "Service updated.",
     "updateServiceError": "Failed to update service.",
-    "staffTitle": "Staff Accounts",
+    "staffTitle": "Staff",
     "noStaff": "No staff accounts yet.",
     "addStaff": "Create Staff Account",
     "staffSuccess": "Staff account created.",

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useMemo, useState, memo } from 'react';
+import { Plus } from 'lucide-react';
 import StaffFormFields from './StaffFormFields';
 import { Field } from '../ui/Field';
 import { useProviderDashboard } from '../../contexts/ProviderDashboardContext';
@@ -31,25 +32,23 @@ const ProviderStaff = memo(function ProviderStaff() {
     const [addServiceError, setAddServiceError] = useState('');
     const [editPhoneError, setEditPhoneError] = useState('');
     const [editPasswordError, setEditPasswordError] = useState('');
+    const [addOpenAt, setAddOpenAt] = useState<number | null>(null);
+    const addFormOpen = staff.length === 0 || addOpenAt === staff.length;
 
-    // Generate desk options from all services
+    // A window only means something where a service has more than one desk.
+    // The saved value is just the number, so list each number once.
     const deskOptions = useMemo(() => {
-        const options: { value: string; label: string }[] = [
-            { value: '', label: t('providerDashboard.selectDesk') }
+        const maxDesks = Math.max(0, ...services.map(service => service.deskCount || 1));
+        if (maxDesks <= 1) return [];
+        return [
+            { value: '', label: t('providerDashboard.selectDesk') },
+            ...Array.from({ length: maxDesks }, (_, i) => ({
+                value: String(i + 1),
+                label: t('providerDashboard.deskNumber', { number: i + 1 }),
+            })),
         ];
-
-        services.forEach(service => {
-            const deskCount = service.deskCount || 0;
-            for (let i = 1; i <= deskCount; i++) {
-                options.push({
-                    value: String(i),
-                    label: `${t('providerDashboard.desk')} ${i} - ${service.name}`
-                });
-            }
-        });
-
-        return options;
     }, [services, t]);
+    const windowsInUse = deskOptions.length > 0;
 
     // Phone validation handler for Add form
     const handleAddPhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -91,7 +90,7 @@ const ProviderStaff = memo(function ProviderStaff() {
 
         const phoneRegex = /^(09|07)\d{8}$/;
         if (!phoneRegex.test(staffForm.phone)) {
-            setAddPhoneError('Phone must start with 09 or 07 and be 10 digits');
+            setAddPhoneError(t('providerDashboard.phoneFormatError', 'Phone must start with 09 or 07 and be 10 digits'));
             return;
         }
 
@@ -114,7 +113,7 @@ const ProviderStaff = memo(function ProviderStaff() {
 
         const phoneRegex = /^(09|07)\d{8}$/;
         if (!phoneRegex.test(staffEditForm.phone)) {
-            setEditPhoneError('Phone must start with 09 or 07 and be 10 digits');
+            setEditPhoneError(t('providerDashboard.phoneFormatError', 'Phone must start with 09 or 07 and be 10 digits'));
             return;
         }
 
@@ -176,17 +175,26 @@ const ProviderStaff = memo(function ProviderStaff() {
 
             {/* Staff List */}
             <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
-                <h3 className="text-lg font-semibold">{t('providerDashboard.staffTitle')}</h3>
-                {staff.length === 0 ? (
-                    <p className="text-sm text-gray-500">{t('providerDashboard.noStaff')}</p>
-                ) : (
-                    <div className="text-sm text-gray-600 mb-2">
-                        {staff.length} {staff.length === 1 ? t('providerDashboard.staffMember') : t('providerDashboard.staffMember') + 's'}
-                    </div>
-                )}
+                <div className="flex items-center justify-between gap-3">
+                    <h3 className="text-lg font-bold text-gray-900">
+                        {t('providerDashboard.staffTitle')}
+                        {staff.length > 0 && <span className="ml-2 text-sm font-semibold text-gray-400">{staff.length}</span>}
+                    </h3>
+                    {staff.length > 0 && !addFormOpen && (
+                        <button
+                            type="button"
+                            onClick={() => setAddOpenAt(staff.length)}
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700"
+                        >
+                            <Plus className="w-4 h-4" aria-hidden="true" />
+                            {t('providerDashboard.addStaffButton', 'Add staff')}
+                        </button>
+                    )}
+                </div>
+                {staff.length === 0 && <p className="text-sm text-gray-500">{t('providerDashboard.noStaff')}</p>}
 
                 {staff.map(member => (
-                    <div key={member._id} className="border-2 border-gray-100 rounded-xl p-4">
+                    <div key={member._id} className="border border-gray-100 rounded-xl p-4">
                         {editingStaffId === member._id ? (
                             <form onSubmit={handleEditSubmit} className="space-y-4">
                                 <StaffFormFields
@@ -214,9 +222,9 @@ const ProviderStaff = memo(function ProviderStaff() {
                                         const value = e.target.value;
                                         handleStaffEditChange('password', value);
                                         if (value.length > 0 && value.length < 6) {
-                                            setEditPasswordError('Password must be at least 6 characters');
+                                            setEditPasswordError(t('providerDashboard.passwordTooShort', 'Password must be at least 6 characters'));
                                         } else if (value.length >= 6 && !/^(?=.*[a-zA-Z])(?=.*\d).{6,}$/.test(value)) {
-                                            setEditPasswordError('Password must contain at least one letter and one number');
+                                            setEditPasswordError(t('providerDashboard.passwordNeedsLetterDigit', 'Password must contain at least one letter and one number'));
                                         } else {
                                             setEditPasswordError('');
                                         }
@@ -237,50 +245,39 @@ const ProviderStaff = memo(function ProviderStaff() {
                             </form>
                         ) : (
                             <div>
-                                <div className="flex justify-between items-start mb-3">
-                                    <div>
-                                        <h4 className="text-lg font-bold text-gray-900">
-                                            {member.firstName} {member.fatherName} {member.grandfatherName}
-                                        </h4>
-                                        <p className="text-sm text-gray-600">{member.phone}</p>
-                                        {member.staffRoleTitle && (
-                                            <p className="text-xs text-blue-600 font-semibold mt-1">{member.staffRoleTitle}</p>
-                                        )}
-                                    </div>
-                                    {member.assignedDeskNumber && (
-                                        <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-bold">
-                                            {t('providerDashboard.deskNumber', { number: member.assignedDeskNumber })}
-                                        </span>
+                                <div className="min-w-0">
+                                    <h4 className="font-bold text-gray-900">
+                                        {member.firstName} {member.fatherName} {member.grandfatherName}
+                                        {member.staffRoleTitle && <span className="ml-2 text-xs font-semibold text-blue-600">{member.staffRoleTitle}</span>}
+                                    </h4>
+                                    <p className="text-sm text-gray-500">{member.phone}</p>
+                                    {((member.assignedServiceIds && member.assignedServiceIds.length > 0) || (windowsInUse && member.assignedDeskNumber)) && (
+                                        <p className="text-sm text-gray-700 mt-1">
+                                            {(member.assignedServiceIds || []).map((service: any) => service.name).filter(Boolean).join(', ')}
+                                            {windowsInUse && member.assignedDeskNumber ? (
+                                                <span className="text-gray-500">
+                                                    {member.assignedServiceIds?.length ? ' · ' : ''}{t('providerDashboard.deskNumber', { number: member.assignedDeskNumber })}
+                                                </span>
+                                            ) : null}
+                                        </p>
                                     )}
                                 </div>
-                                {member.assignedServiceIds && member.assignedServiceIds.length > 0 && (
-                                    <div className="mb-3">
-                                        <div className="text-xs font-semibold text-gray-500 mb-1">{t('providerDashboard.assignedServices')}</div>
-                                        <div className="flex flex-wrap gap-2">
-                                            {member.assignedServiceIds.map((service: any) => (
-                                                <span key={service._id} className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs">
-                                                    {service.name}
-                                                </span>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
-                                <div className="flex gap-2">
+                                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
                                     <button
                                         onClick={() => openEditStaff(member)}
-                                        className="flex-1 bg-blue-50 border border-blue-200 text-blue-700 px-3 py-2 rounded-lg text-xs font-semibold hover:bg-blue-100"
+                                        className="px-3 py-1.5 rounded-lg border border-gray-200 text-sm font-semibold text-gray-800 hover:bg-gray-50"
                                     >
                                         {t('common.edit')}
                                     </button>
                                     <button
                                         onClick={() => resetStaffPassword(member)}
-                                        className="flex-1 bg-amber-50 border border-amber-200 text-amber-800 px-3 py-2 rounded-lg text-xs font-semibold hover:bg-amber-100"
+                                        className="text-sm font-semibold text-blue-600 hover:text-blue-800"
                                     >
                                         {t('providerDashboard.resetPassword', 'Reset password')}
                                     </button>
                                     <button
                                         onClick={() => openConfirm('DELETE_STAFF', { id: member._id, name: `${member.firstName} ${member.fatherName}` })}
-                                        className="flex-1 bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg text-xs font-semibold hover:bg-red-100"
+                                        className="ml-auto text-sm font-semibold text-gray-400 hover:text-red-600"
                                     >
                                         {t('common.delete')}
                                     </button>
@@ -290,9 +287,17 @@ const ProviderStaff = memo(function ProviderStaff() {
                     </div>
                 ))}
 
-                {/* Add New Staff Form */}
-                <div className="border-t-2 border-gray-200 pt-4 mt-6">
-                    <h4 className="text-md font-semibold mb-3">{t('providerDashboard.addNewStaff')}</h4>
+                {/* Add New Staff Form: on demand, closes once the new member is listed */}
+                {addFormOpen && (
+                <div className={staff.length > 0 ? 'border-t border-gray-100 pt-4' : ''}>
+                    <div className="flex items-center justify-between mb-3">
+                        <h4 className="font-bold text-gray-900">{t('providerDashboard.addNewStaff')}</h4>
+                        {staff.length > 0 && (
+                            <button type="button" onClick={() => setAddOpenAt(null)} className="text-sm font-semibold text-gray-500 hover:text-gray-800">
+                                {t('common.cancel')}
+                            </button>
+                        )}
+                    </div>
                     <form onSubmit={handleAddSubmit} className="space-y-4">
                         <StaffFormFields
                             form={staffForm}
@@ -333,6 +338,7 @@ const ProviderStaff = memo(function ProviderStaff() {
                         </button>
                     </form>
                 </div>
+                )}
             </div>
         </div>
     );
