@@ -1797,7 +1797,15 @@
     "advanced": "Advanced: only allow my own websites",
     "openToAll": "Right now the box works on any website. Add your site here to stop others from showing it.",
     "limited": "The box only shows on these websites.",
-    "afterApproval": "The website box and booking link become available once this service is approved."
+    "afterApproval": "The website box and booking link become available once this service is approved.",
+    "whereLabel": "Where should it appear?",
+    "placeInline": "In the page",
+    "placeRight": "Button, bottom right",
+    "placeLeft": "Button, bottom left",
+    "inlineHelp": "The box appears exactly where you paste the code and shrinks to fit phones.",
+    "floatingHelp": "A \"Book your turn\" button floats in the corner of every page it is on; tapping it opens the box.",
+    "fullWidth": "Stretch to fill the space (for wide sections)",
+    "targetTip": "Your site only allows code in the header or footer? Put {{div}} where the box should go and add {{attr}} to the code."
   },
   "footer": {
     "forCustomers": "For customers",

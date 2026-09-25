@@ -63,7 +63,12 @@ export default function EmbedWidgetPanel({
     // Light unless they say otherwise: the widget should match their site, not
     // the visitor's operating system.
     const themeAttr = theme === 'light' ? '' : ` data-theme="${theme}"`;
-    const snippet = `<script async${themeAttr} src="${apiBase}/embed/${publicSlug}/widget.js"></script>`;
+    // Where the box goes: in the page where the code is pasted (optionally
+    // stretched to the space), or a floating button in a bottom corner
+    const [placement, setPlacement] = useState<'inline' | 'bottom-right' | 'bottom-left'>('inline');
+    const [fullWidth, setFullWidth] = useState(false);
+    const placementAttr = placement === 'inline' ? (fullWidth ? ' data-width="full"' : '') : ` data-position="${placement}"`;
+    const snippet = `<script async${themeAttr}${placementAttr} src="${apiBase}/embed/${publicSlug}/widget.js"></script>`;
     const previewSrc = `${apiBase}/embed/${publicSlug}?theme=${theme}`;
     // For places that do not accept code (Facebook, Instagram, Telegram)
     const bookingLink = `${window.location.origin}/p/${publicSlug}`;
@@ -144,6 +149,39 @@ export default function EmbedWidgetPanel({
 
                 <div className="space-y-2">
                     {stepTitle(1, t('embed.step1', 'Copy this code'))}
+                    <div className="text-xs font-semibold text-gray-700">{t('embed.whereLabel', 'Where should it appear?')}</div>
+                    <div className="grid grid-cols-3 gap-2">
+                        {([
+                            ['inline', t('embed.placeInline', 'In the page')],
+                            ['bottom-right', t('embed.placeRight', 'Button, bottom right')],
+                            ['bottom-left', t('embed.placeLeft', 'Button, bottom left')],
+                        ] as const).map(([value, label]) => (
+                            <button
+                                key={value}
+                                type="button"
+                                aria-pressed={placement === value}
+                                onClick={() => setPlacement(value)}
+                                className={`min-h-[38px] px-2 rounded-lg text-xs font-medium border transition ${
+                                    placement === value
+                                        ? 'bg-blue-600 text-white border-blue-600'
+                                        : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
+                                }`}
+                            >
+                                {label}
+                            </button>
+                        ))}
+                    </div>
+                    <p className="text-xs text-gray-500">
+                        {placement === 'inline'
+                            ? t('embed.inlineHelp', 'The box appears exactly where you paste the code and shrinks to fit phones.')
+                            : t('embed.floatingHelp', 'A "Book your turn" button floats in the corner of every page it is on; tapping it opens the box.')}
+                    </p>
+                    {placement === 'inline' && (
+                        <label className="flex items-center gap-2 text-xs text-gray-700">
+                            <input type="checkbox" checked={fullWidth} onChange={e => setFullWidth(e.target.checked)} className="h-4 w-4 rounded border-gray-300" />
+                            {t('embed.fullWidth', 'Stretch to fill the space (for wide sections)')}
+                        </label>
+                    )}
                     <div className="flex gap-2">
                         {([
                             ['light', t('embed.themeLight', 'Light')],
@@ -194,6 +232,14 @@ export default function EmbedWidgetPanel({
                     <p className="text-xs text-gray-500">
                         {t('embed.helpNote', 'Someone else looks after your website? Send them this code; it is all they need.')}
                     </p>
+                    {placement === 'inline' && (
+                        <p className="text-xs text-gray-500">
+                            {t('embed.targetTip', 'Your site only allows code in the header or footer? Put {{div}} where the box should go and add {{attr}} to the code.', {
+                                div: '<div id="teraye-booking"></div>',
+                                attr: 'data-target="#teraye-booking"',
+                            })}
+                        </p>
+                    )}
                 </div>
 
                 <div className="space-y-2">
