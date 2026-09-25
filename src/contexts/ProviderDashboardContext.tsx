@@ -176,11 +176,7 @@ export interface ProviderDashboardContextType {
     staffSuccess: string;
 
     // Utility
-    copiedServiceId: string | null;
-    copiedUnifiedLink: 'PUBLIC' | 'KIOSK' | null;
     confirmState: ConfirmState;
-    displayBaseUrl: string;
-    unifiedDisplayUrl: string;
 
     // Handlers
     setActiveTab: (tab: 'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'SUBSCRIPTION' | 'NO_SHOW_POLICY' | 'NO_SHOW_RECORDS' | 'PROFILE') => void;
@@ -193,9 +189,7 @@ export interface ProviderDashboardContextType {
     handleEditChange: (key: string, value: string | number[] | boolean | IdType[]) => void;
     toggleAcceptedIdType: (current: IdType[], value: IdType) => IdType[];
     allIdTypes: IdType[];
-    copyDisplayUrl: (service: Service) => Promise<void>;
     setServiceEmbedOrigins: (serviceId: string, origins: string[]) => void;
-    copyUnifiedUrl: (type: 'PUBLIC' | 'KIOSK') => Promise<void>;
     handleCreateStaff: (e: React.FormEvent) => Promise<void>;
     resetStaffPassword: (member: StaffMember) => Promise<void>;
     issuedCredential: { name: string; password: string } | null;
@@ -321,8 +315,6 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
     const [staffError, setStaffError] = useState('');
     const [staffSuccess, setStaffSuccess] = useState('');
 
-    const [copiedServiceId, setCopiedServiceId] = useState<string | null>(null);
-    const [copiedUnifiedLink, setCopiedUnifiedLink] = useState<'PUBLIC' | 'KIOSK' | null>(null);
 
     const [confirmState, setConfirmState] = useState({
         open: false,
@@ -332,11 +324,6 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         payloadId: ''
     });
 
-    const displayBaseUrl = typeof window !== 'undefined' ? window.location.origin : '';
-    const unifiedSlugs = services.map(service => service.publicSlug).filter(Boolean) as string[];
-    const unifiedSlug = unifiedSlugs.join(',');
-    const unifiedDisplayUrl = unifiedSlug ? `${displayBaseUrl}/display/${unifiedSlug}` : '';
-    const unifiedKioskUrl = unifiedSlug ? `${unifiedDisplayUrl}?kiosk=1` : '';
 
     // Track initial load and current requests to prevent duplicate calls
     const initialLoadRef = useRef(false);
@@ -502,29 +489,6 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
             return true;
         }
         return (endHour * 60 + endMinute) <= (startHour * 60 + startMinute);
-    };
-
-    const copyText = async (value: string) => {
-        if (!value) return false;
-        try {
-            if (navigator.clipboard?.writeText) {
-                await navigator.clipboard.writeText(value);
-            } else {
-                const textarea = document.createElement('textarea');
-                textarea.value = value;
-                textarea.style.position = 'fixed';
-                textarea.style.left = '-9999px';
-                document.body.appendChild(textarea);
-                textarea.focus();
-                textarea.select();
-                document.execCommand('copy');
-                document.body.removeChild(textarea);
-            }
-            return true;
-        } catch (err) {
-            console.error(err);
-            return false;
-        }
     };
 
     // Handlers
@@ -740,27 +704,6 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         setServices(current => current.map(s =>
             s._id === serviceId ? { ...s, embedAllowedOrigins: origins } : s
         ));
-    };
-
-    const copyDisplayUrl = async (service: Service) => {
-        if (!service.publicSlug || !displayBaseUrl) return;
-        const url = `${displayBaseUrl}/display/${service.publicSlug}`;
-        const ok = await copyText(url);
-        if (!ok) return;
-        setCopiedServiceId(service._id);
-        window.setTimeout(() => {
-            setCopiedServiceId(current => (current === service._id ? null : current));
-        }, 2000);
-    };
-
-    const copyUnifiedUrl = async (type: 'PUBLIC' | 'KIOSK') => {
-        const url = type === 'PUBLIC' ? unifiedDisplayUrl : unifiedKioskUrl;
-        const ok = await copyText(url);
-        if (!ok) return;
-        setCopiedUnifiedLink(type);
-        window.setTimeout(() => {
-            setCopiedUnifiedLink(current => (current === type ? null : current));
-        }, 2000);
     };
 
     const handleStaffChange = (key: string, value: string | string[]) => {
@@ -1056,11 +999,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         serviceSuccess,
         staffError,
         staffSuccess,
-        copiedServiceId,
-        copiedUnifiedLink,
         confirmState,
-        displayBaseUrl,
-        unifiedDisplayUrl,
         setActiveTab,
         handleProfileChange,
         handleSaveProfile,
@@ -1069,9 +1008,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         openEditService,
         handleUpdateService,
         handleEditChange,
-        copyDisplayUrl,
         setServiceEmbedOrigins,
-        copyUnifiedUrl,
         handleCreateStaff,
         resetStaffPassword,
         issuedCredential,

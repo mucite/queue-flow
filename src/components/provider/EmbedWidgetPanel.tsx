@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Check, Trash2 } from 'lucide-react';
 import axiosInstance from '../../api/axios';
 import { Field } from '../ui/Field';
+import { copyText } from '../../utils/clipboard';
 
 /*
  * Lets a provider put their live queue and a Book button on their own website.
@@ -35,25 +36,23 @@ function normalizeOrigin(input: string): { origin?: string; error?: string } {
 }
 
 export default function EmbedWidgetPanel({
-    serviceId,
-    publicSlug,
-    allowedOrigins,
-    onSaved,
+    slugs,
+    limitTo,
 }: {
-    serviceId: string;
-    publicSlug: string;
-    allowedOrigins: string[];
-    onSaved: (origins: string[]) => void;
+    /** One service, or several of the same business shown in one box */
+    slugs: string[];
+    /** The per-service "only these websites" list; offered when one service is chosen */
+    limitTo?: { serviceId: string; allowedOrigins: string[]; onSaved: (origins: string[]) => void };
 }) {
     const { t } = useTranslation();
-    const [origins, setOrigins] = useState<string[]>(allowedOrigins);
+    const [origins, setOrigins] = useState<string[]>(limitTo?.allowedOrigins ?? []);
+    const slugPath = slugs.join(',');
     const [draft, setDraft] = useState('');
     const [error, setError] = useState('');
     const [saving, setSaving] = useState(false);
     const [copied, setCopied] = useState(false);
     const [theme, setTheme] = useState<'light' | 'dark' | 'auto'>('light');
 
-    const [copiedLink, setCopiedLink] = useState(false);
 
     // The snippet goes on someone else's website, so it needs a full address.
     // In production the API base is the relative "/api", which on their site
@@ -68,20 +67,19 @@ export default function EmbedWidgetPanel({
     const [placement, setPlacement] = useState<'inline' | 'bottom-right' | 'bottom-left'>('inline');
     const [fullWidth, setFullWidth] = useState(false);
     const placementAttr = placement === 'inline' ? (fullWidth ? ' data-width="full"' : '') : ` data-position="${placement}"`;
-    const snippet = `<script async${themeAttr}${placementAttr} src="${apiBase}/embed/${publicSlug}/widget.js"></script>`;
-    const previewSrc = `${apiBase}/embed/${publicSlug}?theme=${theme}`;
-    // For places that do not accept code (Facebook, Instagram, Telegram)
-    const bookingLink = `${window.location.origin}/p/${publicSlug}`;
+    const snippet = `<script async${themeAttr}${placementAttr} src="${apiBase}/embed/${slugPath}/widget.js"></script>`;
+    const previewSrc = `${apiBase}/embed/${slugPath}?theme=${theme}`;
 
     const persist = async (next: string[]) => {
         setSaving(true);
         setError('');
         try {
-            await axiosInstance.patch(`/providers/me/services/${serviceId}`, {
+            if (!limitTo) return;
+            await axiosInstance.patch(`/providers/me/services/${limitTo.serviceId}`, {
                 embedAllowedOrigins: next,
             });
             setOrigins(next);
-            onSaved(next);
+            limitTo.onSaved(next);
         } catch (err: unknown) {
             const message = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
             setError(message || t('embed.saveFailed', 'Could not save. Please try again.'));
@@ -106,12 +104,11 @@ export default function EmbedWidgetPanel({
         await persist([...origins, origin]);
     };
 
-    const copyText = async (text: string, done: (v: boolean) => void) => {
-        try {
-            await navigator.clipboard.writeText(text);
-            done(true);
-            setTimeout(() => done(false), 2000);
-        } catch { /* clipboard blocked, the text is on screen to copy by hand */ }
+    const copyCode = async () => {
+        // On failure the code is still on screen to copy by hand
+        if (!(await copyText(snippet))) return;
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
     };
 
     const platforms: Array<[string, string]> = [
@@ -130,12 +127,7 @@ export default function EmbedWidgetPanel({
     );
 
     return (
-        <details className="mt-3 rounded-xl border border-gray-200 bg-gray-50/60 px-4 py-3">
-            <summary className="cursor-pointer text-sm font-semibold text-gray-900">
-                {t('embed.title', 'Put this on your website')}
-            </summary>
-
-            <div className="mt-4 space-y-5">
+            <div className="space-y-5">
                 <p className="text-xs text-gray-600 leading-relaxed">
                     {t('embed.explainerSimple', 'A small box with your live queue and a "Book your turn" button, shown on your own website.')}
                 </p>
@@ -208,7 +200,7 @@ export default function EmbedWidgetPanel({
                     </code>
                     <button
                         type="button"
-                        onClick={() => copyText(snippet, setCopied)}
+                        onClick={copyCode}
                         className={`w-full min-h-[44px] px-4 rounded-lg text-sm font-bold transition ${
                             copied ? 'bg-green-600 text-white' : 'bg-blue-600 text-white hover:bg-blue-700'
                         }`}
@@ -242,24 +234,8 @@ export default function EmbedWidgetPanel({
                     )}
                 </div>
 
-                <div className="space-y-2">
-                    {stepTitle(3, t('embed.step3', 'No website? Share your booking link'))}
-                    <p className="text-xs text-gray-600">
-                        {t('embed.linkHelp', 'For Facebook, Instagram, Telegram or a flyer. It opens your booking page.')}
-                    </p>
-                    <div className="flex gap-2">
-                        <code className="flex-1 min-w-0 truncate bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs text-gray-800">{bookingLink}</code>
-                        <button
-                            type="button"
-                            onClick={() => copyText(bookingLink, setCopiedLink)}
-                            className="shrink-0 px-3 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50"
-                        >
-                            {copiedLink ? t('embed.copied', 'Copied') : t('embed.copyLink', 'Copy link')}
-                        </button>
-                    </div>
-                </div>
-
                 {/* Optional: most businesses never need this */}
+                {limitTo && (
                 <details className="rounded-lg border border-gray-200 bg-white px-3 py-2">
                     <summary className="cursor-pointer text-xs font-semibold text-gray-700">
                         {t('embed.advanced', 'Advanced: only allow my own websites')}
@@ -316,7 +292,7 @@ export default function EmbedWidgetPanel({
                         </div>
                     </div>
                 </details>
+                )}
             </div>
-        </details>
     );
 }

@@ -1,8 +1,8 @@
 import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Building2, Check, IdCard, MapPin, Plus } from 'lucide-react';
+import { Building2, IdCard, MapPin, Plus } from 'lucide-react';
 import ServiceFormFields from './ServiceFormFields';
-import EmbedWidgetPanel from './EmbedWidgetPanel';
+import ShareQueuePanel from './ShareQueuePanel';
 import { useProviderDashboard, ID_TYPE_LABELS, type IdType } from '../../contexts/providerDashboardShared';
 import axiosInstance from '../../api/axios';
 import { TIERS, isUnlimited, type TierKey } from '../../config/pricing';
@@ -15,16 +15,11 @@ const ProviderServices = memo(function ProviderServices() {
         editingServiceId,
         serviceError,
         serviceSuccess,
-        copiedServiceId,
-        copiedUnifiedLink,
         handleAddService,
         openEditService,
         handleUpdateService,
-        copyDisplayUrl,
         setServiceEmbedOrigins,
-        copyUnifiedUrl,
         openConfirm,
-        unifiedDisplayUrl,
         setEditingServiceId,
     } = useProviderDashboard();
 
@@ -86,6 +81,10 @@ const ProviderServices = memo(function ProviderServices() {
             )}
             {serviceSuccess && (
                 <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl text-sm font-medium">{serviceSuccess}</div>
+            )}
+
+            {services.length > 0 && (
+                <ShareQueuePanel services={services} onOriginsSaved={setServiceEmbedOrigins} />
             )}
 
             <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
@@ -156,13 +155,6 @@ const ProviderServices = memo(function ProviderServices() {
                                     <button onClick={() => openEditService(service)} className="px-3 py-1.5 rounded-lg border border-gray-200 text-sm font-semibold text-gray-800 hover:bg-gray-50">
                                         {t('common.edit', 'Edit')}
                                     </button>
-                                    {service.publicSlug && (
-                                        <button type="button" onClick={() => copyDisplayUrl(service)} className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-800">
-                                            {copiedServiceId === service._id
-                                                ? <><Check className="w-4 h-4" aria-hidden="true" />{t('providerDashboard.linkCopied', 'Link copied')}</>
-                                                : t('providerDashboard.copyDisplayLink', 'Copy display link')}
-                                        </button>
-                                    )}
                                     {service.mapUrl && (
                                         <a href={service.mapUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-800">
                                             <MapPin className="w-3.5 h-3.5" aria-hidden="true" />{t('providerDashboard.openInMaps')}
@@ -175,19 +167,6 @@ const ProviderServices = memo(function ProviderServices() {
                                         {t('common.delete')}
                                     </button>
                                 </div>
-                                {service.publicSlug && service.status !== 'ACTIVE' && (
-                                    <p className="mt-3 text-xs text-gray-500">
-                                        {t('embed.afterApproval', 'The website box and booking link become available once this service is approved.')}
-                                    </p>
-                                )}
-                                {service.publicSlug && service.status === 'ACTIVE' && (
-                                    <EmbedWidgetPanel
-                                        serviceId={service._id}
-                                        publicSlug={service.publicSlug}
-                                        allowedOrigins={service.embedAllowedOrigins ?? []}
-                                        onSaved={origins => setServiceEmbedOrigins(service._id, origins)}
-                                    />
-                                )}
                             </div>
                         )}
                     </div>
@@ -218,18 +197,6 @@ const ProviderServices = memo(function ProviderServices() {
                         <span className="text-gray-500">
                             {t('providerDashboard.branchesUsed', 'Branches')}: {branchesUsedCount} / {branchCapLabel}
                         </span>
-                        {services.length > 1 && unifiedDisplayUrl && (
-                            <>
-                                <button type="button" onClick={() => copyUnifiedUrl('PUBLIC')} className="inline-flex items-center gap-1 font-semibold text-blue-600 hover:text-blue-800">
-                                    {copiedUnifiedLink === 'PUBLIC' && <Check className="w-4 h-4" aria-hidden="true" />}
-                                    {copiedUnifiedLink === 'PUBLIC' ? t('providerDashboard.linkCopied', 'Link copied') : t('providerDashboard.copyAllDisplayLink', 'Display link for all services')}
-                                </button>
-                                <button type="button" onClick={() => copyUnifiedUrl('KIOSK')} className="inline-flex items-center gap-1 font-semibold text-blue-600 hover:text-blue-800">
-                                    {copiedUnifiedLink === 'KIOSK' && <Check className="w-4 h-4" aria-hidden="true" />}
-                                    {copiedUnifiedLink === 'KIOSK' ? t('providerDashboard.linkCopied', 'Link copied') : t('providerDashboard.copyKioskLink', 'Kiosk link')}
-                                </button>
-                            </>
-                        )}
                     </div>
                 )}
                 {!isUnlimited(tier.maxBranches) && branchesUsedCount >= tier.maxBranches && (
