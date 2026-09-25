@@ -545,7 +545,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         setServiceError('');
         setServiceSuccess('');
         if (addServiceForm.availableDays.length === 0) {
-            setServiceError('Please select at least one available day.');
+            setServiceError(t('providerDashboard.selectDayError', 'Please select at least one available day.'));
             return;
         }
         if (isInvalidTimeRange(addServiceForm.startTime, addServiceForm.endTime)) {
@@ -641,7 +641,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         setServiceError('');
         setServiceSuccess('');
         if (editForm.availableDays.length === 0) {
-            setServiceError('Please select at least one available day.');
+            setServiceError(t('providerDashboard.selectDayError', 'Please select at least one available day.'));
             return;
         }
         if (isInvalidTimeRange(editForm.startTime, editForm.endTime)) {

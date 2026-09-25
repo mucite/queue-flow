@@ -10,6 +10,8 @@ interface ModalProps {
     onClose: () => void;
     onPrimary?: () => void;
     hideActions?: boolean;
+    /** 'lg' for forms: wider, and near full-screen on phones */
+    size?: 'md' | 'lg';
 }
 
 export default function Modal({
@@ -21,15 +23,18 @@ export default function Modal({
     secondaryLabel = 'Cancel',
     onClose,
     onPrimary,
-    hideActions = false
+    hideActions = false,
+    size = 'md'
 }: ModalProps) {
     if (!open) return null;
 
     return (
         <div className="fixed inset-0 z-50 overflow-y-auto">
             <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
-            <div className="flex min-h-full items-center justify-center p-4">
-                <div className="relative w-full max-w-md rounded-2xl border border-slate-100 bg-white shadow-2xl">
+            <div className={`flex min-h-full items-center justify-center ${size === 'lg' ? 'p-0 sm:p-4' : 'p-4'}`}>
+                <div className={`relative w-full bg-white shadow-2xl border border-slate-100 ${
+                    size === 'lg' ? 'max-w-2xl min-h-screen sm:min-h-0 sm:rounded-2xl' : 'max-w-md rounded-2xl'
+                }`}>
                     <div className={`px-6 pt-5 ${hideActions ? 'pb-6' : ''}`}>
                         <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
                         {description && (

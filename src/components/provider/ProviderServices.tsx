@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Building2, IdCard, MapPin, Plus } from 'lucide-react';
 import ServiceFormFields from './ServiceFormFields';
 import ShareQueuePanel from './ShareQueuePanel';
+import Modal from '../ui/Modal';
 import { useProviderDashboard, ID_TYPE_LABELS, type IdType } from '../../contexts/providerDashboardShared';
 import axiosInstance from '../../api/axios';
 import { TIERS, isUnlimited, type TierKey } from '../../config/pricing';
@@ -62,7 +63,7 @@ const ProviderServices = memo(function ProviderServices() {
     // The add form opens on demand and closes itself once the new service
     // appears in the list (the count moves past the one it was opened at)
     const [addOpenAt, setAddOpenAt] = useState<number | null>(null);
-    const addFormOpen = services.length === 0 || addOpenAt === services.length;
+    const addFormOpen = addOpenAt === services.length;
 
     const statusBadge = (status?: string) =>
         status === 'ACTIVE' ? { cls: 'bg-emerald-50 text-emerald-700', label: t('providerDashboard.serviceActive', 'Active') }
@@ -93,7 +94,7 @@ const ProviderServices = memo(function ProviderServices() {
                         {t('providerDashboard.servicesTitle')}
                         {services.length > 0 && <span className="ml-2 text-sm font-semibold text-gray-400">{services.length}</span>}
                     </h3>
-                    {services.length > 0 && !addFormOpen && (
+                    {services.length > 0 && (
                         <button
                             type="button"
                             onClick={() => setAddOpenAt(services.length)}
@@ -111,19 +112,6 @@ const ProviderServices = memo(function ProviderServices() {
                         .filter(Boolean).join(', ');
                     return (
                     <div key={service._id} className="border border-gray-100 rounded-xl p-4">
-                        {editingServiceId === service._id ? (
-                            <form onSubmit={handleUpdateService} className="space-y-4">
-                                <ServiceFormFields mode="edit" />
-                                <div className="flex gap-2">
-                                    <button type="submit" className="flex-1 bg-blue-600 text-white px-4 py-2.5 rounded-xl font-bold hover:bg-blue-700">
-                                        {t('providerDashboard.saveChanges')}
-                                    </button>
-                                    <button type="button" onClick={() => setEditingServiceId(null)} className="px-4 py-2.5 rounded-xl font-semibold text-gray-600 hover:bg-gray-100">
-                                        {t('common.cancel')}
-                                    </button>
-                                </div>
-                            </form>
-                        ) : (
                             <div>
                                 <div className="flex items-start justify-between gap-3">
                                     <div className="min-w-0">
@@ -168,27 +156,21 @@ const ProviderServices = memo(function ProviderServices() {
                                     </button>
                                 </div>
                             </div>
-                        )}
                     </div>
                     );
                 })}
 
-                {addFormOpen && (
-                    <div className={services.length > 0 ? 'border-t border-gray-100 pt-4' : ''}>
-                        <div className="flex items-center justify-between mb-3">
-                            <h4 className="font-bold text-gray-900">{t('providerDashboard.addNewService')}</h4>
-                            {services.length > 0 && (
-                                <button type="button" onClick={() => setAddOpenAt(null)} className="text-sm font-semibold text-gray-500 hover:text-gray-800">
-                                    {t('common.cancel')}
-                                </button>
-                            )}
-                        </div>
-                        <form onSubmit={handleAddService} className="space-y-4">
-                            <ServiceFormFields mode="add" />
-                            <button type="submit" className="w-full bg-blue-600 text-white px-4 py-3 rounded-xl font-bold hover:bg-blue-700 transition">
-                                {t('providerDashboard.addService')}
-                            </button>
-                        </form>
+                {services.length === 0 && (
+                    <div className="text-center py-8">
+                        <p className="text-sm text-gray-500 mb-4">{t('providerDashboard.noServices')}</p>
+                        <button
+                            type="button"
+                            onClick={() => setAddOpenAt(0)}
+                            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700"
+                        >
+                            <Plus className="w-4 h-4" aria-hidden="true" />
+                            {t('providerDashboard.addFirstService')}
+                        </button>
                     </div>
                 )}
 
@@ -205,6 +187,53 @@ const ProviderServices = memo(function ProviderServices() {
                     </p>
                 )}
             </div>
+            {/* Adding and editing open in a pop-up instead of pushing the list
+                down. The add pop-up closes itself once the new service is listed. */}
+            <Modal
+                open={addFormOpen}
+                size="lg"
+                title={t('providerDashboard.addNewService')}
+                hideActions
+                onClose={() => setAddOpenAt(null)}
+            >
+                <form onSubmit={handleAddService} className="space-y-4">
+                    {serviceError && (
+                        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm font-medium">{serviceError}</div>
+                    )}
+                    <ServiceFormFields mode="add" />
+                    <div className="sticky bottom-0 -mx-6 px-6 py-3 bg-white border-t border-gray-100 flex gap-2">
+                        <button type="submit" className="flex-1 bg-blue-600 text-white px-4 py-3 rounded-xl font-bold hover:bg-blue-700 transition">
+                            {t('providerDashboard.addService')}
+                        </button>
+                        <button type="button" onClick={() => setAddOpenAt(null)} className="px-4 py-3 rounded-xl font-semibold text-gray-600 hover:bg-gray-100">
+                            {t('common.cancel')}
+                        </button>
+                    </div>
+                </form>
+            </Modal>
+
+            <Modal
+                open={!!editingServiceId}
+                size="lg"
+                title={t('providerDashboard.editService', 'Edit service')}
+                hideActions
+                onClose={() => setEditingServiceId(null)}
+            >
+                <form onSubmit={handleUpdateService} className="space-y-4">
+                    {serviceError && (
+                        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm font-medium">{serviceError}</div>
+                    )}
+                    <ServiceFormFields mode="edit" />
+                    <div className="sticky bottom-0 -mx-6 px-6 py-3 bg-white border-t border-gray-100 flex gap-2">
+                        <button type="submit" className="flex-1 bg-blue-600 text-white px-4 py-3 rounded-xl font-bold hover:bg-blue-700">
+                            {t('providerDashboard.saveChanges')}
+                        </button>
+                        <button type="button" onClick={() => setEditingServiceId(null)} className="px-4 py-3 rounded-xl font-semibold text-gray-600 hover:bg-gray-100">
+                            {t('common.cancel')}
+                        </button>
+                    </div>
+                </form>
+            </Modal>
         </div>
     );
 });

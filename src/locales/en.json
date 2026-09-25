@@ -442,7 +442,9 @@
     "slotIntervalLabel": "Minutes per appointment",
     "breakTypeLabel": "Type",
     "minutesOption": "{{count}} minutes",
-    "assignAtLeastOneService": "Choose at least one service for this staff member."
+    "assignAtLeastOneService": "Choose at least one service for this staff member.",
+    "editService": "Edit service",
+    "selectDayError": "Please select at least one available day."
   },
   "bookAppointment": {
     "slotsMorning": "Morning",

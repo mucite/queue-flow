@@ -442,7 +442,9 @@
     "slotIntervalLabel": "የአንድ ቀጠሮ ደቂቃዎች",
     "breakTypeLabel": "ዓይነት",
     "minutesOption": "{{count}} ደቂቃ",
-    "assignAtLeastOneService": "ለዚህ ሰራተኛ ቢያንስ አንድ አገልግሎት ይምረጡ።"
+    "assignAtLeastOneService": "ለዚህ ሰራተኛ ቢያንስ አንድ አገልግሎት ይምረጡ።",
+    "editService": "አገልግሎት አርትዕ",
+    "selectDayError": "እባክዎ ቢያንስ አንድ የስራ ቀን ይምረጡ።"
   },
   "bookAppointment": {
     "slotsMorning": "ጠዋት",
