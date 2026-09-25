@@ -53,11 +53,20 @@ export default function EmbedWidgetPanel({
     const [copied, setCopied] = useState(false);
     const [theme, setTheme] = useState<'light' | 'dark' | 'auto'>('light');
 
-    const apiBase = axiosInstance.defaults.baseURL?.replace(/\/+$/, '') ?? '';
+    const [copiedLink, setCopiedLink] = useState(false);
+
+    // The snippet goes on someone else's website, so it needs a full address.
+    // In production the API base is the relative "/api", which on their site
+    // would point at their own server and load nothing.
+    const rawBase = axiosInstance.defaults.baseURL?.replace(/\/+$/, '') ?? '';
+    const apiBase = /^https?:\/\//.test(rawBase) ? rawBase : `${window.location.origin}${rawBase}`;
     // Light unless they say otherwise: the widget should match their site, not
     // the visitor's operating system.
     const themeAttr = theme === 'light' ? '' : ` data-theme="${theme}"`;
     const snippet = `<script async${themeAttr} src="${apiBase}/embed/${publicSlug}/widget.js"></script>`;
+    const previewSrc = `${apiBase}/embed/${publicSlug}?theme=${theme}`;
+    // For places that do not accept code (Facebook, Instagram, Telegram)
+    const bookingLink = `${window.location.origin}/p/${publicSlug}`;
 
     const persist = async (next: string[]) => {
         setSaving(true);
@@ -92,86 +101,50 @@ export default function EmbedWidgetPanel({
         await persist([...origins, origin]);
     };
 
-    const copySnippet = async () => {
+    const copyText = async (text: string, done: (v: boolean) => void) => {
         try {
-            await navigator.clipboard.writeText(snippet);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
-        } catch { /* clipboard blocked, the snippet is on screen to copy by hand */ }
+            await navigator.clipboard.writeText(text);
+            done(true);
+            setTimeout(() => done(false), 2000);
+        } catch { /* clipboard blocked, the text is on screen to copy by hand */ }
     };
+
+    const platforms: Array<[string, string]> = [
+        ['WordPress', t('embed.howWordpress', 'Edit the page, add a "Custom HTML" block, paste, then Update.')],
+        ['Wix', t('embed.howWix', 'Add (+) → Embed code → Embed HTML → Enter code, paste, then Publish.')],
+        ['Squarespace', t('embed.howSquarespace', 'Edit the page, add a "Code" block, paste, then Save.')],
+        ['Google Sites', t('embed.howGoogleSites', 'Insert → Embed → Embed code, paste, then Publish.')],
+        [t('embed.howOtherName', 'Your own HTML'), t('embed.howOther', 'Paste it into the page where the box should appear.')],
+    ];
+
+    const stepTitle = (n: number, text: string) => (
+        <div className="flex items-center gap-2 text-sm font-bold text-gray-900">
+            <span className="inline-flex w-5 h-5 items-center justify-center rounded-full bg-blue-600 text-white text-xs">{n}</span>
+            {text}
+        </div>
+    );
 
     return (
         <details className="mt-3 rounded-xl border border-gray-200 bg-gray-50/60 px-4 py-3">
             <summary className="cursor-pointer text-sm font-semibold text-gray-900">
                 {t('embed.title', 'Put this on your website')}
-                {origins.length > 0 && (
-                    <span className="ml-2 font-normal text-xs text-emerald-700">
-                        {t('embed.liveOnCount', { count: origins.length })}
-                    </span>
-                )}
             </summary>
 
-            <div className="mt-4 space-y-4">
+            <div className="mt-4 space-y-5">
                 <p className="text-xs text-gray-600 leading-relaxed">
-                    {t('embed.explainer', 'Shows your live queue and a Book button on your own site. Only the websites you list below are allowed to display it.')}
+                    {t('embed.explainerSimple', 'A small box with your live queue and a "Book your turn" button, shown on your own website.')}
                 </p>
 
-                {/* The allow-list. Empty means the widget is refused everywhere,
-                    which is stated rather than left for them to discover. */}
+                {/* What they are about to add, before any instructions */}
+                <iframe
+                    title={t('embed.previewTitle', 'Preview')}
+                    src={previewSrc}
+                    className="w-full max-w-[340px] h-[210px] border-0 rounded-xl bg-white"
+                />
+
                 <div className="space-y-2">
-                    {origins.length === 0 ? (
-                        <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-                            {t('embed.noneYet', 'No websites allowed yet, so the widget will not display anywhere. Add your site below.')}
-                        </p>
-                    ) : (
-                        <ul className="space-y-1.5">
-                            {origins.map(origin => (
-                                <li key={origin} className="flex items-center justify-between gap-2 bg-white border border-gray-200 rounded-lg px-3 py-2">
-                                    <span className="text-sm text-gray-800 truncate">{origin}</span>
-                                    <button
-                                        type="button"
-                                        onClick={() => persist(origins.filter(o => o !== origin))}
-                                        disabled={saving}
-                                        aria-label={t('embed.remove', 'Remove {{origin}}', { origin })}
-                                        className="text-gray-400 hover:text-red-600 transition-colors disabled:opacity-50"
-                                    >
-                                        <Trash2 className="w-4 h-4" />
-                                    </button>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </div>
-
-                <div className="flex items-end gap-2">
-                    <Field
-                        className="flex-1"
-                        label={t('embed.addLabel', 'Your website address')}
-                        placeholder="example.com"
-                        value={draft}
-                        onChange={e => { setDraft(e.target.value); setError(''); }}
-                        onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add(); } }}
-                        inputMode="url"
-                        autoCapitalize="off"
-                        autoCorrect="off"
-                        spellCheck={false}
-                        error={error || undefined}
-                    />
-                    <button
-                        type="button"
-                        onClick={add}
-                        disabled={saving}
-                        className="min-h-[46px] px-4 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-50"
-                    >
-                        {t('embed.add', 'Add')}
-                    </button>
-                </div>
-
-                <div>
-                    <div className="text-sm font-medium text-gray-700 mb-1.5">
-                        {t('embed.themeLabel', 'Match your site')}
-                    </div>
-                    <div className="flex gap-2 mb-4">
+                    {stepTitle(1, t('embed.step1', 'Copy this code'))}
+                    <div className="flex gap-2">
                         {([
                             ['light', t('embed.themeLight', 'Light')],
                             ['dark', t('embed.themeDark', 'Dark')],
@@ -182,7 +155,7 @@ export default function EmbedWidgetPanel({
                                 type="button"
                                 aria-pressed={theme === value}
                                 onClick={() => setTheme(value)}
-                                className={`min-h-[38px] flex-1 px-3 rounded-lg text-xs font-medium border transition ${
+                                className={`min-h-[34px] flex-1 px-3 rounded-lg text-xs font-medium border transition ${
                                     theme === value
                                         ? 'bg-blue-600 text-white border-blue-600'
                                         : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
@@ -192,20 +165,14 @@ export default function EmbedWidgetPanel({
                             </button>
                         ))}
                     </div>
-
-                    <div className="text-sm font-medium text-gray-700 mb-1.5">
-                        {t('embed.snippetLabel', 'Paste this into your page')}
-                    </div>
                     <code className="block bg-gray-900 text-gray-100 text-[11px] leading-relaxed rounded-lg p-3 overflow-x-auto whitespace-pre">
                         {snippet}
                     </code>
                     <button
                         type="button"
-                        onClick={copySnippet}
-                        className={`mt-2 w-full min-h-[44px] px-4 rounded-lg text-sm font-semibold transition ${
-                            copied
-                                ? 'bg-green-600 text-white'
-                                : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50'
+                        onClick={() => copyText(snippet, setCopied)}
+                        className={`w-full min-h-[44px] px-4 rounded-lg text-sm font-bold transition ${
+                            copied ? 'bg-green-600 text-white' : 'bg-blue-600 text-white hover:bg-blue-700'
                         }`}
                     >
                         {copied ? (
@@ -213,9 +180,96 @@ export default function EmbedWidgetPanel({
                                 <Check className="w-4 h-4" aria-hidden="true" />
                                 {t('embed.copied', 'Copied')}
                             </span>
-                        ) : t('embed.copySnippet', 'Copy snippet')}
+                        ) : t('embed.copyCode', 'Copy code')}
                     </button>
                 </div>
+
+                <div className="space-y-2">
+                    {stepTitle(2, t('embed.step2', 'Paste it on your website where the box should show'))}
+                    <ul className="space-y-1.5 text-xs text-gray-700">
+                        {platforms.map(([name, how]) => (
+                            <li key={name}><span className="font-semibold text-gray-900">{name}:</span> {how}</li>
+                        ))}
+                    </ul>
+                    <p className="text-xs text-gray-500">
+                        {t('embed.helpNote', 'Someone else looks after your website? Send them this code; it is all they need.')}
+                    </p>
+                </div>
+
+                <div className="space-y-2">
+                    {stepTitle(3, t('embed.step3', 'No website? Share your booking link'))}
+                    <p className="text-xs text-gray-600">
+                        {t('embed.linkHelp', 'For Facebook, Instagram, Telegram or a flyer. It opens your booking page.')}
+                    </p>
+                    <div className="flex gap-2">
+                        <code className="flex-1 min-w-0 truncate bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs text-gray-800">{bookingLink}</code>
+                        <button
+                            type="button"
+                            onClick={() => copyText(bookingLink, setCopiedLink)}
+                            className="shrink-0 px-3 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50"
+                        >
+                            {copiedLink ? t('embed.copied', 'Copied') : t('embed.copyLink', 'Copy link')}
+                        </button>
+                    </div>
+                </div>
+
+                {/* Optional: most businesses never need this */}
+                <details className="rounded-lg border border-gray-200 bg-white px-3 py-2">
+                    <summary className="cursor-pointer text-xs font-semibold text-gray-700">
+                        {t('embed.advanced', 'Advanced: only allow my own websites')}
+                        {origins.length > 0 && (
+                            <span className="ml-2 font-normal text-emerald-700">{t('embed.liveOnCount', { count: origins.length })}</span>
+                        )}
+                    </summary>
+                    <div className="mt-3 space-y-2">
+                        <p className="text-xs text-gray-600">
+                            {origins.length === 0
+                                ? t('embed.openToAll', 'Right now the box works on any website. Add your site here to stop others from showing it.')
+                                : t('embed.limited', 'The box only shows on these websites.')}
+                        </p>
+                        {origins.length > 0 && (
+                            <ul className="space-y-1.5">
+                                {origins.map(origin => (
+                                    <li key={origin} className="flex items-center justify-between gap-2 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
+                                        <span className="text-sm text-gray-800 truncate">{origin}</span>
+                                        <button
+                                            type="button"
+                                            onClick={() => persist(origins.filter(o => o !== origin))}
+                                            disabled={saving}
+                                            aria-label={t('embed.remove', 'Remove {{origin}}', { origin })}
+                                            className="text-gray-400 hover:text-red-600 transition-colors disabled:opacity-50"
+                                        >
+                                            <Trash2 className="w-4 h-4" />
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                        <div className="flex items-end gap-2">
+                            <Field
+                                className="flex-1"
+                                label={t('embed.addLabel', 'Your website address')}
+                                placeholder="example.com"
+                                value={draft}
+                                onChange={e => { setDraft(e.target.value); setError(''); }}
+                                onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add(); } }}
+                                inputMode="url"
+                                autoCapitalize="off"
+                                autoCorrect="off"
+                                spellCheck={false}
+                                error={error || undefined}
+                            />
+                            <button
+                                type="button"
+                                onClick={add}
+                                disabled={saving}
+                                className="min-h-[46px] px-4 rounded-xl bg-gray-900 text-white text-sm font-semibold hover:bg-gray-800 disabled:opacity-50"
+                            >
+                                {t('embed.add', 'Add')}
+                            </button>
+                        </div>
+                    </div>
+                </details>
             </div>
         </details>
     );
