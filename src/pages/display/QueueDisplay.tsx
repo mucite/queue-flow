@@ -14,22 +14,32 @@ interface QueuePerson {
     status: 'WAITING' | 'SERVING';
     userId?: { firstName?: string; fatherName?: string };
     assignedDeskNumber?: number;
+    serviceId?: string;
+}
+
+interface QueueService {
+    _id: string;
+    name: string;
+    waitingCount: number;
 }
 
 interface QueuePayload {
     serving: QueuePerson[];
     waiting: QueuePerson[];
+    services?: QueueService[];
+    business?: string;
 }
 
-// Beyond ten simultaneous calls the numbers are too small to read from the back
-// of a waiting room, which defeats the point of the board.
-const MAX_SERVING_SHOWN = 10;
+// Placeholder before the first load. The "new number" highlight takes its
+// baseline from the first real data, not from this, or every number on
+// screen would light up as new when the page opens.
+const EMPTY_QUEUE: QueuePayload = { serving: [], waiting: [] };
 
 export default function QueueDisplay() {
     const { t } = useTranslation();
     const displayLang = 'am'; // Force Amharic for display (news stays in original language)
     const { serviceId: slugParam } = useParams<{ serviceId: string }>();
-    const [queue, setQueue] = useState<QueuePayload>({ serving: [], waiting: [] });
+    const [queue, setQueue] = useState<QueuePayload>(EMPTY_QUEUE);
     const [error, setError] = useState('');
     const [isFullScreen, setIsFullScreen] = useState(false);
     const [flashIds, setFlashIds] = useState<string[]>([]);
@@ -78,11 +88,6 @@ export default function QueueDisplay() {
         };
     }, []);
 
-    const formatNumber = (value: number | undefined) => {
-        if (value === undefined || value === null) return ', ';
-        return String(value); // Simple numbers: 1, 2, 3... not 001, 002, 003
-    };
-
     const playAnnouncementSound = useCallback(() => {
         if (!canPlaySoundRef.current || !isKiosk) return;
 
@@ -122,7 +127,7 @@ export default function QueueDisplay() {
             const serving = Array.isArray(data.serving)
                 ? data.serving
                 : data.serving ? [data.serving] : [];
-            const queueData: QueuePayload = { serving, waiting: data.waiting || [] };
+            const queueData: QueuePayload = { serving, waiting: data.waiting || [], services: data.services || [], business: data.business || '' };
 
             QueueCache.save(slugParam, queueData);
             setError('');
@@ -306,6 +311,7 @@ export default function QueueDisplay() {
     }, [isKiosk]);
 
     useEffect(() => {
+        if (queue.waiting === EMPTY_QUEUE.waiting) return;
         const currentIds = new Set(queue.waiting.map(item => item._id));
         if (!hasInitializedRef.current) {
             hasInitializedRef.current = true;
@@ -518,64 +524,25 @@ export default function QueueDisplay() {
     }, [isKiosk, schedule, playAnnouncementSound]); // Only setup once when component mounts (if in kiosk mode)
 
     const ethiopianDateTime = getEthiopianDateTime();
-    const hasServing = displayServing.length > 0;
-    const hasWaiting = queue.waiting.length > 0;
-
-    // Smart waiting display: Show most relevant numbers
-    // If serving, show fewer to fit both on screen
-    // Two rows of chips when calls are on screen, more when they are not. The
-    // grid stretches them to fill the band, so the section does not leave a dead
-    // strip above the ticker.
-    const maxWaitingToShow = hasServing ? 16 : 24;
+    const services = queue.services ?? [];
+    // Numbers are unique across a business's services, but on a screen that
+    // shows several the service name still tells people where to go.
+    const multiService = services.length > 1;
+    const serviceName = (id?: string) => services.find(sv => sv._id === String(id))?.name ?? '';
+    const current = displayServing[0];
+    const recent = displayServing.slice(1, 5);
+    const waitingFor = (id: string) => queue.waiting.filter(p => String(p.serviceId) === id);
     const totalWaiting = queue.waiting.length;
-    const upNext = queue.waiting.slice(0, maxWaitingToShow);
-    const hiddenCount = totalWaiting - upNext.length;
 
-    // Dynamic grid and sizing - MORE COMPACT when both sections exist
-    const getResponsiveLayout = (count: number, bothSectionsExist: boolean) => {
-        // If both sections exist, use more compact sizing
-        if (bothSectionsExist) {
-            if (count === 0) return { cols: 'grid-cols-1', size: 'text-6xl', padding: 'p-4' };
-            if (count <= 6) return { cols: 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-6', size: 'text-5xl', padding: 'p-3' };
-            if (count <= 10) return { cols: 'grid-cols-4 sm:grid-cols-5 lg:grid-cols-8 xl:grid-cols-10', size: 'text-4xl', padding: 'p-2' };
-            return { cols: 'grid-cols-5 sm:grid-cols-6 lg:grid-cols-10 xl:grid-cols-12', size: 'text-3xl', padding: 'p-2' };
-        }
-        // If only waiting (no serving), use larger sizes
-        if (count === 0) return { cols: 'grid-cols-1', size: 'text-8xl', padding: 'p-6' };
-        if (count <= 6) return { cols: 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6', size: 'text-8xl', padding: 'p-6' };
-        if (count <= 12) return { cols: 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8', size: 'text-7xl', padding: 'p-5' };
-        if (count <= 15) return { cols: 'grid-cols-4 sm:grid-cols-5 lg:grid-cols-8 xl:grid-cols-10', size: 'text-6xl', padding: 'p-4' };
-        return { cols: 'grid-cols-5 sm:grid-cols-6 lg:grid-cols-10 xl:grid-cols-12', size: 'text-5xl', padding: 'p-3' };
-    };
-
-    const layout = getResponsiveLayout(upNext.length, hasServing && hasWaiting);
-
-    // Serving card sizes — horizontal layout, optimised for 1–6 simultaneous counters
-
-    // Grid shape for the calls on screen. Kept close to square so cells stay
-    // legible from across a room on a wide TV and on a portrait panel alike.
-    const servingGrid = (n: number) => {
-        if (n <= 1) return { cols: 1, rows: 1 };
-        if (n === 2) return { cols: 2, rows: 1 };
-        if (n <= 4) return { cols: 2, rows: 2 };
-        if (n <= 6) return { cols: 3, rows: 2 };
-        if (n <= 8) return { cols: 4, rows: 2 };
-        return { cols: 5, rows: 2 };
-    };
-
-    // Type scales off the cell the number has to live in rather than a fixed
-    // step per count, so the same board fills a 1080p TV, a 4:3 lobby panel and
-    // a portrait screen without anything clipping or swimming in space.
-    // widthShare is the share of the viewport one cell may use, divided by how
-    // many character widths have to fit across it. A card carries a three-digit
-    // queue number, an arrow and a desk number — roughly 3.4em all told — so the
-    // per-column budget is far smaller than the cell itself. Sizing off the cell
-    // width alone clipped the leading digit at five columns.
-    const fitFont = (cols: number, rows: number, widthShare: number, heightShare: number) =>
-        `min(${(widthShare / cols).toFixed(2)}vw, ${(heightShare / rows).toFixed(1)}vh)`;
+    const windowLabel = (desk?: number) => (desk ? (
+        <span className="whitespace-nowrap">
+            <span className="text-slate-400">መስኮት · Window</span>{' '}
+            <span className="text-white">{desk}</span>
+        </span>
+    ) : null);
 
     return (
-        <div className="h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white flex flex-col overflow-hidden">
+        <div className="h-screen bg-[#0b1220] text-white flex flex-col overflow-hidden" style={{ fontFeatureSettings: '"tnum"' }}>
             {/* Kiosk Mode Activation Prompt */}
             {showKioskPrompt && (
                 <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center cursor-pointer backdrop-blur-sm">
@@ -587,199 +554,154 @@ export default function QueueDisplay() {
                 </div>
             )}
 
-            {/* Header - Compact */}
-            <div className="bg-slate-900/70 border-b border-slate-700/60 px-6 py-3 flex items-center justify-between flex-shrink-0">
-                <div className="flex items-baseline gap-5">
-                    <span className="text-5xl font-black text-emerald-400 tabular-nums tracking-tight">
-                        {ethiopianDateTime.time}
-                    </span>
-                    <span className="text-2xl text-slate-300 font-bold">{ethiopianDateTime.date}</span>
-                    <div className="flex items-center gap-2 ml-3">
-                        <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse" />
-                        <span className="text-lg font-bold text-red-400">LIVE</span>
+            {/* Header: who this screen belongs to, and the time */}
+            <header className="flex items-center justify-between gap-6 px-[3vw] py-[2vh] border-b border-white/10 flex-shrink-0">
+                <div className="min-w-0">
+                    <div className="font-black tracking-tight truncate" style={{ fontSize: 'clamp(22px, 3.2vh, 48px)' }}>
+                        {queue.business || 'Teraye'}
                     </div>
+                    {multiService && (
+                        <div className="text-slate-400 truncate" style={{ fontSize: 'clamp(13px, 1.8vh, 26px)' }}>
+                            {services.map(sv => sv.name).join(' · ')}
+                        </div>
+                    )}
                 </div>
-                {!isKiosk && (
-                    <button
-                        type="button"
-                        onClick={toggleFullScreen}
-                        className="rounded-xl bg-slate-800 hover:bg-slate-700 px-5 py-2 text-base font-bold text-slate-300"
-                    >
-                        {isFullScreen
-                            ? <Minimize className="w-5 h-5" aria-hidden="true" />
-                            : <Maximize className="w-5 h-5" aria-hidden="true" />}
-                    </button>
-                )}
-            </div>
+                <div className="flex items-center gap-5 flex-shrink-0">
+                    <div className="text-right">
+                        <div className="font-black tabular-nums text-emerald-400" style={{ fontSize: 'clamp(22px, 3.4vh, 52px)' }}>{ethiopianDateTime.time}</div>
+                        <div className="text-slate-400 font-semibold" style={{ fontSize: 'clamp(12px, 1.7vh, 24px)' }}>{ethiopianDateTime.date}</div>
+                    </div>
+                    {!isKiosk && (
+                        <button
+                            type="button"
+                            onClick={toggleFullScreen}
+                            aria-label={isFullScreen ? 'Exit full screen' : 'Full screen'}
+                            className="rounded-xl bg-white/5 hover:bg-white/10 p-3 text-slate-300"
+                        >
+                            {isFullScreen ? <Minimize className="w-5 h-5" aria-hidden="true" /> : <Maximize className="w-5 h-5" aria-hidden="true" />}
+                        </button>
+                    )}
+                </div>
+            </header>
 
             {error && (
-                <div className="mx-6 mt-3 bg-red-950/80 border-2 border-red-700 text-red-200 px-5 py-3 rounded-2xl text-base font-bold flex items-center gap-3 flex-shrink-0">
-                    <svg className="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-                    </svg>
+                <div className="mx-[3vw] mt-3 bg-red-950/80 border border-red-700 text-red-200 px-5 py-3 rounded-2xl text-base font-bold flex-shrink-0">
                     {error}
                 </div>
             )}
 
-            {/* Main Content — fills remaining height */}
-            <div className="flex-1 flex flex-col min-h-0 px-6 py-4 gap-4">
-
-                {/* NOW SERVING */}
-                {hasServing ? (
-                    <div className={`flex flex-col gap-3 ${hasWaiting ? 'flex-[0_0_48%]' : 'flex-1 min-h-0'}`}>
-                        <h2 className={`text-center font-black text-emerald-400 flex-shrink-0 ${hasWaiting ? 'text-4xl' : 'text-6xl'}`}>
-                            ተጠርተዋል &nbsp;•&nbsp; NOW SERVING
-                        </h2>
-                        {(() => {
-                            // Ten is the ceiling: past that the numbers stop being
-                            // readable from the back of a waiting room, which is the
-                            // only thing this screen exists to do.
-                            const shown = displayServing.slice(0, MAX_SERVING_SHOWN);
-                            const overflow = displayServing.length - shown.length;
-                            const { cols, rows } = servingGrid(shown.length);
-                            const heightShare = hasWaiting ? 34 : 62;
-                            const numFont = fitFont(cols, rows, 22, heightShare);
-                            const labelFont = fitFont(cols, rows, 7, heightShare * 0.2);
-                            return (
-                                <div className={`rounded-3xl bg-slate-900/80 border-2 border-slate-700 p-4 flex flex-col min-h-0 ${!hasWaiting ? 'flex-1' : 'flex-1'}`}>
-                                    <div
-                                        className="grid gap-4 flex-1 min-h-0"
-                                        style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
-                                    >
-                                        {shown.map((person, index) => (
-                                            <div
-                                                key={person._id}
-                                                className={`rounded-2xl bg-slate-950 flex flex-col items-center justify-center gap-1 relative overflow-hidden ${
-                                                    // The most recent call is the one people are
-                                                    // looking for, so it is the one that stands out.
-                                                    index === 0
-                                                        ? 'border-4 border-yellow-400 shadow-[0_0_40px_-8px] shadow-yellow-400/60'
-                                                        : 'border-2 border-yellow-400/30'
-                                                }`}
-                                            >
-                                                {/* Only the newest call is marked, and with a dot
-                                                    rather than a word: the section heading already
-                                                    says these are being called, and the text badge
-                                                    overlapped the desk number on smaller cells. */}
-                                                {index === 0 && (
-                                                    <span className="absolute top-3 left-3 flex h-3 w-3">
-                                                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-yellow-400 opacity-75" />
-                                                        <span className="relative inline-flex h-3 w-3 rounded-full bg-yellow-400" />
-                                                    </span>
-                                                )}
-                                                <div className="flex items-center justify-center gap-[0.35em] px-[0.25em]">
-                                                    <div className="flex flex-col items-center">
-                                                        <div
-                                                            className="leading-none font-black text-yellow-300 tabular-nums"
-                                                            style={{ fontSize: numFont }}
-                                                        >
-                                                            {formatTicket(person.queueNumber)}
-                                                        </div>
-                                                        <div className="font-bold text-slate-500" style={{ fontSize: labelFont }}>ወረፋ</div>
-                                                    </div>
-                                                    {/* No window (one chair, one desk): just call the number */}
-                                                    {person.assignedDeskNumber ? (
-                                                        <>
-                                                            <div
-                                                                className="font-black text-slate-600 flex-shrink-0 leading-none"
-                                                                style={{ fontSize: `calc(${numFont} * 0.45)` }}
-                                                            >
-                                                                →
-                                                            </div>
-                                                            <div className="flex flex-col items-center">
-                                                                <div
-                                                                    className="leading-none font-black text-white tabular-nums"
-                                                                    style={{ fontSize: numFont }}
-                                                                >
-                                                                    {formatNumber(person.assignedDeskNumber)}
-                                                                </div>
-                                                                <div className="font-bold text-slate-500" style={{ fontSize: labelFont }}>መስኮት</div>
-                                                            </div>
-                                                        </>
-                                                    ) : null}
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                    {overflow > 0 && (
-                                        <div className="mt-3 text-center font-black text-slate-400 flex-shrink-0" style={{ fontSize: labelFont }}>
-                                            + {overflow} ተጨማሪ እየተስተናገዱ ነው &nbsp;•&nbsp; more being served
-                                        </div>
-                                    )}
-                                </div>
-                            );
-                        })()}
+            {/* Now serving (left, the thing people look for) and up next (right).
+                Stacks on a portrait panel. */}
+            <main className="flex-1 min-h-0 grid gap-[2vw] p-[3vw] grid-cols-1 landscape:grid-cols-[1.7fr_1fr] grid-rows-[auto_1fr] landscape:grid-rows-1">
+                <section className="min-h-0 flex flex-col gap-[2vh]">
+                    <div className="font-black tracking-wide text-emerald-400 uppercase" style={{ fontSize: 'clamp(16px, 2.4vh, 36px)' }}>
+                        ተጠርተዋል · Now serving
                     </div>
-                ) : (
-                    <div className="flex-1 rounded-3xl bg-slate-800/50 flex flex-col items-center justify-center gap-6">
-                        <Hourglass className="w-32 h-32 text-slate-400" aria-hidden="true" />
-                        <div className="text-7xl font-black text-slate-300">እንኳን ደህና መጡ</div>
-                    </div>
-                )}
 
-                {/* WAITING */}
-                {hasWaiting && (
-                    <div className="flex-1 flex flex-col min-h-0 gap-3">
-                        <div className="flex items-center justify-center gap-4 flex-shrink-0">
-                            <h2 className={`font-black text-blue-400 ${hasServing ? 'text-4xl' : 'text-6xl'}`}>
-                                በመጠባበቅ ላይ &nbsp;•&nbsp; WAITING
-                            </h2>
-                            <span className={`bg-blue-500 text-white font-black px-4 py-1 rounded-full ${hasServing ? 'text-2xl' : 'text-4xl'}`}>
-                                {totalWaiting}
-                            </span>
-                        </div>
-
-                        <div className="flex-1 rounded-3xl bg-slate-800/50 p-5 overflow-hidden flex flex-col">
-                            {/* Columns follow the available width rather than a fixed
-                                count, so a portrait panel stacks into more rows instead
-                                of squeezing ten columns into 1080px. Rows still stretch
-                                to fill the band, but each chip is capped so it cannot
-                                grow into a tall ribbon when there are only two rows. */}
-                            <div
-                                className="grid gap-3 flex-1 min-h-0 auto-rows-min content-center"
-                                style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(clamp(88px, 7.5vw, 190px), 1fr))' }}
-                            >
-                                {upNext.map(person => {
-                                    const shouldFlash = flashIds.includes(person._id);
-                                    return (
-                                        <div
-                                            key={person._id}
-                                            // A steady proportion rather than stretching to
-                                            // fill: rows that stretch turn into tall ribbons on
-                                            // a portrait panel. Leftover space is centred, so
-                                            // the band reads as deliberate either way.
-                                            style={{ aspectRatio: '5 / 2' }}
-                                            className={`rounded-2xl ${layout.padding} text-center transition-all flex items-center justify-center ${
-                                                shouldFlash
-                                                    ? 'bg-yellow-500 scale-105 animate-pulse'
-                                                    : 'bg-slate-700'
-                                            }`}
-                                        >
-                                            <div className={`${layout.size} font-black tabular-nums leading-none ${shouldFlash ? 'text-black' : 'text-white'}`}
-                                                 style={{ fontSize: `min(4.5vw, ${upNext.length > 12 ? '7' : '9'}vh)` }}>
-                                                {formatTicket(person.queueNumber)}
-                                            </div>
-                                        </div>
-                                    );
-                                })}
+                    {current ? (
+                        <div
+                            key={current._id}
+                            className="flex-1 min-h-0 rounded-[2rem] bg-gradient-to-br from-emerald-500/20 to-emerald-500/5 ring-2 ring-emerald-400/60 flex flex-col items-center justify-center text-center px-[3vw] animate-[pulse_1s_ease-in-out_3]"
+                        >
+                            <div className="font-black leading-none tabular-nums text-white" style={{ fontSize: 'clamp(72px, min(20vh, 13vw), 360px)' }}>
+                                {formatTicket(current.queueNumber)}
                             </div>
-                            {hiddenCount > 0 && (
-                                <div className={`mt-4 text-center font-black text-slate-400 ${hasServing ? 'text-2xl' : 'text-3xl'}`}>
-                                    + {hiddenCount} ተጨማሪ &nbsp;•&nbsp; more waiting
+                            <div className="mt-[2vh] flex flex-wrap items-center justify-center gap-x-[2vw] gap-y-1 font-bold" style={{ fontSize: 'clamp(18px, 3.6vh, 56px)' }}>
+                                {windowLabel(current.assignedDeskNumber)}
+                                {multiService && <span className="text-emerald-300">{serviceName(current.serviceId)}</span>}
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="flex-1 min-h-0 rounded-[2rem] bg-white/5 flex flex-col items-center justify-center text-center gap-4 px-6">
+                            <Hourglass className="w-[8vh] h-[8vh] text-slate-500" aria-hidden="true" />
+                            <div className="font-black text-slate-200" style={{ fontSize: 'clamp(24px, 5vh, 72px)' }}>እንኳን ደህና መጡ</div>
+                            <div className="text-slate-400" style={{ fontSize: 'clamp(14px, 2.4vh, 32px)' }}>
+                                {totalWaiting > 0 ? 'Please wait, your number will be called here' : 'Welcome'}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* The last few calls, so someone who looked away can still find theirs */}
+                    {recent.length > 0 && (
+                        <div className="grid gap-[1.2vw]" style={{ gridTemplateColumns: `repeat(${Math.max(recent.length, 2)}, minmax(0, 1fr))` }}>
+                            {recent.map(person => (
+                                <div key={person._id} className="rounded-2xl bg-white/5 border border-white/10 px-[1.2vw] py-[1.4vh] text-center min-w-0">
+                                    <div className="font-black tabular-nums leading-none" style={{ fontSize: 'clamp(24px, 5vh, 80px)' }}>{formatTicket(person.queueNumber)}</div>
+                                    <div className="mt-1 text-slate-400 truncate" style={{ fontSize: 'clamp(11px, 1.6vh, 22px)' }}>
+                                        {[person.assignedDeskNumber ? `Window ${person.assignedDeskNumber}` : '', multiService ? serviceName(person.serviceId) : ''].filter(Boolean).join(' · ') || 'ተጠርቷል · Called'}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </section>
+
+                <aside className="min-h-0 rounded-[2rem] bg-white/[0.04] border border-white/10 p-[2vw] flex flex-col gap-[2vh] overflow-hidden">
+                    <div className="flex items-center justify-between gap-3">
+                        <div className="font-black tracking-wide text-sky-300 uppercase" style={{ fontSize: 'clamp(16px, 2.4vh, 36px)' }}>
+                            ቀጣይ · Up next
+                        </div>
+                        <span className="rounded-full bg-sky-500/20 text-sky-200 font-black px-4 py-1 tabular-nums" style={{ fontSize: 'clamp(14px, 2.2vh, 32px)' }}>
+                            {totalWaiting}
+                        </span>
+                    </div>
+
+                    {totalWaiting === 0 ? (
+                        <div className="flex-1 flex items-center justify-center text-slate-500 text-center" style={{ fontSize: 'clamp(14px, 2.4vh, 32px)' }}>
+                            የሚጠብቅ የለም · No one waiting
+                        </div>
+                    ) : multiService ? (
+                        // One block per service: its next numbers and how many are waiting
+                        <div className="flex-1 min-h-0 flex flex-col gap-[1.6vh] overflow-hidden">
+                            {services.filter(sv => sv.waitingCount > 0).map(sv => {
+                                const list = waitingFor(sv._id);
+                                return (
+                                    <div key={sv._id} className="rounded-2xl bg-white/5 px-[1.4vw] py-[1.4vh]">
+                                        <div className="flex items-center justify-between gap-3">
+                                            <span className="font-bold text-white truncate" style={{ fontSize: 'clamp(14px, 2.2vh, 30px)' }}>{sv.name}</span>
+                                            <span className="text-slate-400 whitespace-nowrap tabular-nums" style={{ fontSize: 'clamp(12px, 1.8vh, 24px)' }}>{sv.waitingCount} waiting</span>
+                                        </div>
+                                        <div className="mt-[1vh] flex flex-wrap gap-[0.8vw]">
+                                            {list.slice(0, 4).map(p => (
+                                                <span key={p._id} className={`rounded-xl px-[0.9vw] py-[0.6vh] font-black tabular-nums ${flashIds.includes(p._id) ? 'bg-yellow-400 text-black' : 'bg-sky-500/15 text-sky-100'}`} style={{ fontSize: 'clamp(16px, 3vh, 44px)' }}>
+                                                    {formatTicket(p.queueNumber)}
+                                                </span>
+                                            ))}
+                                            {list.length > 4 && (
+                                                <span className="self-center text-slate-400" style={{ fontSize: 'clamp(12px, 1.8vh, 24px)' }}>+{list.length - 4}</span>
+                                            )}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    ) : (
+                        <div className="flex-1 min-h-0 grid grid-cols-2 gap-[1vw] content-start overflow-hidden">
+                            {queue.waiting.slice(0, 10).map((p, i) => (
+                                <div key={p._id} className={`rounded-2xl px-[1vw] py-[1.4vh] text-center font-black tabular-nums ${
+                                    flashIds.includes(p._id) ? 'bg-yellow-400 text-black' : i === 0 ? 'bg-sky-500/25 text-white ring-1 ring-sky-300/50' : 'bg-white/5 text-sky-100'
+                                }`} style={{ fontSize: 'clamp(20px, 4vh, 64px)' }}>
+                                    {formatTicket(p.queueNumber)}
+                                </div>
+                            ))}
+                            {totalWaiting > 10 && (
+                                <div className="col-span-2 text-center text-slate-400" style={{ fontSize: 'clamp(12px, 1.8vh, 24px)' }}>
+                                    + {totalWaiting - 10} ተጨማሪ · more waiting
                                 </div>
                             )}
                         </div>
-                    </div>
-                )}
-            </div>
+                    )}
+                </aside>
+            </main>
 
-            {/* Footer — News Ticker */}
-            <div className="bg-slate-900/90 border-t-2 border-slate-700/60 px-8 py-4 flex-shrink-0 flex items-center gap-6">
-                <Megaphone className="w-8 h-8 flex-shrink-0 text-emerald-400" aria-hidden="true" />
-                <span className="flex-1 text-2xl text-white font-semibold">
+            {/* News ticker */}
+            <footer className="border-t border-white/10 px-[3vw] py-[1.6vh] flex-shrink-0 flex items-center gap-5 bg-black/20">
+                <Megaphone className="w-7 h-7 flex-shrink-0 text-emerald-400" aria-hidden="true" />
+                <span className="flex-1 text-white/90 font-semibold truncate" style={{ fontSize: 'clamp(14px, 2.4vh, 32px)' }}>
                     {hasNews ? newsItems[safeNewsIndex] : 'Welcome, እንኳን ደህና መጡ'}
                 </span>
-            </div>
+                <span className="text-slate-500 text-sm whitespace-nowrap">Teraye</span>
+            </footer>
         </div>
     );
 }

@@ -19,11 +19,20 @@ interface QueuePerson {
     status: 'WAITING' | 'SERVING';
     userId?: { firstName?: string; fatherName?: string };
     assignedDeskNumber?: number;
+    serviceId?: string;
+}
+
+interface QueueService {
+    _id: string;
+    name: string;
+    waitingCount: number;
 }
 
 interface QueuePayload {
     serving: QueuePerson[];
     waiting: QueuePerson[];
+    services?: QueueService[];
+    business?: string;
 }
 
 interface CachedData {
