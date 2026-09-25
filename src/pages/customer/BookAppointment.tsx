@@ -39,6 +39,7 @@ import {
     formatEthiopianTimeWithPeriod,
     createEthiopianDateTime,
     getCurrentEthiopianTime,
+    formatEthiopianDateOnly,
 } from '../../utils/ethiopian';
 import { ADDIS_ABABA_SUBCITIES } from '../../data/subcities';
 import { Turnstile } from '@marsidev/react-turnstile';
@@ -1274,14 +1275,27 @@ export default function BookAppointment() {
                 )}
 
                         {step === 3 && (
-                    <form onSubmit={handleSubmit} className="space-y-8">
-                        {/* Responsive 2-column layout: calendar on left, time slots on right */}
+                    <form onSubmit={handleSubmit} className="space-y-6">
+                        {selectedService && (
+                            <div className="flex items-center justify-between gap-3 px-1">
+                                <div className="text-sm text-gray-600 min-w-0">
+                                    <span className="font-bold text-gray-900">{selectedService.name}</span>
+                                    {selectedService.providerName && <span> · {selectedService.providerName}</span>}
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={prevStep}
+                                    className="text-sm font-semibold text-blue-600 hover:text-blue-700 shrink-0"
+                                >
+                                    {t('bookAppointment.changeSubcity', 'Change')}
+                                </button>
+                            </div>
+                        )}
+
+                        {/* Calendar left, times right on wide screens; stacked on phones */}
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                            {/* Calendar Section */}
-                            <div className="space-y-3">
-                                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
-                                    {t('bookAppointment.appointmentDate', 'Select Date')}
-                                </label>
+                            <div className="space-y-2">
+                                <div className="text-sm font-bold text-gray-700 px-1">{t('bookAppointment.dateLabel', 'Date')}</div>
                                 <Calendar
                                     selectedDate={date}
                                     onDateSelect={setDate}
@@ -1295,156 +1309,96 @@ export default function BookAppointment() {
                                 />
                             </div>
 
-                            {/* Time Slots Section */}
-                            <div className="space-y-3">
-                                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
-                                    {date ? t('bookAppointment.selectTime', 'Select Time') : t('bookAppointment.selectDateFirst', 'Select a date first')}
-                                </label>
-                                {date ? (
-                                    <div className="bg-gradient-to-br from-white to-emerald-50/30 rounded-2xl p-6 shadow-sm border border-emerald-100/50 min-h-[400px]">
-                                        <div className="grid grid-cols-2 gap-3 max-h-[500px] overflow-y-auto pr-2">
-                                            {timeSlots.length > 0 ? (
-                                                timeSlots.map(slot => (
-                                                    <button
-                                                        key={slot.standardTime}
-                                                        type="button"
-                                                        onClick={() => setSelectedTime(slot.standardTime)}
-                                                        className={`p-3 rounded-xl text-sm font-bold transition-all ${
-                                                            selectedTime === slot.standardTime
-                                                                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-200 scale-[1.02]'
-                                                                : 'bg-white border-2 border-gray-100 text-gray-700 hover:border-emerald-200 hover:bg-emerald-50/50'
-                                                        }`}
-                                                    >
-                                                        <div className="flex flex-col items-center">
-                                                            <span className="text-base">
-                                                                {formatEthiopianTimeWithPeriod(
-                                                                    slot.ethiopianHour,
-                                                                    slot.ethiopianMinute,
-                                                                    slot.period,
-                                                                    i18n.language
-                                                                )}
-                                                            </span>
-                                                        </div>
-                                                    </button>
-                                                ))
-                                            ) : (
-                                                <div className="col-span-2 flex items-center justify-center py-12 text-gray-400">
-                                                    <div className="text-center">
-                                                        <svg className="w-12 h-12 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                        </svg>
-                                                        <p className="font-medium">{t('bookAppointment.noTimeSlotsAvailable', 'No time slots available')}</p>
-                                                        <p className="text-sm mt-1">{t('bookAppointment.tryAnotherDate', 'Please try another date')}</p>
-                                                    </div>
-                                                </div>
-                                            )}
-                                        </div>
+                            <div className="space-y-2">
+                                <div className="text-sm font-bold text-gray-700 px-1">{t('bookAppointment.timeLabel', 'Time')}</div>
+                                {!date ? (
+                                    <div className="rounded-2xl border-2 border-dashed border-gray-100 px-4 py-8 text-center text-sm text-gray-400">
+                                        {t('bookAppointment.selectDateToViewTimes', 'Select a date to view available times')}
+                                    </div>
+                                ) : timeSlots.length === 0 ? (
+                                    <div className="rounded-2xl border-2 border-dashed border-gray-100 px-4 py-8 text-center">
+                                        <p className="text-sm font-semibold text-gray-600">{t('bookAppointment.noTimeSlotsAvailable', 'No time slots available')}</p>
+                                        <p className="text-sm text-gray-400 mt-1">{t('bookAppointment.tryAnotherDate', 'Please try another date')}</p>
                                     </div>
                                 ) : (
-                                    <div className="bg-gradient-to-br from-white to-gray-50/30 rounded-2xl p-6 shadow-sm border border-gray-100/50 min-h-[400px] flex items-center justify-center">
-                                        <div className="text-center text-gray-400">
-                                            <svg className="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                            </svg>
-                                            <p className="font-medium text-lg">{t('bookAppointment.selectDateToViewTimes', 'Select a date to view available times')}</p>
-                                        </div>
+                                    <div className="space-y-4">
+                                        {(() => {
+                                            // Group by part of day so a long day is easy to scan
+                                            const groups: Array<{ key: string; label: string; slots: typeof timeSlots }> = [
+                                                { key: 'morning', label: t('bookAppointment.slotsMorning', 'Morning'), slots: [] },
+                                                { key: 'afternoon', label: t('bookAppointment.slotsAfternoon', 'Afternoon'), slots: [] },
+                                                { key: 'evening', label: t('bookAppointment.slotsEvening', 'Evening'), slots: [] },
+                                            ];
+                                            for (const slot of timeSlots) {
+                                                const hour = Number(slot.standardTime.split(':')[0]);
+                                                groups[hour < 12 ? 0 : hour < 17 ? 1 : 2].slots.push(slot);
+                                            }
+                                            const filled = groups.filter(g => g.slots.length > 0);
+                                            return filled.map(group => (
+                                                <div key={group.key} className="space-y-2">
+                                                    {filled.length > 1 && (
+                                                        <div className="text-xs font-semibold text-gray-400 px-1">{group.label}</div>
+                                                    )}
+                                                    <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4 gap-2">
+                                                        {group.slots.map(slot => (
+                                                            <button
+                                                                key={slot.standardTime}
+                                                                type="button"
+                                                                aria-pressed={selectedTime === slot.standardTime}
+                                                                onClick={() => setSelectedTime(slot.standardTime)}
+                                                                className={`py-2.5 rounded-xl text-sm font-bold transition-all ${
+                                                                    selectedTime === slot.standardTime
+                                                                        ? 'bg-emerald-600 text-white shadow-md shadow-emerald-200'
+                                                                        : 'bg-white border-2 border-gray-100 text-gray-700 hover:border-emerald-200 hover:bg-emerald-50/50'
+                                                                }`}
+                                                            >
+                                                                {formatEthiopianTimeWithPeriod(slot.ethiopianHour, slot.ethiopianMinute, slot.period, i18n.language)}
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            ));
+                                        })()}
                                     </div>
                                 )}
                             </div>
+                        </div>
 
-                            {/* Travel Time Selection */}
-                            <div className="space-y-3">
-                                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
-                                    <Car className="w-4 h-4 inline-block -mt-0.5 mr-1" aria-hidden="true" />
-                                    {t('bookAppointment.travelTime', 'Travel Time to Subcity/Woreda')}
-                                </label>
-                                <div className="bg-gradient-to-br from-white to-blue-50/30 rounded-2xl p-5 shadow-sm border border-blue-100/50">
-                                    <p className="text-sm text-gray-600 mb-4">
-                                        {t('bookAppointment.travelTimeHelp', 'How long does it take to reach the subcity/woreda office? This helps us send you a reminder at the right time.')}
-                                    </p>
-                                    <div className="grid grid-cols-3 gap-3">
+                        {/* Travel time only matters once a slot is chosen: it sets when the reminder goes out */}
+                        {selectedTime && (
+                            <div className="space-y-2">
+                                <div className="px-1">
+                                    <div className="text-sm font-bold text-gray-700">{t('bookAppointment.travelTimeShort', 'How long to get there?')}</div>
+                                    <div className="text-xs text-gray-500">{t('bookAppointment.travelTimeHint', "We'll remind you in time to leave.")}</div>
+                                </div>
+                                <div className="flex gap-2 overflow-x-auto -mx-1 px-1 pb-1">
+                                    {([
+                                        [20, PersonStanding, t('bookAppointment.travelVeryNear', 'Very Near'), `20 ${t('common.min', 'min')}`],
+                                        [40, Footprints, t('bookAppointment.travelNear', 'Near'), `40 ${t('common.min', 'min')}`],
+                                        [60, Bus, t('bookAppointment.travelMedium', 'Medium'), `1 ${t('common.hr', 'hr')}`],
+                                        [90, CarTaxiFront, t('bookAppointment.travelFar', 'Far'), `1.5 ${t('common.hr', 'hr')}`],
+                                        [120, Car, t('bookAppointment.travelVeryFar', 'Very Far'), `2 ${t('common.hr', 'hr')}`],
+                                        [150, Truck, t('bookAppointment.travelExtremelyFar', 'Extremely Far'), `2.5 ${t('common.hr', 'hr')}`],
+                                    ] as const).map(([minutes, Icon, label, duration]) => (
                                         <button
+                                            key={minutes}
                                             type="button"
-                                            onClick={() => setTravelTime(20)}
-                                            className={`p-3 rounded-xl text-sm font-bold transition-all ${
-                                                travelTime === 20
-                                                    ? 'bg-blue-600 text-white shadow-md shadow-blue-200'
-                                                    : 'bg-white border-2 border-gray-100 text-gray-700 hover:border-blue-200 hover:bg-blue-50/50'
+                                            aria-pressed={travelTime === minutes}
+                                            onClick={() => setTravelTime(minutes)}
+                                            className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-semibold border transition ${
+                                                travelTime === minutes
+                                                    ? 'bg-blue-600 border-blue-600 text-white'
+                                                    : 'bg-white border-gray-200 text-gray-700 hover:border-blue-300'
                                             }`}
                                         >
-                                            <PersonStanding className="w-6 h-6 mx-auto mb-1" aria-hidden="true" />
-                                            <div>{t('bookAppointment.travelVeryNear', 'Very Near')}</div>
-                                            <div className="text-xs mt-1 opacity-70">20 {t('common.min', 'min')}</div>
+                                            <Icon className="w-4 h-4" aria-hidden="true" />
+                                            {label}
+                                            <span className={travelTime === minutes ? 'text-blue-100' : 'text-gray-400'}>{duration}</span>
                                         </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setTravelTime(40)}
-                                            className={`p-3 rounded-xl text-sm font-bold transition-all ${
-                                                travelTime === 40
-                                                    ? 'bg-blue-600 text-white shadow-md shadow-blue-200'
-                                                    : 'bg-white border-2 border-gray-100 text-gray-700 hover:border-blue-200 hover:bg-blue-50/50'
-                                            }`}
-                                        >
-                                            <Footprints className="w-6 h-6 mx-auto mb-1" aria-hidden="true" />
-                                            <div>{t('bookAppointment.travelNear', 'Near')}</div>
-                                            <div className="text-xs mt-1 opacity-70">40 {t('common.min', 'min')}</div>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setTravelTime(60)}
-                                            className={`p-3 rounded-xl text-sm font-bold transition-all ${
-                                                travelTime === 60
-                                                    ? 'bg-blue-600 text-white shadow-md shadow-blue-200'
-                                                    : 'bg-white border-2 border-gray-100 text-gray-700 hover:border-blue-200 hover:bg-blue-50/50'
-                                            }`}
-                                        >
-                                            <Bus className="w-6 h-6 mx-auto mb-1" aria-hidden="true" />
-                                            <div>{t('bookAppointment.travelMedium', 'Medium')}</div>
-                                            <div className="text-xs mt-1 opacity-70">1 {t('common.hr', 'hr')}</div>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setTravelTime(90)}
-                                            className={`p-3 rounded-xl text-sm font-bold transition-all ${
-                                                travelTime === 90
-                                                    ? 'bg-blue-600 text-white shadow-md shadow-blue-200'
-                                                    : 'bg-white border-2 border-gray-100 text-gray-700 hover:border-blue-200 hover:bg-blue-50/50'
-                                            }`}
-                                        >
-                                            <CarTaxiFront className="w-6 h-6 mx-auto mb-1" aria-hidden="true" />
-                                            <div>{t('bookAppointment.travelFar', 'Far')}</div>
-                                            <div className="text-xs mt-1 opacity-70">1.5 {t('common.hr', 'hr')}</div>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setTravelTime(120)}
-                                            className={`p-3 rounded-xl text-sm font-bold transition-all ${
-                                                travelTime === 120
-                                                    ? 'bg-blue-600 text-white shadow-md shadow-blue-200'
-                                                    : 'bg-white border-2 border-gray-100 text-gray-700 hover:border-blue-200 hover:bg-blue-50/50'
-                                            }`}
-                                        >
-                                            <Car className="w-6 h-6 mx-auto mb-1" aria-hidden="true" />
-                                            <div>{t('bookAppointment.travelVeryFar', 'Very Far')}</div>
-                                            <div className="text-xs mt-1 opacity-70">2 {t('common.hr', 'hr')}</div>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setTravelTime(150)}
-                                            className={`p-3 rounded-xl text-sm font-bold transition-all ${
-                                                travelTime === 150
-                                                    ? 'bg-blue-600 text-white shadow-md shadow-blue-200'
-                                                    : 'bg-white border-2 border-gray-100 text-gray-700 hover:border-blue-200 hover:bg-blue-50/50'
-                                            }`}
-                                        >
-                                            <Truck className="w-6 h-6 mx-auto mb-1" aria-hidden="true" />
-                                            <div>{t('bookAppointment.travelExtremelyFar', 'Extremely Far')}</div>
-                                            <div className="text-xs mt-1 opacity-70">2.5 {t('common.hr', 'hr')}</div>
-                                        </button>
-                                    </div>
+                                    ))}
                                 </div>
                             </div>
-                        </div>
+                        )}
 
                         {/* Bot Protection - Cloudflare Turnstile */}
                         {showTurnstile && (
@@ -1544,22 +1498,31 @@ export default function BookAppointment() {
                             )}
                         </div>
 
-                        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 pt-6 border-t border-gray-50 mt-10">
-                            <div className="text-xs text-gray-500 max-w-xs">
-                                {t('bookAppointment.freePolicyNote', 'Booking is free. Please arrive on time, repeated no-shows may lead the business to temporarily block your bookings.')}
-                            </div>
-                            <div className="flex items-center gap-3">
-                                <button type="button" onClick={prevStep} className="px-6 py-3 rounded-xl border-2 border-gray-200 font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-900 transition-all active:scale-95">
-                                        &larr; {t('common.back')}
-                                    </button>
-                                <button
-                                    type="submit"
-                                    disabled={!date || !selectedTime || submitting || (isTurnstileEnabled && !turnstileToken)}
-                                    className={`px-7 py-3 rounded-xl font-bold shadow-lg transition-all active:scale-95 ${date && selectedTime && !submitting && (!isTurnstileEnabled || turnstileToken) ? 'bg-green-600 text-white hover:bg-green-700 shadow-green-100' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
-                                >
-                                    {submitting ? t('common.loading', 'Loading...') : t('bookAppointment.confirmBooking', 'Confirm Booking')}
-                                </button>
-                            </div>
+                        <p className="text-xs text-gray-500 px-1">
+                            {t('bookAppointment.freePolicyNote', 'Booking is free. Please arrive on time, repeated no-shows may lead the business to temporarily block your bookings.')}
+                        </p>
+
+                        <div className="sticky bottom-0 z-10 -mx-4 px-4 sm:mx-0 sm:px-0 bg-white/95 backdrop-blur py-4 border-t border-gray-100 flex items-center justify-between gap-3">
+                            <button type="button" onClick={prevStep} className="px-5 py-3 rounded-xl border-2 border-gray-200 font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-900 transition-all active:scale-95">
+                                &larr; {t('common.back')}
+                            </button>
+                            {date && selectedTime && (
+                                <div className="hidden sm:block text-sm text-gray-600 text-center min-w-0 truncate">
+                                    <span className="font-bold text-gray-900">{formatEthiopianDateOnly(`${date}T12:00:00+03:00`, i18n.language === 'am' ? 'am' : 'en')}</span>
+                                    {' · '}
+                                    {(() => {
+                                        const slot = timeSlots.find(sl => sl.standardTime === selectedTime);
+                                        return slot ? formatEthiopianTimeWithPeriod(slot.ethiopianHour, slot.ethiopianMinute, slot.period, i18n.language) : selectedTime;
+                                    })()}
+                                </div>
+                            )}
+                            <button
+                                type="submit"
+                                disabled={!date || !selectedTime || submitting || (isTurnstileEnabled && !turnstileToken)}
+                                className={`px-6 py-3 rounded-xl font-bold shadow-lg transition-all active:scale-95 ${date && selectedTime && !submitting && (!isTurnstileEnabled || turnstileToken) ? 'bg-green-600 text-white hover:bg-green-700 shadow-green-100' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
+                            >
+                                {submitting ? t('common.loading', 'Loading...') : t('bookAppointment.confirmBooking', 'Confirm Booking')}
+                            </button>
                         </div>
                     </form>
                 )}

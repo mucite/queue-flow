@@ -425,6 +425,11 @@
     "assignAtLeastOneService": "ለዚህ ሰራተኛ ቢያንስ አንድ አገልግሎት ይምረጡ።"
   },
   "bookAppointment": {
+    "slotsMorning": "ጠዋት",
+    "slotsAfternoon": "ከሰዓት",
+    "slotsEvening": "ምሽት",
+    "travelTimeShort": "እዚያ ለመድረስ ምን ያህል ይወስዳል?",
+    "travelTimeHint": "ለመነሳት ጊዜው ሲደርስ እናስታውስዎታለን።",
     "servicesIn": "በ{{subcity}} {{count}} አገልግሎቶች",
     "changeSubcity": "ቀይር",
     "allCategories": "ሁሉም",

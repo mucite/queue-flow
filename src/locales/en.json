@@ -425,6 +425,11 @@
     "assignAtLeastOneService": "Choose at least one service for this staff member."
   },
   "bookAppointment": {
+    "slotsMorning": "Morning",
+    "slotsAfternoon": "Afternoon",
+    "slotsEvening": "Evening",
+    "travelTimeShort": "How long to get there?",
+    "travelTimeHint": "We'll remind you in time to leave.",
     "servicesIn": "{{count}} services in {{subcity}}",
     "changeSubcity": "Change",
     "allCategories": "All",
