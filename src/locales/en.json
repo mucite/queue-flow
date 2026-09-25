@@ -392,6 +392,7 @@
     "deskNumberOptional": "Desk Number (optional)",
     "selectDesk": "Select Desk",
     "auditLogs": "Audit Logs",
+    "openQueue": "Run queue",
     "confirm": "Confirm",
     "tabOverview": "Overview",
     "tabServices": "Services",
@@ -652,6 +653,8 @@
     "bookAgain": "Book again"
   },
   "staffQueue": {
+    "providerTitle": "Queue",
+    "backToDashboard": "Back to dashboard",
     "title": "Staff Dashboard",
     "services": "Services",
     "counter": "Window",

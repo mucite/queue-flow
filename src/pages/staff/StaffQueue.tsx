@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import CopyableUrl from '../../components/ui/CopyableUrl';
 import SearchInput from '../../components/ui/SearchInput';
 import Select from '../../components/ui/Select';
@@ -16,6 +17,8 @@ interface Appointment {
     _id: string;
     serviceId: {
         name: string;
+        subCity?: string;
+        woreda?: string;
     };
     appointmentDate: string;
     userId: {
@@ -130,11 +133,22 @@ export default function StaffQueue() {
         }
     }, [selectedDate, STORAGE_KEY]);
 
-    const fetchStaffProfile = () => {
-        axiosInstance.get('/users/me')
-            .then(res => setStaffProfile(res.data))
-            .catch(err => console.error(err));
+    // A provider runs the same queue screen over all of their own services;
+    // staff over the services they were assigned.
+    const fetchStaffProfile = async () => {
+        try {
+            const res = await axiosInstance.get('/users/me');
+            if (res.data?.role === 'PROVIDER') {
+                const servicesRes = await axiosInstance.get('/providers/me/services');
+                setStaffProfile({ ...res.data, assignedServiceIds: servicesRes.data || [] });
+            } else {
+                setStaffProfile(res.data);
+            }
+        } catch (err) {
+            console.error(err);
+        }
     };
+    const isProvider = staffProfile?.role === 'PROVIDER';
 
     useEffect(() => {
         // Clean up old localStorage entries (keep only last 3 days to prevent memory issues)
@@ -408,10 +422,15 @@ export default function StaffQueue() {
             <div className="max-w-7xl mx-auto mt-6 space-y-6">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div>
-                        <h2 className="text-2xl font-bold text-gray-800">{t('staffQueue.title')}</h2>
+                        {isProvider && (
+                            <Link to="/provider" className="inline-flex items-center text-sm font-semibold text-blue-600 hover:text-blue-700 mb-1">
+                                ← {t('staffQueue.backToDashboard')}
+                            </Link>
+                        )}
+                        <h2 className="text-2xl font-bold text-gray-800">{isProvider ? t('staffQueue.providerTitle') : t('staffQueue.title')}</h2>
                         <div className="text-sm text-gray-500 mt-1">
                             {assignedServiceNames.length > 0 ? `${t('staffQueue.services')}: ${assignedServiceNames.join(', ')}` : `${t('staffQueue.services')}:, `}
-                            {staffProfile?.assignedDeskNumber ? ` • ${t('staffQueue.counter')} ${staffProfile.assignedDeskNumber}` : ` • ${t('staffQueue.counter')}, `}
+                            {isProvider ? '' : staffProfile?.assignedDeskNumber ? ` • ${t('staffQueue.counter')} ${staffProfile.assignedDeskNumber}` : ` • ${t('staffQueue.counter')}, `}
                             {staffProfile?.staffRoleTitle ? ` • ${staffProfile.staffRoleTitle}` : ''}
                         </div>
                     </div>
@@ -742,7 +761,7 @@ export default function StaffQueue() {
                                     </div>
                                     <div className="mt-3 text-sm font-semibold text-gray-900">{a.serviceId?.name}</div>
                                     <div className="text-sm text-gray-600">{a.providerName}</div>
-                                    <div className="text-sm text-gray-500">{a.subCity}, {a.woreda}</div>
+                                    <div className="text-sm text-gray-500">{[a.serviceId?.subCity || a.subCity, a.serviceId?.woreda || a.woreda].filter(Boolean).join(', ')}</div>
                                     <div className="mt-3 flex items-center justify-between">
                                         <span className={`px-2.5 py-1.5 rounded-full text-xs font-semibold ${
                                             a.status === 'SERVING' ? 'bg-yellow-100 text-yellow-800' :
@@ -875,7 +894,7 @@ export default function StaffQueue() {
                                         <td className="border px-3 py-2">
                                             <div className="font-medium">{a.serviceId?.name}</div>
                                             <div className="text-xs text-gray-600">{a.providerName}</div>
-                                            <div className="text-xs text-gray-500">{a.subCity}, {a.woreda}</div>
+                                            <div className="text-xs text-gray-500">{[a.serviceId?.subCity || a.subCity, a.serviceId?.woreda || a.woreda].filter(Boolean).join(', ')}</div>
                                         </td>
                                         <td className="border px-3 py-2 text-center text-sm font-semibold">{formatDateTime(a.appointmentDate)}</td>
                                         <td className="border px-3 py-2 text-center font-bold text-blue-600 text-lg">#{a.queueNumber}</td>

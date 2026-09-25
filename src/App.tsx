@@ -215,6 +215,7 @@ function App() {
                                     <Route path="/provider" element={<ProviderDashboard />} />
                                     <Route path="/provider/dashboard" element={<ProviderDashboard />} />
                                     <Route path="/provider/audit/staff" element={<ProviderStaffAudit />} />
+                                    <Route path="/provider/queue" element={<StaffQueue />} />
                                     <Route path="/provider/subscribe" element={<Subscribe />} />
                                 </>
                             )}

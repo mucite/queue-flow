@@ -392,6 +392,7 @@
     "deskNumberOptional": "የመስኮት ቁጥር (አማራጭ)",
     "selectDesk": "መስኮት ይምረጡ",
     "auditLogs": "የምርመራ መዝገቦች",
+    "openQueue": "ወረፋ አስተዳድር",
     "confirm": "አረጋግጥ",
     "tabOverview": "አጠቃላይ እይታ",
     "tabServices": "አገልግሎቶች",
@@ -652,6 +653,8 @@
     "bookAgain": "እንደገና ያዙ"
   },
   "staffQueue": {
+    "providerTitle": "የወረፋ አስተዳደር",
+    "backToDashboard": "ወደ ዳሽቦርድ ተመለስ",
     "title": "የወረፋ አስተዳደር",
     "services": "አገልግሎቶች",
     "counter": "መስኮት",
