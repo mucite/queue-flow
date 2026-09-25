@@ -14,7 +14,7 @@ import ProviderNoShowPolicy from '../../components/provider/ProviderNoShowPolicy
 import ProviderNoShowRecords from '../../components/provider/ProviderNoShowRecords';
 import ProviderProfile from '../../components/shared/ProviderProfile';
 import { ProviderDashboardProvider, useProviderDashboard } from '../../contexts/ProviderDashboardContext';
-import { Ban, Building2, Calendar, ChartBar, CreditCard, ListOrdered, Ruler, Settings, Users } from 'lucide-react';
+import { Ban, Building2, Calendar, ChartBar, CreditCard, FileText, ListOrdered, Settings, Users } from 'lucide-react';
 
 function ProviderDashboardContent() {
     const { t } = useTranslation();
@@ -23,6 +23,7 @@ function ProviderDashboardContent() {
         activeTab,
         setActiveTab,
         error,
+        profile,
         confirmState,
         closeConfirm,
         handleConfirm
@@ -32,8 +33,9 @@ function ProviderDashboardContent() {
     useEffect(() => {
         const tabParam = searchParams.get('tab');
         if (tabParam) {
-            const upperTab = tabParam.toUpperCase();
-            if (['OVERVIEW', 'SERVICES', 'APPOINTMENTS', 'STAFF', 'SUBSCRIPTION', 'NO_SHOW_POLICY', 'NO_SHOW_RECORDS', 'PROFILE'].includes(upperTab)) {
+            // Policy and records share one tab now; old links to either still land on it
+            const upperTab = tabParam.toUpperCase() === 'NO_SHOW_RECORDS' ? 'NO_SHOW_POLICY' : tabParam.toUpperCase();
+            if (['OVERVIEW', 'SERVICES', 'APPOINTMENTS', 'STAFF', 'SUBSCRIPTION', 'NO_SHOW_POLICY', 'PROFILE'].includes(upperTab)) {
                 setActiveTab(upperTab as any);
             }
         }
@@ -43,48 +45,57 @@ function ProviderDashboardContent() {
         <Layout>
             <div className="max-w-6xl mx-auto mt-4 sm:mt-6 space-y-4 sm:space-y-6">
                 <>
-                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                        <h2 className="text-xl sm:text-2xl font-bold">{t('providerDashboard.title')}</h2>
-                        <div className="flex gap-2 self-start md:self-auto">
-                        <Link to="/provider/queue" className="inline-flex items-center justify-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-semibold text-sm">
-                            <ListOrdered className="w-4 h-4 mr-2" aria-hidden="true" />
-                            {t('providerDashboard.openQueue')}
-                        </Link>
-                        <Link to="/provider/audit/staff" className="inline-flex items-center justify-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-semibold text-sm">
-                            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                            </svg>
-                            {t('providerDashboard.auditLogs')}
-                        </Link>
+                    <div className="flex items-center justify-between gap-3">
+                        <h2 className="text-xl sm:text-2xl font-bold text-gray-900 min-w-0 truncate">
+                            {profile?.businessName || t('providerDashboard.title')}
+                        </h2>
+                        <div className="flex items-center gap-3 shrink-0">
+                            <Link to="/provider/audit/staff" className="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-gray-600 hover:text-gray-900">
+                                <FileText className="w-4 h-4" aria-hidden="true" />
+                                {t('providerDashboard.auditLogs')}
+                            </Link>
+                            <Link to="/provider/queue" className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition font-bold text-sm">
+                                <ListOrdered className="w-4 h-4" aria-hidden="true" />
+                                {t('providerDashboard.openQueue')}
+                            </Link>
                         </div>
                     </div>
 
                     <SubscriptionBanner />
 
-                    <div className="flex gap-2 border-b border-gray-200 pb-2 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap">
-                        {([
-                            { key: 'OVERVIEW', label: t('providerDashboard.tabOverview'), icon: ChartBar },
-                            { key: 'SERVICES', label: t('providerDashboard.tabServices'), icon: Building2 },
-                            { key: 'APPOINTMENTS', label: t('providerDashboard.tabAppointments'), icon: Calendar },
-                            { key: 'STAFF', label: t('providerDashboard.tabStaff'), icon: Users },
-                            { key: 'SUBSCRIPTION', label: t('providerDashboard.tabSubscription'), icon: CreditCard },
-                            { key: 'NO_SHOW_POLICY', label: t('providerDashboard.tabNoShowPolicy'), icon: Ruler },
-                            { key: 'NO_SHOW_RECORDS', label: t('providerDashboard.tabNoShowRecords'), icon: Ban },
-                            { key: 'PROFILE', label: t('providerDashboard.tabProfile'), icon: Settings }
-                        ] as const).map(tab => (
-                            <button
-                                key={tab.key}
-                                onClick={() => setActiveTab(tab.key)}
-                                className={`shrink-0 whitespace-nowrap px-3 sm:px-4 py-2 rounded-lg text-sm font-semibold transition ${
-                                    activeTab === tab.key
-                                        ? 'bg-blue-600 text-white shadow-md'
-                                        : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200'
-                                }`}
-                            >
-                                <tab.icon className="w-4 h-4 mr-1.5 inline-block -mt-0.5" aria-hidden="true" />
-                                {tab.label}
-                            </button>
-                        ))}
+                    {/* Most-used first. On phones the row scrolls; the fade says there is more. */}
+                    <div className="relative -mx-4 sm:mx-0">
+                        <div className="flex gap-2 border-b border-gray-200 pb-2 overflow-x-auto px-4 sm:px-0 sm:flex-wrap" role="tablist">
+                            {([
+                                { key: 'OVERVIEW', label: t('providerDashboard.tabOverview'), icon: ChartBar },
+                                { key: 'APPOINTMENTS', label: t('providerDashboard.tabAppointments'), icon: Calendar },
+                                { key: 'STAFF', label: t('providerDashboard.tabStaff'), icon: Users },
+                                { key: 'SERVICES', label: t('providerDashboard.tabServices'), icon: Building2 },
+                                { key: 'NO_SHOW_POLICY', label: t('providerDashboard.tabNoShows', 'No-shows'), icon: Ban },
+                                { key: 'SUBSCRIPTION', label: t('providerDashboard.tabSubscription'), icon: CreditCard },
+                                { key: 'PROFILE', label: t('providerDashboard.tabProfile'), icon: Settings }
+                            ] as const).map(tab => (
+                                <button
+                                    key={tab.key}
+                                    role="tab"
+                                    aria-selected={activeTab === tab.key}
+                                    onClick={() => setActiveTab(tab.key)}
+                                    className={`shrink-0 whitespace-nowrap px-3 sm:px-4 py-2 rounded-lg text-sm font-semibold transition ${
+                                        activeTab === tab.key
+                                            ? 'bg-blue-600 text-white shadow-md'
+                                            : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200'
+                                    }`}
+                                >
+                                    <tab.icon className="w-4 h-4 mr-1.5 inline-block -mt-0.5" aria-hidden="true" />
+                                    {tab.label}
+                                </button>
+                            ))}
+                            <Link to="/provider/audit/staff" className="sm:hidden shrink-0 whitespace-nowrap px-3 py-2 rounded-lg text-sm font-semibold bg-white text-gray-600 border border-gray-200">
+                                <FileText className="w-4 h-4 mr-1.5 inline-block -mt-0.5" aria-hidden="true" />
+                                {t('providerDashboard.auditLogs')}
+                            </Link>
+                        </div>
+                        <div className="pointer-events-none absolute right-0 top-0 bottom-2 w-8 bg-gradient-to-l from-[#f7f5f0] sm:hidden" aria-hidden="true" />
                     </div>
 
                     {error && (
@@ -99,7 +110,12 @@ function ProviderDashboardContent() {
                     {activeTab === 'APPOINTMENTS' && <ProviderAppointments />}
                     {activeTab === 'STAFF' && <ProviderStaff />}
                     {activeTab === 'SUBSCRIPTION' && <ProviderSubscription />}
-                    {activeTab === 'NO_SHOW_POLICY' && <ProviderNoShowPolicy />}
+                    {activeTab === 'NO_SHOW_POLICY' && (
+                        <div className="space-y-6">
+                            <ProviderNoShowRecords />
+                            <ProviderNoShowPolicy />
+                        </div>
+                    )}
                     {activeTab === 'NO_SHOW_RECORDS' && <ProviderNoShowRecords />}
                 </>
             </div>

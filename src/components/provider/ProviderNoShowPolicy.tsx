@@ -103,6 +103,8 @@ export default function ProviderNoShowPolicy() {
                     </div>
                 </label>
 
+                {/* The rest only applies while tracking is on */}
+                <fieldset disabled={!policy.enabled} className={`space-y-5 ${policy.enabled ? '' : 'opacity-50'}`}>
                 <label className="flex items-start gap-3 p-4 bg-gray-50 rounded-xl cursor-pointer">
                     <input
                         type="checkbox"
@@ -123,6 +125,7 @@ export default function ProviderNoShowPolicy() {
                     {numInput(t('noShow.blockAfter'), 'blockAtCount', t('noShow.blockAfterHint'), 1, 20)}
                     {numInput(t('noShow.blockDuration'), 'blockDurationDays', t('noShow.blockDurationHint'), 1, 365)}
                 </div>
+                </fieldset>
 
                 <div className="flex justify-end">
                     <button

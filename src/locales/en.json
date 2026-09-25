@@ -240,6 +240,7 @@
     "selectSubCityError": "Please select a sub-city"
   },
   "providerDashboard": {
+    "tabNoShows": "No-shows",
     "attentionPending": "{{count}} service(s) waiting for admin approval",
     "attentionNoStaff": "No staff yet. Add staff so they can run the queue on their own device.",
     "open": "Open",
@@ -1457,6 +1458,7 @@
     "receiptFooter": "Thank you for using Teraye. This is your official payment receipt."
   },
   "noShow": {
+    "noneYet": "No no-shows yet. Missed appointments and blocked customers will appear here.",
     "policyTitle": "No-show policy",
     "policyDesc": "Configure how no-shows are tracked at your business. Repeat offenders can be automatically blocked from booking.",
     "enableTracking": "Enable no-show tracking",

@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, Building2, ListOrdered } from 'lucide-react';
+import { AlertTriangle, Building2 } from 'lucide-react';
 import axiosInstance from '../../api/axios';
 import { useProviderDashboard } from '../../contexts/ProviderDashboardContext';
 import IconBadge from '../ui/IconBadge';
@@ -114,13 +114,6 @@ const ProviderOverview = memo(function ProviderOverview() {
                         <h3 className="text-lg font-bold text-gray-900">{t('queueStatus.today', 'Today')}</h3>
                         <div className="text-sm text-gray-500">{formatEthiopianDateOnly(`${addisToday()}T12:00:00+03:00`, lang)}</div>
                     </div>
-                    <Link
-                        to="/provider/queue"
-                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 transition"
-                    >
-                        <ListOrdered className="w-4 h-4" aria-hidden="true" />
-                        {t('providerDashboard.openQueue')}
-                    </Link>
                 </div>
 
                 <div className="grid grid-cols-4 divide-x divide-gray-100 rounded-xl border border-gray-100">

@@ -110,20 +110,29 @@ export default function ProviderNoShowRecords() {
         return <div className="flex justify-center p-12"><div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600" /></div>;
     }
 
+    // Nothing to review yet: one line instead of two empty sub-tabs and an empty table
+    if (!error && records.length === 0 && blocks.length === 0 && onlyActive) {
+        return (
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 px-5 py-4 text-sm text-gray-500">
+                {t('noShow.noneYet', 'No no-shows yet. Missed appointments and blocked customers will appear here.')}
+            </div>
+        );
+    }
+
     return (
         <div className="space-y-6">
             {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{error}</div>}
 
-            <div className="flex gap-2 border-b border-gray-200 pb-2">
+            <div className="flex gap-2 border-b border-gray-200 pb-2 overflow-x-auto">
                 <button
                     onClick={() => setTab('RECORDS')}
-                    className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${tab === 'RECORDS' ? 'bg-blue-600 text-white shadow' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'}`}
+                    className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold transition ${tab === 'RECORDS' ? 'bg-blue-600 text-white shadow' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'}`}
                 >
                     {t('noShow.recordsTab')} ({records.length})
                 </button>
                 <button
                     onClick={() => setTab('BLOCKS')}
-                    className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${tab === 'BLOCKS' ? 'bg-blue-600 text-white shadow' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'}`}
+                    className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold transition ${tab === 'BLOCKS' ? 'bg-blue-600 text-white shadow' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'}`}
                 >
                     {t('noShow.blocksTab')} ({blocks.length})
                 </button>
