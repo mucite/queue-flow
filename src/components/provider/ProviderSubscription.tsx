@@ -155,7 +155,7 @@ export default function ProviderSubscription() {
                     <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
                         <div
                             className={`h-full rounded-full ${pct >= 90 ? 'bg-red-500' : pct >= 75 ? 'bg-amber-500' : 'bg-emerald-500'}`}
-                            style={{ width: `${pct}%` }}
+                            style={{ width: `${limit === -1 || value <= 0 ? 0 : Math.max(2, Math.min(100, (value / Math.max(1, limit)) * 100))}%` }}
                         />
                     </div>
                 )}
@@ -171,7 +171,7 @@ export default function ProviderSubscription() {
             <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div>
-                        <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">
+                        <div className="text-sm font-semibold text-gray-500 mb-1">
                             {neverSubscribed ? t('subscription.noPlanYet', 'No active plan') : t('subscription.currentPlan', 'Current plan')}
                         </div>
                         <div className="flex items-center gap-3">
@@ -186,7 +186,7 @@ export default function ProviderSubscription() {
                         </div>
                         {tier && (
                             <div className="text-sm text-gray-600 mt-1">
-                                {tier.priceEtb.toLocaleString()} ETB / {t('pricing.month', 'month')} · {t(`pricing.tier_${tier.key}_target`, tier.target)}
+                                {tier.priceEtb.toLocaleString()} ETB / {t('pricing.month', 'month')}
                             </div>
                         )}
                         {sub && periodEnd && (sub.status === 'ACTIVE' || sub.status === 'CANCELLED' || sub.status === 'PAST_DUE') && (
