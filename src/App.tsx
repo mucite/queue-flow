@@ -2,7 +2,6 @@ import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavig
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { getDefaultRoute } from './utils/auth';
 import NetworkStatus from './components/system/NetworkStatus';
-import PWAInstallPrompt from './components/system/PWAInstallPrompt';
 import MaintenanceMode from './components/system/MaintenanceMode';
 import AmharicRoute from './components/system/AmharicRoute';
 
@@ -130,7 +129,6 @@ function App() {
         <Router>
             <ScrollToTop />
             <NetworkStatus />
-            <PWAInstallPrompt />
             <MaintenanceMode />
             <Suspense fallback={<LoadingFallback />}>
                 <Routes>
