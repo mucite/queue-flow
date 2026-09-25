@@ -43,7 +43,7 @@ import {
     standardToEthiopianTime,
 } from '../../utils/ethiopian';
 import { ADDIS_ABABA_SUBCITIES } from '../../data/subcities';
-import { Turnstile } from '@marsidev/react-turnstile';
+import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
 import { localizedApiMessage } from '../../utils/errorHandler';
 import { takePendingBooking } from '../../utils/pendingBooking';
 
@@ -158,6 +158,8 @@ export default function BookAppointment() {
     const [step, setStep] = useState(1);
     const [groupedServices, setGroupedServices] = useState<ServiceCategory[]>([]);
     const [turnstileToken, setTurnstileToken] = useState<string>('');
+    // Tokens are single use: after a failed attempt the widget must issue a new one
+    const turnstileRef = useRef<TurnstileInstance | undefined>(undefined);
     const [showOTPModal, setShowOTPModal] = useState(false);
     const [userPhone, setUserPhone] = useState('');
     const [phoneVerified, setPhoneVerified] = useState(false);
@@ -772,9 +774,17 @@ export default function BookAppointment() {
             console.error('Booking error:', err);
             let message = t('bookAppointment.bookError');
 
+            // The token was spent on this attempt, successful check or not
+            if (isTurnstileEnabled) {
+                setTurnstileToken('');
+                turnstileRef.current?.reset();
+            }
+
             if (axios.isAxiosError(err)) {
                 const code = err.response?.data?.error;
-                if (code === 'CUSTOMER_BLOCKED') {
+                if (err.response?.data?.code === 'TURNSTILE_FAILED') {
+                    message = t('bookAppointment.botCheckFailed', 'The security check did not go through. Please complete it again and confirm.');
+                } else if (code === 'CUSTOMER_BLOCKED') {
                     message = t('bookAppointment.customerBlocked', 'You are temporarily blocked from booking with this business due to repeated no-shows. Please contact the business to resolve.');
                 } else if (code === 'TIER_LIMIT_REACHED') {
                     message = t('bookAppointment.tierLimitReached', 'This business has reached its monthly appointment limit. Please try again next month or pick another provider.');
@@ -1423,6 +1433,7 @@ export default function BookAppointment() {
                         {showTurnstile && (
                             <div className="flex justify-center py-4">
                                 <Turnstile
+                                    ref={turnstileRef}
                                     siteKey={turnstileSiteKey!}
                                     onSuccess={(token) => setTurnstileToken(token)}
                                     onError={() => setTurnstileToken('')}

@@ -543,7 +543,8 @@
     "passportInvalid": "Passport number must be 6–12 letters or numbers.",
     "idNumberInvalid": "ID number must be 4–20 letters or numbers.",
     "noAreasYet": "No businesses are taking online bookings yet. Please check back soon.",
-    "searchServicesLabel": "Search services"
+    "searchServicesLabel": "Search services",
+    "botCheckFailed": "The security check did not go through. Please complete it again and confirm."
   },
   "staffBooking": {
     "title": "Walk-in Booking",

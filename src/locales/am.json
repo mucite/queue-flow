@@ -543,7 +543,8 @@
     "passportInvalid": "የፓስፖርት ቁጥር ከ6 እስከ 12 ፊደሎች ወይም ቁጥሮች መሆን አለበት።",
     "idNumberInvalid": "የመታወቂያ ቁጥር ከ4 እስከ 20 ፊደሎች ወይም ቁጥሮች መሆን አለበት።",
     "noAreasYet": "እስካሁን በኦንላይን ቀጠሮ የሚቀበል ንግድ የለም። እባክዎ በቅርቡ ይመልከቱ።",
-    "searchServicesLabel": "አገልግሎቶችን ፈልግ"
+    "searchServicesLabel": "አገልግሎቶችን ፈልግ",
+    "botCheckFailed": "የደህንነት ማረጋገጫው አልተሳካም። እባክዎ እንደገና ያጠናቅቁ እና ያረጋግጡ።"
   },
   "staffBooking": {
     "title": "በአካል ቀጠሮ",
