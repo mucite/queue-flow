@@ -29,6 +29,7 @@ import {
     PersonStanding,
     Scale,
     Scissors,
+    Store,
     Truck,
     type LucideIcon,
 } from 'lucide-react';
@@ -1136,9 +1137,11 @@ export default function BookAppointment() {
                                                                         </span>
                                                                     )}
                                                                 </div>
-                                                                <div className="text-sm text-gray-500 mt-1 flex items-center">
-                                                                    <MapPin className="w-4 h-4 mr-2 flex-shrink-0" aria-hidden="true" /> {s.providerName}
-                                                                </div>
+                                                                {s.providerName && (
+                                                                    <div className="text-sm font-semibold text-gray-800 mt-1 flex items-center">
+                                                                        <Store className="w-4 h-4 mr-2 flex-shrink-0 text-gray-500" aria-hidden="true" /> {s.providerName}
+                                                                    </div>
+                                                                )}
                                                                 {/* Subcity was picked in the first step; show where in it the service is */}
                                                                 {(s.woreda || s.address || s.area || s.landmark) && (
                                                                     <div className="text-sm text-gray-700 mt-1">

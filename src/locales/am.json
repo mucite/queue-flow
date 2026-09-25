@@ -457,7 +457,7 @@
     "optional": "አማራጭ",
     "nextStep": "ቀጥል",
     "chooseService": "አገልግሎት ይምረጡ",
-    "searchServicesPlaceholder": "አገልግሎት፣ ቅርንጫፍ ወይም ምልክት ይፈልጉ...",
+    "searchServicesPlaceholder": "በአገልግሎት፣ በድርጅት ወይም በቦታ ይፈልጉ...",
     "minutesShort": "ደቂቃ",
     "feeLabel": "ዋጋ: {{fee}} {{currency}}",
     "noServices": "ለዚህ ምርጫ አገልግሎት የለም።",

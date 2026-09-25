@@ -457,7 +457,7 @@
     "optional": "optional",
     "nextStep": "Continue",
     "chooseService": "Choose a Service",
-    "searchServicesPlaceholder": "Search services, branches, landmarks...",
+    "searchServicesPlaceholder": "Search by service, business or place...",
     "minutesShort": "mins",
     "feeLabel": "Fee: {{fee}} {{currency}}",
     "noServices": "No services available for this selection.",
