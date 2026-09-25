@@ -1,6 +1,6 @@
 import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Building2, Check, IdCard, MapPin } from 'lucide-react';
+import { Building2, Check, IdCard, MapPin, Plus } from 'lucide-react';
 import ServiceFormFields from './ServiceFormFields';
 import EmbedWidgetPanel from './EmbedWidgetPanel';
 import { useProviderDashboard, ID_TYPE_LABELS, type IdType } from '../../contexts/ProviderDashboardContext';
@@ -64,203 +64,117 @@ const ProviderServices = memo(function ProviderServices() {
         : String(tier.maxBranches);
 
 
+    // The add form opens on demand and closes itself once the new service
+    // appears in the list (the count moves past the one it was opened at)
+    const [addOpenAt, setAddOpenAt] = useState<number | null>(null);
+    const addFormOpen = services.length === 0 || addOpenAt === services.length;
+
+    const statusBadge = (status?: string) =>
+        status === 'ACTIVE' ? { cls: 'bg-emerald-50 text-emerald-700', label: t('providerDashboard.serviceActive', 'Active') }
+        : status === 'PENDING' ? { cls: 'bg-amber-50 text-amber-800', label: t('providerDashboard.servicePending', 'Awaiting approval') }
+        : { cls: 'bg-gray-100 text-gray-600', label: t('providerDashboard.serviceDeclined', 'Declined') };
+
     return (
-        <div className="space-y-6">
+        <div className="space-y-4">
             {existingBranches.length > 0 && (
                 <datalist id="existing-branches">
                     {existingBranches.map(b => <option key={b} value={b} />)}
                 </datalist>
             )}
-            {/* Service Success/Error Messages */}
             {serviceError && (
-                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm font-medium">
-                    {serviceError}
-                </div>
+                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm font-medium">{serviceError}</div>
             )}
             {serviceSuccess && (
-                <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl text-sm font-medium">
-                    {serviceSuccess}
-                </div>
+                <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl text-sm font-medium">{serviceSuccess}</div>
             )}
 
-            {/* Unified Display Link */}
-            {services.length > 1 && unifiedDisplayUrl && (
-                <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4">
-                    <div className="text-sm font-semibold text-blue-900 mb-2">{t('providerDashboard.unifiedDisplayLink')}</div>
-                    <div className="flex gap-2">
+            <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                    <h3 className="text-lg font-bold text-gray-900">
+                        {t('providerDashboard.servicesTitle')}
+                        {services.length > 0 && <span className="ml-2 text-sm font-semibold text-gray-400">{services.length}</span>}
+                    </h3>
+                    {services.length > 0 && !addFormOpen && (
                         <button
                             type="button"
-                            onClick={() => copyUnifiedUrl('PUBLIC')}
-                            className={`flex-1 px-4 py-2 rounded-lg text-sm font-semibold transition ${
-                                copiedUnifiedLink === 'PUBLIC'
-                                    ? 'bg-green-600 text-white'
-                                    : 'bg-white border border-blue-300 text-blue-700 hover:bg-blue-50'
-                            }`}
+                            onClick={() => setAddOpenAt(services.length)}
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700"
                         >
-                            {copiedUnifiedLink === 'PUBLIC' ? (
-                                <span className="inline-flex items-center gap-1.5">
-                                    <Check className="w-4 h-4" aria-hidden="true" />Copied Public Link
-                                </span>
-                            ) : 'Copy Public Display Link'}
+                            <Plus className="w-4 h-4" aria-hidden="true" />
+                            {t('providerDashboard.addService')}
                         </button>
-                        <button
-                            type="button"
-                            onClick={() => copyUnifiedUrl('KIOSK')}
-                            className={`flex-1 px-4 py-2 rounded-lg text-sm font-semibold transition ${
-                                copiedUnifiedLink === 'KIOSK'
-                                    ? 'bg-green-600 text-white'
-                                    : 'bg-white border border-blue-300 text-blue-700 hover:bg-blue-50'
-                            }`}
-                        >
-                            {copiedUnifiedLink === 'KIOSK' ? (
-                                <span className="inline-flex items-center gap-1.5">
-                                    <Check className="w-4 h-4" aria-hidden="true" />Copied Kiosk Link
-                                </span>
-                            ) : 'Copy Kiosk Display Link'}
-                        </button>
-                    </div>
-                </div>
-            )}
-
-            {/* Branches Summary */}
-            {services.length > 0 && (
-                <div className="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
-                    <div className="flex items-center justify-between">
-                        <div className="text-sm font-semibold text-gray-700">
-                            {t('providerDashboard.branchesUsed', 'Branches')}
-                            <span className="ml-2 text-gray-500 font-normal">
-                                {branchesUsedCount} / {branchCapLabel}
-                            </span>
-                        </div>
-                        {branchesUsedCount > 0 && (
-                            <div className="flex flex-wrap gap-1.5 justify-end">
-                                {hasUnlabeledBranch && (
-                                    <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-gray-50 text-gray-600 border border-gray-200">
-                                        <Building2 className="w-3 h-3 inline-block -mt-0.5 mr-1" aria-hidden="true" />
-                                        {t('providerDashboard.mainBranch', 'Main')}
-                                    </span>
-                                )}
-                                {existingBranches.map(b => (
-                                    <span key={b} className="px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100">
-                                        <Building2 className="w-3 h-3 inline-block -mt-0.5 mr-1" aria-hidden="true" />
-                                        {b}
-                                    </span>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-                    {!isUnlimited(tier.maxBranches) && branchesUsedCount >= tier.maxBranches && (
-                        <p className="text-[11px] text-amber-700 mt-2">
-                            {t('providerDashboard.branchCapHit', 'You have reached your branch limit. Upgrade your plan to add more.')}
-                        </p>
                     )}
                 </div>
-            )}
 
-            {/* Services List */}
-            <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
-                <h3 className="text-lg font-semibold">{t('providerDashboard.servicesTitle')}</h3>
-                {services.length === 0 ? (
-                    <p className="text-sm text-gray-500">{t('providerDashboard.noServices')}</p>
-                ) : (
-                    <div className="text-sm text-gray-600 mb-2">
-                        {services.length} service{services.length !== 1 ? 's' : ''} registered
-                    </div>
-                )}
-
-                {services.map(service => (
-                    <div key={service._id} className="border-2 border-gray-100 rounded-xl p-4">
+                {services.map(service => {
+                    const badge = statusBadge(service.status);
+                    const address = [service.buildingName, service.address, service.area, service.landmark, service.woreda && `${t('profile.woreda')} ${service.woreda}`, service.subCity]
+                        .filter(Boolean).join(', ');
+                    return (
+                    <div key={service._id} className="border border-gray-100 rounded-xl p-4">
                         {editingServiceId === service._id ? (
                             <form onSubmit={handleUpdateService} className="space-y-4">
                                 <ServiceFormFields mode="edit" />
-
                                 <div className="flex gap-2">
-                                    <button type="submit" className="flex-1 bg-green-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-green-700">
+                                    <button type="submit" className="flex-1 bg-blue-600 text-white px-4 py-2.5 rounded-xl font-bold hover:bg-blue-700">
                                         {t('providerDashboard.saveChanges')}
                                     </button>
-                                    <button type="button" onClick={() => setEditingServiceId(null)} className="flex-1 bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-semibold hover:bg-gray-300">
+                                    <button type="button" onClick={() => setEditingServiceId(null)} className="px-4 py-2.5 rounded-xl font-semibold text-gray-600 hover:bg-gray-100">
                                         {t('common.cancel')}
                                     </button>
                                 </div>
                             </form>
                         ) : (
                             <div>
-                                <div className="flex justify-between items-start mb-3">
-                                    <div>
-                                        <h4 className="text-lg font-bold text-gray-900">{service.name}</h4>
-                                        <p className="text-sm text-gray-600">{service.address}</p>
-                                        {(service.area || service.landmark) && (
-                                            <p className="text-xs text-gray-700 mt-0.5">
-                                                {service.area && <span className="font-semibold">{service.area}</span>}
-                                                {service.area && service.landmark && <span>, </span>}
-                                                {service.landmark && <span>{service.landmark}</span>}
-                                            </p>
-                                        )}
-                                        <p className="text-xs text-gray-500">
-                                            {service.subCity} • W{service.woreda}
-                                            {service.mapUrl && (
-                                                <> · <a href={service.mapUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline font-semibold"><MapPin className="w-3 h-3 inline-block -mt-0.5 mr-0.5" aria-hidden="true" />{t('providerDashboard.openInMaps')}</a></>
+                                <div className="flex items-start justify-between gap-3">
+                                    <div className="min-w-0">
+                                        <h4 className="font-bold text-gray-900">
+                                            {service.name}
+                                            {service.branch && <span className="ml-2 text-xs font-semibold text-blue-700"><Building2 className="w-3 h-3 inline-block -mt-0.5 mr-0.5" aria-hidden="true" />{service.branch}</span>}
+                                        </h4>
+                                        {address && <p className="text-sm text-gray-500 mt-0.5">{address}</p>}
+                                        <p className="text-xs text-gray-500 mt-1">
+                                            {service.deskCount || 1} {t('providerDashboard.desks')} · {service.slotInterval || 30} {t('providerDashboard.minutes')}
+                                            {service.walkInBookingEnabled === false
+                                                ? ` · ${t('providerDashboard.walkInDisabledTag')}`
+                                                : service.maxWalkInsPerDay != null && ` · ${t('providerDashboard.walkInCapTag', { cap: service.maxWalkInsPerDay })}`}
+                                            {service.breakPeriods && service.breakPeriods.length > 0 && (
+                                                ` · ${t('providerDashboard.breakPeriodsLabel')}: ${service.breakPeriods.map(bp => `${bp.startTime}–${bp.endTime}${bp.daysOfWeek?.length ? ` (${bp.daysOfWeek.map(d => dayOptions.find(opt => opt.value === d)?.label.substring(0, 3)).join(', ')})` : ''}`).join(', ')}`
                                             )}
                                         </p>
-                                        <p className="text-xs text-gray-500 mt-1">
-                                            {service.deskCount} desk{service.deskCount !== 1 ? 's' : ''} • {service.slotInterval} min slots
-                                            {service.walkInBookingEnabled === false
-                                                ? ` • ${t('providerDashboard.walkInDisabledTag')}`
-                                                : service.maxWalkInsPerDay != null && ` • ${t('providerDashboard.walkInCapTag', { cap: service.maxWalkInsPerDay })}`}
-                                        </p>
                                         {service.requireIdVerification && (
-                                            <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 bg-purple-50 border border-purple-200 rounded-lg text-[11px] font-semibold text-purple-700">
+                                            <div className="mt-2 inline-flex items-center gap-1.5 px-2 py-0.5 bg-purple-50 rounded-md text-[11px] font-semibold text-purple-700">
                                                 <IdCard className="w-3.5 h-3.5" aria-hidden="true" />
-                                                <span>{t('providerDashboard.requiresIdBadge', 'Requires ID')}:</span>
-                                                <span>
-                                                    {(service.acceptedIdTypes || []).map(idType => ID_TYPE_LABELS[idType as IdType]?.[lang]).filter(Boolean).join(' · ')}
-                                                </span>
-                                            </div>
-                                        )}
-                                        {service.breakPeriods && service.breakPeriods.length > 0 && (
-                                            <div className="mt-2 text-xs text-gray-600">
-                                                <div className="font-semibold">{t('providerDashboard.breakPeriodsLabel')}</div>
-                                                <div className="space-y-1 mt-1">
-                                                    {service.breakPeriods.map((bp, idx) => (
-                                                        <div key={idx} className="flex items-center gap-2">
-                                                            <span className="text-gray-400">•</span>
-                                                            <span>{bp.label || bp.type}: {bp.startTime} - {bp.endTime}</span>
-                                                            {bp.daysOfWeek && bp.daysOfWeek.length > 0 && (
-                                                                <span className="text-gray-400 text-[10px]">
-                                                                    ({bp.daysOfWeek.map(d => dayOptions.find(opt => opt.value === d)?.label.substring(0, 3)).join(', ')})
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                    ))}
-                                                </div>
+                                                {t('providerDashboard.requiresIdBadge', 'Requires ID')}: {(service.acceptedIdTypes || []).map(idType => ID_TYPE_LABELS[idType as IdType]?.[lang]).filter(Boolean).join(' · ')}
                                             </div>
                                         )}
                                     </div>
-                                    <span className={`px-3 py-1 rounded-full text-xs font-bold ${
-                                        service.status === 'ACTIVE' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
-                                    }`}>
-                                        {service.status}
-                                    </span>
+                                    <span className={`shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold ${badge.cls}`}>{badge.label}</span>
                                 </div>
-                                {service.publicSlug && (
-                                    <div className="mb-3">
-                                        <button
-                                            type="button"
-                                            onClick={() => copyDisplayUrl(service)}
-                                            className={`w-full px-4 py-2 rounded-lg text-sm font-semibold transition ${
-                                                copiedServiceId === service._id
-                                                    ? 'bg-green-600 text-white'
-                                                    : 'bg-blue-50 border border-blue-200 text-blue-700 hover:bg-blue-100'
-                                            }`}
-                                        >
-                                            {copiedServiceId === service._id ? (
-                                                <span className="inline-flex items-center gap-1.5">
-                                                    <Check className="w-4 h-4" aria-hidden="true" />Link Copied!
-                                                </span>
-                                            ) : 'Copy Display Link'}
+
+                                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                                    <button onClick={() => openEditService(service)} className="px-3 py-1.5 rounded-lg border border-gray-200 text-sm font-semibold text-gray-800 hover:bg-gray-50">
+                                        {t('common.edit', 'Edit')}
+                                    </button>
+                                    {service.publicSlug && (
+                                        <button type="button" onClick={() => copyDisplayUrl(service)} className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-800">
+                                            {copiedServiceId === service._id
+                                                ? <><Check className="w-4 h-4" aria-hidden="true" />{t('providerDashboard.linkCopied', 'Link copied')}</>
+                                                : t('providerDashboard.copyDisplayLink', 'Copy display link')}
                                         </button>
-                                    </div>
-                                )}
+                                    )}
+                                    {service.mapUrl && (
+                                        <a href={service.mapUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-800">
+                                            <MapPin className="w-3.5 h-3.5" aria-hidden="true" />{t('providerDashboard.openInMaps')}
+                                        </a>
+                                    )}
+                                    <button
+                                        onClick={() => openConfirm('DELETE_SERVICE', { id: service._id, name: service.name })}
+                                        className="ml-auto text-sm font-semibold text-gray-400 hover:text-red-600"
+                                    >
+                                        {t('common.delete')}
+                                    </button>
+                                </div>
                                 {service.publicSlug && (
                                     <EmbedWidgetPanel
                                         serviceId={service._id}
@@ -269,36 +183,55 @@ const ProviderServices = memo(function ProviderServices() {
                                         onSaved={origins => setServiceEmbedOrigins(service._id, origins)}
                                     />
                                 )}
-                                <div className="flex gap-2 mt-3">
-                                    <button
-                                        onClick={() => openEditService(service)}
-                                        className="flex-1 bg-blue-50 border border-blue-200 text-blue-700 px-3 py-2 rounded-lg text-xs font-semibold hover:bg-blue-100"
-                                    >
-                                        Edit
-                                    </button>
-                                    <button
-                                        onClick={() => openConfirm('DELETE_SERVICE', { id: service._id, name: service.name })}
-                                        className="flex-1 bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg text-xs font-semibold hover:bg-red-100"
-                                    >
-                                        {t('common.delete')}
-                                    </button>
-                                </div>
                             </div>
                         )}
                     </div>
-                ))}
+                    );
+                })}
 
-                {/* Add New Service Form */}
-                <div className="border-t-2 border-gray-200 pt-4 mt-6">
-                    <h4 className="text-md font-semibold mb-3">{t('providerDashboard.addNewService')}</h4>
-                    <form onSubmit={handleAddService} className="space-y-4">
-                        <ServiceFormFields mode="add" />
+                {addFormOpen && (
+                    <div className={services.length > 0 ? 'border-t border-gray-100 pt-4' : ''}>
+                        <div className="flex items-center justify-between mb-3">
+                            <h4 className="font-bold text-gray-900">{t('providerDashboard.addNewService')}</h4>
+                            {services.length > 0 && (
+                                <button type="button" onClick={() => setAddOpenAt(null)} className="text-sm font-semibold text-gray-500 hover:text-gray-800">
+                                    {t('common.cancel')}
+                                </button>
+                            )}
+                        </div>
+                        <form onSubmit={handleAddService} className="space-y-4">
+                            <ServiceFormFields mode="add" />
+                            <button type="submit" className="w-full bg-blue-600 text-white px-4 py-3 rounded-xl font-bold hover:bg-blue-700 transition">
+                                {t('providerDashboard.addService')}
+                            </button>
+                        </form>
+                    </div>
+                )}
 
-                        <button type="submit" className="w-full bg-blue-600 text-white px-4 py-3 rounded-xl font-bold hover:bg-blue-700 transition">
-                            {t('providerDashboard.addService')}
-                        </button>
-                    </form>
-                </div>
+                {services.length > 0 && (
+                    <div className="border-t border-gray-100 pt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                        <span className="text-gray-500">
+                            {t('providerDashboard.branchesUsed', 'Branches')}: {branchesUsedCount} / {branchCapLabel}
+                        </span>
+                        {services.length > 1 && unifiedDisplayUrl && (
+                            <>
+                                <button type="button" onClick={() => copyUnifiedUrl('PUBLIC')} className="inline-flex items-center gap-1 font-semibold text-blue-600 hover:text-blue-800">
+                                    {copiedUnifiedLink === 'PUBLIC' && <Check className="w-4 h-4" aria-hidden="true" />}
+                                    {copiedUnifiedLink === 'PUBLIC' ? t('providerDashboard.linkCopied', 'Link copied') : t('providerDashboard.copyAllDisplayLink', 'Display link for all services')}
+                                </button>
+                                <button type="button" onClick={() => copyUnifiedUrl('KIOSK')} className="inline-flex items-center gap-1 font-semibold text-blue-600 hover:text-blue-800">
+                                    {copiedUnifiedLink === 'KIOSK' && <Check className="w-4 h-4" aria-hidden="true" />}
+                                    {copiedUnifiedLink === 'KIOSK' ? t('providerDashboard.linkCopied', 'Link copied') : t('providerDashboard.copyKioskLink', 'Kiosk link')}
+                                </button>
+                            </>
+                        )}
+                    </div>
+                )}
+                {!isUnlimited(tier.maxBranches) && branchesUsedCount >= tier.maxBranches && (
+                    <p className="text-xs text-amber-700">
+                        {t('providerDashboard.branchCapHit', 'You have reached your branch limit. Upgrade your plan to add more.')}
+                    </p>
+                )}
             </div>
         </div>
     );

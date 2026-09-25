@@ -240,6 +240,10 @@
     "selectSubCityError": "እባክዎ ክፍለ ከተማ ይምረጡ"
   },
   "providerDashboard": {
+    "linkCopied": "ሊንኩ ተቀድቷል",
+    "copyDisplayLink": "የማሳያ ሊንክ ቅዳ",
+    "copyAllDisplayLink": "ለሁሉም አገልግሎቶች የማሳያ ሊንክ",
+    "copyKioskLink": "የኪዮስክ ሊንክ",
     "tabNoShows": "ያልመጡ",
     "attentionPending": "{{count}} አገልግሎት(ቶች) የአስተዳዳሪ ፈቃድ በመጠበቅ ላይ",
     "attentionNoStaff": "እስካሁን ሰራተኛ የለም። ሰራተኞች በራሳቸው መሳሪያ ወረፋውን እንዲያስተዳድሩ ያክሏቸው።",

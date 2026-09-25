@@ -31,6 +31,7 @@ interface Service {
     deskCount?: number;
     slotInterval?: number;
     address?: string;
+    buildingName?: string;
     area?: string;
     landmark?: string;
     mapUrl?: string;

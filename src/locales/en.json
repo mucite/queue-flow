@@ -240,6 +240,10 @@
     "selectSubCityError": "Please select a sub-city"
   },
   "providerDashboard": {
+    "linkCopied": "Link copied",
+    "copyDisplayLink": "Copy display link",
+    "copyAllDisplayLink": "Display link for all services",
+    "copyKioskLink": "Kiosk link",
     "tabNoShows": "No-shows",
     "attentionPending": "{{count}} service(s) waiting for admin approval",
     "attentionNoStaff": "No staff yet. Add staff so they can run the queue on their own device.",
