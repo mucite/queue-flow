@@ -679,21 +679,26 @@ export default function QueueDisplay() {
                                                         </div>
                                                         <div className="font-bold text-slate-500" style={{ fontSize: labelFont }}>ወረፋ</div>
                                                     </div>
-                                                    <div
-                                                        className="font-black text-slate-600 flex-shrink-0 leading-none"
-                                                        style={{ fontSize: `calc(${numFont} * 0.45)` }}
-                                                    >
-                                                        →
-                                                    </div>
-                                                    <div className="flex flex-col items-center">
-                                                        <div
-                                                            className="leading-none font-black text-white tabular-nums"
-                                                            style={{ fontSize: numFont }}
-                                                        >
-                                                            {formatNumber(person.assignedDeskNumber)}
-                                                        </div>
-                                                        <div className="font-bold text-slate-500" style={{ fontSize: labelFont }}>መስኮት</div>
-                                                    </div>
+                                                    {/* No window (one chair, one desk): just call the number */}
+                                                    {person.assignedDeskNumber ? (
+                                                        <>
+                                                            <div
+                                                                className="font-black text-slate-600 flex-shrink-0 leading-none"
+                                                                style={{ fontSize: `calc(${numFont} * 0.45)` }}
+                                                            >
+                                                                →
+                                                            </div>
+                                                            <div className="flex flex-col items-center">
+                                                                <div
+                                                                    className="leading-none font-black text-white tabular-nums"
+                                                                    style={{ fontSize: numFont }}
+                                                                >
+                                                                    {formatNumber(person.assignedDeskNumber)}
+                                                                </div>
+                                                                <div className="font-bold text-slate-500" style={{ fontSize: labelFont }}>መስኮት</div>
+                                                            </div>
+                                                        </>
+                                                    ) : null}
                                                 </div>
                                             </div>
                                         ))}
