@@ -240,6 +240,7 @@
     "selectSubCityError": "እባክዎ ክፍለ ከተማ ይምረጡ"
   },
   "providerDashboard": {
+    "windowLabel": "መስኮት",
     "searchAppointments": "በስም፣ በስልክ ወይም በወረፋ ቁጥር ይፈልጉ",
     "searchAppointmentsLabel": "ቀጠሮዎችን ይፈልጉ",
     "noSearchMatches": "ከ\"{{query}}\" ጋር የሚዛመድ ቀጠሮ የለም",

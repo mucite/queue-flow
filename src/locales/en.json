@@ -240,6 +240,7 @@
     "selectSubCityError": "Please select a sub-city"
   },
   "providerDashboard": {
+    "windowLabel": "Window",
     "searchAppointments": "Search by name, phone or queue number",
     "searchAppointmentsLabel": "Search appointments",
     "noSearchMatches": "No appointments match \"{{query}}\"",

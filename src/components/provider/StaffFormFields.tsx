@@ -81,7 +81,7 @@ export default function StaffFormFields({
             />
             {/* No list when no service has more than one desk: there is no window to pick */}
             {deskOptions.length > 0 && (
-                <FieldShell label={t('providerDashboard.deskNumberOptional')}>
+                <FieldShell label={t('providerDashboard.windowLabel', 'Window')} optional>
                     <Select
                         value={form.deskNumber}
                         onChange={val => onChange('deskNumber', val)}
