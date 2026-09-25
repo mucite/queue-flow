@@ -624,11 +624,16 @@ export default function TelegramBook() {
                                         {s.free}
                                     </span>
                                 </div>
-                                {(svc.area || svc.landmark) && (
+                                {svc.providerName && (
+                                    <div style={{ fontSize: 12, color: hint, marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
+                                        <MapPin size={12} aria-hidden="true" /> {svc.providerName}
+                                    </div>
+                                )}
+                                {(svc.woreda || svc.address || svc.area || svc.landmark) && (
                                     <div style={{ fontSize: 12, color: hint, marginTop: 4 }}>
-                                        {svc.area && <span style={{ fontWeight: 600, color: text }}>{svc.area}</span>}
-                                        {svc.area && svc.landmark && <span>, </span>}
-                                        {svc.landmark && <span>{svc.landmark}</span>}
+                                        {svc.woreda && <span style={{ fontWeight: 600, color: text }}>{s.woreda(svc.woreda)}</span>}
+                                        {svc.woreda && (svc.address || svc.area || svc.landmark) && <span> · </span>}
+                                        {[svc.address, svc.area, svc.landmark].filter(Boolean).join(', ')}
                                     </div>
                                 )}
                                 {safeExternalUrl(svc.mapUrl) && (

@@ -373,8 +373,8 @@ export default function TelegramStatus() {
                                         {appt.serviceId?.name && (
                                             <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 2 }}>{appt.serviceId.name}</div>
                                         )}
-                                        {appt.providerName && (
-                                            <div style={{ fontSize: 12, color: hint, marginBottom: 10 }}>{appt.providerName}</div>
+                                        {(appt.providerName || appt.serviceId?.providerName) && (
+                                            <div style={{ fontSize: 12, color: hint, marginBottom: 10 }}>{appt.providerName || appt.serviceId?.providerName}</div>
                                         )}
 
                                         <div style={{ display: 'grid', gap: 8, fontSize: 13, color: text }}>
@@ -467,7 +467,7 @@ export default function TelegramStatus() {
                                             <div style={{ backgroundColor: '#ffffff', borderRadius: 12, padding: '14px 16px', marginBottom: 10, boxShadow: '0 1px 4px rgba(0,0,0,0.08)' }}>
                                                 {([
                                                     appt.serviceId?.name ? { label: s.serviceLabel, value: appt.serviceId.name } : null,
-                                                    appt.providerName ? { label: s.providerLabel, value: appt.providerName } : null,
+                                                    (appt.providerName || appt.serviceId?.providerName) ? { label: s.providerLabel, value: (appt.providerName || appt.serviceId?.providerName)! } : null,
                                                     { label: s.dateConfirmLabel, value: formatEthiopianDateOnly(appt.appointmentDate, lang) },
                                                     { label: s.timeConfirmLabel, value: formatAppointmentTime(appt.appointmentDate, lang) },
                                                     buildLocation(appt, s) ? { label: s.locationLabel, value: buildLocation(appt, s) } : null,

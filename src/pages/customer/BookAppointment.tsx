@@ -1103,13 +1103,12 @@ export default function BookAppointment() {
                                                                 <div className="text-sm text-gray-500 mt-1 flex items-center">
                                                                     <MapPin className="w-4 h-4 mr-2 flex-shrink-0" aria-hidden="true" /> {s.providerName}
                                                                 </div>
-                                                                {(s.subCity || s.area || s.landmark) && (
+                                                                {/* Subcity was picked in the first step; show where in it the service is */}
+                                                                {(s.woreda || s.address || s.area || s.landmark) && (
                                                                     <div className="text-sm text-gray-700 mt-1">
-                                                                        {s.subCity && <span className="font-semibold">{s.subCity}</span>}
-                                                                        {s.subCity && (s.area || s.landmark) && <span className="text-gray-400"> · </span>}
-                                                                        {s.area && <span>{s.area}</span>}
-                                                                        {s.area && s.landmark && <span className="text-gray-400">, </span>}
-                                                                        {s.landmark && <span>{s.landmark}</span>}
+                                                                        {s.woreda && <span className="font-semibold">{t('profile.woreda')} {s.woreda}</span>}
+                                                                        {s.woreda && (s.address || s.area || s.landmark) && <span className="text-gray-400"> · </span>}
+                                                                        {[s.address, s.area, s.landmark].filter(Boolean).join(', ')}
                                                                     </div>
                                                                 )}
                                                                 {safeExternalUrl(s.mapUrl) && (

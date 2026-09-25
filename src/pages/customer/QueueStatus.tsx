@@ -14,6 +14,13 @@ interface Appointment {
     serviceId: {
         _id?: string;
         name: string;
+        providerName?: string;
+        subCity?: string;
+        woreda?: string;
+        buildingName?: string;
+        address?: string;
+        area?: string;
+        landmark?: string;
     };
     userId?: {
         firstName: string;
@@ -58,6 +65,16 @@ export default function QueueStatus() {
         );
         return subcity ? subcity.nameAm : subcityEnglish;
     };
+
+    // Full address of the service: building, street, area, landmark, woreda, subcity
+    const formatAddress = (a: Appointment): string => [
+        a.serviceId?.buildingName,
+        a.serviceId?.address,
+        a.serviceId?.area,
+        a.serviceId?.landmark,
+        a.woreda && `${t('profile.woreda')} ${a.woreda}`,
+        a.subCity && translateSubcity(a.subCity),
+    ].filter(Boolean).join(', ');
 
     const [appointments, setAppointments] = useState<Appointment[]>([]);
     const [error, setError] = useState('');
@@ -110,7 +127,15 @@ export default function QueueStatus() {
 
         axiosInstance.get(queryUrl)
             .then(res => {
-                setAppointments(res.data.items || []);
+                // The service is the source of truth for provider and location;
+                // older appointments stored the subcity the customer filtered by.
+                const items: Appointment[] = (res.data.items || []).map((a: Appointment) => ({
+                    ...a,
+                    providerName: a.serviceId?.providerName || a.providerName || '',
+                    subCity: a.serviceId?.subCity || a.subCity || '',
+                    woreda: a.serviceId?.woreda || a.woreda || '',
+                }));
+                setAppointments(items);
                 setTotalCount(res.data.total || 0);
             })
             .catch(err => {
@@ -297,7 +322,7 @@ export default function QueueStatus() {
                                             <div className="flex items-start justify-between gap-4">
                                                 <div>
                                                     <div className="text-sm font-bold text-gray-900">{a.serviceId?.name || t('common.notAvailable')}</div>
-                                                    <div className="text-xs text-gray-500 mt-1">{a.providerName || t('common.notAvailable')} • {translateSubcity(a.subCity)}{a.woreda ? `, ${a.woreda}` : ''}</div>
+                                                    <div className="text-xs text-gray-500 mt-1">{a.providerName || t('common.notAvailable')}{formatAddress(a) ? ` • ${formatAddress(a)}` : ''}</div>
                                                     <div className="text-xs text-gray-500 mt-2">{formatDateTime(a.appointmentDate)}</div>
                                                     {a.assignedDeskNumber ? (
                                                         <div className="text-xs text-gray-500 mt-1">{t('queueStatus.counterLabel')}: {a.assignedDeskNumber}</div>
@@ -446,7 +471,7 @@ export default function QueueStatus() {
                                                 <div className="flex items-start justify-between gap-4">
                                                     <div>
                                                         <div className="text-sm font-bold text-gray-900">{a.serviceId?.name || t('common.notAvailable')}</div>
-                                                        <div className="text-xs text-gray-500 mt-1">{a.providerName || t('common.notAvailable')} • {translateSubcity(a.subCity)}{a.woreda ? `, ${a.woreda}` : ''}</div>
+                                                        <div className="text-xs text-gray-500 mt-1">{a.providerName || t('common.notAvailable')}{formatAddress(a) ? ` • ${formatAddress(a)}` : ''}</div>
                                                         <div className="text-xs text-gray-500 mt-2">{formatDateTime(a.appointmentDate)}</div>
                                                         {a.assignedDeskNumber ? (
                                                             <div className="text-xs text-gray-500 mt-1">{t('queueStatus.counterLabel')}: {a.assignedDeskNumber}</div>
@@ -534,7 +559,7 @@ export default function QueueStatus() {
                                                 <tr className="hover:bg-gray-50/50 transition-colors">
                                                     <td className="py-4 px-2">
                                                         <div className="font-bold text-gray-900">{a.serviceId?.name || t('common.notAvailable')}</div>
-                                                        <div className="text-xs text-gray-500 mt-0.5">{a.providerName || t('common.notAvailable')} • {translateSubcity(a.subCity)}{a.woreda ? `, ${a.woreda}` : ''}</div>
+                                                        <div className="text-xs text-gray-500 mt-0.5">{a.providerName || t('common.notAvailable')}{formatAddress(a) ? ` • ${formatAddress(a)}` : ''}</div>
                                                         {a.assignedDeskNumber ? (
                                                             <div className="text-xs text-gray-500 mt-1">{t('queueStatus.counterLabel')}: {a.assignedDeskNumber}</div>
                                                         ) : null}
@@ -716,7 +741,7 @@ export default function QueueStatus() {
                                                         <tr key={a._id} className="hover:bg-gray-50/50 transition-colors">
                                                             <td className="py-4 px-2">
                                                                 <div className="font-bold text-gray-900">{a.serviceId?.name || t('common.notAvailable')}</div>
-                                                                <div className="text-xs text-gray-500 mt-0.5">{a.providerName || t('common.notAvailable')} • {translateSubcity(a.subCity)}{a.woreda ? `, ${a.woreda}` : ''}</div>
+                                                                <div className="text-xs text-gray-500 mt-0.5">{a.providerName || t('common.notAvailable')}{formatAddress(a) ? ` • ${formatAddress(a)}` : ''}</div>
                                                                 {a.assignedDeskNumber ? (
                                                                     <div className="text-xs text-gray-500 mt-1">{t('queueStatus.counterLabel')}: {a.assignedDeskNumber}</div>
                                                                 ) : null}
