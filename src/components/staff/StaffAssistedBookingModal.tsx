@@ -9,6 +9,7 @@ import { generateEthiopianTimeSlots, getCurrentEthiopianTime, formatEthiopianTim
 import { formatPhoneInput, isValidEthiopianPhone } from '../../utils/phoneValidation';
 import { useTranslation } from 'react-i18next';
 import { CircleX, IdCard, TriangleAlert } from 'lucide-react';
+import { formatTicket } from '../../utils/ticket';
 
 type IdType = 'FAYDA' | 'KEBELE' | 'PASSPORT' | 'DRIVER_LICENSE';
 
@@ -401,7 +402,7 @@ export default function StaffAssistedBookingModal({
                 // Simple, minimal success message with key info to write on paper
                 setSuccess(
                     `✅ ${appointment.citizen.name}\n` +
-                    `🎫 Queue #${String(appointment.queueNumber).padStart(3, '0')}\n` +
+                    `🎫 Queue ${formatTicket(appointment.queueNumber)}\n` +
                     `📅 ${ethDate}\n` +
                     `🕐 ${ethTimeStr}\n` +
                     `📍 ${selectedService?.name || ''}`
@@ -712,7 +713,7 @@ export default function StaffAssistedBookingModal({
                                 <p className="text-xs text-yellow-800 mb-2">{t('staffBooking.duplicateMessage')}</p>
                                 <div className="text-xs text-yellow-800 space-y-0.5">
                                     <p><strong>{duplicateBooking.serviceName}</strong> • {duplicateBooking.date} • {duplicateBooking.time}</p>
-                                    {duplicateBooking.queueNumber && <p>Queue #{String(duplicateBooking.queueNumber).padStart(3, '0')}</p>}
+                                    {duplicateBooking.queueNumber && <p>Queue {formatTicket(duplicateBooking.queueNumber)}</p>}
                                 </div>
                             </div>
                         </div>

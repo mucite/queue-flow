@@ -76,7 +76,7 @@ const T = {
         // Telegram re-link / unlink
         // Share-contact sign in
         welcomeTitle: 'Skip the queue',
-        welcomeBody: 'Book your turn at clinics, banks, salons and government offices — free, in about 30 seconds.',
+        welcomeBody: 'Book an appointment at clinics, banks, salons and government offices — free, in about 30 seconds.',
         shareBtn: 'Share my phone number',
         sharing: 'Connecting…',
         shareWhy: 'Telegram shares your number so you never type a code. Nothing is posted, and only you see your bookings.',
@@ -105,7 +105,7 @@ const T = {
         // TelegramStatus
         myAppointment: 'My Appointments',
         refresh: 'Refresh ↻',
-        queueNumber: 'Queue #',
+        queueNumber: 'Queue no.',
         noActiveAppointment: 'You have no active appointments.',
         bookAppointment: 'Book an Appointment',
         bookAnother: 'Book Another',
@@ -239,7 +239,7 @@ const T = {
         // TelegramStatus
         myAppointment: 'ቀጠሮዎቼ',
         refresh: 'አድስ ↻',
-        queueNumber: 'ተራ #',
+        queueNumber: 'ተራ ቁጥር',
         noActiveAppointment: 'ንቁ ቀጠሮ የሎትም።',
         bookAppointment: 'ቀጠሮ ያዝ',
         bookAnother: 'ሌላ ቀጠሮ',

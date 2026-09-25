@@ -9,6 +9,7 @@ import { ADDIS_ABABA_SUBCITIES } from '../../data/subcities';
 import { formatEthiopianDateTime, formatEthiopianTimeWithPeriod, standardToEthiopianTime } from '../../utils/ethiopian';
 import { Calendar, Store } from 'lucide-react';
 import IconBadge from '../../components/ui/IconBadge';
+import { formatTicket } from '../../utils/ticket';
 
 interface Appointment {
     _id: string;
@@ -241,7 +242,7 @@ export default function QueueStatus() {
                 {t('queueStatus.verificationCard.title')}
             </div>
             <div className="bg-white rounded-xl p-4 mb-3 text-center">
-                <div className="text-5xl font-black text-blue-600 mb-1">#{a.queueNumber}</div>
+                <div className="text-5xl font-black text-blue-600 mb-1">{formatTicket(a.queueNumber)}</div>
                 <div className="text-xs text-gray-500 uppercase tracking-wider">{t('queueStatus.verificationCard.queueNumber')}</div>
                 {a.userId && (
                     <div className="mt-4 pt-4 border-t border-gray-100">
@@ -510,7 +511,7 @@ export default function QueueStatus() {
                                 </div>
                                 <div>
                                     <span className="font-semibold text-gray-700">{t('queueStatus.cancelModal.queueNumber')}</span>{' '}
-                                    <span className="text-gray-900">#{cancelModal.appointment.queueNumber}</span>
+                                    <span className="text-gray-900">{formatTicket(cancelModal.appointment.queueNumber)}</span>
                                 </div>
                                 <div>
                                     <span className="font-semibold text-gray-700">{t('queueStatus.cancelModal.dateTime')}</span>{' '}

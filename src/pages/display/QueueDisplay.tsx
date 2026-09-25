@@ -5,6 +5,7 @@ import { QueueCache } from '../../utils/queueCache';
 import { useNetworkStatus } from '../../hooks/useNetworkStatus';
 import { gregorianToEthiopian, getEthiopianMonthName, standardToEthiopianTime } from '../../utils/ethiopian';
 import { Hand, Hourglass, Maximize, Megaphone, Minimize } from 'lucide-react';
+import { formatTicket } from '../../utils/ticket';
 
 interface QueuePerson {
     _id: string;
@@ -672,7 +673,7 @@ export default function QueueDisplay() {
                                                             className="leading-none font-black text-yellow-300 tabular-nums"
                                                             style={{ fontSize: numFont }}
                                                         >
-                                                            {formatNumber(person.queueNumber)}
+                                                            {formatTicket(person.queueNumber)}
                                                         </div>
                                                         <div className="font-bold text-slate-500" style={{ fontSize: labelFont }}>ወረፋ</div>
                                                     </div>
@@ -756,7 +757,7 @@ export default function QueueDisplay() {
                                         >
                                             <div className={`${layout.size} font-black tabular-nums leading-none ${shouldFlash ? 'text-black' : 'text-white'}`}
                                                  style={{ fontSize: `min(4.5vw, ${upNext.length > 12 ? '7' : '9'}vh)` }}>
-                                                {formatNumber(person.queueNumber)}
+                                                {formatTicket(person.queueNumber)}
                                             </div>
                                         </div>
                                     );

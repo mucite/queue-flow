@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { formatEthiopianDateTime } from '../../utils/ethiopian';
 import StaffAssistedBookingModal from '../../components/staff/StaffAssistedBookingModal';
 import Calendar from '../../components/ui/Calendar';
+import { formatTicket } from '../../utils/ticket';
 
 interface Appointment {
     _id: string;
@@ -706,7 +707,7 @@ export default function StaffQueue() {
                                 <div className="text-xs uppercase tracking-wider text-gray-500 font-bold">{t('staffQueue.nowServingSection')}</div>
                                 {serving ? (
                                     <div className="mt-3">
-                                        <div className="text-2xl font-bold text-gray-900">#{serving.queueNumber}</div>
+                                        <div className="text-2xl font-bold text-gray-900">{formatTicket(serving.queueNumber)}</div>
                                         <div className="text-base font-semibold text-gray-800">
                                             {serving.userId?.firstName} {serving.userId?.fatherName} {serving.userId?.grandfatherName}
                                         </div>
@@ -758,7 +759,7 @@ export default function StaffQueue() {
                                     <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                                         {waitingList.map(a => (
                                             <div key={a._id} className="border border-gray-100 rounded-lg p-2 text-center">
-                                                <div className="text-sm font-bold text-blue-700">#{a.queueNumber}</div>
+                                                <div className="text-sm font-bold text-blue-700">{formatTicket(a.queueNumber)}</div>
                                                 <div className="text-xs text-gray-500">{a.userId?.firstName}</div>
                                             </div>
                                         ))}
@@ -844,7 +845,7 @@ export default function StaffQueue() {
                                             {completedList.map(a => (
                                                 <div key={a._id} className="border border-emerald-200 rounded-lg p-3 bg-white">
                                                     <div className="font-semibold text-sm">
-                                                        #{a.queueNumber} - {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
+                                                        {formatTicket(a.queueNumber)} - {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
                                                     </div>
                                                     <div className="text-xs text-gray-600 mt-1">{a.serviceId?.name}</div>
                                                 </div>
@@ -872,7 +873,7 @@ export default function StaffQueue() {
                                                     <div className="flex items-start justify-between gap-2">
                                                         <div>
                                                             <div className="font-semibold text-sm">
-                                                                #{a.queueNumber} - {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
+                                                                {formatTicket(a.queueNumber)} - {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
                                                             </div>
                                                             <div className="text-xs text-gray-600 mt-1">{a.serviceId?.name}</div>
                                                         </div>
@@ -934,7 +935,7 @@ export default function StaffQueue() {
                                             <div className="text-xs text-gray-500">{[a.serviceId?.subCity || a.subCity, a.serviceId?.woreda || a.woreda].filter(Boolean).join(', ')}</div>
                                         </td>
                                         <td className="border px-3 py-2 text-center text-sm font-semibold">{formatDateTime(a.appointmentDate)}</td>
-                                        <td className="border px-3 py-2 text-center font-bold text-blue-600 text-lg">#{a.queueNumber}</td>
+                                        <td className="border px-3 py-2 text-center font-bold text-blue-600 text-lg">{formatTicket(a.queueNumber)}</td>
                                         <td className="border px-3 py-2 text-center">
                                             <span className={`px-2 py-1 rounded text-xs font-semibold ${
                                                 a.status === 'SERVING' ? 'bg-yellow-100 text-yellow-800' :
@@ -1003,7 +1004,7 @@ export default function StaffQueue() {
                                                         )}
                                                     </td>
                                                     <td className="border px-3 py-2 text-sm">{a.serviceId?.name}</td>
-                                                    <td className="border px-3 py-2 text-center font-bold text-emerald-600">#{a.queueNumber}</td>
+                                                    <td className="border px-3 py-2 text-center font-bold text-emerald-600">{formatTicket(a.queueNumber)}</td>
                                                 </tr>
                                             ))}
                                             </tbody>
@@ -1047,7 +1048,7 @@ export default function StaffQueue() {
                                                         )}
                                                     </td>
                                                     <td className="border px-3 py-2 text-sm">{a.serviceId?.name}</td>
-                                                    <td className="border px-3 py-2 text-center font-bold text-red-600">#{a.queueNumber}</td>
+                                                    <td className="border px-3 py-2 text-center font-bold text-red-600">{formatTicket(a.queueNumber)}</td>
                                                     <td className="border px-3 py-2 text-center">
                                                         <button onClick={() => reactivate(a._id)} className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm transition">
                                                             {t('staffQueue.buttons.reactivate', 'Reactivate')}

@@ -7,6 +7,7 @@ import { useProviderDashboard } from '../../contexts/providerDashboardShared';
 import { formatEthiopianDateTime, getTodayEthiopian } from '../../utils/ethiopian';
 import { Calendar } from 'lucide-react';
 import IconBadge from '../ui/IconBadge';
+import { formatTicket } from '../../utils/ticket';
 
 const ProviderAppointments = memo(function ProviderAppointments() {
     const { t, i18n } = useTranslation();
@@ -162,7 +163,7 @@ const ProviderAppointments = memo(function ProviderAppointments() {
                 <ul className="divide-y divide-gray-100 border-t border-gray-100">
                     {appointments.map(appointment => (
                         <li key={appointment._id} className="py-3 flex items-start gap-3">
-                            <span className="w-11 shrink-0 text-lg font-extrabold text-blue-600">#{appointment.queueNumber}</span>
+                            <span className="w-11 shrink-0 text-lg font-extrabold text-blue-600">{formatTicket(appointment.queueNumber)}</span>
                             <div className="min-w-0 flex-1 sm:grid sm:grid-cols-[1fr_1.2fr] sm:gap-4">
                                 <div className="min-w-0">
                                     <div className="font-semibold text-gray-900 truncate">

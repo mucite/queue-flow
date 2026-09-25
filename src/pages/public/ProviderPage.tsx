@@ -251,7 +251,7 @@ export default function ProviderPage() {
                         }}
                         className="inline-block px-8 py-3.5 rounded-xl bg-white text-emerald-700 font-bold hover:bg-emerald-50 transition"
                     >
-                        {t('provider.bookCta', 'Book now')}
+                        {t('provider.bookCta', 'Book Appointment')}
                     </button>
                 </div>
 

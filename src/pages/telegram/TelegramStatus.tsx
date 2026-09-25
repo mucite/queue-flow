@@ -11,6 +11,7 @@ import {
     standardToEthiopianTime,
     formatEthiopianTimeWithPeriod,
 } from '../../utils/ethiopian';
+import { formatTicket } from '../../utils/ticket';
 
 function formatAppointmentTime(iso: string, lang: 'en' | 'am'): string {
     if (!iso) return ', ';
@@ -351,7 +352,7 @@ export default function TelegramStatus() {
                                         <div>
                                             <div style={{ fontSize: 11, color: hint, textTransform: 'uppercase', letterSpacing: 1 }}>{s.queueNumber}</div>
                                             <div style={{ fontSize: 52, fontWeight: 900, lineHeight: 1.1, color: btnColor }}>
-                                                #{String(appt.queueNumber).padStart(3, '0')}
+                                                {formatTicket(appt.queueNumber)}
                                             </div>
                                         </div>
                                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 14px', borderRadius: 20, backgroundColor: cfg.color, color: '#fff', fontSize: 12, fontWeight: 600 }}>
@@ -439,7 +440,7 @@ export default function TelegramStatus() {
                                             {/* Queue number + customer name */}
                                             <div style={{ backgroundColor: '#ffffff', borderRadius: 12, padding: '18px 16px', textAlign: 'center', marginBottom: 10, boxShadow: '0 1px 4px rgba(0,0,0,0.08)' }}>
                                                 <div style={{ fontSize: 76, fontWeight: 900, color: '#1d4ed8', lineHeight: 1, letterSpacing: -2 }}>
-                                                    #{String(appt.queueNumber).padStart(3, '0')}
+                                                    {formatTicket(appt.queueNumber)}
                                                 </div>
                                                 <div style={{ fontSize: 11, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 1.2, marginTop: 4 }}>
                                                     {s.queueNumber}

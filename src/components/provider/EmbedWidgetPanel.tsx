@@ -129,7 +129,7 @@ export default function EmbedWidgetPanel({
     return (
             <div className="space-y-5">
                 <p className="text-xs text-gray-600 leading-relaxed">
-                    {t('embed.explainerSimple', 'A small box with your live queue and a "Book your turn" button, shown on your own website.')}
+                    {t('embed.explainerSimple', 'A small box with your live queue and a "Book Appointment" button, shown on your own website.')}
                 </p>
 
                 {/* What they are about to add, before any instructions */}
@@ -166,7 +166,7 @@ export default function EmbedWidgetPanel({
                     <p className="text-xs text-gray-500">
                         {placement === 'inline'
                             ? t('embed.inlineHelp', 'The box appears exactly where you paste the code and shrinks to fit phones.')
-                            : t('embed.floatingHelp', 'A "Book your turn" button floats in the corner of every page it is on; tapping it opens the box.')}
+                            : t('embed.floatingHelp', 'A "Book Appointment" button floats in the corner of every page it is on; tapping it opens the box.')}
                     </p>
                     {placement === 'inline' && (
                         <label className="flex items-center gap-2 text-xs text-gray-700">

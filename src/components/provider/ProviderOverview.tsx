@@ -6,6 +6,7 @@ import axiosInstance from '../../api/axios';
 import { useProviderDashboard } from '../../contexts/providerDashboardShared';
 import IconBadge from '../ui/IconBadge';
 import { formatEthiopianDateOnly, formatEthiopianTimeWithPeriod, standardToEthiopianTime } from '../../utils/ethiopian';
+import { formatTicket } from '../../utils/ticket';
 
 interface TodayAppointment {
     _id: string;
@@ -133,7 +134,7 @@ const ProviderOverview = memo(function ProviderOverview() {
                         <ul className="divide-y divide-gray-100">
                             {nextUp.slice(0, 5).map(a => (
                                 <li key={a._id} className="flex items-center gap-3 py-2.5">
-                                    <span className={`w-10 text-center text-sm font-extrabold ${a.status === 'SERVING' ? 'text-blue-700' : 'text-gray-700'}`}>#{a.queueNumber}</span>
+                                    <span className={`w-10 text-center text-sm font-extrabold ${a.status === 'SERVING' ? 'text-blue-700' : 'text-gray-700'}`}>{formatTicket(a.queueNumber)}</span>
                                     <div className="min-w-0 flex-1">
                                         <div className="text-sm font-semibold text-gray-900 truncate">
                                             {[a.userId?.firstName, a.userId?.fatherName].filter(Boolean).join(' ') || t('common.notAvailable')}
