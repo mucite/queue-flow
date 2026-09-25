@@ -45,6 +45,7 @@ import {
 import { ADDIS_ABABA_SUBCITIES } from '../../data/subcities';
 import { Turnstile } from '@marsidev/react-turnstile';
 import { localizedApiMessage } from '../../utils/errorHandler';
+import { takePendingBooking } from '../../utils/pendingBooking';
 
 // How long an abandoned booking still counts as "in progress". Past this the
 // selections are kept but the flow starts from the beginning again.
@@ -160,7 +161,6 @@ export default function BookAppointment() {
     const [showOTPModal, setShowOTPModal] = useState(false);
     const [userPhone, setUserPhone] = useState('');
     const [phoneVerified, setPhoneVerified] = useState(false);
-    const [showTurnstile, setShowTurnstile] = useState(false);
     const [loadingServices, setLoadingServices] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [clockTick, setClockTick] = useState(0); // ticks every minute to expire past slots
@@ -371,7 +371,6 @@ export default function BookAppointment() {
         setError('');
         setStep(prev => Math.max(prev - 1, 1));
         // Reset Turnstile when going back
-        setShowTurnstile(false);
         setTurnstileToken('');
     };
 
@@ -394,7 +393,6 @@ export default function BookAppointment() {
     const handleServiceChange = (id: string) => {
         setServiceId(id);
         setSelectedTime('');
-        setShowTurnstile(false);
         setTurnstileToken('');
     };
 
@@ -457,7 +455,11 @@ export default function BookAppointment() {
     // A "book again" hand-off from the appointment history: the service is
     // already chosen, so skip straight to date & time. Takes precedence over
     // any saved draft, since it is an explicit request made just now.
-    const rebookState = (location.state as { rebook?: { serviceId: string; subcity: string } } | null)?.rebook;
+    const rebookFromHistory = (location.state as { rebook?: { serviceId: string; subcity: string } } | null)?.rebook;
+    // The same jump for a visitor who pressed "Book now" on a business's public
+    // page (reached from its website widget) and had to log in first
+    const [pendingBooking] = useState(() => (rebookFromHistory ? null : takePendingBooking()));
+    const rebookState = rebookFromHistory ?? pendingBooking;
     useEffect(() => {
         if (!rebookState?.serviceId) return;
         queueMicrotask(() => {
@@ -628,6 +630,7 @@ export default function BookAppointment() {
         }
 
         return slots;
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- clockTick is not read, it re-runs the memo every minute so getCurrentEthiopianTime() is re-read and past slots drop out
     }, [selectedService, bookedSlotsByDate, date, clockTick]);
 
     // Validate the selected time when date/bookings/service changes
@@ -648,17 +651,14 @@ export default function BookAppointment() {
         }
     }, [date, timeSlots, selectedTime, step, t, error]);
 
-    // Show Turnstile when date and time are first selected, keep it stable
-    useEffect(() => {
-        if (isTurnstileEnabled && date && selectedTime && step === 3) {
-            setShowTurnstile(true);
-        }
-        // Reset if date or time is cleared
-        if ((!date || !selectedTime) && showTurnstile) {
-            setShowTurnstile(false);
-            setTurnstileToken('');
-        }
-    }, [date, selectedTime, step, showTurnstile]);
+    // Show Turnstile once date and time are selected, keep it stable
+    const showTurnstile = isTurnstileEnabled && !!date && !!selectedTime && step === 3;
+    // Reset the token when the widget goes away (e.g. date or time cleared)
+    const [prevShowTurnstile, setPrevShowTurnstile] = useState(showTurnstile);
+    if (showTurnstile !== prevShowTurnstile) {
+        setPrevShowTurnstile(showTurnstile);
+        if (!showTurnstile) setTurnstileToken('');
+    }
 
     const handleOTPVerificationSuccess = async () => {
         setShowOTPModal(false);

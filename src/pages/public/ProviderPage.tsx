@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Clock, ExternalLink, MapPin } from 'lucide-react';
 import Layout from '../../components/layout/Layout';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { safeExternalUrl } from '../../utils/sanitize';
+import { savePendingBooking } from '../../utils/pendingBooking';
 
 /**
  * A public page per approved service, at /p/<publicSlug>.
@@ -21,6 +22,7 @@ import { safeExternalUrl } from '../../utils/sanitize';
  */
 
 interface PublicProvider {
+    _id: string;
     name: string;
     providerName?: string;
     category?: string;
@@ -61,6 +63,7 @@ const locationLine = (p: PublicProvider) =>
         .join(' · ');
 
 export default function ProviderPage() {
+    const navigate = useNavigate();
     const { slug = '' } = useParams();
     const { t } = useTranslation();
     // Keyed by slug so the result of a previous slug is never shown for a new
@@ -232,9 +235,24 @@ export default function ProviderPage() {
                     <p className="text-emerald-50 mb-7 max-w-md mx-auto">
                         {t('provider.bookBody', 'Reserve your turn and arrive at your time. Free, with an SMS reminder before your turn.')}
                     </p>
-                    <Link to="/login" className="inline-block px-8 py-3.5 rounded-xl bg-white text-emerald-700 font-bold hover:bg-emerald-50 transition">
+                    {/* Straight to date & time for this service: a visitor who came from
+                        the business's own website should not have to find it again.
+                        Logged-out visitors log in first; the hand-off waits for them. */}
+                    <button
+                        type="button"
+                        onClick={() => {
+                            const booking = { serviceId: provider._id, subcity: provider.subCity || '' };
+                            if (localStorage.getItem('role') === 'CUSTOMER') {
+                                navigate('/book', { state: { rebook: booking } });
+                            } else {
+                                savePendingBooking(booking);
+                                navigate('/login');
+                            }
+                        }}
+                        className="inline-block px-8 py-3.5 rounded-xl bg-white text-emerald-700 font-bold hover:bg-emerald-50 transition"
+                    >
                         {t('provider.bookCta', 'Book now')}
-                    </Link>
+                    </button>
                 </div>
 
                 {mapHref && (
