@@ -575,6 +575,12 @@
     "selectServicePlaceholder": "Select service..."
   },
   "queueStatus": {
+    "upcomingTab": "Upcoming",
+    "pastTab": "Past",
+    "filterAll": "All",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "showToStaffHint": "At the counter, tap \"Show to Staff\" to open your confirmation. It stays readable offline once this page has loaded.",
     "completed": "Completed",
     "thisWeek": "This Week",
     "nextWeek": "Next Week",

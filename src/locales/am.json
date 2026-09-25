@@ -575,6 +575,12 @@
     "selectServicePlaceholder": "አገልግሎት ይምረጡ..."
   },
   "queueStatus": {
+    "upcomingTab": "የሚመጡ",
+    "pastTab": "ያለፉ",
+    "filterAll": "ሁሉም",
+    "today": "ዛሬ",
+    "tomorrow": "ነገ",
+    "showToStaffHint": "ካውንተሩ ላይ ማረጋገጫዎን ለመክፈት \"ለሰራተኛ አሳይ\" ይጫኑ። ገጹ አንዴ ከተከፈተ ያለ ኢንተርኔትም ይነበባል።",
     "completed": "ተጠናቅቋል",
     "thisWeek": "በዚህ ሳምንት",
     "nextWeek": "በሚቀጥለው ሳምንት",
