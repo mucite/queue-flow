@@ -175,7 +175,12 @@ const ProviderServices = memo(function ProviderServices() {
                                         {t('common.delete')}
                                     </button>
                                 </div>
-                                {service.publicSlug && (
+                                {service.publicSlug && service.status !== 'ACTIVE' && (
+                                    <p className="mt-3 text-xs text-gray-500">
+                                        {t('embed.afterApproval', 'The website box and booking link become available once this service is approved.')}
+                                    </p>
+                                )}
+                                {service.publicSlug && service.status === 'ACTIVE' && (
                                     <EmbedWidgetPanel
                                         serviceId={service._id}
                                         publicSlug={service.publicSlug}

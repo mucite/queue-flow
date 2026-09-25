@@ -1796,7 +1796,8 @@
     "copyLink": "Copy link",
     "advanced": "Advanced: only allow my own websites",
     "openToAll": "Right now the box works on any website. Add your site here to stop others from showing it.",
-    "limited": "The box only shows on these websites."
+    "limited": "The box only shows on these websites.",
+    "afterApproval": "The website box and booking link become available once this service is approved."
   },
   "footer": {
     "forCustomers": "For customers",
