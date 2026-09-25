@@ -25,7 +25,6 @@ export default function Subscribe() {
 
     const [activeSub, setActiveSub] = useState<any>(null);
     const [usage, setUsage] = useState<any>(null);
-    const [scheduleMsg, setScheduleMsg] = useState('');
 
     useEffect(() => {
         axiosInstance.get('/subscriptions/me')
@@ -74,9 +73,13 @@ export default function Subscribe() {
     const isRenewalDue = daysLeft !== null && daysLeft <= RENEWAL_WINDOW_DAYS;
     const nothingToDo = isCurrentTier && !isRenewalDue;
 
+    // A cheaper plan while the current one runs is paid now and starts when the
+    // current period ends. Already booked next term (if any):
+    const nextTier = subActive ? (activeSub?.nextTier as TierKey | undefined) : undefined;
+    const nextTermConflict = isDowngrade && !!nextTier && nextTier !== selectedTier;
+
     const handleSubscribe = async () => {
         setError('');
-        setScheduleMsg('');
         setLoading(true);
         try {
             const res = await axiosInstance.post('/subscriptions/initialize', {
@@ -87,24 +90,18 @@ export default function Subscribe() {
             window.location.href = res.data.chapaCheckoutUrl;
         } catch (err: any) {
             console.error('Subscription init failed:', err);
-            setError(err.response?.data?.message || t('subscribe.initError', 'Failed to start checkout'));
+            const data = err.response?.data;
+            if (data?.code === 'OVER_PLAN_LIMITS' && Array.isArray(data.over)) {
+                // Name exactly what has to go before this plan fits
+                const parts = data.over.map((o: { what: string; removeCount: number }) =>
+                    t(`subscribe.remove_${o.what}`, { count: o.removeCount, defaultValue: `${o.removeCount} ${o.what}` }));
+                setError(t('subscribe.overLimits', { items: parts.join(', '), defaultValue: 'This plan is smaller than your business. Remove {{items}} first, then try again.' }));
+            } else {
+                setError(data?.message || t('subscribe.initError', 'Failed to start checkout'));
+            }
             setLoading(false);
-        }
-    };
-
-    const handleScheduleDowngrade = async () => {
-        setError('');
-        setScheduleMsg('');
-        setLoading(true);
-        try {
-            await axiosInstance.post('/subscriptions/schedule-tier-change', { tier: selectedTier });
-            setScheduleMsg(t('subscribe.scheduleDowngradeSuccess', { date: periodEndDate }));
-            const refreshed = await axiosInstance.get('/subscriptions/me');
-            setActiveSub(refreshed.data?.subscription || null);
-        } catch (err: any) {
-            setError(err.response?.data?.message || t('subscribe.scheduleDowngradeError'));
-        } finally {
-            setLoading(false);
+            // The message sits above the plans; the button that raised it is at the bottom
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
     };
 
@@ -140,15 +137,22 @@ export default function Subscribe() {
                     </div>
                 )}
 
-                {scheduleMsg && (
-                    <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl mb-6 text-sm font-medium">
-                        {scheduleMsg}
+                {nextTier && (
+                    <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 px-4 py-3 rounded-xl mb-6 text-sm">
+                        {t('subscribe.nextTermBooked', {
+                            tier: String(t(`pricing.tier_${nextTier}_label`, TIERS[nextTier]?.label || nextTier)),
+                            months: activeSub?.nextMonths,
+                            date: periodEndDate,
+                            defaultValue: '{{tier}} is booked for {{months}} months from {{date}}.',
+                        })}
                     </div>
                 )}
 
                 {isDowngrade && (
                     <div className="bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 rounded-xl mb-6 text-sm">
-                        {t('subscribe.downgradeWarning', { date: periodEndDate })}
+                        {nextTermConflict
+                            ? t('subscribe.nextTermConflict', 'You already have a different plan booked for next term. Pick that plan to add months to it.')
+                            : t('subscribe.nextTermNote', { date: periodEndDate, defaultValue: 'This is smaller than your current plan. Pay now and it starts on {{date}}, when your current plan ends. You keep your current plan until then.' })}
                     </div>
                 )}
 
@@ -228,7 +232,7 @@ export default function Subscribe() {
                                 <span className="text-3xl font-black text-gray-900">{total.toLocaleString()} ETB</span>
                                 {savingsPct > 0 && (
                                     <span className="text-xs font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">
-                                        Save {savingsPct}%
+                                        {t('subscribe.savePct', { pct: savingsPct, defaultValue: 'Save {{pct}}%' })}
                                     </span>
                                 )}
                             </div>
@@ -240,18 +244,16 @@ export default function Subscribe() {
                     </div>
 
                     <button
-                        onClick={isDowngrade ? handleScheduleDowngrade : handleSubscribe}
-                        disabled={loading || nothingToDo}
-                        className={`mt-6 w-full text-white py-4 rounded-xl font-bold disabled:bg-gray-300 disabled:cursor-not-allowed transition ${
-                            isDowngrade ? 'bg-amber-600 hover:bg-amber-700' : 'bg-green-600 hover:bg-green-700'
-                        }`}
+                        onClick={handleSubscribe}
+                        disabled={loading || nothingToDo || nextTermConflict}
+                        className="mt-6 w-full text-white py-4 rounded-xl font-bold bg-green-600 hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition"
                     >
                         {loading
                             ? t('common.loading', 'Loading...')
                             : nothingToDo
                                 ? t('subscribe.alreadyOnPlan', 'This is your current plan')
                                 : isDowngrade
-                                    ? t('subscribe.scheduleDowngrade')
+                                    ? t('subscribe.payNextTerm', 'Pay for next term')
                                     : isCurrentTier
                                         ? t('subscribe.renewPlan', 'Renew plan')
                                         : isUpgrade

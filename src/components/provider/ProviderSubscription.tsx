@@ -19,7 +19,8 @@ interface Subscription {
     tier: TierKey;
     status: 'ACTIVE' | 'PAST_DUE' | 'CANCELLED' | 'EXPIRED';
     currentPeriodEnd?: DateLike;
-    scheduledTierChange?: TierKey;
+    nextTier?: TierKey;
+    nextMonths?: number;
     firstPaidAt?: DateLike;
     refundedAt?: DateLike;
 }
@@ -194,10 +195,13 @@ export default function ProviderSubscription() {
                                 {t('subscription.renewsOn', { date: periodEnd })}
                             </div>
                         )}
-                        {sub?.scheduledTierChange && (
-                            <div className="text-sm text-amber-700 mt-2">
-                                {t('subscription.scheduledChange', {
-                                    tier: t(`pricing.tier_${sub.scheduledTierChange}_label`, TIERS[sub.scheduledTierChange]?.label),
+                        {sub?.nextTier && (
+                            <div className="text-sm text-emerald-700 mt-2">
+                                {t('subscribe.nextTermBooked', {
+                                    tier: t(`pricing.tier_${sub.nextTier}_label`, TIERS[sub.nextTier]?.label),
+                                    months: sub.nextMonths,
+                                    date: periodEnd,
+                                    defaultValue: '{{tier}} is booked for {{months}} months from {{date}}.',
                                 })}
                             </div>
                         )}

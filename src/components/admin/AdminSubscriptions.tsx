@@ -24,7 +24,8 @@ interface Subscription {
     status: 'ACTIVE' | 'PAST_DUE' | 'CANCELLED' | 'EXPIRED';
     currentPeriodStart?: DateLike;
     currentPeriodEnd?: DateLike;
-    scheduledTierChange?: TierKey;
+    nextTier?: TierKey;
+    nextMonths?: number;
 }
 
 interface Props {
@@ -143,7 +144,7 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
                                                     const formatted = extractEthiopianDate(sub.currentPeriodEnd, lang);
                                                     return formatted ? <>{t('adminDashboard.subscriptions.activeUntil', { date: formatted })}</> : null;
                                                 })()}
-                                                {sub.scheduledTierChange && <span className="ml-2 text-blue-600 font-semibold">→ {TIERS[sub.scheduledTierChange]?.label || sub.scheduledTierChange} {t('adminDashboard.subscriptions.nextPeriod')}</span>}
+                                                {sub.nextTier && <span className="ml-2 text-blue-600 font-semibold">→ {TIERS[sub.nextTier]?.label || sub.nextTier} ({sub.nextMonths}) {t('adminDashboard.subscriptions.nextPeriod')}</span>}
                                             </div>
                                         </div>
                                         <div className="flex gap-2 flex-wrap">
