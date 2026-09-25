@@ -1208,7 +1208,14 @@
     "filterBySubcity": "Filter by sub-city",
     "filterByWoreda": "Filter by woreda",
     "filterByService": "Filter by service",
-    "declineReasonLabel": "Reason for declining"
+    "declineReasonLabel": "Reason for declining",
+    "attention": {
+      "pendingApprovals": "{{count}} service(s) waiting for approval",
+      "endingSoon": "{{count}} plan(s) ending within 7 days",
+      "securityEvents": "{{count}} new security event(s)",
+      "allClear": "Nothing needs your attention.",
+      "bellLabel": "Notifications: {{count}}"
+    }
   },
   "wallet": {
     "title": "Wallet",

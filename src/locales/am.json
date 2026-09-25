@@ -1208,7 +1208,14 @@
     "filterBySubcity": "በክፍለ ከተማ አጣራ",
     "filterByWoreda": "በወረዳ አጣራ",
     "filterByService": "በአገልግሎት አጣራ",
-    "declineReasonLabel": "የመከልከል ምክንያት"
+    "declineReasonLabel": "የመከልከል ምክንያት",
+    "attention": {
+      "pendingApprovals": "{{count}} አገልግሎት(ቶች) ፈቃድ በመጠበቅ ላይ",
+      "endingSoon": "{{count}} ፕላን(ኖች) በ7 ቀናት ውስጥ ያበቃሉ",
+      "securityEvents": "{{count}} አዲስ የደህንነት ክስተት(ቶች)",
+      "allClear": "ትኩረትዎን የሚፈልግ ነገር የለም።",
+      "bellLabel": "ማሳወቂያዎች፦ {{count}}"
+    }
   },
   "wallet": {
     "title": "ዋሌት",
