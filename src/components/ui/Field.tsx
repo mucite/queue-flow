@@ -82,7 +82,7 @@ export function FieldShell({
     );
 }
 
-export interface FieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'className'> {
+interface FieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'className'> {
     label: string;
     hint?: string;
     error?: string;
@@ -148,7 +148,7 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
     );
 });
 
-export interface TextAreaFieldProps
+interface TextAreaFieldProps
     extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'className'> {
     label: string;
     hint?: string;

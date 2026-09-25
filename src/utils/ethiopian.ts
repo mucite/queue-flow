@@ -20,12 +20,12 @@ import { toEC, toGC, monthNames } from 'kenat';
 // CONSTANTS
 // ============================================================================
 
-export const ETHIOPIAN_TIMEZONE = 'Africa/Addis_Ababa';
-export const ETHIOPIAN_TIME_OFFSET_HOURS = 6;
+const ETHIOPIAN_TIMEZONE = 'Africa/Addis_Ababa';
+const ETHIOPIAN_TIME_OFFSET_HOURS = 6;
 
 // Month names (from kenat)
-export const ETHIOPIAN_MONTHS_EN = monthNames.english;
-export const ETHIOPIAN_MONTHS_AM = monthNames.amharic;
+const ETHIOPIAN_MONTHS_EN = monthNames.english;
+const ETHIOPIAN_MONTHS_AM = monthNames.amharic;
 
 // ============================================================================
 // TYPES
@@ -37,7 +37,7 @@ export interface EthiopianDate {
   day: number;
 }
 
-export interface EthiopianTime {
+interface EthiopianTime {
   hour: number;      // 1-12
   minute: number;
   period: 'day' | 'night';
@@ -106,7 +106,7 @@ function getPeriodLabel(period: 'day' | 'night', language: 'en' | 'am'): string 
 /**
  * Check if an Ethiopian year is a leap year
  */
-export function isEthiopianLeapYear(year: number): boolean {
+function isEthiopianLeapYear(year: number): boolean {
   return (year % 4) === 3;
 }
 
@@ -167,26 +167,6 @@ export function getTodayEthiopian(): EthiopianDate {
 }
 
 /**
- * Compare two Ethiopian dates
- * Returns: -1 if date1 < date2, 0 if equal, 1 if date1 > date2
- */
-export function compareEthiopianDates(date1: EthiopianDate, date2: EthiopianDate): number {
-  if (date1.year !== date2.year) return date1.year < date2.year ? -1 : 1;
-  if (date1.month !== date2.month) return date1.month < date2.month ? -1 : 1;
-  if (date1.day !== date2.day) return date1.day < date2.day ? -1 : 1;
-  return 0;
-}
-
-/**
- * Add months to an Ethiopian date
- */
-export function addEthiopianMonths(ethDate: EthiopianDate, months: number): EthiopianDate {
-  const gregDate = ethiopianToGregorian(ethDate);
-  gregDate.setMonth(gregDate.getMonth() + months);
-  return gregorianToEthiopian(gregDate);
-}
-
-/**
  * Get Ethiopian month name
  */
 export function getEthiopianMonthName(month: number, language: 'en' | 'am' = 'en'): string {
@@ -194,14 +174,6 @@ export function getEthiopianMonthName(month: number, language: 'en' | 'am' = 'en
     throw new Error('Invalid Ethiopian month');
   }
   return getMonthName(month - 1, language);
-}
-
-/**
- * Get the first day of the week for an Ethiopian month (0-6, Sunday=0)
- */
-export function getFirstDayOfEthiopianMonth(year: number, month: number): number {
-  const gregorianDate = ethiopianToGregorian({ year, month, day: 1 });
-  return gregorianDate.getDay();
 }
 
 // ============================================================================
@@ -230,7 +202,7 @@ export function standardToEthiopianTime(standardHour: number, minute: number = 0
 /**
  * Convert Ethiopian time to standard time (24-hour)
  */
-export function ethiopianToStandardTime(
+function ethiopianToStandardTime(
   ethHour: number,
   minute: number = 0,
   period: 'day' | 'night' = 'day'
@@ -316,34 +288,6 @@ export function formatEthiopianDateTime(isoString: string, language: 'en' | 'am'
 }
 
 /**
- * Format Ethiopian date and time with seconds (for live clocks)
- */
-export function formatEthiopianDateTimeWithSeconds(isoString: string, language: 'en' | 'am' = 'en'): string {
-  try {
-    const { year, month, day, hour, minute, second } = parseToEthiopianTimezone(isoString);
-
-    const ethiopianDate = toEC(year, month, day);
-    const monthName = getMonthName(ethiopianDate.month - 1, language);
-
-    if (language === 'am') {
-      const ethTime = standardToEthiopianTime(hour, minute);
-      const periodLabel = getPeriodLabel(ethTime.period, language);
-      const timeWithSeconds = `${ethTime.formatted}:${String(second).padStart(2, '0')}`;
-      return `${monthName} ${ethiopianDate.day}, ${ethiopianDate.year} በ ${timeWithSeconds} ${periodLabel}`;
-    } else {
-      // For English: Show standard 12-hour time with seconds
-      const standardTime24 = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
-      const timeFormatted = formatTo12Hour(standardTime24);
-      const timeWithSeconds = timeFormatted.replace(/(\d+:\d+)/, `$1:${String(second).padStart(2, '0')}`);
-      return `${monthName} ${ethiopianDate.day}, ${ethiopianDate.year} at ${timeWithSeconds}`;
-    }
-  } catch (error) {
-    console.error('Error formatting Ethiopian datetime with seconds:', error);
-    return new Date(isoString).toLocaleString();
-  }
-}
-
-/**
  * Format Ethiopian time with period label
  */
 export function formatEthiopianTimeWithPeriod(
@@ -381,57 +325,6 @@ export function formatTo12Hour(time24: string): string {
   const hour12 = hour24 === 0 ? 12 : hour24 > 12 ? hour24 - 12 : hour24;
 
   return `${hour12}:${String(minute).padStart(2, '0')} ${period}`;
-}
-
-/**
- * Format standard time with both Ethiopian and 12-hour formats
- * Amharic: Shows both formats, e.g., "3:00 ከቀኑ (9:00 AM)"
- * English: Shows a standard format only, e.g., "9:00 AM"
- */
-export function formatTimeWithBothFormats(
-  standardTime: string,
-  locale: string = 'en'
-): string {
-  const [hour, minute] = standardTime.split(':').map(Number);
-  const ethTime = standardToEthiopianTime(hour, minute);
-  
-  if (locale === 'am') {
-    // For Amharic: Show Ethiopian time with standard time in parentheses
-    const ethiopianFormat = formatEthiopianTimeWithPeriod(
-      ethTime.hour,
-      ethTime.minute,
-      ethTime.period,
-      locale
-    );
-    const standardFormat = formatTo12Hour(standardTime);
-    return `${ethiopianFormat} (${standardFormat})`;
-  } else {
-    // For English: Just show standard time (no duplication needed)
-    return formatTo12Hour(standardTime);
-  }
-}
-
-/**
- * Format Ethiopian date in YYYY-MM-DD format
- */
-export function formatEthiopianDate(ethDate: EthiopianDate): string {
-  const { year, month, day } = ethDate;
-  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-}
-
-/**
- * Parse Ethiopian date string (YYYY-MM-DD format)
- */
-export function parseEthiopianDate(dateStr: string): EthiopianDate {
-  const parts = dateStr.split('-');
-  if (parts.length !== 3) {
-    throw new Error('Invalid Ethiopian date format. Expected YYYY-MM-DD');
-  }
-  return {
-    year: parseInt(parts[0], 10),
-    month: parseInt(parts[1], 10),
-    day: parseInt(parts[2], 10)
-  };
 }
 
 // ============================================================================

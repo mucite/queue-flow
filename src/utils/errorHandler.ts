@@ -38,7 +38,7 @@ export function getErrorMessage(error: unknown, fallback: string = 'An error occ
  * Login error handling with translation support
  * Returns both direct error message and optional translation key
  */
-export interface LoginErrorResult {
+interface LoginErrorResult {
     message: string;
     translationKey: string | null;
 }

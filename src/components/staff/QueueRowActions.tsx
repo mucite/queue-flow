@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
  * One list, one set of rules, two container shapes.
  */
 
-export interface QueueRowAppointment {
+interface QueueRowAppointment {
     _id: string;
     status: string;
     userId?: { firstName?: string; fatherName?: string };

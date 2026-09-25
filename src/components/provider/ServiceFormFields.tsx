@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import EthiopianTimeInput from '../ui/EthiopianTimeInput';
 import Select from '../ui/Select';
-import { Field, FieldShell, TextAreaField } from '../ui/Field';
+import { Field, FieldShell } from '../ui/Field';
 import { useProviderDashboard, ID_TYPE_LABELS, type IdType } from '../../contexts/ProviderDashboardContext';
 
 /*
@@ -18,7 +18,7 @@ import { useProviderDashboard, ID_TYPE_LABELS, type IdType } from '../../context
  * its submit buttons stay with the caller, since those genuinely differ.
  */
 
-export interface BreakPeriod {
+interface BreakPeriod {
     startTime: string;
     endTime: string;
     type: 'lunch' | 'coffee' | 'meeting' | 'custom';
@@ -327,4 +327,3 @@ export default function ServiceFormFields({ mode }: { mode: 'add' | 'edit' }) {
 
 // Re-exported so the caller can keep its notes textarea consistent with these
 // fields without importing the primitive separately.
-export { TextAreaField };

@@ -28,7 +28,7 @@ const labelStyle: CSSProperties = {
     marginBottom: 6,
 };
 
-export interface TelegramFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'style'> {
+interface TelegramFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'style'> {
     label: string;
     /** Sits to the right of the label — a counter, or a format reminder. */
     labelAside?: ReactNode;

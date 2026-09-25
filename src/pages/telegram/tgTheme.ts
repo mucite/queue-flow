@@ -14,15 +14,12 @@ import type { CSSProperties } from 'react';
 
 export const ACCENT = '#059669';
 export const ACCENT_DEEP = '#047857';
-export const ACCENT_SOFT = 'rgba(5,150,105,0.12)';
-export const DANGER = '#dc2626';
-export const WARN = '#b45309';
 
 export const surface = 'var(--tg-theme-bg-color, #ffffff)';
 export const ink = 'var(--tg-theme-text-color, #0f172a)';
 export const muted = 'var(--tg-theme-hint-color, #64748b)';
 export const card = 'var(--tg-theme-secondary-bg-color, #f4f4f5)';
-export const hairline = 'rgba(100,116,139,0.28)';
+const hairline = 'rgba(100,116,139,0.28)';
 
 export const page: CSSProperties = {
     minHeight: '100vh',
@@ -59,16 +56,6 @@ export const primaryButton = (disabled = false): CSSProperties => ({
     marginTop: 12,
 });
 
-export const quietButton: CSSProperties = {
-    background: 'none',
-    border: 'none',
-    color: ACCENT,
-    fontSize: 15,
-    fontWeight: 600,
-    cursor: 'pointer',
-    padding: 8,
-};
-
 export const pill: CSSProperties = {
     background: 'none',
     border: `1px solid ${hairline}`,
@@ -78,35 +65,4 @@ export const pill: CSSProperties = {
     fontSize: 13,
     fontWeight: 600,
     cursor: 'pointer',
-};
-
-export const inputStyle: CSSProperties = {
-    width: '100%',
-    padding: '15px 16px',
-    borderRadius: 14,
-    border: 'none',
-    backgroundColor: card,
-    color: ink,
-    fontSize: 17,
-    outline: 'none',
-    boxSizing: 'border-box',
-};
-
-export const sheet: CSSProperties = {
-    backgroundColor: surface,
-    borderRadius: 18,
-    padding: 24,
-    maxWidth: 330,
-    width: '100%',
-};
-
-export const overlay: CSSProperties = {
-    position: 'fixed',
-    inset: 0,
-    backgroundColor: 'rgba(0,0,0,0.55)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 200,
-    padding: 20,
 };

@@ -13,7 +13,7 @@ import type { SelectOption } from '../ui/Select';
  * service assignment when adding — stays with the caller.
  */
 
-export interface StaffFormValues {
+interface StaffFormValues {
     firstName: string;
     fatherName: string;
     grandfatherName: string;

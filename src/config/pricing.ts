@@ -19,7 +19,7 @@ export interface Tier {
     supportLevel: 'email' | 'priority_email' | 'dedicated_am';
 }
 
-export interface BillingOption {
+interface BillingOption {
     key: BillingPeriod;
     months: number;
     discount: number;
@@ -31,7 +31,7 @@ export const BILLING_OPTIONS: BillingOption[] = [
     { key: 'ANNUAL',    months: 12, discount: 0.20 },
 ];
 
-export const UNLIMITED = -1;
+const UNLIMITED = -1;
 export const isUnlimited = (n: number) => n === UNLIMITED;
 
 export const effectiveMonthlyPrice = (basePrice: number, discount: number): number =>

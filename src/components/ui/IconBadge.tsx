@@ -24,8 +24,8 @@ const SIZES = {
     xl: 'w-20 h-20 [&>svg]:w-9 [&>svg]:h-9',
 } as const;
 
-export type IconBadgeTone = keyof typeof TONES;
-export type IconBadgeSize = keyof typeof SIZES;
+type IconBadgeTone = keyof typeof TONES;
+type IconBadgeSize = keyof typeof SIZES;
 
 interface IconBadgeProps {
     icon: LucideIcon;

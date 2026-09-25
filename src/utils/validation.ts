@@ -7,11 +7,7 @@ import {
   userRegistrationSchema,
   userLoginSchema,
   businessUserRegistrationSchema,
-  businessLoginSchema,
-  type UserRegistration,
-  type UserLogin,
-  type BusinessUserRegistration,
-  type BusinessLogin
+  businessLoginSchema
 } from 'queue-validation-shared';
 
 /**
@@ -102,19 +98,4 @@ export const validateBusinessLogin = (data: unknown): { errors: Record<string, s
   return { errors };
 };
 
-
-/**
- * Validates a single field using a Zod schema
- */
-export const validateField = <T>(schema: z.ZodSchema<T>, value: unknown): string | null => {
-  const result = schema.safeParse(value);
-
-  if (result.success) {
-    return null;
-  }
-
-  return result.error.issues[0]?.message || 'Validation failed';
-};
-
 // Export types for use in components
-export type { UserRegistration, UserLogin, BusinessUserRegistration, BusinessLogin };

@@ -6,7 +6,7 @@
 
 import type { SelectOption } from '../components/ui/Select';
 
-export interface SubCity {
+interface SubCity {
     id: string;
     nameEn: string;
     nameAm: string;
@@ -74,15 +74,6 @@ export const ADDIS_ABABA_SUBCITIES: SubCity[] = [
 ];
 
 /**
- * Get subcity display name based on current language
- */
-export function getSubCityName(subCityId: string, language: 'en' | 'am'): string {
-    const subCity = ADDIS_ABABA_SUBCITIES.find(sc => sc.id === subCityId);
-    if (!subCity) return subCityId;
-    return language === 'am' ? subCity.nameAm : subCity.nameEn;
-}
-
-/**
  * Get all subcity options for Select component (language-aware)
  * Note: Uses nameEn as value for backend compatibility (backend stores English names)
  */
@@ -91,18 +82,4 @@ export function getSubCityOptions(language: 'en' | 'am'): SelectOption[] {
         value: sc.nameEn,  // Backend expects English display name like "Bole"
         label: language === 'am' ? sc.nameAm : sc.nameEn
     }));
-}
-
-/**
- * Get all subcity names as string array (for backwards compatibility)
- */
-export function getSubCityNames(language: 'en' | 'am'): string[] {
-    return ADDIS_ABABA_SUBCITIES.map(sc => language === 'am' ? sc.nameAm : sc.nameEn);
-}
-
-/**
- * Legacy support: Get English names only (for backwards compatibility)
- */
-export function getSubCityOptionsEnglish(): string[] {
-    return ADDIS_ABABA_SUBCITIES.map(sc => sc.nameEn);
 }

@@ -2,10 +2,9 @@
  * Ethiopian phone number validation utilities
  * Using shared validation package for consistency with backend
  */
-import { ETHIOPIAN_PHONE_REGEX, validatePhone } from 'queue-validation-shared';
+import { validatePhone } from 'queue-validation-shared';
 
 // Re-export for backward compatibility
-export { ETHIOPIAN_PHONE_REGEX };
 
 /**
  * Format phone input - only allows digits, must start with 0, second digit must be 7 or 9

@@ -103,24 +103,11 @@ function showUpdateNotification(onUpdate: () => void) {
     document.body.appendChild(toast);
 }
 
-export function unregisterServiceWorker() {
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.ready
-            .then((registration) => {
-                registration.unregister();
-                console.log('[App] ServiceWorker unregistered successfully');
-            })
-            .catch((error) => {
-                console.error('[App] ServiceWorker unregistration failed:', error);
-            });
-    }
-}
-
 /**
  * Completely clear service worker and caches (for debugging)
  * Usage: Open console and run: window.clearServiceWorker()
  */
-export async function clearServiceWorker() {
+async function clearServiceWorker() {
     if ('serviceWorker' in navigator) {
         try {
             // Unregister all service workers
