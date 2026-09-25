@@ -25,3 +25,6 @@ dist-ssr
 .env
 .hermes/
 .vercel
+
+# exported for the translator (npm run i18n:export)
+translations.csv
