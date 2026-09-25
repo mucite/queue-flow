@@ -163,6 +163,7 @@ input[type="email"],
 input[type="password"],
 input[type="search"],
 input[type="url"],
+input[inputmode="url"],
 input[autocapitalize="off"],
 input[autocapitalize="none"],
 input[autocomplete*="password" i],
@@ -171,5 +172,12 @@ input[name*="password" i],
 input[name*="search" i],
 input[placeholder*="@"],
 textarea[name*="description" i] {
+  text-transform: none;
+}
+
+/* Hints are written as sentences ("e.g. Bole Atlas"); capitalizing every word
+ * turned them into "(E.G. Bole Atlas)". Only what the user types is capitalized. */
+input::placeholder,
+textarea::placeholder {
   text-transform: none;
 }

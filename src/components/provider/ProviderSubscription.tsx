@@ -80,7 +80,7 @@ function printReceipt(p: Payment, tierLabel: string, dateStr: string | null, lab
 <table>
   <tr><td>${escapeHtml(labels.plan)}</td><td>${escapeHtml(tierLabel)}</td></tr>
   <tr><td>${escapeHtml(labels.duration)}</td><td>${escapeHtml(labels.months)}</td></tr>
-  <tr><td>${escapeHtml(labels.date)}</td><td>${escapeHtml(dateStr || ', ')}</td></tr>
+  <tr><td>${escapeHtml(labels.date)}</td><td>${escapeHtml(dateStr || '—')}</td></tr>
   <tr><td>${escapeHtml(labels.reference)}</td><td style="font-size:11px">${escapeHtml(p.chapaReference)}</td></tr>
   <tr><td>${escapeHtml(labels.status)}</td><td><span class="badge">${escapeHtml(p.status === 'REFUNDED' ? labels.refunded : labels.paid)}</span></td></tr>
   <tr class="total"><td>${escapeHtml(labels.totalPaid)}</td><td>${p.amount.toLocaleString()} ${escapeHtml(labels.currency)}</td></tr>
@@ -263,7 +263,7 @@ export default function ProviderSubscription() {
                                                 </span>
                                             )}
                                         </div>
-                                        <div className="text-xs text-gray-500 mt-0.5">{dateStr || ', '}</div>
+                                        <div className="text-xs text-gray-500 mt-0.5">{dateStr || '—'}</div>
                                     </div>
                                     <div className="flex items-center gap-3 shrink-0">
                                         <span className={`text-sm font-black ${isRefunded ? 'text-gray-400 line-through' : 'text-gray-900'}`}>

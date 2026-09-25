@@ -36,7 +36,7 @@ export default function ProviderNoShowRecords() {
     const fmtDate = (s?: string, fallbackId?: string) => {
         const tryParse = (v: string) => { const d = new Date(v); return isNaN(d.getTime()) ? null : v; };
         const src = (s && tryParse(s)) ?? (fallbackId ? tryParse(new Date(parseInt(fallbackId.substring(0, 8), 16) * 1000).toISOString()) : null);
-        return src ? formatEthiopianDateTime(src, i18n.language as 'en' | 'am') : ', ';
+        return src ? formatEthiopianDateTime(src, i18n.language as 'en' | 'am') : '—';
     };
 
     const fmtName = (c: Customer | null) => {
@@ -150,7 +150,7 @@ export default function ProviderNoShowRecords() {
                                 {records.map(r => (
                                     <tr key={r._id} className={r.forgiven ? 'bg-gray-50' : ''}>
                                         <td className="px-4 py-3 font-medium text-gray-900">{fmtName(r.customerId)}<div className="text-xs text-gray-500">{r.customerId?.phone}</div></td>
-                                        <td className="px-4 py-3 text-gray-700">{r.serviceId?.name || ', '}</td>
+                                        <td className="px-4 py-3 text-gray-700">{r.serviceId?.name || '—'}</td>
                                         <td className="px-4 py-3 text-gray-700">{fmtDate(r.appointmentId?.appointmentDate)}</td>
                                         <td className="px-4 py-3 text-gray-500">{fmtDate(r.recordedAt, r._id)}</td>
                                         <td className="px-4 py-3">

@@ -214,7 +214,7 @@ export function StaticValue({
     return (
         <div className={`space-y-1 ${className}`}>
             <div className="text-sm font-medium text-gray-500">{label}</div>
-            <div className="text-base text-gray-900 break-words">{value?.trim() ? value : ', '}</div>
+            <div className="text-base text-gray-900 break-words">{value?.trim() ? value : '—'}</div>
         </div>
     );
 }

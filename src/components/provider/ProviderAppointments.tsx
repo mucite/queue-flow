@@ -242,7 +242,7 @@ const ProviderAppointments = memo(function ProviderAppointments() {
                                                     {t('providerDashboard.deskNumber', { number: appointment.assignedDeskNumber })}
                                                 </span>
                                             ) : (
-                                                <span className="text-gray-400">, </span>
+                                                <span className="text-gray-400">—</span>
                                             )}
                                         </td>
                                     </tr>
