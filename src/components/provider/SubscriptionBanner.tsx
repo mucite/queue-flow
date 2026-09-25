@@ -16,6 +16,9 @@ const daysUntil = (v: DateLike): number | null => {
     if (!d) return null;
     const ms = d.getTime() - Date.now();
     if (!Number.isFinite(ms)) return null;
+    // Under 24 hours counts as 0 so "less than a day" can show; rounding up
+    // alone turned 5 hours left into "Plan ends in 1 day"
+    if (ms < 1000 * 60 * 60 * 24) return 0;
     return Math.ceil(ms / (1000 * 60 * 60 * 24));
 };
 
@@ -35,14 +38,14 @@ export default function SubscriptionBanner() {
 
     if (sub.status === 'EXPIRED' || sub.status === 'CANCELLED') {
         return (
-            <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 flex items-center justify-between gap-3">
                 <div className="text-sm text-red-800">
                     <span className="font-bold">
                         {sub.status === 'EXPIRED' ? t('subscription.bannerExpired') : t('subscription.bannerCancelled')}
                     </span>{' '}
                     {t('subscription.bannerBlocked')}
                 </div>
-                <Link to="/provider/subscribe" className="shrink-0 inline-flex items-center justify-center px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-bold hover:bg-red-700">
+                <Link to="/provider/subscribe" className="shrink-0 inline-flex items-center justify-center px-3 py-1.5 bg-red-600 text-white rounded-lg text-sm font-bold hover:bg-red-700">
                     {t('subscription.renewNow')}
                 </Link>
             </div>
@@ -51,12 +54,12 @@ export default function SubscriptionBanner() {
 
     if (sub.status === 'PAST_DUE') {
         return (
-            <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex items-center justify-between gap-3">
                 <div className="text-sm text-amber-900">
                     <span className="font-bold">{t('subscription.paymentPastDue')}</span>{' '}
                     {t('subscription.paymentPastDueDesc')}
                 </div>
-                <Link to="/provider/subscribe" className="shrink-0 inline-flex items-center justify-center px-4 py-2 bg-amber-600 text-white rounded-lg text-sm font-bold hover:bg-amber-700">
+                <Link to="/provider/subscribe" className="shrink-0 inline-flex items-center justify-center px-3 py-1.5 bg-amber-600 text-white rounded-lg text-sm font-bold hover:bg-amber-700">
                     {t('subscription.payNow')}
                 </Link>
             </div>
@@ -70,13 +73,13 @@ export default function SubscriptionBanner() {
                 ? t('subscription.planEndsInOneDay')
                 : t('subscription.planEndsInDays', { days });
         return (
-            <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex items-center justify-between gap-3">
                 <div className="text-sm text-amber-900">
                     <span className="font-bold">{planEndsText}</span>{' '}
                     {t('subscription.renewToAvoidInterruption')}
                 </div>
-                <Link to="/provider/subscribe" className="shrink-0 inline-flex items-center justify-center px-4 py-2 bg-amber-600 text-white rounded-lg text-sm font-bold hover:bg-amber-700">
-                    {t('subscription.renewNow')}
+                <Link to="/provider/subscribe" className="shrink-0 inline-flex items-center justify-center px-3 py-1.5 bg-amber-600 text-white rounded-lg text-sm font-bold hover:bg-amber-700">
+                    {t('subscription.renewPlan', 'Renew')}
                 </Link>
             </div>
         );

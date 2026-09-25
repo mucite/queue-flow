@@ -1417,6 +1417,7 @@
     }
   },
   "subscription": {
+    "renewPlan": "ያድሱ",
     "cannotChangePriceActive": "ለንቁ የተከፈለ ደንበኝነት ዋጋ መቀየር አይቻልም። የአሁኑ ደንበኝነት ({{amount}} ብር) እስከ {{expiryDate}} ({{daysRemaining}} ቀናት ይቀራሉ) ንቁ ነው። የዋጋ ለውጦች ከማብቃታቸው 1 ቀን በፊት ብቻ ይፈቀዳሉ።",
     "scheduledDowngradeInfo": "ወደ {{tier}} መቀነስ ለ{{date}} ቀጠሮ ተይዟል። አቅራቢው እስከዚያ ድረስ {{currentTier}} ባህሪያትን መጠቀም ይቀጥላል ({{daysRemaining}} ቀናት ይቀራሉ)።",
     "currentPlan": "የአሁኑ ፕላን",

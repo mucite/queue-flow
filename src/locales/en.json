@@ -1417,6 +1417,7 @@
     }
   },
   "subscription": {
+    "renewPlan": "Renew",
     "cannotChangePriceActive": "Cannot change price for active paid subscription. Current subscription ({{amount}} ETB) is active until {{expiryDate}} ({{daysRemaining}} days remaining). Price changes are only allowed within 1 day of expiration.",
     "scheduledDowngradeInfo": "Downgrade to {{tier}} scheduled for {{date}}. Provider will continue to use {{currentTier}} features until then ({{daysRemaining}} days remaining).",
     "currentPlan": "Current plan",
