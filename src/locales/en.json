@@ -425,6 +425,8 @@
     "assignAtLeastOneService": "Choose at least one service for this staff member."
   },
   "bookAppointment": {
+    "showAllServices": "Show all {{count}}",
+    "otherSubcities": "In other subcities",
     "title": "Book an Appointment",
     "subtitle": "Follow the steps to secure your slot",
     "selectTime": "Select Time",

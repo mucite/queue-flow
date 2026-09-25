@@ -231,10 +231,43 @@ export default function BookAppointment() {
         return unique.sort();
     }, [services, selectedSubcity]);
 
+    // Search across every subcity, not only the one picked in step 1. Results
+    // are keyed by query so a slow response for an old query is never shown.
+    const [globalSearch, setGlobalSearch] = useState<{ q: string; items: Service[] }>({ q: '', items: [] });
+    const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({});
+    const trimmedSearch = serviceSearch.trim();
+    useEffect(() => {
+        if (step !== 2 || trimmedSearch.length < 2) return;
+        const controller = new AbortController();
+        const timer = window.setTimeout(async () => {
+            try {
+                const res = await axiosInstance.get('/services', {
+                    params: { q: trimmedSearch, limit: 20, onlyActive: true },
+                    signal: controller.signal,
+                });
+                const items: Service[] = Array.isArray(res.data) ? res.data : res.data?.items || [];
+                setGlobalSearch({ q: trimmedSearch, items });
+            } catch {
+                // Local results still show; the wider search is a bonus
+            }
+        }, 300);
+        return () => { window.clearTimeout(timer); controller.abort(); };
+    }, [trimmedSearch, step]);
+
+    const otherSubcityResults = useMemo(() => {
+        if (trimmedSearch.length < 2 || globalSearch.q !== trimmedSearch) return [];
+        return globalSearch.items.filter(s => getSubcity(s) !== selectedSubcity).slice(0, 8);
+    }, [globalSearch, trimmedSearch, selectedSubcity]);
+
     const selectedService = useMemo(() => {
-        if (!serviceId || services.length === 0) return null;
-        return services.find((s: Service) => s._id === serviceId) || null;
-    }, [serviceId, services]);
+        if (!serviceId) return null;
+        const pools: Service[][] = [services, groupedServices.flatMap(c => c.services), globalSearch.items];
+        for (const pool of pools) {
+            const found = pool.find((s: Service) => s._id === serviceId);
+            if (found) return found;
+        }
+        return null;
+    }, [serviceId, services, groupedServices, globalSearch]);
 
     const filteredGroupedServices = useMemo(() => {
         const q = serviceSearch.trim().toLowerCase();
@@ -1070,8 +1103,11 @@ export default function BookAppointment() {
                                                             const sorted = multiBranch
                                                                 ? [...svcs].sort((a, b) => (a.branch || '\uFFFF').localeCompare(b.branch || '\uFFFF'))
                                                                 : svcs;
+                                                            const CATEGORY_PREVIEW = 5;
+                                                            const showAll = !!trimmedSearch || expandedCategories[category._id] || sorted.length <= CATEGORY_PREVIEW + 1;
+                                                            const visible = showAll ? sorted : sorted.slice(0, CATEGORY_PREVIEW);
                                                             let prevBranch: string | null = null;
-                                                            return sorted.map((s: Service) => {
+                                                            return (<>{visible.map((s: Service) => {
                                                                 const b = (s.branch || '').trim();
                                                                 const showHeader = multiBranch && b !== (prevBranch ?? '\uFFFE');
                                                                 prevBranch = b;
@@ -1137,7 +1173,17 @@ export default function BookAppointment() {
                                                             </div>
                                                                     </Fragment>
                                                                 );
-                                                            });
+                                                            })}
+                                                            {!showAll && (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => setExpandedCategories(prev => ({ ...prev, [category._id]: true }))}
+                                                                    className="w-full py-2.5 rounded-xl border-2 border-dashed border-gray-200 text-sm font-semibold text-blue-600 hover:bg-blue-50 hover:border-blue-200 transition"
+                                                                >
+                                                                    {t('bookAppointment.showAllServices', { count: sorted.length, defaultValue: 'Show all {{count}}' })}
+                                                                </button>
+                                                            )}
+                                                            </>);
                                                         })()}
                                                     </div>
                                                 )}
@@ -1145,7 +1191,7 @@ export default function BookAppointment() {
                                         );
                                     })}
                                 </div>
-                            ) : (
+                            ) : otherSubcityResults.length > 0 ? null : (
                                 <div className="text-center py-12 bg-gray-50/30 rounded-2xl border-2 border-dashed border-gray-100">
                                     <div className="text-gray-400">
                                         <svg className="w-12 h-12 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1154,6 +1200,31 @@ export default function BookAppointment() {
                                         <p className="font-medium">{t('bookAppointment.noServices')}</p>
                                         <p className="text-sm mt-1">{t('bookAppointment.tryDifferentLocation')}</p>
                                     </div>
+                                </div>
+                            )}
+
+                            {otherSubcityResults.length > 0 && (
+                                <div className="space-y-2">
+                                    <div className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
+                                        {t('bookAppointment.otherSubcities', 'In other subcities')}
+                                    </div>
+                                    {otherSubcityResults.map(s => (
+                                        <button
+                                            key={s._id}
+                                            type="button"
+                                            onClick={() => handleServiceChange(s._id)}
+                                            className={`w-full text-left p-3 border-2 rounded-xl transition-all ${
+                                                serviceId === s._id
+                                                    ? 'border-blue-600 bg-blue-50/50'
+                                                    : 'border-gray-100 hover:border-blue-200 hover:bg-blue-50/20'
+                                            }`}
+                                        >
+                                            <div className="font-bold text-gray-900">{s.name}</div>
+                                            <div className="text-sm text-gray-500 mt-0.5">
+                                                {[s.providerName, getSubcity(s), s.woreda && `${t('profile.woreda')} ${s.woreda}`, s.area].filter(Boolean).join(' · ')}
+                                            </div>
+                                        </button>
+                                    ))}
                                 </div>
                             )}
                         </div>

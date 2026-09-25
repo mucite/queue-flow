@@ -97,6 +97,7 @@ export default function TelegramBook() {
     const [step, setStep] = useState<Step>('subcity');
     const [selectedSubcity, setSelectedSubcity] = useState('');
     const [selectedArea, setSelectedArea] = useState('');
+    const [showAllServices, setShowAllServices] = useState(false);
     const [areaSearchQuery, setAreaSearchQuery] = useState('');
     const [searchQuery, setSearchQuery] = useState('');
     const [services, setServices] = useState<Service[]>([]);
@@ -156,6 +157,7 @@ export default function TelegramBook() {
         : ADDIS_ABABA_SUBCITIES;
 
     const loadServices = useCallback(async (subCity: string) => {
+        setShowAllServices(false);
         setLoadingServices(true);
         setError('');
         try {
@@ -203,12 +205,16 @@ export default function TelegramBook() {
         return services.filter(s => {
             const matchesArea = !selectedArea || (s.area || '') === selectedArea;
             const matchesSearch = !q
-                || s.name.toLowerCase().includes(q)
-                || (s.area || '').toLowerCase().includes(q)
-                || (s.landmark || '').toLowerCase().includes(q);
+                || [s.name, s.providerName, s.branch, s.area, s.landmark, s.address]
+                    .some(v => (v || '').toLowerCase().includes(q));
             return matchesArea && matchesSearch;
         });
     }, [services, selectedArea, searchQuery]);
+
+    // Long lists stay short until asked; searching always shows every match
+    const TG_PREVIEW = 10;
+    const listIsCapped = !showAllServices && !searchQuery.trim() && filteredServices.length > TG_PREVIEW + 2;
+    const visibleServices = listIsCapped ? filteredServices.slice(0, TG_PREVIEW) : filteredServices;
 
     const getAvailableTimeSlots = useCallback((d: EthiopianDate | null) => {
         if (!selectedService || !d) return [];
@@ -582,7 +588,7 @@ export default function TelegramBook() {
                         {!loadingServices && filteredServices.length === 0 && !error && (
                             <p style={{ color: hint, textAlign: 'center', paddingTop: 24 }}>{s.noServices}</p>
                         )}
-                        {filteredServices.map(svc => (
+                        {visibleServices.map(svc => (
                             <div
                                 key={svc._id}
                                 style={card()}
@@ -654,6 +660,14 @@ export default function TelegramBook() {
                                 )}
                             </div>
                         ))}
+                        {listIsCapped && (
+                            <button
+                                style={{ width: '100%', background: 'none', border: `1px dashed ${hint}`, borderRadius: 12, color: btnColor, cursor: 'pointer', fontSize: 14, fontWeight: 600, padding: '12px 0', marginTop: 4 }}
+                                onClick={() => setShowAllServices(true)}
+                            >
+                                {s.showAllServices(filteredServices.length)}
+                            </button>
+                        )}
                         {showFallbackButton && (
                             <button
                                 style={{ background: 'none', border: 'none', color: btnColor, cursor: 'pointer', fontSize: 14, padding: '12px 0' }}

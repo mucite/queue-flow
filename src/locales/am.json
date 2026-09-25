@@ -425,6 +425,8 @@
     "assignAtLeastOneService": "ለዚህ ሰራተኛ ቢያንስ አንድ አገልግሎት ይምረጡ።"
   },
   "bookAppointment": {
+    "showAllServices": "ሁሉንም አሳይ ({{count}})",
+    "otherSubcities": "በሌሎች ክፍለ ከተሞች",
     "title": "ቀጠሮ ይይዙ",
     "subtitle": "ቀጠሮዎን ለመያዝ የሚከተሉትን ደረጃዎች ተከተሉ",
     "selectTime": "ሰዓት ይምረጡ",
