@@ -1520,6 +1520,10 @@
     "liftError": "እገዳ ለማንሳት አልተሳካም"
   },
   "profile": {
+    "loadError": "መገለጫውን መጫን አልተቻለም",
+    "updateError": "መገለጫውን ማዘመን አልተቻለም",
+    "telegramLinkError": "ቴሌግራምን ማገናኘት መጀመር አልተቻለም",
+    "telegramUnlinkError": "ቴሌግራምን መለየት አልተቻለም",
     "title": "የመገለጫ ቅንብሮች",
     "businessInfo": "የንግድ መረጃ",
     "businessName": "የንግድ ስም",
