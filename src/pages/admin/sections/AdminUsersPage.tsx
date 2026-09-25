@@ -52,6 +52,7 @@ export default function AdminUsersPage() {
     }, [userQuery, userRoleFilter, userStatusFilter]);
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- refetch when the filters change; the loader's synchronous error/success reset is shared with the reload after each user action
         loadUsers();
     }, [loadUsers]);
 

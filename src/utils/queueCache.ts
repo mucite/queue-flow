@@ -119,7 +119,7 @@ export class QueueCache {
 
             const parsed: CachedData = JSON.parse(cached);
             return Date.now() - parsed.timestamp;
-        } catch (error) {
+        } catch {
             return null;
         }
     }

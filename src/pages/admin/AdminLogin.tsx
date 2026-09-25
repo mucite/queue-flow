@@ -27,7 +27,6 @@ export default function AdminLogin() {
         const sessionExpired = searchParams.get('sessionExpired');
         if (sessionExpired === 'true' && !hasHandledSessionExpiry.current) {
             hasHandledSessionExpiry.current = true;
-            // eslint-disable-next-line react-hooks/set-state-in-effect
             setError(t('login.sessionExpired') || 'Your session has expired. Please login again.');
             const newSearchParams = new URLSearchParams(searchParams);
             newSearchParams.delete('sessionExpired');

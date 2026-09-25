@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Building2, Check, IdCard, MapPin, Plus } from 'lucide-react';
 import ServiceFormFields from './ServiceFormFields';
 import EmbedWidgetPanel from './EmbedWidgetPanel';
-import { useProviderDashboard, ID_TYPE_LABELS, type IdType } from '../../contexts/ProviderDashboardContext';
+import { useProviderDashboard, ID_TYPE_LABELS, type IdType } from '../../contexts/providerDashboardShared';
 import axiosInstance from '../../api/axios';
 import { TIERS, isUnlimited, type TierKey } from '../../config/pricing';
 

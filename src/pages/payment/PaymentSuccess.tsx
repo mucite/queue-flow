@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import axios from 'axios';
 import axiosInstance from '../../api/axios';
 import Layout from '../../components/layout/Layout';
 import { useTranslation } from 'react-i18next';
@@ -54,11 +55,11 @@ export default function PaymentSuccess() {
                     setStatus('failed');
                     setError(t('paymentSuccess.failed.message', 'Payment failed or was cancelled'));
                 }
-            } catch (err: any) {
+            } catch (err: unknown) {
                 if (cancelled) return;
                 console.error('Subscription payment verification error:', err);
                 setStatus('failed');
-                setError(err.response?.data?.message || 'Failed to verify payment');
+                setError((axios.isAxiosError(err) ? err.response?.data?.message : undefined) || 'Failed to verify payment');
             }
         };
 

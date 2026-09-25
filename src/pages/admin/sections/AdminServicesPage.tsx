@@ -42,7 +42,7 @@ export default function AdminServicesPage() {
             if (res.data?.total && res.data?.limit) {
                 setServiceTotalPages(Math.ceil(res.data.total / res.data.limit));
             }
-        } catch (err) {
+        } catch {
             setError('Failed to load services');
         } finally {
             setServiceLoading(false);
@@ -50,6 +50,7 @@ export default function AdminServicesPage() {
     }, [serviceSearch, servicePage]);
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- refetch when search/page change; the loader's synchronous loading/error reset is shared with the reload after freezing
         loadServices();
     }, [loadServices]);
 

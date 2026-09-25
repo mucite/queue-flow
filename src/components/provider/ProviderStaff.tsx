@@ -3,7 +3,7 @@ import { useMemo, useState, memo } from 'react';
 import { Plus } from 'lucide-react';
 import StaffFormFields from './StaffFormFields';
 import { Field } from '../ui/Field';
-import { useProviderDashboard } from '../../contexts/ProviderDashboardContext';
+import { useProviderDashboard } from '../../contexts/providerDashboardShared';
 
 const ProviderStaff = memo(function ProviderStaff() {
     const { t } = useTranslation();
@@ -253,7 +253,7 @@ const ProviderStaff = memo(function ProviderStaff() {
                                     <p className="text-sm text-gray-500">{member.phone}</p>
                                     {((member.assignedServiceIds && member.assignedServiceIds.length > 0) || (windowsInUse && member.assignedDeskNumber)) && (
                                         <p className="text-sm text-gray-700 mt-1">
-                                            {(member.assignedServiceIds || []).map((service: any) => service.name).filter(Boolean).join(', ')}
+                                            {(member.assignedServiceIds || []).map((service) => service.name).filter(Boolean).join(', ')}
                                             {windowsInUse && member.assignedDeskNumber ? (
                                                 <span className="text-gray-500">
                                                     {member.assignedServiceIds?.length ? ' · ' : ''}{t('providerDashboard.deskNumber', { number: member.assignedDeskNumber })}
@@ -311,7 +311,7 @@ const ProviderStaff = memo(function ProviderStaff() {
                             <div>
                                 <div className="text-sm font-medium text-gray-700 mb-2">{t('providerDashboard.assignToServices')}</div>
                                 <div className="flex flex-wrap gap-2">
-                                    {services.map((service: any) => (
+                                    {services.map((service) => (
                                         <button
                                             key={service._id}
                                             type="button"

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Building2 } from 'lucide-react';
 import axiosInstance from '../../api/axios';
-import { useProviderDashboard } from '../../contexts/ProviderDashboardContext';
+import { useProviderDashboard } from '../../contexts/providerDashboardShared';
 import IconBadge from '../ui/IconBadge';
 import { formatEthiopianDateOnly, formatEthiopianTimeWithPeriod, standardToEthiopianTime } from '../../utils/ethiopian';
 

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Building2, IdCard, MapPin, PartyPopper } from 'lucide-react';
 import { getHolidaysInMonth } from 'kenat';
+import axios from 'axios';
 import api from '../../api/axios';
 import { ADDIS_ABABA_SUBCITIES } from '../../data/subcities';
 import TelegramField, { TelegramSearch } from '../../components/telegram/TelegramField';
@@ -69,6 +70,12 @@ interface Service {
     acceptedIdTypes?: IdType[];
 }
 
+/** Subset of a kenat holiday entry (the library types it as any). */
+interface KenatHoliday {
+    key: string;
+    ethiopian?: { year: number; month: number; day: number };
+}
+
 function parseAvailabilityData(appointments: { appointmentDate: string }[]): Record<string, Record<string, number>> {
     const booked: Record<string, Record<string, number>> = {};
     const formatter = new Intl.DateTimeFormat('en-CA', {
@@ -92,7 +99,7 @@ export default function TelegramBook() {
     const twa = window.Telegram?.WebApp;
     const { s, lang, toggle, translateBookingError } = useTgLang();
     const sRef = useRef(s);
-    sRef.current = s;
+    useEffect(() => { sRef.current = s; }, [s]);
 
     const [step, setStep] = useState<Step>('subcity');
     const [selectedSubcity, setSelectedSubcity] = useState('');
@@ -112,7 +119,7 @@ export default function TelegramBook() {
     const [idHolderName, setIdHolderName] = useState('');
     const [bookedSlotsByDate, setBookedSlotsByDate] = useState<Record<string, Record<string, number>>>({});
     const [loadingSlots, setLoadingSlots] = useState(false);
-    const [clockTick, setClockTick] = useState(0); // ticks every minute to expire past slots
+    const [, setClockTick] = useState(0); // ticks every minute to re-render and expire past slots
 
     const submitRef = useRef<(() => void) | null>(null);
     const handleBookRef = useRef<(() => Promise<void>) | null>(null);
@@ -255,7 +262,7 @@ export default function TelegramBook() {
             const bookedCount = bookedForDate[slot.standardTime] || 0;
             return !isPast && !inBreak && bookedCount < capacity;
         });
-    }, [selectedService, bookedSlotsByDate, clockTick]);
+    }, [selectedService, bookedSlotsByDate]);
 
     // Poll availability every 10 seconds while on the datetime step
     useEffect(() => {
@@ -264,18 +271,6 @@ export default function TelegramBook() {
         return () => clearInterval(id);
     }, [step, selectedService, loadAvailability]);
 
-    useEffect(() => {
-        if (selectedSubcity) loadServices(selectedSubcity);
-    }, [selectedSubcity, loadServices]);
-
-    // Clear selected time if it's no longer in the available slots (e.g., after availability reloads)
-    useEffect(() => {
-        if (!selectedTime || !selectedDate) return;
-        const available = getAvailableTimeSlots(selectedDate);
-        if (!available.some(sl => sl.standardTime === selectedTime)) {
-            setSelectedTime('');
-        }
-    }, [bookedSlotsByDate, selectedDate, selectedTime, getAvailableTimeSlots]);
 
     // ── BackButton ──
     useEffect(() => {
@@ -331,7 +326,6 @@ export default function TelegramBook() {
         btn.onClick(action);
 
         return () => { if (submitRef.current) btn.offClick(submitRef.current); };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [step, selectedDate, selectedTime, booking, twa, s]);
 
     useEffect(() => {
@@ -386,14 +380,15 @@ export default function TelegramBook() {
 
             twa?.HapticFeedback.notificationOccurred('success');
             navigate('/tg/status', { replace: true });
-        } catch (e: any) {
+        } catch (e: unknown) {
             twa?.HapticFeedback.notificationOccurred('error');
-            setError(translateBookingError(e?.response?.data?.message || ''));
+            const message = axios.isAxiosError<{ message?: string }>(e) ? e.response?.data?.message : undefined;
+            setError(translateBookingError(message || ''));
         } finally {
             setBooking(false);
         }
     };
-    handleBookRef.current = handleBook;
+    useEffect(() => { handleBookRef.current = handleBook; });
 
     // Available dates: today + 6 days
     const today = getTodayEthiopian();
@@ -417,7 +412,7 @@ export default function TelegramBook() {
         monthsToCheck.forEach(key => {
             const [year, month] = key.split('|').map(Number);
             try {
-                getHolidaysInMonth(year, month).forEach((h: any) => {
+                (getHolidaysInMonth(year, month) as KenatHoliday[]).forEach(h => {
                     if (OFFICIAL_HOLIDAY_KEYS.has(h.key) && h.ethiopian?.day) {
                         set.add(`${h.ethiopian.year}-${h.ethiopian.month}-${h.ethiopian.day}`);
                     }
@@ -428,6 +423,13 @@ export default function TelegramBook() {
     }, [availableDates]);
 
     const timeSlots = getAvailableTimeSlots(selectedDate);
+
+    // Clear selected time if it's no longer in the available slots (e.g., after
+    // availability reloads or a slot expires). Adjusting state during render
+    // instead of in an effect avoids an extra commit with a stale selection.
+    if (selectedTime && selectedDate && !timeSlots.some(sl => sl.standardTime === selectedTime)) {
+        setSelectedTime('');
+    }
 
     // CSS variable aliases
     // Shared with the other Telegram screens — see tgTheme.
@@ -499,6 +501,7 @@ export default function TelegramBook() {
                                 style={card(selectedSubcity === sc.nameEn)}
                                 onClick={() => {
                                     twa?.HapticFeedback.selectionChanged();
+                                    if (sc.nameEn !== selectedSubcity) void loadServices(sc.nameEn);
                                     setSelectedSubcity(sc.nameEn);
                                     setSelectedArea('');
                                     setSearchQuery('');

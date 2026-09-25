@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, memo } from 'react';
 import SearchInput from '../ui/SearchInput';
 import Select from '../ui/Select';
 import EthiopianDateInput from '../ui/EthiopianDateInput';
-import { useProviderDashboard } from '../../contexts/ProviderDashboardContext';
+import { useProviderDashboard } from '../../contexts/providerDashboardShared';
 import { formatEthiopianDateTime, getTodayEthiopian } from '../../utils/ethiopian';
 import { Calendar } from 'lucide-react';
 import IconBadge from '../ui/IconBadge';

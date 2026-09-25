@@ -55,6 +55,7 @@ export default function ProviderProfile() {
 
     // Load once on mount
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- mount-only fetch; loading already starts true and the other updates land after the request resolves
         void fetchProfile();
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);

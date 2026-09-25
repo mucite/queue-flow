@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 import axiosInstance from '../../api/axios';
 import { formatEthiopianDateTime } from '../../utils/ethiopian';
@@ -53,32 +54,40 @@ export default function ProviderNoShowRecords() {
     const [error, setError] = useState('');
     const [onlyActive, setOnlyActive] = useState(true);
 
-    const loadRecords = async () => {
-        try {
-            const res = await axiosInstance.get('/no-show/records', { params: { limit: 50 } });
-            setRecords(res.data?.items || []);
-        } catch (err: any) {
-            setError(err?.response?.data?.message || t('noShow.loadRecordsError'));
-        }
-    };
+    // Promise chains rather than async/await so the effect's lint sees setState only in callbacks
+    const loadRecords = useCallback(
+        () => axiosInstance.get('/no-show/records', { params: { limit: 50 } })
+            .then(res => setRecords(res.data?.items || []))
+            .catch((err: unknown) => setError((axios.isAxiosError(err) && err.response?.data?.message) || t('noShow.loadRecordsError'))),
+        [t]
+    );
 
-    const loadBlocks = async () => {
-        try {
-            const res = await axiosInstance.get('/no-show/blocks', { params: onlyActive ? { active: 'true' } : {} });
-            setBlocks(res.data?.items || []);
-        } catch (err: any) {
-            setError(err?.response?.data?.message || t('noShow.loadBlocksError'));
-        }
-    };
+    const loadBlocks = useCallback(
+        () => axiosInstance.get('/no-show/blocks', { params: onlyActive ? { active: 'true' } : {} })
+            .then(res => setBlocks(res.data?.items || []))
+            .catch((err: unknown) => setError((axios.isAxiosError(err) && err.response?.data?.message) || t('noShow.loadBlocksError'))),
+        [onlyActive, t]
+    );
+
+    const fetchAll = useCallback(
+        () => Promise.all([loadRecords(), loadBlocks()]).then(() => setLoading(false)),
+        [loadRecords, loadBlocks]
+    );
 
     const loadAll = async () => {
         setLoading(true);
         setError('');
-        await Promise.all([loadRecords(), loadBlocks()]);
-        setLoading(false);
+        await fetchAll();
     };
 
-    useEffect(() => { loadAll(); }, [onlyActive]);
+    // loading starts true and error empty; toggling onlyActive resets them in its handler
+    useEffect(() => { fetchAll(); }, [fetchAll]);
+
+    const handleOnlyActiveChange = (checked: boolean) => {
+        setLoading(true);
+        setError('');
+        setOnlyActive(checked);
+    };
 
     const handleForgive = async (recordId: string) => {
         if (!confirm(t('noShow.forgiveConfirm'))) return;
@@ -86,8 +95,8 @@ export default function ProviderNoShowRecords() {
         try {
             await axiosInstance.patch(`/no-show/records/${recordId}/forgive`);
             await loadAll();
-        } catch (err: any) {
-            setError(err?.response?.data?.message || t('noShow.forgiveError'));
+        } catch (err) {
+            setError((axios.isAxiosError(err) && err.response?.data?.message) || t('noShow.forgiveError'));
         } finally {
             setBusy(null);
         }
@@ -99,8 +108,8 @@ export default function ProviderNoShowRecords() {
         try {
             await axiosInstance.patch(`/no-show/blocks/${blockId}/lift`);
             await loadAll();
-        } catch (err: any) {
-            setError(err?.response?.data?.message || t('noShow.liftError'));
+        } catch (err) {
+            setError((axios.isAxiosError(err) && err.response?.data?.message) || t('noShow.liftError'));
         } finally {
             setBusy(null);
         }
@@ -193,7 +202,7 @@ export default function ProviderNoShowRecords() {
                         <input
                             type="checkbox"
                             checked={onlyActive}
-                            onChange={e => setOnlyActive(e.target.checked)}
+                            onChange={e => handleOnlyActiveChange(e.target.checked)}
                             className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                         />
                         {t('noShow.showActiveOnly')}

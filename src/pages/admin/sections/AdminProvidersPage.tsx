@@ -33,9 +33,10 @@ export default function AdminProvidersPage() {
             const message = axios.isAxiosError(err) ? err.response?.data?.message : t('adminDashboard.errors.loadProviderRequests');
             setError(message);
         }
-    }, []);
+    }, [t]);
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch on mount; the loader's synchronous error reset is shared with the reload after approve/decline
         loadPendingServices();
     }, [loadPendingServices]);
 

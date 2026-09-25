@@ -173,7 +173,7 @@ export default function StaffQueue() {
                     const dateMatch = key.match(/staff_appointments_(\d{4}-\d{2}-\d{2})/);
                     if (dateMatch) {
                         const keyDate = new Date(dateMatch[1]);
-                        const todayDate = new Date(today);
+                        const todayDate = new Date(getAddisToday());
                         const daysDiff = Math.floor((todayDate.getTime() - keyDate.getTime()) / (1000 * 60 * 60 * 24));
                         if (daysDiff > 3) {
                             keysToRemove.push(key);
@@ -191,6 +191,7 @@ export default function StaffQueue() {
         if (stored) {
             try {
                 const { data, timestamp } = JSON.parse(stored);
+                // eslint-disable-next-line react-hooks/set-state-in-effect -- shows the cached queue for the newly selected date (STORAGE_KEY follows it) until the fetch below resolves
                 setAppointments(data);
                 setLastUpdated(new Date(timestamp));
             } catch (err) {
@@ -226,7 +227,7 @@ export default function StaffQueue() {
         let id: number | null = null;
         const start = () => { id = window.setInterval(() => { void fetchAppointments(); }, 15_000); };
         const stop = () => { if (id !== null) { window.clearInterval(id); id = null; } };
-        const onVisibility = () => { document.hidden ? stop() : start(); };
+        const onVisibility = () => { if (document.hidden) stop(); else start(); };
         if (!document.hidden) start();
         document.addEventListener('visibilitychange', onVisibility);
         return () => { stop(); document.removeEventListener('visibilitychange', onVisibility); };

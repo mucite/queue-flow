@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import axios from 'axios';
 import axiosInstance from '../../api/axios';
 import Modal from '../ui/Modal';
 import EthiopianDateInput from '../ui/EthiopianDateInput';
@@ -33,6 +34,13 @@ interface Service {
     requireIdVerification?: boolean;
     acceptedIdTypes?: IdType[];
     walkInBookingEnabled?: boolean;
+}
+
+interface StaffBookingErrorBody {
+    error?: string;
+    message?: string;
+    limit?: number;
+    existing?: { date: string; time: string; queueNumber: number; status: string };
 }
 
 interface StaffAssistedBookingModalProps {
@@ -121,10 +129,8 @@ export default function StaffAssistedBookingModal({
 
     // Fetch booked slots when service changes
     useEffect(() => {
-        if (!formData.serviceId) {
-            setBookedSlotsByDate({});
-            return;
-        }
+        // Clearing the slots when the service is unset happens in handleInputChange
+        if (!formData.serviceId) return;
 
         const fetchAvailability = () => {
             axiosInstance.get(`/appointments/availability?serviceId=${formData.serviceId}`)
@@ -178,21 +184,8 @@ export default function StaffAssistedBookingModal({
 
     // Check if user exists when phone is entered (debounced)
     useEffect(() => {
-        if (!formData.citizenPhone || formData.citizenPhone.length < 10) {
-            // Only clear fields if there was a previously auto-filled user
-            setExistingUser(prev => {
-                if (prev) {
-                    // Clear name fields since they were auto-filled
-                    setFormData(prevForm => ({
-                        ...prevForm,
-                        citizenFirstName: '',
-                        citizenFatherName: ''
-                    }));
-                }
-                return null;
-            });
-            return;
-        }
+        // Clearing a previously auto-filled user happens in handleInputChange
+        if (!formData.citizenPhone || formData.citizenPhone.length < 10) return;
 
         const timeoutId = setTimeout(async () => {
             setCheckingUser(true);
@@ -225,8 +218,10 @@ export default function StaffAssistedBookingModal({
         return () => clearTimeout(timeoutId);
     }, [formData.citizenPhone]);
 
-    // Reset form when modal closes
-    useEffect(() => {
+    // Reset form when modal closes (and again if services arrive while closed)
+    const [resetDeps, setResetDeps] = useState({ open, services });
+    if (resetDeps.open !== open || resetDeps.services !== services) {
+        setResetDeps({ open, services });
         if (!open) {
             setFormData({
                 citizenPhone: '',
@@ -247,7 +242,7 @@ export default function StaffAssistedBookingModal({
             setExistingUser(null);
             setAvailabilityRefreshTick(0);
         }
-    }, [open, services]);
+    }
 
     // Get selected service details
     const selectedService = services.find(s => s._id === formData.serviceId);
@@ -314,6 +309,7 @@ export default function StaffAssistedBookingModal({
         }
 
         return slots;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- clockTick forces a recompute every minute since getCurrentEthiopianTime() above reads the clock
     }, [selectedService, bookedSlotsByDate, formData.appointmentDate, clockTick]);
 
     // Today's date in Ethiopian timezone as a Gregorian string (YYYY-MM-DD)
@@ -336,7 +332,7 @@ export default function StaffAssistedBookingModal({
             const date = new Date(year, month - 1, day);
             const dayOfWeek = date.getDay();
             return !selectedService.availableDays.includes(dayOfWeek);
-        } catch (e) {
+        } catch {
             return false;
         }
     };
@@ -423,18 +419,19 @@ export default function StaffAssistedBookingModal({
                     setSuccess('');
                 }, 15000);
             }
-        } catch (err: any) {
-            if (err.response?.data?.error === 'WALK_IN_CAP_REACHED') {
-                setError(t('staffBooking.walkInCapReached', { limit: err.response.data.limit }));
+        } catch (err) {
+            const data = axios.isAxiosError<StaffBookingErrorBody>(err) ? err.response?.data : undefined;
+            if (data?.error === 'WALK_IN_CAP_REACHED') {
+                setError(t('staffBooking.walkInCapReached', { limit: data.limit }));
                 return;
             }
-            if (err.response?.data?.error === 'WALK_IN_DISABLED') {
+            if (data?.error === 'WALK_IN_DISABLED') {
                 setError(t('staffBooking.walkInDisabled'));
                 return;
             }
             // Check for duplicate booking error
-            if (err.response?.data?.error === 'DUPLICATE_BOOKING' && err.response?.data?.existing) {
-                const existing = err.response.data.existing;
+            if (data?.error === 'DUPLICATE_BOOKING' && data?.existing) {
+                const existing = data.existing;
                 const selectedService = services.find(s => s._id === formData.serviceId);
 
                 setDuplicateBooking({
@@ -446,7 +443,7 @@ export default function StaffAssistedBookingModal({
                 });
             } else {
                 // Handle other errors
-                const errorMessage = err.response?.data?.message || err.response?.data?.error || err.message || 'Failed to book appointment';
+                const errorMessage = data?.message || data?.error || (err instanceof Error ? err.message : undefined) || 'Failed to book appointment';
                 setError(errorMessage);
             }
         } finally {
@@ -457,11 +454,18 @@ export default function StaffAssistedBookingModal({
     const handleInputChange = (field: string, value: string) => {
         if (field === 'citizenPhone') {
             const formatted = formatPhoneInput(value);
+            // Too short to look up: drop a previously found user and the names it auto-filled
+            if ((!formatted || formatted.length < 10) && existingUser) {
+                setExistingUser(null);
+                setFormData(prev => ({ ...prev, [field]: formatted, citizenFirstName: '', citizenFatherName: '' }));
+                return;
+            }
             setFormData(prev => ({ ...prev, [field]: formatted }));
             return;
         }
 
         if (field === 'serviceId') {
+            if (!value) setBookedSlotsByDate({});
             const nextService = services.find(s => s._id === value);
             const accepted = nextService?.acceptedIdTypes || [];
             const autoIdType: '' | IdType = (nextService?.requireIdVerification && accepted.length === 1)
@@ -490,18 +494,15 @@ export default function StaffAssistedBookingModal({
     // Validate selected time when availability changes
     // Skip during success window — the booked slot disappearing would otherwise trigger
     // "no longer available" error on top of the success message
-    useEffect(() => {
-        if (success) return;
-        if (formData.appointmentTime && availableTimeSlots.length > 0) {
-            const isStillAvailable = availableTimeSlots.some(
-                slot => slot.standardTime === formData.appointmentTime
-            );
-            if (!isStillAvailable) {
-                setFormData(prev => ({ ...prev, appointmentTime: '' }));
-                setError('Selected time is no longer available. Please select another.');
-            }
+    if (!success && formData.appointmentTime && availableTimeSlots.length > 0) {
+        const isStillAvailable = availableTimeSlots.some(
+            slot => slot.standardTime === formData.appointmentTime
+        );
+        if (!isStillAvailable) {
+            setFormData(prev => ({ ...prev, appointmentTime: '' }));
+            setError('Selected time is no longer available. Please select another.');
         }
-    }, [availableTimeSlots, formData.appointmentTime, success]);
+    }
 
     return (
         <Modal

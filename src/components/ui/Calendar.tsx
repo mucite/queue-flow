@@ -15,6 +15,14 @@ interface CalendarProps {
     deskCount?: number; // Capacity per time slot
 }
 
+// Shape of the entries returned by kenat's getHolidaysForYear (typed as any[] upstream)
+interface KenatHoliday {
+    key: string;
+    name?: string;
+    tags?: string[];
+    ethiopian?: { year: number; month: number; day: number };
+}
+
 const parseTimeToMinutes = (value?: string) => {
     if (!value) return null;
     const match = value.match(/^(\d{2}):(\d{2})$/);
@@ -97,7 +105,7 @@ const Calendar = memo(({ selectedDate, onDateSelect, serviceId, slotInterval, bo
             'beherbehereseb': 'Nations & Nationalities Day',
         };
 
-        yearHolidays.forEach((holiday: any) => {
+        yearHolidays.forEach((holiday: KenatHoliday) => {
             // Only include official public holidays in the current month
             if (holiday.ethiopian &&
                 holiday.ethiopian.month === currentMonth &&

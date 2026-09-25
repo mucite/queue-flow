@@ -1,14 +1,30 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import axios from 'axios';
 import axiosInstance from '../../api/axios';
 import Layout from '../../components/layout/Layout';
 import { useTranslation } from 'react-i18next';
 import { listTiers, formatLimit, TIERS, BILLING_OPTIONS, computeBillingAmount, type TierKey } from '../../config/pricing';
-import { toDateObject, extractEthiopianDate } from '../../utils/dateResponse';
+import { toDateObject, extractEthiopianDate, type BackendDateResponse } from '../../utils/dateResponse';
 
 // How close to the end of the period a plan can be renewed. Before this, the
 // current plan is simply the plan in force.
 const RENEWAL_WINDOW_DAYS = 30;
+
+interface ActiveSubscription {
+    tier: string;
+    status: string;
+    refundedAt?: string | null;
+    currentPeriodEnd?: BackendDateResponse | string | null;
+    nextTier?: string | null;
+    nextMonths?: number;
+}
+
+interface SubscriptionUsage {
+    appointmentsThisMonth?: number;
+    staffCount?: number;
+    serviceCount?: number;
+}
 
 export default function Subscribe() {
     const { t, i18n } = useTranslation();
@@ -23,8 +39,11 @@ export default function Subscribe() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
-    const [activeSub, setActiveSub] = useState<any>(null);
-    const [usage, setUsage] = useState<any>(null);
+    const [activeSub, setActiveSub] = useState<ActiveSubscription | null>(null);
+    const [usage, setUsage] = useState<SubscriptionUsage | null>(null);
+    // Captured once on mount so render stays pure; the checks below only need
+    // day-level precision.
+    const [now] = useState(() => Date.now());
 
     useEffect(() => {
         axiosInstance.get('/subscriptions/me')
@@ -49,7 +68,7 @@ export default function Subscribe() {
         && (activeSub.status === 'ACTIVE' || activeSub.status === 'PAST_DUE')
         && !activeSub.refundedAt
         && !!periodEndDateObj
-        && periodEndDateObj.getTime() > Date.now();
+        && periodEndDateObj.getTime() > now;
     const currentTierPrice = subActive ? (TIERS[activeSub.tier as TierKey]?.priceEtb ?? 0) : 0;
     const isDowngrade = subActive
         && tier.priceEtb > 0
@@ -68,7 +87,7 @@ export default function Subscribe() {
     // click it and every chance of paying twice by accident, so mid-period the
     // current plan is shown as held rather than as something to buy.
     const daysLeft = periodEndDateObj
-        ? Math.ceil((periodEndDateObj.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+        ? Math.ceil((periodEndDateObj.getTime() - now) / (1000 * 60 * 60 * 24))
         : null;
     const isRenewalDue = daysLeft !== null && daysLeft <= RENEWAL_WINDOW_DAYS;
     const nothingToDo = isCurrentTier && !isRenewalDue;
@@ -88,9 +107,9 @@ export default function Subscribe() {
             });
             localStorage.setItem('pendingSubscriptionPaymentId', res.data.paymentId);
             window.location.href = res.data.chapaCheckoutUrl;
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error('Subscription init failed:', err);
-            const data = err.response?.data;
+            const data = axios.isAxiosError(err) ? err.response?.data : undefined;
             if (data?.code === 'OVER_PLAN_LIMITS' && Array.isArray(data.over)) {
                 // Name exactly what has to go before this plan fits
                 const parts = data.over.map((o: { what: string; removeCount: number }) =>

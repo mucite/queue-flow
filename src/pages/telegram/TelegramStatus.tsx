@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Calendar, CircleCheck, CircleDot, CircleX, Clock, ClipboardList, LandPlot, Map, MapPin, TriangleAlert, type LucideIcon } from 'lucide-react';
+import axios from 'axios';
 import api from '../../api/axios';
 import { useTgLang, type TgStrings } from '../../hooks/useTgLang';
 import * as tg from './tgTheme';
@@ -92,28 +93,27 @@ export default function TelegramStatus() {
         NO_SHOW:   { label: s.statusNoShow,    color: '#ef4444', icon: TriangleAlert },
     };
 
-    const fetchStatus = useCallback(async () => {
-        try {
-            const { data } = await api.get('/appointments', {
-                params: { status: 'WAITING,SCHEDULED,SERVING', limit: 20 },
-            });
-            const list: Appointment[] = (Array.isArray(data?.items) ? data.items
-                : Array.isArray(data) ? data : [])
-                .sort((a: Appointment, b: Appointment) =>
-                    new Date(a.appointmentDate).getTime() - new Date(b.appointmentDate).getTime()
-                );
-            setAppointments(list);
-            setError('');
-        } catch (e: any) {
-            if (e?.response?.status === 401) {
-                sessionStorage.removeItem('tg_token');
-                sessionStorage.removeItem('tg_role');
-                navigate('/tg', { replace: true });
-                return;
-            }
-            setError('Failed to load appointments.');
+    // State is only set in the promise callbacks, never synchronously, so this
+    // is safe to call straight from an effect.
+    const fetchStatus = useCallback(() => api.get('/appointments', {
+        params: { status: 'WAITING,SCHEDULED,SERVING', limit: 20 },
+    }).then(({ data }) => {
+        const list: Appointment[] = (Array.isArray(data?.items) ? data.items
+            : Array.isArray(data) ? data : [])
+            .sort((a: Appointment, b: Appointment) =>
+                new Date(a.appointmentDate).getTime() - new Date(b.appointmentDate).getTime()
+            );
+        setAppointments(list);
+        setError('');
+    }).catch((e: unknown) => {
+        if (axios.isAxiosError(e) && e.response?.status === 401) {
+            sessionStorage.removeItem('tg_token');
+            sessionStorage.removeItem('tg_role');
+            navigate('/tg', { replace: true });
+            return;
         }
-    }, [navigate]);
+        setError('Failed to load appointments.');
+    }), [navigate]);
 
     useEffect(() => {
         fetchStatus();
@@ -136,10 +136,6 @@ export default function TelegramStatus() {
         } catch { /* non-critical */ }
         finally { setLoadingPast(false); }
     }, []);
-
-    useEffect(() => {
-        if (showPast) void fetchPast();
-    }, [showPast, fetchPast]);
 
     // ── MainButton: "Book Another" ──
     useEffect(() => {
@@ -181,8 +177,9 @@ export default function TelegramStatus() {
             // Use the backend's descriptive message if available, otherwise fallback string
             setNotice(data?.message || s.cancelSuccess);
             setTimeout(() => setNotice(''), 5000);
-        } catch (e: any) {
-            setError(e?.response?.data?.message || 'Failed to cancel.');
+        } catch (e: unknown) {
+            const message = axios.isAxiosError<{ message?: string }>(e) ? e.response?.data?.message : undefined;
+            setError(message || 'Failed to cancel.');
         } finally {
             setCancelling(false);
             setCancelTarget(null);
@@ -208,8 +205,9 @@ export default function TelegramStatus() {
             setNotice(s.unlinkSuccess);
             // Navigate to login after a brief pause so user sees the notice
             setTimeout(() => navigate('/tg/login', { replace: true }), 2000);
-        } catch (e: any) {
-            setError(e?.response?.data?.message || 'Failed to unlink. Please try again.');
+        } catch (e: unknown) {
+            const message = axios.isAxiosError<{ message?: string }>(e) ? e.response?.data?.message : undefined;
+            setError(message || 'Failed to unlink. Please try again.');
         } finally {
             setUnlinking(false);
         }
@@ -527,7 +525,7 @@ export default function TelegramStatus() {
                         <div style={{ marginTop: 16 }}>
                             <button
                                 style={{ background: 'none', border: 'none', color: btnColor, cursor: 'pointer', fontSize: 13, fontWeight: 600, padding: '8px 0' }}
-                                onClick={() => setShowPast(p => !p)}>
+                                onClick={() => { if (!showPast) void fetchPast(); setShowPast(p => !p); }}>
                                 {showPast ? s.hideHistory : s.showHistory} {showPast ? '▴' : '▾'}
                             </button>
                         </div>

@@ -13,8 +13,11 @@ import SubscriptionBanner from '../../components/provider/SubscriptionBanner';
 import ProviderNoShowPolicy from '../../components/provider/ProviderNoShowPolicy';
 import ProviderNoShowRecords from '../../components/provider/ProviderNoShowRecords';
 import ProviderProfile from '../../components/shared/ProviderProfile';
-import { ProviderDashboardProvider, useProviderDashboard } from '../../contexts/ProviderDashboardContext';
+import { ProviderDashboardProvider } from '../../contexts/ProviderDashboardContext';
+import { useProviderDashboard } from '../../contexts/providerDashboardShared';
 import { Ban, Building2, Calendar, ChartBar, CreditCard, FileText, ListOrdered, Settings, Users } from 'lucide-react';
+
+type ProviderTab = ReturnType<typeof useProviderDashboard>['activeTab'];
 
 function ProviderDashboardContent() {
     const { t } = useTranslation();
@@ -36,7 +39,7 @@ function ProviderDashboardContent() {
             // Policy and records share one tab now; old links to either still land on it
             const upperTab = tabParam.toUpperCase() === 'NO_SHOW_RECORDS' ? 'NO_SHOW_POLICY' : tabParam.toUpperCase();
             if (['OVERVIEW', 'SERVICES', 'APPOINTMENTS', 'STAFF', 'SUBSCRIPTION', 'NO_SHOW_POLICY', 'PROFILE'].includes(upperTab)) {
-                setActiveTab(upperTab as any);
+                setActiveTab(upperTab as ProviderTab);
             }
         }
     }, [searchParams, setActiveTab]);

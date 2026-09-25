@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Sparkles } from 'lucide-react';
+import axios from 'axios';
 import axiosInstance from '../../api/axios';
 import Header from '../../components/layout/Header';
 import Footer from '../../components/layout/Footer';
@@ -73,13 +74,13 @@ export default function Register() {
                     localStorage.setItem('role', 'CUSTOMER');
                     window.dispatchEvent(new Event('auth-change'));
                     navigate('/book');
-                } catch (loginErr) {
+                } catch {
                     // If auto-login fails, redirect to login page
                     navigate('/login');
                 }
             }
-        } catch (err: any) {
-            const message = err.response?.data?.message || t('register.registrationFailed');
+        } catch (err: unknown) {
+            const message = (axios.isAxiosError(err) ? err.response?.data?.message : undefined) || t('register.registrationFailed');
             setError(message);
             setIsSubmitting(false);
         }

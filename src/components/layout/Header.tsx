@@ -46,10 +46,12 @@ export default function Header() {
         };
     }, []);
 
-    // Close mobile menu on route change
-    useEffect(() => {
+    // Close mobile menu on route change (navigate's identity only changed with the pathname)
+    const [menuPathname, setMenuPathname] = useState(location.pathname);
+    if (menuPathname !== location.pathname) {
+        setMenuPathname(location.pathname);
         setMobileMenuOpen(false);
-    }, [navigate]);
+    }
 
     // Prevent body scroll when menu is open
     useEffect(() => {

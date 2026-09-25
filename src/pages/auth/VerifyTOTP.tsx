@@ -3,6 +3,7 @@ import OtpInput from '../../components/ui/OtpInput';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Shield, AlertCircle, RefreshCw } from 'lucide-react';
+import axios from 'axios';
 import axiosInstance from '../../api/axios';
 import Header from '../../components/layout/Header';
 import Footer from '../../components/layout/Footer';
@@ -63,8 +64,8 @@ export default function VerifyTOTP() {
                 return;
             }
             navigate(getDefaultRoute(userRole));
-        } catch (err: any) {
-            const message = err.response?.data?.message || t('verifyTOTP.verificationFailed', 'Invalid authentication code');
+        } catch (err: unknown) {
+            const message = (axios.isAxiosError(err) ? err.response?.data?.message : undefined) || t('verifyTOTP.verificationFailed', 'Invalid authentication code');
             setError(message);
             setIsVerifying(false);
 

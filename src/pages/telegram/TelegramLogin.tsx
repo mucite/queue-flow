@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import TelegramField from '../../components/telegram/TelegramField';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { BellRing, Check, TriangleAlert, Users, Wallet } from 'lucide-react';
+import axios from 'axios';
 import api from '../../api/axios';
 import { useTgLang } from '../../hooks/useTgLang';
 
@@ -22,6 +23,12 @@ import { useTgLang } from '../../hooks/useTgLang';
 
 type Step = 'welcome' | 'phone' | 'otp' | 'name';
 
+/** Error body of the /telegram/* link endpoints. */
+interface LinkErrorBody {
+    message?: string;
+    canRelink?: boolean;
+}
+
 export default function TelegramLogin() {
     const navigate = useNavigate();
     const location = useLocation();
@@ -36,7 +43,9 @@ export default function TelegramLogin() {
     const [otp, setOtp] = useState('');
     const [firstName, setFirstName] = useState(state.firstName || '');
     const [fatherName, setFatherName] = useState('');
-    const [telegramId, setTelegramId] = useState(state.telegramId || '');
+    // Falls back to the id Telegram reports for the current user.
+    const telegramId = state.telegramId
+        || (twa?.initDataUnsafe?.user?.id ? String(twa.initDataUnsafe.user.id) : '');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
@@ -52,18 +61,14 @@ export default function TelegramLogin() {
     const langRef = useRef(lang);
     const pendingContactRef = useRef('');
 
-    phoneRef.current = phone;
-    otpRef.current = otp;
-    firstNameRef.current = firstName;
-    fatherNameRef.current = fatherName;
-    telegramIdRef.current = telegramId;
-    langRef.current = lang;
-
     useEffect(() => {
-        if (!telegramId && twa?.initDataUnsafe?.user?.id) {
-            setTelegramId(String(twa.initDataUnsafe.user.id));
-        }
-    }, [telegramId, twa]);
+        phoneRef.current = phone;
+        otpRef.current = otp;
+        firstNameRef.current = firstName;
+        fatherNameRef.current = fatherName;
+        telegramIdRef.current = telegramId;
+        langRef.current = lang;
+    });
 
     useEffect(() => {
         if (resendTimer <= 0) return;
@@ -89,8 +94,8 @@ export default function TelegramLogin() {
                 ...(forceRelink ? { forceRelink: true } : {}),
             });
             if (data.token) finish(data);
-        } catch (e: any) {
-            const res = e?.response;
+        } catch (e: unknown) {
+            const res = axios.isAxiosError<LinkErrorBody>(e) ? e.response : undefined;
             if (res?.status === 409 && res.data?.canRelink) {
                 pendingContactRef.current = contact;
                 twa?.HapticFeedback.notificationOccurred('warning');
@@ -138,8 +143,9 @@ export default function TelegramLogin() {
             twa?.HapticFeedback.notificationOccurred('success');
             setStep('otp');
             setResendTimer(60);
-        } catch (e: any) {
-            setError(e?.response?.data?.message || 'Failed to send OTP. Please try again.');
+        } catch (e: unknown) {
+            const message = axios.isAxiosError<LinkErrorBody>(e) ? e.response?.data?.message : undefined;
+            setError(message || 'Failed to send OTP. Please try again.');
             twa?.HapticFeedback.notificationOccurred('error');
         } finally {
             setLoading(false);
@@ -168,8 +174,8 @@ export default function TelegramLogin() {
                 return;
             }
             if (data.token) finish(data);
-        } catch (e: any) {
-            const res = e?.response;
+        } catch (e: unknown) {
+            const res = axios.isAxiosError<LinkErrorBody>(e) ? e.response : undefined;
             if (res?.status === 409 && res.data?.canRelink) {
                 twa?.HapticFeedback.notificationOccurred('warning');
                 setShowRelinkConfirm(true);
@@ -225,8 +231,9 @@ export default function TelegramLogin() {
     useEffect(() => {
         const btn = twa?.MainButton;
         if (!btn) return;
-        btn.onClick(stableMainHandler.current);
-        return () => { btn.offClick(stableMainHandler.current); };
+        const handler = stableMainHandler.current;
+        btn.onClick(handler);
+        return () => { btn.offClick(handler); };
     }, [twa]);
 
     useEffect(() => {

@@ -19,6 +19,13 @@ const OFFICIAL_HOLIDAY_KEYS: Record<string, string> = {
     'beherbehereseb': 'Nations & Nationalities Day',
 };
 
+// Shape of the entries returned by kenat's getHolidaysInMonth (typed as any[] upstream)
+interface KenatHoliday {
+    key: string;
+    name?: string;
+    ethiopian?: { year: number; month: number; day: number };
+}
+
 interface EthiopianDateInputProps {
     value: string; // Gregorian date string (YYYY-MM-DD)
     onChange: (gregorianDate: string) => void;
@@ -37,10 +44,6 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
 
     const todayEth = getTodayEthiopian();
 
-    // View state — tracks which month/year the calendar is showing (navigation only)
-    const [viewYear, setViewYear] = useState(todayEth.year);
-    const [viewMonth, setViewMonth] = useState(todayEth.month);
-
     // Selected date derived from Gregorian value prop (single source of truth)
     const selectedEthDate = useMemo(() => {
         if (!value) return null;
@@ -52,17 +55,24 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
         }
     }, [value]);
 
+    // View state — tracks which month/year the calendar is showing (navigation only)
+    const [viewYear, setViewYear] = useState(() => selectedEthDate?.year ?? todayEth.year);
+    const [viewMonth, setViewMonth] = useState(() => selectedEthDate?.month ?? todayEth.month);
+
     // Sync view to selected date whenever value changes from outside
-    useEffect(() => {
+    const selectedMonthKey = selectedEthDate ? `${selectedEthDate.year}-${selectedEthDate.month}` : null;
+    const [syncedMonthKey, setSyncedMonthKey] = useState(selectedMonthKey);
+    if (syncedMonthKey !== selectedMonthKey) {
+        setSyncedMonthKey(selectedMonthKey);
         if (selectedEthDate) {
             setViewYear(selectedEthDate.year);
             setViewMonth(selectedEthDate.month);
         }
-    }, [selectedEthDate?.year, selectedEthDate?.month]);
+    }
 
     // When calendar opens, jump to selected date's month (or today if nothing selected)
-    useEffect(() => {
-        if (isOpen) {
+    const toggleOpen = () => {
+        if (!isOpen) {
             if (selectedEthDate) {
                 setViewYear(selectedEthDate.year);
                 setViewMonth(selectedEthDate.month);
@@ -71,7 +81,8 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
                 setViewMonth(todayEth.month);
             }
         }
-    }, [isOpen]);
+        setIsOpen(!isOpen);
+    };
 
     // Display text reacts to both value and language changes
     const displayText = useMemo(() => {
@@ -114,7 +125,7 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
         const map: Record<number, string> = {};
         try {
             const monthHolidays = getHolidaysInMonth(viewYear, viewMonth);
-            monthHolidays.forEach((h: any) => {
+            monthHolidays.forEach((h: KenatHoliday) => {
                 if (h.key in OFFICIAL_HOLIDAY_KEYS && h.ethiopian?.day) {
                     map[h.ethiopian.day] = currentLanguage === 'am'
                         ? (h.name || OFFICIAL_HOLIDAY_KEYS[h.key])
@@ -162,7 +173,7 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
 
             <button
                 type="button"
-                onClick={() => setIsOpen(!isOpen)}
+                onClick={toggleOpen}
                 className="w-full border border-gray-500 rounded-lg px-3 py-2 text-left bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
                 <span className={displayText ? 'text-gray-900' : 'text-gray-400'}>

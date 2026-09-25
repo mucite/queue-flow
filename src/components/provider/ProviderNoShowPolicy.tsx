@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import axios from 'axios';
 import { Field } from '../ui/Field';
 import { useTranslation } from 'react-i18next';
 import axiosInstance from '../../api/axios';
@@ -53,8 +54,8 @@ export default function ProviderNoShowPolicy() {
             const res = await axiosInstance.put('/no-show/policy', policy);
             setPolicy({ ...DEFAULT_POLICY, ...res.data.policy });
             setSuccess(t('noShow.policySaved'));
-        } catch (err: any) {
-            setError(err?.response?.data?.message || t('noShow.savePolicyError'));
+        } catch (err) {
+            setError((axios.isAxiosError(err) && err.response?.data?.message) || t('noShow.savePolicyError'));
         } finally {
             setSaving(false);
         }

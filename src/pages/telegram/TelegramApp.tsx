@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TriangleAlert } from 'lucide-react';
+import axios from 'axios';
 import api from '../../api/axios';
 
 /**
@@ -20,7 +21,7 @@ export default function TelegramApp() {
         const maxAttempts = 20; // poll every 100 ms → 2 s total
 
         const init = () => {
-            const twa = (window as any).Telegram?.WebApp;
+            const twa = window.Telegram?.WebApp;
 
             if (!twa) {
                 if (++attempts < maxAttempts) {
@@ -74,8 +75,9 @@ export default function TelegramApp() {
                 } else {
                     setError('Unexpected response from server.');
                 }
-            } catch (err: any) {
-                const msg = err?.response?.data?.message || 'Authentication failed. Please try again.';
+            } catch (err: unknown) {
+                const serverMsg = axios.isAxiosError<{ message?: string }>(err) ? err.response?.data?.message : undefined;
+                const msg = serverMsg || 'Authentication failed. Please try again.';
                 setError(msg);
             }
         };

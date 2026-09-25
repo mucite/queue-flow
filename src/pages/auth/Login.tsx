@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import axios from 'axios';
 import axiosInstance from '../../api/axios';
 import Header from '../../components/layout/Header';
 import Footer from '../../components/layout/Footer';
@@ -24,7 +25,6 @@ export default function Login() {
     useEffect(() => {
         if (searchParams.get('sessionExpired') === 'true' && !hasHandledSessionExpiry.current) {
             hasHandledSessionExpiry.current = true;
-            // eslint-disable-next-line react-hooks/set-state-in-effect
             setError(t('login.sessionExpired') || 'Your session has expired. Please login again.');
             const newSearchParams = new URLSearchParams(searchParams);
             newSearchParams.delete('sessionExpired');
@@ -65,20 +65,21 @@ export default function Login() {
             localStorage.setItem('role', userRole);
             window.dispatchEvent(new Event('auth-change'));
             navigate('/book');
-        } catch (err: any) {
+        } catch (err: unknown) {
             const { message, translationKey } = handleLoginError(err);
+            const errorData = axios.isAxiosError(err) ? err.response?.data : undefined;
 
             // Signed up in Telegram, so there is no password to get right. Send
             // them to set one rather than leaving them to retry something that
             // cannot work.
-            if (err.response?.data?.error === 'PASSWORD_NOT_SET') {
+            if (errorData?.error === 'PASSWORD_NOT_SET') {
                 navigate('/forgot-password', { state: { phone, reason: 'telegram' } });
                 return;
             }
 
             // Check if this is a staff-assisted booking user without password
-            if (err.response?.data?.error === 'STAFF_ASSISTED_ACCOUNT' ||
-                err.response?.data?.requiresUpgrade === true) {
+            if (errorData?.error === 'STAFF_ASSISTED_ACCOUNT' ||
+                errorData?.requiresUpgrade === true) {
                 // Redirect to upgrade account page
                 navigate('/upgrade-account', { state: { phone } });
                 return;

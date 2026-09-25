@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import axios from 'axios';
 import axiosInstance from '../../api/axios';
 import Layout from '../../components/layout/Layout';
 import { useTranslation } from 'react-i18next';
@@ -164,8 +165,8 @@ export default function QueueStatus() {
                 setTotalCount(count => Math.max(0, count - 1));
             }
             setSuccess(t('queueStatus.cancelSuccess'));
-        } catch (err: any) {
-            const message = err.response?.data?.message || t('queueStatus.cancelError');
+        } catch (err: unknown) {
+            const message = (axios.isAxiosError(err) ? err.response?.data?.message : undefined) || t('queueStatus.cancelError');
             setError(message);
             setAppointments(previous);
         }

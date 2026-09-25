@@ -33,6 +33,7 @@ export default function AdminSecurityPage() {
     }, []);
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch on mount; the loader only sets state after its request resolves, and is shared with the refresh button
         loadSecurityEvents();
     }, [loadSecurityEvents]);
 

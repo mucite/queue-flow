@@ -67,8 +67,8 @@ export default function AdminOverviewPage() {
                 setStats(statsRes.data.totals || { total: 0, completed: 0, pending: 0, cancelled: 0, missed: 0 });
                 setPerProvider(Array.isArray(statsRes.data.perProvider) ? statsRes.data.perProvider : []);
 
-            } catch (error: any) {
-                if (error.name === 'CanceledError') return;
+            } catch (error: unknown) {
+                if (error instanceof Error && error.name === 'CanceledError') return;
                 console.error('Fetch failed:', error);
                 if (isMounted) {
                     setServices([]);

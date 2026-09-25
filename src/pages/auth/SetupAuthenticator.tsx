@@ -1,8 +1,9 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import OtpInput from '../../components/ui/OtpInput';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Shield, Smartphone, Copy, CheckCircle, AlertCircle, RefreshCw } from 'lucide-react';
+import axios from 'axios';
 import axiosInstance from '../../api/axios';
 import Header from '../../components/layout/Header';
 import Footer from '../../components/layout/Footer';
@@ -23,20 +24,6 @@ export default function SetupAuthenticator() {
     const phone = sessionStorage.getItem('setup_2fa_phone');
     const role = sessionStorage.getItem('setup_2fa_role');
 
-    const fetchQRCode = useCallback(async () => {
-        try {
-            const response = await axiosInstance.post('/auth/setup-2fa', {
-                tempToken
-            });
-
-            setQrCodeUrl(response.data.qrCodeUrl);
-            setSecret(response.data.secret);
-        } catch (err: any) {
-            console.error('Failed to fetch QR code:', err);
-            setError(t('setup2FA.fetchError', 'Failed to generate QR code. Please try again.'));
-        }
-    }, [tempToken, t]);
-
     useEffect(() => {
         // Redirect if no temp token
         if (!tempToken || !phone) {
@@ -45,8 +32,21 @@ export default function SetupAuthenticator() {
         }
 
         // Fetch QR code and secret from backend
+        const fetchQRCode = async () => {
+            try {
+                const response = await axiosInstance.post<{ qrCodeUrl: string; secret: string }>('/auth/setup-2fa', {
+                    tempToken
+                });
+
+                setQrCodeUrl(response.data.qrCodeUrl);
+                setSecret(response.data.secret);
+            } catch (err: unknown) {
+                console.error('Failed to fetch QR code:', err);
+                setError(t('setup2FA.fetchError', 'Failed to generate QR code. Please try again.'));
+            }
+        };
         fetchQRCode();
-    }, [tempToken, phone, navigate, fetchQRCode]);
+    }, [tempToken, phone, navigate, t]);
 
     const handleVerify = async (totpCode: string) => {
 
@@ -79,8 +79,8 @@ export default function SetupAuthenticator() {
 
             // Navigate to dashboard based on role
             navigate(getDefaultRoute(userRole));
-        } catch (err: any) {
-            const message = err.response?.data?.message || t('setup2FA.verificationFailed', 'Invalid verification code. Please try again.');
+        } catch (err: unknown) {
+            const message = (axios.isAxiosError(err) ? err.response?.data?.message : undefined) || t('setup2FA.verificationFailed', 'Invalid verification code. Please try again.');
             setError(message);
             setIsVerifying(false);
 

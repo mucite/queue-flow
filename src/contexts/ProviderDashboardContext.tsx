@@ -1,9 +1,10 @@
-import { createContext, useContext, useState, useEffect, useRef, type ReactNode, useCallback } from 'react';
+import { useState, useEffect, useRef, type ReactNode, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import axiosInstance from '../api/axios';
 import { getErrorMessage } from '../utils/errorHandler';
 import axios from 'axios';
 import { useAutoClearing } from '../hooks/useAutoClearing';
+import { ProviderDashboardContext, type IdType } from './providerDashboardShared';
 
 interface BreakPeriod {
     startTime: string;
@@ -12,15 +13,6 @@ interface BreakPeriod {
     label?: string;
     daysOfWeek?: number[]; // 0=Sunday, 1=Monday, ..., 6=Saturday
 }
-
-export type IdType = 'FAYDA' | 'KEBELE' | 'PASSPORT' | 'DRIVER_LICENSE';
-
-export const ID_TYPE_LABELS: Record<IdType, { en: string; am: string }> = {
-    FAYDA: { en: 'Fayda (National Digital ID)', am: 'ፋይዳ (ብሔራዊ ዲጂታል መታወቂያ)' },
-    KEBELE: { en: 'Kebele ID', am: 'የቀበሌ መታወቂያ' },
-    PASSPORT: { en: 'Passport', am: 'ፓስፖርት' },
-    DRIVER_LICENSE: { en: "Driver's License", am: 'የመንጃ ፈቃድ' }
-};
 
 interface Service {
     _id: string;
@@ -103,7 +95,52 @@ interface Appointment {
     createdAt?: string;
 }
 
-interface ProviderDashboardContextType {
+interface ProfileForm {
+    subCity: string;
+    woreda: string;
+}
+
+interface ServiceForm {
+    name: string;
+    subCity: string;
+    woreda: string;
+    branch: string;
+    deskCount: string;
+    slotInterval: string;
+    walkInBookingEnabled: boolean;
+    maxWalkInsPerDay: string;
+    address: string;
+    area: string;
+    landmark: string;
+    mapUrl: string;
+    availableDays: number[];
+    startTime: string;
+    endTime: string;
+    breakPeriods: BreakPeriod[];
+    requireIdVerification: boolean;
+    acceptedIdTypes: IdType[];
+}
+
+interface StaffForm {
+    firstName: string;
+    fatherName: string;
+    grandfatherName: string;
+    phone: string;
+    password: string;
+    roleTitle: string;
+    serviceIds: string[];
+    deskNumber: string;
+}
+
+interface ConfirmState {
+    open: boolean;
+    title: string;
+    message: string;
+    action: 'DELETE_ACCOUNT' | 'DELETE_SERVICE' | 'DELETE_STAFF' | '';
+    payloadId: string;
+}
+
+export interface ProviderDashboardContextType {
     // Data
     services: Service[];
     staff: StaffMember[];
@@ -112,13 +149,13 @@ interface ProviderDashboardContextType {
     activeTab: 'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'SUBSCRIPTION' | 'NO_SHOW_POLICY' | 'NO_SHOW_RECORDS' | 'PROFILE';
 
     // Forms
-    profileForm: any;
-    addServiceForm: any;
+    profileForm: ProfileForm;
+    addServiceForm: ServiceForm;
     editingServiceId: string | null;
-    editForm: any;
-    staffForm: any;
+    editForm: ServiceForm;
+    staffForm: StaffForm;
     editingStaffId: string | null;
-    staffEditForm: any;
+    staffEditForm: StaffForm;
 
     // Filters
     appointmentStatusFilter: string;
@@ -141,7 +178,7 @@ interface ProviderDashboardContextType {
     // Utility
     copiedServiceId: string | null;
     copiedUnifiedLink: 'PUBLIC' | 'KIOSK' | null;
-    confirmState: any;
+    confirmState: ConfirmState;
     displayBaseUrl: string;
     unifiedDisplayUrl: string;
 
@@ -183,8 +220,6 @@ interface ProviderDashboardContextType {
     removeBreakPeriod: (index: number, isEdit?: boolean) => void;
     updateBreakPeriod: (index: number, field: keyof BreakPeriod, value: string | number[], isEdit?: boolean) => void;
 }
-
-const ProviderDashboardContext = createContext<ProviderDashboardContextType | undefined>(undefined);
 
 export function ProviderDashboardProvider({ children }: { children: ReactNode }) {
     const { t } = useTranslation();
@@ -1081,12 +1116,4 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
             {children}
         </ProviderDashboardContext.Provider>
     );
-}
-
-export function useProviderDashboard() {
-    const context = useContext(ProviderDashboardContext);
-    if (context === undefined) {
-        throw new Error('useProviderDashboard must be used within a ProviderDashboardProvider');
-    }
-    return context;
 }

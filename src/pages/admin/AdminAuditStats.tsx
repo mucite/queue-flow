@@ -7,13 +7,21 @@ import { useTranslation } from 'react-i18next';
 import Select from '../../components/ui/Select';
 import { formatEthiopianDateTime } from '../../utils/ethiopian';
 
+interface AuditEvent {
+    _id: string;
+    createdAt: string;
+    action: string;
+    status: string;
+    userId?: { firstName: string; fatherName: string; role: string } | null;
+}
+
 interface AuditStats {
     timeframe: string;
     totalEvents: number;
     eventsByAction: Array<{ _id: string; count: number }>;
     eventsByRole: Array<{ _id: string; count: number }>;
     failedEvents: number;
-    recentEvents: Array<any>;
+    recentEvents: AuditEvent[];
 }
 
 const AdminAuditStats = () => {
@@ -25,21 +33,25 @@ const AdminAuditStats = () => {
     const [timeframe, setTimeframe] = useState('24h');
 
     useEffect(() => {
+        const fetchStats = async () => {
+            try {
+                const response = await axiosInstance.get<AuditStats>(`/audit/stats?timeframe=${timeframe}`);
+                setStats(response.data);
+            } catch (err: unknown) {
+                const errorMessage = axios.isAxiosError(err) ? err.response?.data?.message : null;
+                setError(errorMessage || t('auditStats.loadError'));
+            } finally {
+                setLoading(false);
+            }
+        };
         fetchStats();
-    }, [timeframe]);
+    }, [timeframe, t]);
 
-    const fetchStats = async () => {
-        try {
-            setLoading(true);
-            setError('');
-            const response = await axiosInstance.get(`/audit/stats?timeframe=${timeframe}`);
-            setStats(response.data);
-        } catch (err: unknown) {
-            const errorMessage = axios.isAxiosError(err) ? err.response?.data?.message : null;
-            setError(errorMessage || t('auditStats.loadError'));
-        } finally {
-            setLoading(false);
-        }
+    const handleTimeframeChange = (value: string) => {
+        if (value === timeframe) return;
+        setLoading(true);
+        setError('');
+        setTimeframe(value);
     };
 
     const formatDate = (dateString: string) => {
@@ -75,7 +87,7 @@ const AdminAuditStats = () => {
                     <div>
                         <Select
                             value={timeframe}
-                            onChange={(value) => setTimeframe(value)}
+                            onChange={handleTimeframeChange}
                             options={[
                                 { value: '1h', label: t('auditStats.periods.1hour') },
                                 { value: '24h', label: t('auditStats.periods.24hours') },

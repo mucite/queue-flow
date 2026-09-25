@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
+import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 import axiosInstance from '../../api/axios';
 import { TIERS, formatLimit, type TierKey } from '../../config/pricing';
@@ -123,13 +124,14 @@ export default function ProviderSubscription() {
             setUsage(subRes.data?.usage || null);
             setPreferredTier(subRes.data?.preferredTier || null);
             setPayments(payRes.data?.payments || []);
-        } catch (err: any) {
-            setError(err?.response?.data?.message || t('subscription.loadError'));
+        } catch (err) {
+            setError((axios.isAxiosError(err) && err.response?.data?.message) || t('subscription.loadError'));
         } finally {
             setLoading(false);
         }
     }, [t]);
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch on mount and on language change (t); the spinner reset must happen when the refetch starts
     useEffect(() => { load(); }, [load]);
 
     if (loading) {

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Field } from '../../components/ui/Field';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import axios from 'axios';
 import axiosInstance from '../../api/axios';
 import Header from '../../components/layout/Header';
 import Footer from '../../components/layout/Footer';
@@ -52,8 +53,8 @@ export default function UpgradeAccount() {
                     return prev - 1;
                 });
             }, 1000);
-        } catch (err: any) {
-            setError(err.response?.data?.message || t('otp.requestError', 'Failed to send verification code'));
+        } catch (err: unknown) {
+            setError((axios.isAxiosError(err) ? err.response?.data?.message : undefined) || t('otp.requestError', 'Failed to send verification code'));
         } finally {
             setLoading(false);
         }
@@ -74,8 +75,8 @@ export default function UpgradeAccount() {
             await axiosInstance.post('/auth/verify-otp', { phone, otp });
             setSuccess(t('otp.codeReceivedSetPassword', 'Code received! Now set your password.'));
             setStep('password');
-        } catch (err: any) {
-            setError(err.response?.data?.message || t('otp.verifyError', 'Invalid or expired verification code'));
+        } catch (err: unknown) {
+            setError((axios.isAxiosError(err) ? err.response?.data?.message : undefined) || t('otp.verifyError', 'Invalid or expired verification code'));
         } finally {
             setLoading(false);
         }
@@ -102,20 +103,21 @@ export default function UpgradeAccount() {
                     localStorage.setItem('role', res.data.role || 'CUSTOMER');
                     window.dispatchEvent(new Event('auth-change'));
                     navigate('/book');
-                } catch (loginErr) {
+                } catch {
                     navigate('/login', { state: { phone, message: 'Account upgraded! Please login.' } });
                 }
             }, 1500);
-        } catch (err: any) {
+        } catch (err: unknown) {
+            const response = axios.isAxiosError(err) ? err.response : undefined;
             console.error('[Upgrade Error]', {
-                status: err.response?.status,
-                message: err.response?.data?.message,
-                data: err.response?.data,
+                status: response?.status,
+                message: response?.data?.message,
+                data: response?.data,
                 payload: { phone, otp: '***', password: '***' }
             });
 
             // Show specific error message
-            const errorMsg = err.response?.data?.message || t('otp.upgradeFailed', 'Failed to set password. Please try again.');
+            const errorMsg: string = response?.data?.message || t('otp.upgradeFailed', 'Failed to set password. Please try again.');
             setError(errorMsg);
 
             // If OTP expired, suggest going back to step 2

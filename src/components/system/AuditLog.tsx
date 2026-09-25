@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import axios from 'axios';
 import axiosInstance from '../../api/axios';
 import { useTranslation } from 'react-i18next';
 import Select from '../ui/Select';
@@ -51,11 +52,7 @@ const AuditLog = ({ endpoint, title, showUser = true, filters: initialFilters }:
 
     const [expandedRow, setExpandedRow] = useState<string | null>(null);
 
-    useEffect(() => {
-        fetchLogs();
-    }, [page, filters]);
-
-    const fetchLogs = async () => {
+    const fetchLogs = useCallback(async () => {
         try {
             setLoading(true);
             setError('');
@@ -70,12 +67,17 @@ const AuditLog = ({ endpoint, title, showUser = true, filters: initialFilters }:
             const response = await axiosInstance.get(`${endpoint}?${params}`);
             setLogs(response.data.items || []);
             setTotal(response.data.total || 0);
-        } catch (err: any) {
-            setError(err.response?.data?.message || t('auditLog.loadError', { defaultValue: 'Failed to load audit logs' }));
+        } catch (err) {
+            setError((axios.isAxiosError(err) && err.response?.data?.message) || t('auditLog.loadError', { defaultValue: 'Failed to load audit logs' }));
         } finally {
             setLoading(false);
         }
-    };
+    }, [endpoint, page, limit, filters, t]);
+
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- refetch on page/filter change must reset the spinner and error; the page buttons can set an unchanged page, so this can't move into their handlers
+        fetchLogs();
+    }, [fetchLogs]);
 
     const formatDate = (dateString: string | undefined | null, id?: string) => {
         if (dateString) {

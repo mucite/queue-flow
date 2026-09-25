@@ -47,13 +47,14 @@ export default function QueueDisplay() {
     // firing against a torn-down component.
     const pendingTimersRef = useRef<Set<number>>(new Set());
     const queueSignatureRef = useRef<string>('');
-    const [showKioskPrompt, setShowKioskPrompt] = useState(false);
     const { isOnline } = useNetworkStatus();
     const isKiosk = useMemo(() => {
         if (typeof window === 'undefined') return false;
         const params = new URLSearchParams(window.location.search);
         return params.get('kiosk') === '1';
     }, []);
+    // Show prompt for kiosk mode
+    const [showKioskPrompt, setShowKioskPrompt] = useState(isKiosk);
     const hasNews = newsItems.length > 0;
     // The 20s rotation below only wraps newsIndex on its next tick, so a shrunk
     // news list would be read past the end. Clamp at the point of use.
@@ -81,7 +82,7 @@ export default function QueueDisplay() {
         return String(value); // Simple numbers: 1, 2, 3... not 001, 002, 003
     };
 
-    const playAnnouncementSound = () => {
+    const playAnnouncementSound = useCallback(() => {
         if (!canPlaySoundRef.current || !isKiosk) return;
 
         try {
@@ -93,7 +94,7 @@ export default function QueueDisplay() {
         } catch (error) {
             console.error('[QueueDisplay] Announcement exception:', error);
         }
-    };
+    }, [isKiosk]);
 
     // `t` changes identity on every language switch. Reading it through a ref
     // keeps loadQueue stable, so the SSE connection and poll below are not torn
@@ -145,6 +146,7 @@ export default function QueueDisplay() {
     }, [slugParam, baseUrl]);
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- initial fetch; loadQueue only sets state after its request settles and is shared with the SSE and poll paths
         loadQueue();
         // No polling here - SSE handles real-time updates (see below)
     }, [slugParam, loadQueue]);
@@ -277,11 +279,6 @@ export default function QueueDisplay() {
     }, [isKiosk]);
 
     useEffect(() => {
-        // Show prompt for kiosk mode
-        if (isKiosk) {
-            setShowKioskPrompt(true);
-        }
-
         const enableAudioAndFullscreen = async () => {
             canPlaySoundRef.current = true;
             setShowKioskPrompt(false);
@@ -362,7 +359,7 @@ export default function QueueDisplay() {
         });
 
         prevServingIdsRef.current = currentServingIds;
-    }, [queue.serving, schedule]);
+    }, [queue.serving, schedule, playAnnouncementSound]);
 
     useEffect(() => {
         const rotateId = window.setInterval(() => {
@@ -493,7 +490,7 @@ export default function QueueDisplay() {
     // Repeat announcement every 30 seconds for displayed customers
     // Runs continuously, doesn't reset when serving list changes
     const queueServingRef = useRef(queue.serving);
-    queueServingRef.current = queue.serving;
+    useEffect(() => { queueServingRef.current = queue.serving; }, [queue.serving]);
 
     useEffect(() => {
         if (!isKiosk) return;
@@ -517,7 +514,7 @@ export default function QueueDisplay() {
         }, 30000); // Repeat every 30 seconds - NEVER cleared unless component unmounts
 
         return () => { clearInterval(repeatInterval); };
-    }, [isKiosk, schedule]); // Only setup once when component mounts (if in kiosk mode)
+    }, [isKiosk, schedule, playAnnouncementSound]); // Only setup once when component mounts (if in kiosk mode)
 
     const ethiopianDateTime = getEthiopianDateTime();
     const hasServing = displayServing.length > 0;

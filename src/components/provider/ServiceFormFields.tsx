@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import EthiopianTimeInput from '../ui/EthiopianTimeInput';
 import Select from '../ui/Select';
 import { Field, FieldShell } from '../ui/Field';
-import { useProviderDashboard, ID_TYPE_LABELS, type IdType } from '../../contexts/ProviderDashboardContext';
+import { useProviderDashboard, ID_TYPE_LABELS, type IdType } from '../../contexts/providerDashboardShared';
 
 /*
  * The fields of a service, written once.

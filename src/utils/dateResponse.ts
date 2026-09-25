@@ -32,16 +32,16 @@ export type BackendDateResponse = {
 /**
  * Type guard to check if a value is a BackendDateResponse
  */
-function isBackendDateResponse(value: any): value is BackendDateResponse {
+function isBackendDateResponse(value: unknown): value is BackendDateResponse {
+  if (value === null || typeof value !== 'object') return false;
+  const candidate = value as { iso?: unknown; ethiopian?: { date?: unknown; time?: unknown; full?: unknown } | null };
   return (
-    value !== null &&
-    typeof value === 'object' &&
-    typeof value.iso === 'string' &&
-    value.ethiopian !== null &&
-    typeof value.ethiopian === 'object' &&
-    typeof value.ethiopian.date === 'string' &&
-    typeof value.ethiopian.time === 'string' &&
-    typeof value.ethiopian.full === 'string'
+    typeof candidate.iso === 'string' &&
+    candidate.ethiopian !== null &&
+    typeof candidate.ethiopian === 'object' &&
+    typeof candidate.ethiopian.date === 'string' &&
+    typeof candidate.ethiopian.time === 'string' &&
+    typeof candidate.ethiopian.full === 'string'
   );
 }
 

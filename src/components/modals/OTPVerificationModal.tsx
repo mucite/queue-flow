@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import axios from 'axios';
 import { Field } from '../ui/Field';
 import { useTranslation } from 'react-i18next';
 import axiosInstance from '../../api/axios';
@@ -41,8 +42,8 @@ export default function OTPVerificationModal({ phone, onVerificationSuccess, onC
                     return prev - 1;
                 });
             }, 1000);
-        } catch (err: any) {
-            setError(err.response?.data?.message || t('otp.requestError', 'Failed to send verification code'));
+        } catch (err) {
+            setError((axios.isAxiosError(err) && err.response?.data?.message) || t('otp.requestError', 'Failed to send verification code'));
         } finally {
             setLoading(false);
         }
@@ -65,8 +66,8 @@ export default function OTPVerificationModal({ phone, onVerificationSuccess, onC
             setTimeout(() => {
                 onVerificationSuccess();
             }, 1000);
-        } catch (err: any) {
-            setError(err.response?.data?.message || t('otp.verifyError', 'Invalid or expired verification code'));
+        } catch (err) {
+            setError((axios.isAxiosError(err) && err.response?.data?.message) || t('otp.verifyError', 'Invalid or expired verification code'));
         } finally {
             setLoading(false);
         }

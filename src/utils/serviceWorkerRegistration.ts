@@ -90,7 +90,7 @@ function showUpdateNotification(onUpdate: () => void) {
     `;
 
     // Add update handler
-    (toast as any).updateApp = onUpdate;
+    (toast as HTMLDivElement & { updateApp?: () => void }).updateApp = onUpdate;
 
     // Auto-dismiss after 30 seconds
     const timeout = setTimeout(() => {
@@ -135,5 +135,5 @@ async function clearServiceWorker() {
 
 // Make it available globally for debugging
 if (typeof window !== 'undefined') {
-    (window as any).clearServiceWorker = clearServiceWorker;
+    (window as Window & { clearServiceWorker?: () => Promise<void> }).clearServiceWorker = clearServiceWorker;
 }

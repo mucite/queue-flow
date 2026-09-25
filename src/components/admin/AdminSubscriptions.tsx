@@ -1,4 +1,5 @@
-import { memo, useEffect, useState } from 'react';
+import { memo, useCallback, useEffect, useState } from 'react';
+import axios from 'axios';
 import Select from '../ui/Select';
 import { Field, FieldShell, TextAreaField } from '../ui/Field';
 import axiosInstance from '../../api/axios';
@@ -52,20 +53,20 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
     const [manualAmount, setManualAmount] = useState<number | ''>('');
     const [manualNotes, setManualNotes] = useState('');
 
-    const load = async () => {
+    const load = useCallback(async () => {
         try {
             setLoading(true);
             const res = await axiosInstance.get('/subscriptions/admin/all');
             setSubs(res.data?.items || []);
-        } catch (err: any) {
+        } catch (err) {
             console.error(err);
-            onError(err.response?.data?.message || t('adminDashboard.subscriptions.loadError'));
+            onError((axios.isAxiosError(err) && err.response?.data?.message) || t('adminDashboard.subscriptions.loadError'));
         } finally {
             setLoading(false);
         }
-    };
+    }, [onError, t]);
 
-    useEffect(() => { load(); }, []);
+    useEffect(() => { load(); }, [load]);
 
     const providerName = (p: Provider | string) =>
         typeof p === 'string' ? p : p.businessName || `${p.firstName} ${p.fatherName}`;
@@ -78,8 +79,8 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
             await axiosInstance.post(`/subscriptions/admin/recompute/${providerId(sub.providerId)}`);
             onSuccess(t('adminDashboard.subscriptions.recomputed'));
             await load();
-        } catch (err: any) {
-            onError(err.response?.data?.message || t('adminDashboard.subscriptions.recomputeError'));
+        } catch (err) {
+            onError((axios.isAxiosError(err) && err.response?.data?.message) || t('adminDashboard.subscriptions.recomputeError'));
         } finally {
             setLoading(false);
         }
@@ -101,8 +102,8 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
             setManualAmount('');
             setManualNotes('');
             await load();
-        } catch (err: any) {
-            onError(err.response?.data?.message || t('adminDashboard.subscriptions.manualError'));
+        } catch (err) {
+            onError((axios.isAxiosError(err) && err.response?.data?.message) || t('adminDashboard.subscriptions.manualError'));
         } finally {
             setLoading(false);
         }
