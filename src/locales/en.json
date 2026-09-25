@@ -773,7 +773,8 @@
       "cancel": "Cancel",
       "complete": "Complete",
       "requeue": "Requeue",
-      "reactivate": "Reactivate"
+      "reactivate": "Reactivate",
+      "more": "More"
     },
     "cancelModal": {
       "title": "Cancel Appointment?",
@@ -800,7 +801,11 @@
       "reactivateFailed": "Failed to reactivate appointment"
     },
     "walkIn": "Walk-in",
-    "online": "Online"
+    "online": "Online",
+    "callNextNumber": "Call next · {{number}}",
+    "autoNextShort": "Call the next person automatically after Complete",
+    "upNext": "Up next",
+    "offlineHint": "Saved on this device at {{time}}: if the internet drops, search still finds people; check anyone not listed against their booking confirmation."
   },
   "queueDisplay": {
     "loadError": "Failed to load queue."

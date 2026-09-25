@@ -773,7 +773,8 @@
       "cancel": "ሰርዝ",
       "complete": "አጠናቅቅ",
       "requeue": "እንደገና ወረፋ አስገባ",
-      "reactivate": "እንደገና አንቃ"
+      "reactivate": "እንደገና አንቃ",
+      "more": "ተጨማሪ"
     },
     "cancelModal": {
       "title": "ቀጠሮ ይሰረዝ?",
@@ -800,7 +801,11 @@
       "reactivateFailed": "ቀጠሮውን እንደገና ማንቃት አልተሳካም"
     },
     "walkIn": "በቦታው የተመዘገበ",
-    "online": "በመስመር ላይ"
+    "online": "በመስመር ላይ",
+    "callNextNumber": "ቀጣዩን ጥራ · {{number}}",
+    "autoNextShort": "ከጨረሱ በኋላ ቀጣዩን በራስ-ሰር ጥራ",
+    "upNext": "ቀጣይ",
+    "offlineHint": "በ{{time}} በዚህ መሳሪያ ላይ ተቀምጧል፦ ኢንተርኔት ቢቋረጥም ፍለጋው ሰዎችን ያገኛል፤ ዝርዝሩ ላይ የሌለን ሰው በቀጠሮ ማረጋገጫው ያረጋግጡ።"
   },
   "queueDisplay": {
     "loadError": "ወረፋ መጫን አልተሳካም።"

@@ -60,7 +60,7 @@ export default function StaffQueue() {
     const [staffProfile, setStaffProfile] = useState<StaffProfile | null>(null);
     const [autoNext, setAutoNext] = useState(true);
     const [onSiteBookingEnabled, setOnSiteBookingEnabled] = useState(true);
-    const [activeSection, setActiveSection] = useState<'OVERVIEW' | 'QUEUE' | 'DISPLAY' | 'SETTINGS'>('QUEUE');
+    const [activeSection, setActiveSection] = useState<'QUEUE' | 'DISPLAY' | 'SETTINGS'>('QUEUE');
     const [offlineSearch, setOfflineSearch] = useState('');
     const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
     const [showCompleted, setShowCompleted] = useState(false);
@@ -284,12 +284,13 @@ export default function StaffQueue() {
         });
     }, [activeAppointments, offlineSearch]);
 
+    // The counter and Call next ignore the search; only the Up next list follows it
     const waitingList = useMemo(() => {
-        return filteredAppointments.filter(a => ['SCHEDULED', 'WAITING'].includes(a.status)).sort((a, b) => a.queueNumber - b.queueNumber);
-    }, [filteredAppointments]);
+        return activeAppointments.filter(a => ['SCHEDULED', 'WAITING'].includes(a.status)).sort((a, b) => a.queueNumber - b.queueNumber);
+    }, [activeAppointments]);
     const serving = useMemo(
-        () => filteredAppointments.find(a => a.status === 'SERVING'),
-        [filteredAppointments]
+        () => activeAppointments.find(a => a.status === 'SERVING'),
+        [activeAppointments]
     );
     const completedList = useMemo(
         () => filteredAppointments.filter(a => a.status === 'COMPLETED').sort((a, b) => b.queueNumber - a.queueNumber),
@@ -300,12 +301,12 @@ export default function StaffQueue() {
         [filteredAppointments]
     );
     const stats = useMemo(() => ({
-        total: filteredAppointments.length,
-        waiting: filteredAppointments.filter(a => ['SCHEDULED', 'WAITING'].includes(a.status)).length,
-        serving: filteredAppointments.filter(a => a.status === 'SERVING').length,
-        completed: filteredAppointments.filter(a => a.status === 'COMPLETED').length,
-        missed: filteredAppointments.filter(a => ['MISSED', 'MISSED_TIMEOUT', 'MISSED_EXPIRED'].includes(a.status)).length
-    }), [filteredAppointments]);
+        total: activeAppointments.length,
+        waiting: activeAppointments.filter(a => ['SCHEDULED', 'WAITING'].includes(a.status)).length,
+        serving: activeAppointments.filter(a => a.status === 'SERVING').length,
+        completed: activeAppointments.filter(a => a.status === 'COMPLETED').length,
+        missed: activeAppointments.filter(a => ['MISSED', 'MISSED_TIMEOUT', 'MISSED_EXPIRED'].includes(a.status)).length
+    }), [activeAppointments]);
 
     const formatDateTime = (isoString: string) => {
         return formatEthiopianDateTime(isoString, i18n.language as 'en' | 'am');
@@ -496,6 +497,15 @@ export default function StaffQueue() {
                             </svg>
                             {t('staffQueue.refreshQueue')}
                         </button>
+                        <button
+                            type="button"
+                            onClick={() => setShowBookingModal(true)}
+                            disabled={!onSiteBookingEnabled}
+                            title={!onSiteBookingEnabled ? t('staffQueue.onSiteBookingDisabled') : ''}
+                            className="px-4 py-2 rounded-lg font-semibold bg-green-600 hover:bg-green-700 text-white disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed transition"
+                        >
+                            {t('staffQueue.bookForCitizen')}
+                        </button>
                     </div>
                 </div>
                 {!isViewingToday && (
@@ -506,9 +516,8 @@ export default function StaffQueue() {
                         <span>{t('staffQueue.viewOnlyMode', 'View only, switch back to today to serve, miss, or release appointments.')}</span>
                     </div>
                 )}
-                <div className="flex flex-wrap gap-2 justify-center md:justify-start mb-6">
+                <div className="flex gap-2 overflow-x-auto" role="tablist">
                     {([
-                        { key: 'OVERVIEW', label: t('staffQueue.tabs.overview') },
                         { key: 'QUEUE', label: t('staffQueue.tabs.queue') },
                         { key: 'DISPLAY', label: t('staffQueue.tabs.display') },
                         { key: 'SETTINGS', label: t('staffQueue.tabs.settings') }
@@ -516,10 +525,12 @@ export default function StaffQueue() {
                         <button
                             key={item.key}
                             type="button"
+                            role="tab"
+                            aria-selected={activeSection === item.key}
                             onClick={() => setActiveSection(item.key)}
-                            className={`px-4 py-2 rounded-full text-sm font-semibold border transition ${
+                            className={`shrink-0 px-4 py-2 rounded-full text-sm font-semibold border transition ${
                                 activeSection === item.key
-                                    ? 'bg-blue-600 text-white border-blue-600'
+                                    ? 'bg-slate-900 text-white border-slate-900'
                                     : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
                             }`}
                         >
@@ -532,56 +543,6 @@ export default function StaffQueue() {
                         <span className="block sm:inline text-sm">{error}</span>
                     </div>
                 )}
-                {activeSection === 'OVERVIEW' && (
-                    <div className="space-y-6">
-                        <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
-                            <h3 className="text-lg font-semibold mb-4">{t('staffQueue.stats.title', 'Today\'s Statistics')}</h3>
-                            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                                <div className="p-4 rounded-xl border border-gray-100 bg-gray-50 text-center">
-                                    <div className="text-xs uppercase tracking-wider text-gray-400 font-bold">{t('staffQueue.stats.total')}</div>
-                                    <div className="mt-2 text-2xl font-extrabold text-gray-900">{stats.total}</div>
-                                </div>
-                                <div className="p-4 rounded-xl border border-gray-100 bg-blue-50 text-center">
-                                    <div className="text-xs uppercase tracking-wider text-blue-600 font-bold">{t('staffQueue.stats.waiting')}</div>
-                                    <div className="mt-2 text-2xl font-extrabold text-blue-800">{stats.waiting}</div>
-                                </div>
-                                <div className="p-4 rounded-xl border border-gray-100 bg-yellow-50 text-center">
-                                    <div className="text-xs uppercase tracking-wider text-yellow-700 font-bold">{t('staffQueue.stats.serving')}</div>
-                                    <div className="mt-2 text-2xl font-extrabold text-yellow-800">{stats.serving}</div>
-                                </div>
-                                <div className="p-4 rounded-xl border border-gray-100 bg-emerald-50 text-center">
-                                    <div className="text-xs uppercase tracking-wider text-emerald-600 font-bold">{t('staffQueue.stats.completed')}</div>
-                                    <div className="mt-2 text-2xl font-extrabold text-emerald-800">{stats.completed}</div>
-                                </div>
-                                <div className="p-4 rounded-xl border border-gray-100 bg-red-50 text-center">
-                                    <div className="text-xs uppercase tracking-wider text-red-600 font-bold">{t('staffQueue.stats.missed')}</div>
-                                    <div className="mt-2 text-2xl font-extrabold text-red-700">{stats.missed}</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
-                            <h3 className="text-lg font-semibold mb-4">{t('staffQueue.quickActions', 'Quick Actions')}</h3>
-                            <div className="flex flex-wrap items-center gap-3">
-                                <button
-                                    type="button"
-                                    onClick={serveNext}
-                                    disabled={waitingList.length === 0 || Boolean(serving)}
-                                    className={`px-4 py-2 rounded-lg text-sm font-bold ${
-                                        waitingList.length === 0 || serving
-                                            ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                                            : 'bg-blue-600 text-white hover:bg-blue-700'
-                                    }`}
-                                >
-                                    {t('staffQueue.serveNext')}
-                                </button>
-                                <div className="text-sm text-gray-600">
-                                    {serving ? t('staffQueue.nowServing', { number: serving.queueNumber }) : t('staffQueue.noOneServed')}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                )}
-
                 {activeSection === 'DISPLAY' && (
                     <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
                         <h3 className="text-lg font-semibold mb-4">{t('staffQueue.queueDisplay')}</h3>
@@ -655,169 +616,46 @@ export default function StaffQueue() {
                 )}
 
                 {activeSection === 'QUEUE' && (
-                    <div className="space-y-6">
-                        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm">
-                            <div className="flex items-start gap-2">
-                                <span className="text-base">ℹ️</span>
-                                <div className="text-blue-700">
-                                    <strong>{t('staffQueue.offlineVerification.title')}</strong> {t('staffQueue.offlineVerification.loadedAt')} {lastUpdated ? (() => {
-                                        const fullDateTime = formatEthiopianDateTime(lastUpdated.toISOString(), i18n.language as 'en' | 'am');
-                                        // Extract just the time part (after "at" or "በ")
-                                        return i18n.language === 'am'
-                                            ? fullDateTime.split(' በ ')[1] || fullDateTime
-                                            : fullDateTime.split(' at ')[1] || fullDateTime;
-                                    })() : t('staffQueue.offlineVerification.startup')} {t('staffQueue.offlineVerification.savedLocally')}
-                                    <ul className="mt-2 text-xs space-y-1 list-disc ml-4">
-                                        <li><strong>{t('staffQueue.offlineVerification.forCustomersInList')}</strong> {t('staffQueue.offlineVerification.useSearchBox')}</li>
-                                        <li><strong>{t('staffQueue.offlineVerification.forCustomersNotInList')}</strong> {t('staffQueue.offlineVerification.manualVerify')}</li>
-                                    </ul>
+                    <div className="space-y-5">
+                        {/* Today at a glance */}
+                        <div className="grid grid-cols-4 rounded-2xl border border-gray-100 bg-white shadow-sm divide-x divide-gray-100">
+                            {([
+                                [t('staffQueue.stats.waiting'), stats.waiting, 'text-sky-700'],
+                                [t('staffQueue.stats.serving'), stats.serving, 'text-emerald-700'],
+                                [t('staffQueue.stats.completed'), stats.completed, 'text-gray-900'],
+                                [t('staffQueue.stats.missed'), stats.missed, 'text-red-600'],
+                            ] as const).map(([label, value, tone]) => (
+                                <div key={label} className="min-w-0 px-1 py-3 text-center">
+                                    <div className={`text-2xl font-extrabold tabular-nums ${tone}`}>{value}</div>
+                                    <div className="text-xs text-gray-500 leading-tight break-words">{label}</div>
                                 </div>
-                            </div>
+                            ))}
                         </div>
 
-                        <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
-                            <div className="text-sm font-medium text-gray-700 mb-2">
-                                {t('staffQueue.quickSearch')}
-                            </div>
-                            <SearchInput
-                                value={offlineSearch}
-                                onChange={setOfflineSearch}
-                                placeholder={t('staffQueue.searchPlaceholder')}
-                                label={t('staffQueue.quickSearch')}
-                            />
-                            {offlineSearch && (
-                                <div className="mt-2 text-xs text-gray-600">
-                                    {t('staffQueue.foundResults', {
-                                        active: filteredAppointments.filter(a => ['SCHEDULED', 'WAITING', 'SERVING'].includes(a.status)).length,
-                                        completed: filteredAppointments.filter(a => a.status === 'COMPLETED').length > 0
-                                            ? t('staffQueue.completedCount', { count: filteredAppointments.filter(a => a.status === 'COMPLETED').length })
-                                            : '',
-                                        missed: filteredAppointments.filter(a => a.status === 'MISSED').length > 0
-                                            ? t('staffQueue.missedCount', { count: filteredAppointments.filter(a => a.status === 'MISSED').length })
-                                            : '',
-                                        total: activeAppointments.length
-                                    })}
+                        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.25fr_1fr]">
+                            {/* Now serving: the person at the counter, and what to do with them */}
+                            <section className="min-w-0 rounded-3xl bg-slate-900 text-white p-5 sm:p-7 flex flex-col gap-5 min-h-[320px]">
+                                <div className="text-sm font-black uppercase tracking-wide text-emerald-400">
+                                    {t('staffQueue.nowServingSection')}
                                 </div>
-                            )}
-                        </div>
-
-                        <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-sm">
-                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
-                            <div className="lg:col-span-1 border border-gray-200 rounded-xl p-4 bg-gray-50">
-                                <div className="text-xs uppercase tracking-wider text-gray-500 font-bold">{t('staffQueue.nowServingSection')}</div>
                                 {serving ? (
-                                    <div className="mt-3">
-                                        <div className="text-2xl font-bold text-gray-900">{formatTicket(serving.queueNumber)}</div>
-                                        <div className="text-base font-semibold text-gray-800">
-                                            {serving.userId?.firstName} {serving.userId?.fatherName} {serving.userId?.grandfatherName}
-                                        </div>
-                                        {serving.userId?.phone && (
-                                            <div className="text-sm text-gray-600 mt-1">
-                                                {serving.userId.phone}
+                                    <>
+                                        <div className="flex-1 flex flex-col items-center justify-center text-center">
+                                            <div className="font-black tabular-nums leading-none text-[clamp(64px,12vw,140px)]">
+                                                {formatTicket(serving.queueNumber)}
                                             </div>
-                                        )}
-                                        <div className="text-sm text-gray-500 mt-2">{serving.serviceId?.name}</div>
-                                    </div>
-                                ) : (
-                                    <div className="mt-3 text-sm text-gray-500">{t('staffQueue.noOneServed')}</div>
-                                )}
-                            </div>
-                            <div className="lg:col-span-2 border border-gray-100 rounded-2xl p-4">
-                                <div className="flex flex-wrap items-center justify-between gap-3">
-                                    <div className="text-xs uppercase tracking-wider text-gray-500 font-bold">{t('staffQueue.waitingQueue')}</div>
-                                    <div className="flex flex-wrap gap-2 w-full sm:w-auto">
-                                        <button
-                                            type="button"
-                                            onClick={() => setShowBookingModal(true)}
-                                            disabled={!onSiteBookingEnabled}
-                                            title={!onSiteBookingEnabled ? t('staffQueue.onSiteBookingDisabled') : ''}
-                                            className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold ${
-                                                onSiteBookingEnabled
-                                                    ? 'bg-green-600 text-white hover:bg-green-700'
-                                                    : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                                            }`}
-                                        >
-                                            {t('staffQueue.bookForCitizen')}
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={serveNext}
-                                            disabled={waitingList.length === 0 || Boolean(serving) || !isViewingToday}
-                                            className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold ${
-                                                waitingList.length === 0 || serving || !isViewingToday
-                                                    ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                                                    : 'bg-blue-600 text-white hover:bg-blue-700'
-                                            }`}
-                                        >
-                                            {t('staffQueue.serveNext')}
-                                        </button>
-                                    </div>
-                                </div>
-                                {waitingList.length === 0 ? (
-                                    <div className="mt-3 text-sm text-gray-500">{t('staffQueue.noOneWaiting')}</div>
-                                ) : (
-                                    <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                                        {waitingList.map(a => (
-                                            <div key={a._id} className="border border-gray-100 rounded-lg p-2 text-center">
-                                                <div className="text-sm font-bold text-blue-700">{formatTicket(a.queueNumber)}</div>
-                                                <div className="text-xs text-gray-500">{a.userId?.firstName}</div>
+                                            <div className="mt-4 text-xl font-bold break-words">
+                                                {serving.userId?.firstName} {serving.userId?.fatherName} {serving.userId?.grandfatherName}
                                             </div>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                        <div className="space-y-4 md:hidden">
-                            {/* Active Queue (SCHEDULED, WAITING and SERVING) */}
-                            {filteredAppointments.filter(a => ['SCHEDULED', 'WAITING', 'SERVING'].includes(a.status)).length === 0 ? (
-                                <div className="text-center py-6 text-gray-500">
-                                    {offlineSearch ? t('staffQueue.noMatchingAppointments', { query: offlineSearch }) : t('staffQueue.noAppointments')}
-                                </div>
-                            ) : filteredAppointments.filter(a => ['SCHEDULED', 'WAITING', 'SERVING'].includes(a.status)).map(a => (
-                                <div key={a._id} className={`border border-gray-100 rounded-2xl p-4 shadow-sm ${offlineSearch ? 'bg-yellow-50' : 'bg-white'}`}>
-                                    <div className="flex items-start justify-between gap-3">
-                                        <div className="flex-1">
-                                            <div className="flex items-center gap-2 mb-1">
-                                                <div className="text-lg font-bold text-gray-900">
-                                                    {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
-                                                </div>
-                                                {canStaffCancel(a) ? (
-                                                    <span className="text-xs px-2 py-0.5 bg-green-100 text-green-700 rounded-full font-semibold">{t('staffQueue.walkIn')}</span>
-                                                ) : (
-                                                    <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full font-semibold">{t('staffQueue.online')}</span>
-                                                )}
+                                            <div className="mt-1 text-sm text-slate-300">
+                                                {[serving.serviceId?.name, serving.userId?.phone, canStaffCancel(serving) ? t('staffQueue.walkIn') : t('staffQueue.online')].filter(Boolean).join(' · ')}
                                             </div>
-                                            {a.userId?.phone && (
-                                                <div className="text-sm text-gray-600 mt-1">
-                                                    {a.userId.phone}
-                                                </div>
-                                            )}
                                         </div>
-                                        <div className="text-right text-sm text-gray-500">
-                                            {formatDateTime(a.appointmentDate)}
-                                        </div>
-                                    </div>
-                                    <div className="mt-3 text-sm font-semibold text-gray-900">{a.serviceId?.name}</div>
-                                    <div className="text-sm text-gray-600">{a.providerName}</div>
-                                    <div className="text-sm text-gray-500">{[a.serviceId?.subCity || a.subCity, a.serviceId?.woreda || a.woreda].filter(Boolean).join(', ')}</div>
-                                    <div className="mt-3 flex items-center justify-between">
-                                        <span className={`px-2.5 py-1.5 rounded-full text-xs font-semibold ${
-                                            a.status === 'SERVING' ? 'bg-yellow-100 text-yellow-800' :
-                                            a.status === 'COMPLETED' ? 'bg-green-100 text-green-800' :
-                                            a.status === 'MISSED' ? 'bg-red-100 text-red-800' :
-                                            a.status === 'CANCELLED' ? 'bg-gray-200 text-gray-700' :
-                                            a.status === 'SCHEDULED' ? 'bg-purple-100 text-purple-800' :
-                                            'bg-blue-100 text-blue-800'
-                                        }`}>
-                                            {a.status}
-                                        </span>
-                                    </div>
-                                    <div className="mt-4 grid grid-cols-2 gap-2">
                                         <QueueRowActions
-                                            appointment={a}
+                                            appointment={serving}
                                             isViewingToday={isViewingToday}
-                                            canCancel={canStaffCancel(a)}
-                                            layout="card"
+                                            canCancel={canStaffCancel(serving)}
+                                            layout="hero"
                                             onServe={serve}
                                             onMiss={miss}
                                             onRelease={release}
@@ -825,244 +663,128 @@ export default function StaffQueue() {
                                             onRequeue={requeue}
                                             onCancel={openCancelModal}
                                         />
+                                    </>
+                                ) : (
+                                    <div className="flex-1 flex flex-col items-center justify-center text-center gap-5">
+                                        <div className="text-slate-300">{t('staffQueue.noOneServed')}</div>
+                                        <button
+                                            type="button"
+                                            onClick={serveNext}
+                                            disabled={waitingList.length === 0 || !isViewingToday}
+                                            className="min-h-[64px] w-full max-w-sm rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xl font-black transition disabled:bg-white/10 disabled:text-slate-500 disabled:cursor-not-allowed"
+                                        >
+                                            {waitingList.length > 0
+                                                ? t('staffQueue.callNextNumber', { number: formatTicket(waitingList[0].queueNumber), defaultValue: 'Call next · {{number}}' })
+                                                : t('staffQueue.noOneWaiting')}
+                                        </button>
                                     </div>
-                                </div>
-                            ))}
+                                )}
+                                <label className="flex items-center gap-2 text-xs text-slate-400">
+                                    <input type="checkbox" checked={autoNext} onChange={e => setAutoNext(e.target.checked)} className="h-4 w-4 rounded" />
+                                    {t('staffQueue.autoNextShort', 'Call the next person automatically after Complete')}
+                                </label>
+                            </section>
 
-                            {/* Completed Section (Collapsible) */}
-                            {completedList.length > 0 && (
-                                <div className="mt-6 border border-gray-200 rounded-xl overflow-hidden">
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowCompleted(!showCompleted)}
-                                        className="w-full px-4 py-3 bg-emerald-50 hover:bg-emerald-100 flex items-center justify-between text-emerald-800 font-semibold"
-                                    >
-                                        <span>{t('staffQueue.completedSection')} ({completedList.length})</span>
-                                        <span>{showCompleted ? '−' : '+'}</span>
-                                    </button>
-                                    {showCompleted && (
-                                        <div className="p-4 space-y-3 bg-emerald-50/30">
-                                            {completedList.map(a => (
-                                                <div key={a._id} className="border border-emerald-200 rounded-lg p-3 bg-white">
-                                                    <div className="font-semibold text-sm">
-                                                        {formatTicket(a.queueNumber)} - {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
-                                                    </div>
-                                                    <div className="text-xs text-gray-600 mt-1">{a.serviceId?.name}</div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    )}
+                            {/* Up next, in queue order */}
+                            <section className="min-w-0 rounded-3xl bg-white border border-gray-100 shadow-sm p-4 sm:p-5 flex flex-col gap-3 min-h-0">
+                                <div className="flex items-center justify-between gap-3">
+                                    <h3 className="text-sm font-black uppercase tracking-wide text-sky-700">{t('staffQueue.upNext', 'Up next')}</h3>
+                                    <span className="rounded-full bg-sky-50 text-sky-700 font-bold px-3 py-0.5 text-sm tabular-nums">{waitingList.length}</span>
                                 </div>
-                            )}
-
-                            {/* Missed Section (Collapsible) */}
-                            {missedList.length > 0 && (
-                                <div className="mt-6 border border-gray-200 rounded-xl overflow-hidden">
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowMissed(!showMissed)}
-                                        className="w-full px-4 py-3 bg-red-50 hover:bg-red-100 flex items-center justify-between text-red-800 font-semibold"
-                                    >
-                                        <span>{t('staffQueue.missedSection')} ({missedList.length})</span>
-                                        <span>{showMissed ? '−' : '+'}</span>
-                                    </button>
-                                    {showMissed && (
-                                        <div className="p-4 space-y-3 bg-red-50/30">
-                                            {missedList.map(a => (
-                                                <div key={a._id} className="border border-red-200 rounded-lg p-3 bg-white">
-                                                    <div className="flex items-start justify-between gap-2">
-                                                        <div>
-                                                            <div className="font-semibold text-sm">
-                                                                {formatTicket(a.queueNumber)} - {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
-                                                            </div>
-                                                            <div className="text-xs text-gray-600 mt-1">{a.serviceId?.name}</div>
+                                <SearchInput
+                                    value={offlineSearch}
+                                    onChange={setOfflineSearch}
+                                    placeholder={t('staffQueue.searchPlaceholder')}
+                                    label={t('staffQueue.quickSearch')}
+                                />
+                                {(() => {
+                                    const rows = offlineSearch.trim() ? waitingList.filter(a => filteredAppointments.includes(a)) : waitingList;
+                                    if (rows.length === 0) {
+                                        return (
+                                            <p className="py-8 text-center text-sm text-gray-500">
+                                                {offlineSearch ? t('staffQueue.noMatchingAppointments', { query: offlineSearch }) : t('staffQueue.noOneWaiting')}
+                                            </p>
+                                        );
+                                    }
+                                    return (
+                                        <ul className="divide-y divide-gray-100 -mx-1">
+                                            {rows.map(a => (
+                                                <li key={a._id} className={`flex items-center gap-3 px-1 py-3 ${offlineSearch ? 'bg-yellow-50/60' : ''}`}>
+                                                    <span className="w-14 shrink-0 text-center text-xl font-extrabold tabular-nums text-sky-700">{formatTicket(a.queueNumber)}</span>
+                                                    <div className="min-w-0 flex-1">
+                                                        <div className="font-semibold text-gray-900 truncate">
+                                                            {a.userId?.firstName} {a.userId?.fatherName}
+                                                            <span className={`ml-2 align-middle text-[11px] px-1.5 py-0.5 rounded-full font-semibold ${canStaffCancel(a) ? 'bg-green-50 text-green-700' : 'bg-blue-50 text-blue-700'}`}>
+                                                                {canStaffCancel(a) ? t('staffQueue.walkIn') : t('staffQueue.online')}
+                                                            </span>
                                                         </div>
-                                                        <button onClick={() => reactivate(a._id)} className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-xs font-bold transition shrink-0">
-                                                            {t('staffQueue.buttons.reactivate', 'Reactivate')}
-                                                        </button>
+                                                        <div className="text-xs text-gray-500 truncate">
+                                                            {[a.serviceId?.name, formatDateTime(a.appointmentDate).split(' at ')[1] || formatDateTime(a.appointmentDate), a.userId?.phone].filter(Boolean).join(' · ')}
+                                                        </div>
                                                     </div>
-                                                </div>
+                                                    <QueueRowActions
+                                                        appointment={a}
+                                                        isViewingToday={isViewingToday}
+                                                        canCancel={canStaffCancel(a)}
+                                                        layout="row"
+                                                        onServe={serve}
+                                                        onMiss={miss}
+                                                        onRelease={release}
+                                                        onComplete={complete}
+                                                        onRequeue={requeue}
+                                                        onCancel={openCancelModal}
+                                                    />
+                                                </li>
                                             ))}
-                                        </div>
-                                    )}
-                                </div>
-                            )}
+                                        </ul>
+                                    );
+                                })()}
+                            </section>
                         </div>
-                        <div className="hidden md:block overflow-x-auto space-y-6">
-                            {/* Active Queue Table (SCHEDULED, WAITING and SERVING) */}
-                            <div>
-                                <h3 className="text-lg font-semibold text-gray-800 mb-3">{t('staffQueue.activeQueue')}</h3>
-                                <table className="table-auto w-full border-collapse border border-gray-300 text-base">
-                                    <thead className="bg-gray-100">
-                                    <tr>
-                                        <th className="border px-3 py-2 text-left">{t('staffQueue.customer')}</th>
-                                        <th className="border px-3 py-2 text-left">{t('staffQueue.service')}</th>
-                                        <th className="border px-3 py-2 text-center">{t('staffQueue.time')}</th>
-                                        <th className="border px-3 py-2 text-center">{t('staffQueue.queueNumber')}</th>
-                                        <th className="border px-3 py-2 text-center">{t('staffQueue.status')}</th>
-                                        <th className="border px-3 py-2 text-center">{t('staffQueue.actions')}</th>
-                                    </tr>
-                                    </thead>
-                                    <tbody>
-                                    {filteredAppointments.filter(a => ['SCHEDULED', 'WAITING', 'SERVING'].includes(a.status)).length === 0 ? (
-                                        <tr>
-                                            <td colSpan={6} className="text-center py-4 text-gray-500">
-                                                {offlineSearch ? t('staffQueue.noMatchingAppointments', { query: offlineSearch }) : t('staffQueue.noAppointments')}
-                                            </td>
-                                        </tr>
-                                    ) : filteredAppointments.filter(a => ['SCHEDULED', 'WAITING', 'SERVING'].includes(a.status)).map(a => (
-                                    <tr key={a._id} className={`hover:bg-gray-50 ${offlineSearch ? 'bg-yellow-50' : ''}`}>
-                                        <td className="border px-3 py-3">
-                                            <div className="flex items-center gap-2">
-                                                <div className="font-semibold">
-                                                    {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
+
+                        {/* Done and missed, folded away */}
+                        {([
+                            ['done', completedList, showCompleted, setShowCompleted, t('staffQueue.completedSection')],
+                            ['missed', missedList, showMissed, setShowMissed, t('staffQueue.missedSection')],
+                        ] as const).map(([key, list, open, setOpen, title]) => list.length > 0 && (
+                            <div key={key} className="rounded-2xl bg-white border border-gray-100 shadow-sm overflow-hidden">
+                                <button
+                                    type="button"
+                                    onClick={() => setOpen(!open)}
+                                    aria-expanded={open}
+                                    className="w-full px-5 py-3 flex items-center justify-between text-sm font-bold text-gray-800 hover:bg-gray-50"
+                                >
+                                    <span>{title} <span className="text-gray-400 font-semibold">{list.length}</span></span>
+                                    <span className="text-gray-400 text-lg leading-none" aria-hidden="true">{open ? '−' : '+'}</span>
+                                </button>
+                                {open && (
+                                    <ul className="divide-y divide-gray-100 border-t border-gray-100">
+                                        {list.map(a => (
+                                            <li key={a._id} className="flex items-center gap-3 px-5 py-2.5">
+                                                <span className={`w-14 shrink-0 text-center font-extrabold tabular-nums ${key === 'done' ? 'text-emerald-700' : 'text-red-600'}`}>{formatTicket(a.queueNumber)}</span>
+                                                <div className="min-w-0 flex-1">
+                                                    <div className="text-sm font-semibold text-gray-900 truncate">{a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}</div>
+                                                    <div className="text-xs text-gray-500 truncate">{[a.serviceId?.name, a.userId?.phone].filter(Boolean).join(' · ')}</div>
                                                 </div>
-                                                {canStaffCancel(a) ? (
-                                                    <span className="text-xs px-2 py-0.5 bg-green-100 text-green-700 rounded-full font-semibold">{t('staffQueue.walkIn')}</span>
-                                                ) : (
-                                                    <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full font-semibold">{t('staffQueue.online')}</span>
+                                                {key === 'missed' && (
+                                                    <button onClick={() => reactivate(a._id)} className="shrink-0 px-3 py-1.5 rounded-lg border border-gray-200 text-sm font-semibold text-blue-700 hover:bg-blue-50">
+                                                        {t('staffQueue.buttons.reactivate', 'Reactivate')}
+                                                    </button>
                                                 )}
-                                            </div>
-                                            {a.userId?.phone && (
-                                                <div className="text-sm text-gray-600 mt-1">
-                                                    {a.userId.phone}
-                                                </div>
-                                            )}
-                                        </td>
-                                        <td className="border px-3 py-2">
-                                            <div className="font-medium">{a.serviceId?.name}</div>
-                                            <div className="text-xs text-gray-600">{a.providerName}</div>
-                                            <div className="text-xs text-gray-500">{[a.serviceId?.subCity || a.subCity, a.serviceId?.woreda || a.woreda].filter(Boolean).join(', ')}</div>
-                                        </td>
-                                        <td className="border px-3 py-2 text-center text-sm font-semibold">{formatDateTime(a.appointmentDate)}</td>
-                                        <td className="border px-3 py-2 text-center font-bold text-blue-600 text-lg">{formatTicket(a.queueNumber)}</td>
-                                        <td className="border px-3 py-2 text-center">
-                                            <span className={`px-2 py-1 rounded text-xs font-semibold ${
-                                                a.status === 'SERVING' ? 'bg-yellow-100 text-yellow-800' :
-                                                a.status === 'COMPLETED' ? 'bg-green-100 text-green-800' :
-                                                a.status === 'MISSED' ? 'bg-red-100 text-red-800' :
-                                                a.status === 'CANCELLED' ? 'bg-gray-200 text-gray-700' :
-                                                a.status === 'SCHEDULED' ? 'bg-purple-100 text-purple-800' :
-                                                'bg-blue-100 text-blue-800'
-                                            }`}>
-                                                {a.status}
-                                            </span>
-                                        </td>
-                                        <td className="border px-3 py-2 text-center">
-                                            <div className="flex flex-wrap justify-center gap-1">
-                                                <QueueRowActions
-                                                    appointment={a}
-                                                    isViewingToday={isViewingToday}
-                                                    canCancel={canStaffCancel(a)}
-                                                    layout="table"
-                                                    onServe={serve}
-                                                    onMiss={miss}
-                                                    onRelease={release}
-                                                    onComplete={complete}
-                                                    onRequeue={requeue}
-                                                    onCancel={openCancelModal}
-                                                />
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                                </tbody>
-                            </table>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
                             </div>
+                        ))}
 
-                            {/* Completed Section (Collapsible) */}
-                            {completedList.length > 0 && (
-                                <div className="border border-gray-200 rounded-xl overflow-hidden">
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowCompleted(!showCompleted)}
-                                        className="w-full px-4 py-3 bg-emerald-50 hover:bg-emerald-100 flex items-center justify-between text-emerald-800 font-semibold"
-                                    >
-                                        <span>{t('staffQueue.completedSection')} ({completedList.length})</span>
-                                        <span className="text-2xl">{showCompleted ? '−' : '+'}</span>
-                                    </button>
-                                    {showCompleted && (
-                                        <table className="table-auto w-full border-collapse border border-gray-300 text-base">
-                                            <thead className="bg-emerald-50">
-                                            <tr>
-                                                <th className="border px-3 py-2 text-left">{t('staffQueue.customer')}</th>
-                                                <th className="border px-3 py-2 text-left">{t('staffQueue.service')}</th>
-                                                <th className="border px-3 py-2 text-center">{t('staffQueue.queueNumber')}</th>
-                                            </tr>
-                                            </thead>
-                                            <tbody>
-                                            {completedList.map(a => (
-                                                <tr key={a._id} className="bg-white hover:bg-emerald-50/30">
-                                                    <td className="border px-3 py-2">
-                                                        <div className="font-semibold text-sm">
-                                                            {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
-                                                        </div>
-                                                        {a.userId?.phone && (
-                                                            <div className="text-xs text-gray-600 mt-1">
-                                                                {a.userId.phone}
-                                                            </div>
-                                                        )}
-                                                    </td>
-                                                    <td className="border px-3 py-2 text-sm">{a.serviceId?.name}</td>
-                                                    <td className="border px-3 py-2 text-center font-bold text-emerald-600">{formatTicket(a.queueNumber)}</td>
-                                                </tr>
-                                            ))}
-                                            </tbody>
-                                        </table>
-                                    )}
-                                </div>
-                            )}
-
-                            {/* Missed Section (Collapsible) */}
-                            {missedList.length > 0 && (
-                                <div className="border border-gray-200 rounded-xl overflow-hidden">
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowMissed(!showMissed)}
-                                        className="w-full px-4 py-3 bg-red-50 hover:bg-red-100 flex items-center justify-between text-red-800 font-semibold"
-                                    >
-                                        <span>{t('staffQueue.missedSection')} ({missedList.length})</span>
-                                        <span className="text-2xl">{showMissed ? '−' : '+'}</span>
-                                    </button>
-                                    {showMissed && (
-                                        <table className="table-auto w-full border-collapse border border-gray-300 text-base">
-                                            <thead className="bg-red-50">
-                                            <tr>
-                                                <th className="border px-3 py-2 text-left">{t('staffQueue.customer')}</th>
-                                                <th className="border px-3 py-2 text-left">{t('staffQueue.service')}</th>
-                                                <th className="border px-3 py-2 text-center">{t('staffQueue.queueNumber')}</th>
-                                                <th className="border px-3 py-2 text-center">{t('staffQueue.actions')}</th>
-                                            </tr>
-                                            </thead>
-                                            <tbody>
-                                            {missedList.map(a => (
-                                                <tr key={a._id} className="bg-white hover:bg-red-50/30">
-                                                    <td className="border px-3 py-2">
-                                                        <div className="font-semibold text-sm">
-                                                            {a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}
-                                                        </div>
-                                                        {a.userId?.phone && (
-                                                            <div className="text-xs text-gray-600 mt-1">
-                                                                {a.userId.phone}
-                                                            </div>
-                                                        )}
-                                                    </td>
-                                                    <td className="border px-3 py-2 text-sm">{a.serviceId?.name}</td>
-                                                    <td className="border px-3 py-2 text-center font-bold text-red-600">{formatTicket(a.queueNumber)}</td>
-                                                    <td className="border px-3 py-2 text-center">
-                                                        <button onClick={() => reactivate(a._id)} className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm transition">
-                                                            {t('staffQueue.buttons.reactivate', 'Reactivate')}
-                                                        </button>
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                            </tbody>
-                                        </table>
-                                    )}
-                                </div>
-                            )}
-                        </div>
-                        </div>
+                        {/* Works offline once loaded: search above still finds people */}
+                        <p className="text-xs text-gray-500">
+                            {t('staffQueue.offlineHint', {
+                                time: lastUpdated ? (formatEthiopianDateTime(lastUpdated.toISOString(), i18n.language as 'en' | 'am').split(i18n.language === 'am' ? ' በ ' : ' at ')[1] || '') : '—',
+                                defaultValue: 'Saved on this device at {{time}}: if the internet drops, search still finds people; check anyone not listed against their booking confirmation.',
+                            })}
+                        </p>
                     </div>
                 )}
             </div>
