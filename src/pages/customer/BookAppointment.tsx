@@ -40,6 +40,7 @@ import {
     createEthiopianDateTime,
     getCurrentEthiopianTime,
     formatEthiopianDateOnly,
+    standardToEthiopianTime,
 } from '../../utils/ethiopian';
 import { ADDIS_ABABA_SUBCITIES } from '../../data/subcities';
 import { Turnstile } from '@marsidev/react-turnstile';
@@ -81,6 +82,7 @@ interface Service {
     landmark?: string;
     mapUrl?: string;
     address?: string;
+    buildingName?: string;
     providerName?: string;
     branch?: string;
     category?: string;
@@ -751,8 +753,17 @@ export default function BookAppointment() {
                 queueNumber: response.data?.queueNumber,
                 serviceName: selectedService?.name || '',
                 providerName: selectedService?.providerName,
-                location: [selectedService?.subCity, selectedService?.woreda && `Woreda ${selectedService.woreda}`]
-                    .filter(Boolean).join(', '),
+                // Same address the service card showed, woreda label in the current language
+                location: [
+                    selectedService?.buildingName,
+                    selectedService?.address,
+                    selectedService?.area,
+                    selectedService?.landmark,
+                    selectedService?.woreda && `${t('profile.woreda')} ${selectedService.woreda}`,
+                    selectedService?.subCity && (i18n.language === 'am'
+                        ? (ADDIS_ABABA_SUBCITIES.find(sc => sc.nameEn.toLowerCase() === selectedService.subCity!.toLowerCase())?.nameAm || selectedService.subCity)
+                        : selectedService.subCity),
+                ].filter(Boolean).join(', '),
                 date,
                 time: selectedTime,
             });
@@ -826,8 +837,16 @@ export default function BookAppointment() {
                                 [t('bookAppointment.serviceLabel', 'Service'), confirmation.serviceName],
                                 [t('bookAppointment.confirmed.provider'), confirmation.providerName],
                                 [t('bookAppointment.confirmed.location'), confirmation.location],
-                                [t('bookAppointment.dateLabel', 'Date'), confirmation.date],
-                                [t('bookAppointment.timeLabel', 'Time'), confirmation.time],
+                                // Stored raw (YYYY-MM-DD, HH:MM) for draft restore; shown in Ethiopian format
+                                [t('bookAppointment.dateLabel', 'Date'), confirmation.date
+                                    ? formatEthiopianDateOnly(`${confirmation.date}T12:00:00+03:00`, i18n.language === 'am' ? 'am' : 'en')
+                                    : ''],
+                                [t('bookAppointment.timeLabel', 'Time'), (() => {
+                                    const [h, m] = confirmation.time.split(':').map(Number);
+                                    if (!Number.isFinite(h) || !Number.isFinite(m)) return confirmation.time;
+                                    const eth = standardToEthiopianTime(h, m);
+                                    return formatEthiopianTimeWithPeriod(eth.hour, eth.minute, eth.period, i18n.language);
+                                })()],
                             ].filter(([, value]) => Boolean(value)).map(([label, value]) => (
                                 <div key={label} className="flex justify-between items-start gap-4 px-5 py-3.5">
                                     <span className="text-sm text-gray-500">{label}</span>
