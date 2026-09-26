@@ -6,6 +6,7 @@ import Layout from '../../components/layout/Layout';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { safeExternalUrl } from '../../utils/sanitize';
 import { savePendingBooking } from '../../utils/pendingBooking';
+import { CATEGORY_INFO } from '../../data/categories';
 
 /**
  * A public page per approved service, at /p/<publicSlug>.
@@ -39,21 +40,6 @@ interface PublicProvider {
     endTime?: string;
     availableDays?: number[];
 }
-
-const CATEGORY_LABEL: Record<string, string> = {
-    PASSPORT_IMMIGRATION: 'Passport & Immigration',
-    TRANSPORT_VEHICLES: 'Transport & Vehicles',
-    CIVIL_REGISTRATION: 'Civil Registration',
-    TAX_REVENUE: 'Tax & Revenue',
-    MAJOR_HOSPITALS: 'Hospital',
-    BUSINESS_TRADE: 'Business & Trade',
-    BANKING_FINANCE: 'Bank',
-    EMBASSY_CONSULAR: 'Embassy & Consular',
-    LEGAL_NOTARY: 'Legal & Notary',
-    LAND_PROPERTY: 'Land & Property',
-    BEAUTY_SALON: 'Salon & Barber',
-    OTHER: 'Service',
-};
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -94,7 +80,7 @@ export default function ProviderPage() {
     const displayName = provider
         ? [provider.providerName, provider.name].filter(Boolean).join(', ')
         : '';
-    const category = provider?.category ? CATEGORY_LABEL[provider.category] ?? 'Service' : '';
+    const category = provider?.category ? CATEGORY_INFO[provider.category]?.short ?? 'Service' : '';
     const where = provider ? locationLine(provider) : '';
 
     const schema = useMemo(() => {

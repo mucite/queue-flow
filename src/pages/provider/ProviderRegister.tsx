@@ -7,26 +7,12 @@ import { useTranslation } from 'react-i18next';
 import Select from '../../components/ui/Select';
 import { Field, FieldShell, Fieldset, TextAreaField } from '../../components/ui/Field';
 import { getSubCityOptions } from '../../data/subcities';
+import { SERVICE_CATEGORIES } from '../../data/categories';
 import { formatPhoneInput } from '../../utils/phoneValidation';
 import { validateBusinessRegistration } from '../../utils/validation';
 import { TIERS, type TierKey } from '../../config/pricing';
-import { Banknote, BookOpen, Briefcase, Building, Car, Check, ClipboardList, Globe, Hospital, Landmark, Package, Rocket, Scale, Scissors, Sparkles } from 'lucide-react';
+import { Check, Rocket, Sparkles } from 'lucide-react';
 
-// Service category options
-const SERVICE_CATEGORIES = [
-    { value: 'PASSPORT_IMMIGRATION', labelEn: 'Passport & Immigration', labelAm: 'ፓስፖርት እና ኢሚግሬሽን', icon: BookOpen },
-    { value: 'TRANSPORT_VEHICLES', labelEn: 'Transport & Vehicles', labelAm: 'መጓጓዣ እና ተሽከርካሪዎች', icon: Car },
-    { value: 'CIVIL_REGISTRATION', labelEn: 'Birth & Legal Documents', labelAm: 'የልደት እና ሕጋዊ ሰነዶች', icon: ClipboardList },
-    { value: 'TAX_REVENUE', labelEn: 'Tax & Revenue', labelAm: 'ግብር እና ገቢ', icon: Briefcase },
-    { value: 'MAJOR_HOSPITALS', labelEn: 'Major Hospitals', labelAm: 'ዋና ሆስፒታሎች', icon: Hospital },
-    { value: 'BUSINESS_TRADE', labelEn: 'Business & Trade', labelAm: 'ንግድ እና ንግድ', icon: Banknote },
-    { value: 'BANKING_FINANCE', labelEn: 'Banking & Finance', labelAm: 'የባንክ እና የፋይናንስ', icon: Landmark },
-    { value: 'EMBASSY_CONSULAR', labelEn: 'Embassy Services', labelAm: 'የኤምባሲ አገልግሎቶች', icon: Globe },
-    { value: 'LEGAL_NOTARY', labelEn: 'Legal & Notary', labelAm: 'ሕግ እና ኖታሪ', icon: Scale },
-    { value: 'LAND_PROPERTY', labelEn: 'Land & Property', labelAm: 'መሬት እና ንብረት', icon: Building },
-    { value: 'BEAUTY_SALON', labelEn: 'Hair Salons & Barbers', labelAm: 'የፀጉር ሳሎን እና ፀጉር ስራ', icon: Scissors },
-    { value: 'OTHER', labelEn: 'Other Services', labelAm: 'ሌሎች አገልግሎቶች', icon: Package }
-];
 
 export default function ProviderRegister() {
     useCanonical();
@@ -269,7 +255,7 @@ export default function ProviderRegister() {
                         </p>
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                             {SERVICE_CATEGORIES.map(category => {
-                                const label = i18n.language === 'am' ? category.labelAm : category.labelEn;
+                                const label = i18n.language === 'am' ? category.labelAm : category.label;
                                 return (
                                     <button
                                         key={category.value}

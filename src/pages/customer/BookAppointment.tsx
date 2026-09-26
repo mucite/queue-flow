@@ -8,30 +8,18 @@ import Layout from '../../components/layout/Layout';
 import Calendar from '../../components/ui/Calendar';
 import { useTranslation } from 'react-i18next';
 import {
-    Banknote,
-    BookOpen,
-    Briefcase,
-    Building,
     Building2,
     Bus,
     Car,
     CarTaxiFront,
-    ClipboardList,
     Clock,
     Footprints,
-    Globe,
-    Hospital,
     IdCard,
-    Landmark,
     Lightbulb,
     MapPin,
-    Package,
     PersonStanding,
-    Scale,
-    Scissors,
     Store,
     Truck,
-    type LucideIcon,
 } from 'lucide-react';
 import { useServices } from '../../hooks/useQueries';
 import {
@@ -43,6 +31,7 @@ import {
     standardToEthiopianTime,
 } from '../../utils/ethiopian';
 import { ADDIS_ABABA_SUBCITIES } from '../../data/subcities';
+import { CATEGORY_INFO } from '../../data/categories';
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
 import { localizedApiMessage } from '../../utils/errorHandler';
 import { takePendingBooking } from '../../utils/pendingBooking';
@@ -102,22 +91,6 @@ interface ServiceCategory {
     services: Service[];
     count: number;
 }
-
-// Category metadata for UI display
-const CATEGORY_INFO: Record<string, { icon: LucideIcon; label: string; labelAm: string }> = {
-    'PASSPORT_IMMIGRATION': { icon: BookOpen, label: 'Passport & Immigration', labelAm: 'ፓስፖርት እና ኢሚግሬሽን' },
-    'TRANSPORT_VEHICLES': { icon: Car, label: 'Transport & Vehicles', labelAm: 'መጓጓዣ እና ተሽከርካሪዎች' },
-    'CIVIL_REGISTRATION': { icon: ClipboardList, label: 'Birth & Legal Documents', labelAm: 'የልደት እና ሕጋዊ ሰነዶች' },
-    'TAX_REVENUE': { icon: Briefcase, label: 'Tax & Revenue', labelAm: 'ግብር እና ገቢ' },
-    'MAJOR_HOSPITALS': { icon: Hospital, label: 'Major Hospitals', labelAm: 'ዋና ሆስፒታሎች' },
-    'BUSINESS_TRADE': { icon: Banknote, label: 'Business & Trade', labelAm: 'ንግድ እና ንግድ' },
-    'BANKING_FINANCE': { icon: Landmark, label: 'Banking & Finance', labelAm: 'የባንክ እና የፋይናንስ' },
-    'EMBASSY_CONSULAR': { icon: Globe, label: 'Embassy Services', labelAm: 'የኤምባሲ አገልግሎቶች' },
-    'LEGAL_NOTARY': { icon: Scale, label: 'Legal & Notary', labelAm: 'ሕግ እና ኖታሪ' },
-    'LAND_PROPERTY': { icon: Building, label: 'Land & Property', labelAm: 'መሬት እና ንብረት' },
-    'BEAUTY_SALON': { icon: Scissors, label: 'Hair Salons & Barbers', labelAm: 'የፀጉር ሳሎን እና ፀጉር ስራ' },
-    'OTHER': { icon: Package, label: 'Other Services', labelAm: 'ሌሎች አገልግሎቶች' }
-};
 
 function parseAvailabilityData(appointments: { appointmentDate: string }[]): Record<string, Record<string, number>> {
     const booked: Record<string, Record<string, number>> = {};
