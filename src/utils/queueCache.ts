@@ -12,7 +12,7 @@
  * This cache is for DISPLAY PURPOSES ONLY when network is unavailable.
  */
 
-interface QueuePerson {
+export interface QueuePerson {
     _id: string;
     queueNumber: number;
     appointmentDate: string;
@@ -22,13 +22,14 @@ interface QueuePerson {
     serviceId?: string;
 }
 
-interface QueueService {
+export interface QueueService {
     _id: string;
     name: string;
+    category?: string;
     waitingCount: number;
 }
 
-interface QueuePayload {
+export interface QueuePayload {
     serving: QueuePerson[];
     waiting: QueuePerson[];
     services?: QueueService[];
