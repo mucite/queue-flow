@@ -17,7 +17,6 @@ export interface QueuePerson {
     queueNumber: number;
     appointmentDate: string;
     status: 'WAITING' | 'SERVING';
-    userId?: { firstName?: string; fatherName?: string };
     assignedDeskNumber?: number;
     serviceId?: string;
 }
