@@ -33,6 +33,7 @@ const MAIN_PAD_Y = 32;
 const TABLE_HEAD_H = { landscape: 56, portrait: 96 }; // portrait puts the waiting count on its own line
 const NEWEST_ROW_H = 220;    // the latest call, the one everyone is looking for
 const ROW_H = 88;
+const NEWEST_BADGE_W = 260;  // "Waiting for you" beside the newest call
 const ROW_GAP = 14;
 // Older calls under the newest one. Worked out on the fixed canvas, so any
 // TV shows the same: landscape has room for 5 rows under the newest (with
@@ -137,6 +138,10 @@ function addisClock(now: number) {
 }
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** Roughly how wide a line of the bold display font is, in em: Ethiopic is wide, spaces narrow. */
+const textEm = (text: string) =>
+    [...text].reduce((em, ch) => em + (/[\u1200-\u139F]/.test(ch) ? 0.9 : ch === ' ' ? 0.3 : 0.6), 0) * 1.05;
 
 /**
  * A soft bell, synthesized so there is no loud recording to tame: sine
@@ -446,6 +451,15 @@ export default function QueueDisplay() {
             : { row: ROW_H, number: 72, am: 58, en: 30, badgeAm: 26, badgeEn: 22 };
         const am = desk ? `${point.am} ${desk}` : 'እባክዎ ይቅረቡ';
         const en = [desk ? `${capitalize(point.en)} ${desk}` : 'Please come forward', service].filter(Boolean).join(' · ');
+        if (newest) {
+            // The newest call's place is the one line people must read in
+            // full, so it shrinks to fit rather than end in "…" (portrait
+            // is narrow). What's left once the number, the arrow (1.1em),
+            // any "Waiting for you" badge, the padding and border are taken.
+            const room = stage.width - SAFE_X * 2 - 36 * 2 - 4 * 2 - Math.round(size.number * 2.1) - (overdue ? NEWEST_BADGE_W : 0);
+            size.am = Math.min(size.am, Math.floor(room / (textEm(am) + 1.1)));
+            size.en = Math.min(size.en, Math.round(size.am * 0.4));
+        }
         return (
             <div
                 key={person._id}
