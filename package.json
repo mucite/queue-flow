@@ -21,7 +21,6 @@
     "axios": "^1.15.0",
     "i18next": "^25.10.10",
     "i18next-browser-languagedetector": "^8.2.1",
-    "i18next-http-backend": "^3.0.4",
     "kenat": "^3.2.0",
     "lucide-react": "^1.8.0",
     "queue-validation-shared": "github:mucite/queue-validation-shared#main",

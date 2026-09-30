@@ -21,7 +21,7 @@ export interface QueuePerson {
     serviceId?: string;
 }
 
-export interface QueueService {
+interface QueueService {
     _id: string;
     name: string;
     category?: string;

@@ -16,7 +16,7 @@ interface ApplicationService {
     decidedAt?: string;
 }
 
-export interface ProviderApplicationState {
+interface ProviderApplicationState {
     kind: 'PENDING' | 'DECLINED';
     reason?: string;
     services: ApplicationService[];
