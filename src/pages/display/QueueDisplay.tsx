@@ -413,7 +413,9 @@ export default function QueueDisplay() {
     // The table's columns: the number as wide as the longest ticket on screen
     // (never narrower than its heading), the arrow, then the place
     const digits = Math.max(1, ...shown.map(p => formatTicket(p.queueNumber).length));
-    const numberW = Math.max(NUMBER_HEAD_W, Math.round(ROW.number * (0.62 * digits + 0.5)));
+    // A split screen stacks the heading ("ቁጥር" over "Number") so the column
+    // can shrink to the digits and leave the room names their space
+    const numberW = Math.max(twoColumns ? 0 : NUMBER_HEAD_W, Math.round(ROW.number * (0.62 * digits + 0.5)));
     const gridColumns = `${numberW}px ${ARROW_W}px minmax(0, 1fr) auto`;
     const columnWidth = twoColumns ? (stage.width - SAFE_X * 2 - ROW_GAP * 2) / 2 : stage.width - SAFE_X * 2;
     // Written out, never a bare number, so it can't be mistaken for a ticket
@@ -429,9 +431,14 @@ export default function QueueDisplay() {
         // say where, in the sector's word, "go to the room"
         const am = desk ? `${point.am} ${desk}` : `ወደ ${point.amThe} ${point.amVerb}`;
         const en = [desk ? `${capitalize(point.en)} ${desk}` : `Please go to the ${point.en}`, service].filter(Boolean).join(' · ');
-        // A long place shrinks a little to fit before it is ever cut
+        // A room name is never cut. It shrinks a little to fit on one line;
+        // if it still doesn't, it wraps onto two, smaller, and the English
+        // line (the same name again) makes way for it
         const placeRoom = columnWidth - TABLE_INSET * 2 - numberW - ARROW_W - (overdue ? BADGE_W : 0);
-        const amSize = Math.max(Math.round(ROW.am * 0.75), Math.min(ROW.am, Math.floor(placeRoom / textEm(am))));
+        const oneLine = Math.min(ROW.am, Math.floor(placeRoom / textEm(am)));
+        const wraps = oneLine < Math.round(ROW.am * 0.75);
+        const amSize = wraps ? Math.max(28, Math.min(46, Math.floor((2 * placeRoom) / (textEm(am) * 1.15)))) : oneLine;
+        const enFits = textEm(en) * ROW.en <= placeRoom;
         return (
             <div
                 key={person._id}
@@ -447,7 +454,14 @@ export default function QueueDisplay() {
                     {formatTicket(person.queueNumber)}
                 </div>
                 <div className={overdue ? 'text-red-300' : 'text-emerald-300'} style={{ fontSize: 48, lineHeight: 1 }} aria-hidden="true">→</div>
-                <Label className="min-w-0" am={am} en={en} amSize={amSize} enSize={ROW.en} />
+                {wraps ? (
+                    <div className="min-w-0 font-black" style={{ fontSize: amSize, lineHeight: 1.1, overflowWrap: 'anywhere' }}>{am}</div>
+                ) : (
+                    <div className="min-w-0">
+                        <div className="font-black whitespace-nowrap" style={{ fontSize: amSize, lineHeight: 1.2 }}>{am}</div>
+                        {enFits && <div className="font-semibold text-slate-300 whitespace-nowrap" style={{ fontSize: ROW.en, lineHeight: 1.2 }}>{en}</div>}
+                    </div>
+                )}
                 {overdue ? (
                     <div className="text-right font-bold text-red-200 pl-4" style={{ fontSize: ROW.badgeAm, lineHeight: 1.25 }}>
                         <div>እየጠበቅንዎ ነው</div>
@@ -464,9 +478,15 @@ export default function QueueDisplay() {
             className="grid items-end font-black border-b-2 border-white/20"
             style={{ height: headH, gridTemplateColumns: gridColumns, padding: `0 ${TABLE_INSET}px 8px`, lineHeight: 1.2 }}
         >
-            <div className="text-slate-50 whitespace-nowrap" style={{ fontSize: 36 }}>
-                ቁጥር <span className="text-slate-300 font-bold" style={{ fontSize: 28 }}>· Number</span>
-            </div>
+            {twoColumns ? (
+                <div className="text-slate-50 whitespace-nowrap" style={{ fontSize: 26, lineHeight: 1.05 }}>
+                    ቁጥር<div className="text-slate-300 font-bold" style={{ fontSize: 20 }}>Number</div>
+                </div>
+            ) : (
+                <div className="text-slate-50 whitespace-nowrap" style={{ fontSize: 36 }}>
+                    ቁጥር <span className="text-slate-300 font-bold" style={{ fontSize: 28 }}>· Number</span>
+                </div>
+            )}
             <div className="text-emerald-300" style={{ fontSize: 36 }} aria-hidden="true">→</div>
             <div className="text-slate-50 whitespace-nowrap" style={{ fontSize: 36 }}>
                 ወደ <span className="text-slate-300 font-bold" style={{ fontSize: 28 }}>· Go to</span>
