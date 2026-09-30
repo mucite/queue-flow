@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { QRCodeSVG } from 'qrcode.react';
 import axiosInstance from '../../api/axios';
 import Select from '../ui/Select';
 import { Field, FieldShell, StaticValue } from '../ui/Field';
@@ -36,6 +37,8 @@ export default function ProviderProfile() {
     const [editMode, setEditMode] = useState(false);
     const [formData, setFormData] = useState<Partial<ProviderProfileData>>({});
     const [linking, setLinking] = useState(false);
+    // A minted bot link waiting for the provider to tap Start in Telegram.
+    const [pendingLink, setPendingLink] = useState<{ deepLink: string; expiresAt: number } | null>(null);
 
     const fetchProfile = async () => {
         try {
@@ -91,14 +94,16 @@ export default function ProviderProfile() {
 
     // Account notices (approval, decline) go to Telegram when a chat is linked
     // and fall back to paid SMS when it is not, so linking is worth offering here.
+    // The link is shown rather than window.open()ed: a popup opened after an
+    // await is no longer tied to the click, and browsers block it. On desktop
+    // the QR code lets the provider finish on the phone that has Telegram.
     const handleLinkTelegram = async () => {
         try {
             setLinking(true);
             setError('');
             setSuccess('');
             const { data } = await axiosInstance.post('/telegram/provider/link-code');
-            window.open(data.deepLink, '_blank', 'noopener,noreferrer');
-            setSuccess(t('profile.telegramLinkOpened', 'Telegram opened, tap Start in the chat to finish linking, then reload this page.'));
+            setPendingLink({ deepLink: data.deepLink, expiresAt: new Date(data.expiresAt).getTime() });
         } catch (err: unknown) {
             const message = err instanceof Error && 'response' in err
                 ? ((err as { response?: { data?: { message?: string } } }).response?.data?.message || t('profile.telegramLinkError', 'Failed to start Telegram linking'))
@@ -108,6 +113,36 @@ export default function ProviderProfile() {
             setLinking(false);
         }
     };
+
+    // The link completes in Telegram, not here, so watch for it instead of
+    // asking the provider to reload.
+    useEffect(() => {
+        if (!pendingLink) return;
+        let cancelled = false;
+        const check = async () => {
+            if (Date.now() > pendingLink.expiresAt) {
+                setPendingLink(null);
+                setError(t('profile.telegramLinkExpired', 'The Telegram link expired. Connect again to get a new one.'));
+                return;
+            }
+            try {
+                const { data } = await axiosInstance.get<ProviderProfileData>('/providers/me/profile');
+                if (cancelled || !data.telegramChatId) return;
+                setProfile(prev => (prev ? { ...prev, telegramChatId: data.telegramChatId, telegramLinkedAt: data.telegramLinkedAt } : data));
+                setPendingLink(null);
+                setSuccess(t('profile.telegramLinkDone', 'Telegram connected. Account notices will arrive there.'));
+            } catch {
+                // A missed poll is retried on the next tick.
+            }
+        };
+        const timer = window.setInterval(() => void check(), 3000);
+        window.addEventListener('focus', check);
+        return () => {
+            cancelled = true;
+            window.clearInterval(timer);
+            window.removeEventListener('focus', check);
+        };
+    }, [pendingLink, t]);
 
     const handleUnlinkTelegram = async () => {
         try {
@@ -267,9 +302,17 @@ export default function ProviderProfile() {
 
                 {profile?.telegramChatId ? (
                     <div className="flex flex-wrap items-center gap-3">
-                        <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            {t('profile.telegramLinked', 'Linked')}
+                        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+                            {t('profile.telegramConnected', 'Connected')}
                         </span>
+                        {profile.telegramLinkedAt && (
+                            <span className="text-sm text-gray-500">
+                                {t('profile.telegramLinkedOn', 'since {{date}}', {
+                                    date: new Date(profile.telegramLinkedAt).toLocaleDateString(currentLanguage === 'am' ? 'am-ET' : 'en-GB'),
+                                })}
+                            </span>
+                        )}
                         <button
                             onClick={handleUnlinkTelegram}
                             disabled={linking}
@@ -278,16 +321,54 @@ export default function ProviderProfile() {
                             {t('profile.telegramUnlink', 'Unlink Telegram')}
                         </button>
                     </div>
+                ) : pendingLink ? (
+                    <div className="flex flex-col sm:flex-row gap-5 sm:items-center">
+                        <div className="hidden sm:block shrink-0 p-3 bg-white border border-gray-200 rounded-xl">
+                            <QRCodeSVG value={pendingLink.deepLink} size={160} marginSize={0} title={t('profile.telegramQrAlt', 'QR code to connect Telegram')} />
+                        </div>
+                        <div className="space-y-3">
+                            <p className="text-sm text-gray-700">
+                                <span className="hidden sm:inline">{t('profile.telegramScan', 'Scan this code with your phone camera, or open Telegram on this computer.')} </span>
+                                {t('profile.telegramTapStart', 'In the Telegram chat, tap Start. This page updates by itself.')}
+                            </p>
+                            <div className="flex flex-wrap items-center gap-3">
+                                <a
+                                    href={pendingLink.deepLink}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="px-4 py-2 bg-sky-600 text-white rounded-lg hover:bg-sky-700 transition"
+                                >
+                                    {t('profile.telegramOpen', 'Open Telegram')}
+                                </a>
+                                <button
+                                    onClick={() => setPendingLink(null)}
+                                    className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition"
+                                >
+                                    {t('common.cancel', 'Cancel')}
+                                </button>
+                            </div>
+                            <p className="flex items-center gap-2 text-xs text-gray-500" role="status">
+                                <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" aria-hidden="true" />
+                                {t('profile.telegramWaiting', 'Waiting for Telegram…')}
+                            </p>
+                        </div>
+                    </div>
                 ) : (
-                    <button
-                        onClick={handleLinkTelegram}
-                        disabled={linking}
-                        className="px-4 py-2 bg-sky-600 text-white rounded-lg hover:bg-sky-700 transition disabled:opacity-50"
-                    >
-                        {linking
-                            ? t('common.loading', 'Loading...')
-                            : t('profile.telegramLink', 'Connect Telegram')}
-                    </button>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium bg-gray-50 text-gray-600 border border-gray-200">
+                            <span className="h-2 w-2 rounded-full bg-gray-400" aria-hidden="true" />
+                            {t('profile.telegramNotConnected', 'Not connected')}
+                        </span>
+                        <button
+                            onClick={handleLinkTelegram}
+                            disabled={linking}
+                            className="px-4 py-2 bg-sky-600 text-white rounded-lg hover:bg-sky-700 transition disabled:opacity-50"
+                        >
+                            {linking
+                                ? t('common.loading', 'Loading...')
+                                : t('profile.telegramLink', 'Connect Telegram')}
+                        </button>
+                    </div>
                 )}
             </div>
 
