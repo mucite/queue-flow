@@ -199,6 +199,14 @@ export default function TelegramBook() {
         [services]
     );
 
+    // When no business in the sub-city named its neighborhood, the step would
+    // offer only "All neighborhoods": skip it, and Back skips it too.
+    const skipAreas = !loadingServices && services.length > 0 && areas.length === 0;
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- moves past a step that turned out to have nothing to choose
+        if (step === 'area' && skipAreas) setStep('service');
+    }, [step, skipAreas]);
+
     // Areas filtered by the area search query (case-insensitive substring, works for en + am)
     const filteredAreas = useMemo(() => {
         const q = areaSearchQuery.trim().toLowerCase();
@@ -281,13 +289,13 @@ export default function TelegramBook() {
             twa?.HapticFeedback.impactOccurred('light');
             setError('');
             if (step === 'area') { setAreaSearchQuery(''); setStep('subcity'); }
-            else if (step === 'service') { setSearchQuery(''); setStep('area'); }
+            else if (step === 'service') { setSearchQuery(''); setStep(skipAreas ? 'subcity' : 'area'); }
             else if (step === 'datetime') setStep('service');
             else if (step === 'confirm') setStep('datetime');
         };
         btn.show(); btn.onClick(goBack);
         return () => { btn.offClick(goBack); };
-    }, [step, twa]);
+    }, [step, twa, skipAreas]);
 
     // ── MainButton ──
     useEffect(() => {
@@ -474,7 +482,7 @@ export default function TelegramBook() {
                 {/* ── Step: Subcity ── */}
                 {step === 'subcity' && (
                     <>
-                        <h1 style={{ margin: '0 0 6px', fontSize: 20, fontWeight: 700 }}>{s.selectArea}</h1>
+                        <h1 style={{ margin: '0 0 6px', fontSize: 20, fontWeight: 700 }}>{s.selectSubcity}</h1>
                         <p style={{ margin: '0 0 20px', color: hint, fontSize: 14 }}>{s.chooseSubcity}</p>
                         {/* Placeholders while the lookup is in flight. They hold
                             the same space the real cards will take, so the step
@@ -674,9 +682,9 @@ export default function TelegramBook() {
                         {showFallbackButton && (
                             <button
                                 style={{ background: 'none', border: 'none', color: btnColor, cursor: 'pointer', fontSize: 14, padding: '12px 0' }}
-                                onClick={() => { setSearchQuery(''); setStep('area'); }}
+                                onClick={() => { setSearchQuery(''); setStep(skipAreas ? 'subcity' : 'area'); }}
                             >
-                                ← {s.selectArea}
+                                ← {skipAreas ? s.selectSubcity : s.selectArea}
                             </button>
                         )}
                     </>

@@ -44,6 +44,7 @@ const T = {
         otpLabel: 'Six digit code',
 
         // TelegramBook
+        selectSubcity: 'Select sub-city',
         selectArea: 'Select Neighborhood',
         allAreas: 'All neighborhoods',
         chooseSubcity: 'Choose your subcity in Addis Ababa',
@@ -177,6 +178,7 @@ const T = {
         otpLabel: 'ስድስት አሃዝ ኮድ',
 
         // TelegramBook
+        selectSubcity: 'ክፍለ ከተማ ይምረጡ',
         selectArea: 'ሰፈር ይምረጡ',
         allAreas: 'ሁሉም ሰፈሮች',
         chooseSubcity: 'ክፍለ ከተማዎን ይምረጡ',
