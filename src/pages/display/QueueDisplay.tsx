@@ -52,6 +52,21 @@ const MAX_REMINDERS = 2;          // per number, so a slow service doesn't nag
 const EMPTY_QUEUE: QueuePayload = { serving: [], waiting: [] };
 const isKiosk = new URLSearchParams(window.location.search).get('kiosk') === '1';
 
+/**
+ * The one-time setting that lets this browser play the call sound without a
+ * key press on every load. Shown on the screen while sound is held back, for
+ * whoever set the TV up.
+ */
+function autoplaySteps(ua: string): string {
+    if (/Edg\//.test(ua)) return 'Edge Settings → Cookies and site permissions → Media autoplay → Allow';
+    if (/Firefox\//.test(ua)) return 'click the lock by the address → Autoplay → Allow Audio and Video';
+    if (/OPR\/|SamsungBrowser/.test(ua)) return "allow autoplay with sound for this site in the browser's settings";
+    if (/Chrome\//.test(ua)) return 'Chrome menu ⋮ → Cast, save and share → Install page as app, then open it from the app';
+    if (/Safari\//.test(ua)) return 'Safari → Settings for this website → Auto-Play → Allow All Auto-Play';
+    return "allow autoplay with sound for this site in the browser's settings, or use a kiosk browser with autoplay on";
+}
+const AUTOPLAY_STEPS = autoplaySteps(navigator.userAgent);
+
 /** Canvas size for the current orientation and the scale that fits it to the window. */
 function useStage() {
     const measure = () => {
@@ -370,10 +385,10 @@ export default function QueueDisplay() {
     const pointFor = (p: QueuePerson) => callPoint(serviceOf(p.serviceId)?.category ?? services[0]?.category);
     const totalWaiting = queue.waiting.length;
     const portrait = stage.width < stage.height;
-    // Portrait floats the "press OK for sound" hint at the bottom; keep a row
-    // clear for it until sound is on
+    // The "press OK for sound" card floats at the bottom; keep a row clear
+    // for it until sound is on
     const soundHint = isKiosk && !soundOn;
-    const perColumn = portrait ? OLDER_PER_COLUMN.portrait - (soundHint ? 1 : 0) : OLDER_PER_COLUMN.landscape;
+    const perColumn = (portrait ? OLDER_PER_COLUMN.portrait : OLDER_PER_COLUMN.landscape) - (soundHint ? 1 : 0);
     const older = called.slice(1);
     const twoColumns = !portrait && older.length > perColumn;
     // When they don't all fit, the ones still expected keep their place: a
@@ -453,20 +468,6 @@ export default function QueueDisplay() {
                     queue itself is what the room reads. */}
                 <header className="flex items-center justify-between gap-8 border-b-2 border-white/10 flex-shrink-0" style={{ height: HEADER_H, padding: `0 ${SAFE_X}px` }}>
                     <div className="text-slate-200 font-bold whitespace-nowrap" style={{ fontSize: 36, lineHeight: 1.1 }}>{clock.date}</div>
-                    {/* The chime can't play until someone presses a key. Say so without covering the queue. */}
-                    {soundHint && (
-                        // Portrait has no room in the bar: float it at the bottom instead
-                        <div
-                            className={`flex items-center gap-3 bg-[#141c2e] border-2 border-white/15 text-slate-200 rounded-full font-bold whitespace-nowrap ${portrait ? 'absolute left-1/2 -translate-x-1/2 z-30' : ''}`}
-                            style={{ padding: '6px 22px', fontSize: 20, lineHeight: 1.25, bottom: portrait ? 32 : undefined }}
-                        >
-                            <Volume2 className="w-6 h-6 flex-shrink-0 text-emerald-400" aria-hidden="true" />
-                            <div>
-                                <div>ድምፅ ለማብራት OK ይጫኑ</div>
-                                <div className="text-slate-400" style={{ fontSize: 16 }}>Press OK to turn on sound</div>
-                            </div>
-                        </div>
-                    )}
                     <div className="flex items-center gap-6 flex-shrink-0">
                         <div className="font-black tabular-nums text-emerald-300 whitespace-nowrap" style={{ fontSize: 64, lineHeight: 1 }}>{clock.time}</div>
                         {!isKiosk && (
@@ -536,6 +537,26 @@ export default function QueueDisplay() {
                         </div>
                     )}
                 </main>
+
+                {/* Sound can't play until someone presses a key, and the browser
+                    forgets on every load. Say so, and say how whoever set up
+                    this screen makes it automatic. A row is kept free for it. */}
+                {soundHint && (
+                    <div
+                        className="absolute left-1/2 -translate-x-1/2 flex items-center gap-4 bg-[#141c2e] border-2 border-white/15 text-slate-200 rounded-3xl z-30"
+                        style={{ bottom: 24, padding: '10px 28px', maxWidth: stage.width - SAFE_X * 2, lineHeight: 1.25 }}
+                    >
+                        <Volume2 className="w-8 h-8 flex-shrink-0 text-emerald-400" aria-hidden="true" />
+                        <div className="min-w-0">
+                            <div className="font-bold whitespace-nowrap" style={{ fontSize: 22 }}>
+                                ድምፅ ለማብራት OK ይጫኑ <span className="text-slate-400">· Press OK to turn on sound</span>
+                            </div>
+                            <div className="text-slate-400 truncate" style={{ fontSize: 17 }}>
+                                <span className="font-bold text-slate-300">Make it automatic:</span> {AUTOPLAY_STEPS}
+                            </div>
+                        </div>
+                    </div>
+                )}
 
                 {/* Overlaid rather than in the flow, so a dropped connection doesn't shift the layout */}
                 {error && (
