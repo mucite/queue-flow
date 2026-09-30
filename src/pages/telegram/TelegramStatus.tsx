@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Calendar, CircleCheck, CircleDot, CircleX, Clock, ClipboardList, LandPlot, Map, MapPin, TriangleAlert, type LucideIcon } from 'lucide-react';
+import { Calendar, CircleCheck, CircleDot, CircleX, Clock, ClipboardList, Map, MapPin, TriangleAlert, type LucideIcon } from 'lucide-react';
 import axios from 'axios';
 import api from '../../api/axios';
 import { useTgLang, type TgStrings } from '../../hooks/useTgLang';
@@ -380,57 +380,45 @@ export default function TelegramStatus() {
                                             <div style={{ fontSize: 12, color: hint, marginBottom: 10 }}>{appt.providerName || appt.serviceId?.providerName}</div>
                                         )}
 
-                                        <div style={{ display: 'grid', gap: 8, fontSize: 13, color: text }}>
-                                            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                                                <Calendar size={16} style={{ flexShrink: 0, marginTop: 2, color: hint }} aria-hidden="true" />
-                                                <div style={{ flex: 1 }}>
-                                                    <div style={{ fontSize: 11, color: hint, textTransform: 'uppercase', letterSpacing: 0.5 }}>{s.dateConfirmLabel}</div>
-                                                    <div style={{ fontWeight: 600 }}>{formatEthiopianDateOnly(appt.appointmentDate, lang)}</div>
-                                                </div>
-                                            </div>
-                                            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                                                <Clock size={16} style={{ flexShrink: 0, marginTop: 2, color: hint }} aria-hidden="true" />
-                                                <div style={{ flex: 1 }}>
-                                                    <div style={{ fontSize: 11, color: hint, textTransform: 'uppercase', letterSpacing: 0.5 }}>{s.timeConfirmLabel}</div>
-                                                    <div style={{ fontWeight: 600 }}>{formatAppointmentTime(appt.appointmentDate, lang)}</div>
-                                                </div>
-                                            </div>
-                                            {buildLocation(appt, s) && (
-                                                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                                                    <MapPin size={16} style={{ flexShrink: 0, marginTop: 2, color: hint }} aria-hidden="true" />
-                                                    <div style={{ flex: 1, minWidth: 0 }}>
-                                                        <div style={{ fontSize: 11, color: hint, textTransform: 'uppercase', letterSpacing: 0.5 }}>{s.locationLabel}</div>
-                                                        <div style={{ fontWeight: 600, wordBreak: 'break-word' }}>{buildLocation(appt, s)}</div>
-                                                        {appt.serviceId?.address && (
-                                                            <div style={{ fontSize: 12, color: hint, marginTop: 2 }}>{appt.serviceId.address}</div>
-                                                        )}
-                                                        {safeExternalUrl(appt.serviceId?.mapUrl) && (
-                                                            <a
-                                                                href={safeExternalUrl(appt.serviceId?.mapUrl)}
-                                                                target="_blank"
-                                                                rel="noopener noreferrer"
-                                                                onClick={(e) => {
-                                                                    e.stopPropagation();
-                                                                    const mapUrl = safeExternalUrl(appt.serviceId?.mapUrl);
-                                                                    if (mapUrl) twa?.openLink?.(mapUrl);
-                                                                }}
-                                                                style={{ display: 'inline-block', marginTop: 4, fontSize: 12, color: btnColor, textDecoration: 'none', fontWeight: 600 }}>
-                                                                <Map size={12} style={{ display: 'inline-block', verticalAlign: -2, marginRight: 4 }} aria-hidden="true" />{s.openInMaps}
-                                                            </a>
-                                                        )}
-                                                    </div>
-                                                </div>
-                                            )}
-                                            {appt.assignedDeskNumber && (
-                                                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                                                    <LandPlot size={16} style={{ flexShrink: 0, marginTop: 2, color: hint }} aria-hidden="true" />
-                                                    <div style={{ flex: 1 }}>
-                                                        <div style={{ fontSize: 11, color: hint, textTransform: 'uppercase', letterSpacing: 0.5 }}>{placeLabel(appt.serviceId?.category, lang)}</div>
-                                                        <div style={{ fontWeight: 600 }}>{deskName(appt.serviceId?.deskLabels, appt.assignedDeskNumber)}</div>
-                                                    </div>
-                                                </div>
-                                            )}
-                                        </div>
+                                        {/* Same two-column table as the Show-to-staff card: labels
+                                            in one column, values lined up, a divider across each row */}
+                                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, lineHeight: 1.4, color: text }}>
+                                            <tbody>
+                                                {([
+                                                    { key: 'date', label: s.dateConfirmLabel, value: formatEthiopianDateOnly(appt.appointmentDate, lang) },
+                                                    { key: 'time', label: s.timeConfirmLabel, value: formatAppointmentTime(appt.appointmentDate, lang) },
+                                                    buildLocation(appt, s) ? { key: 'location', label: s.locationLabel, value: buildLocation(appt, s) } : null,
+                                                    appt.assignedDeskNumber ? { key: 'desk', label: placeLabel(appt.serviceId?.category, lang), value: deskName(appt.serviceId?.deskLabels, appt.assignedDeskNumber) } : null,
+                                                ].filter(Boolean) as { key: string; label: string; value: string }[]).map((row, i, arr) => {
+                                                    const cell = { padding: '9px 0', borderBottom: i < arr.length - 1 ? `1px solid ${hint}33` : 'none', verticalAlign: 'top' as const };
+                                                    const mapUrl = row.key === 'location' ? safeExternalUrl(appt.serviceId?.mapUrl) : undefined;
+                                                    return (
+                                                        <tr key={row.key}>
+                                                            <th scope="row" style={{ ...cell, paddingRight: 16, textAlign: 'left', fontWeight: 400, color: hint, whiteSpace: 'nowrap', width: '1%' }}>{row.label}</th>
+                                                            <td style={{ ...cell, fontWeight: 600, overflowWrap: 'anywhere' }}>
+                                                                {row.value}
+                                                                {row.key === 'location' && appt.serviceId?.address && (
+                                                                    <div style={{ fontSize: 12, fontWeight: 400, color: hint, marginTop: 2 }}>{appt.serviceId.address}</div>
+                                                                )}
+                                                                {mapUrl && (
+                                                                    <a
+                                                                        href={mapUrl}
+                                                                        target="_blank"
+                                                                        rel="noopener noreferrer"
+                                                                        onClick={(e) => {
+                                                                            e.stopPropagation();
+                                                                            twa?.openLink?.(mapUrl);
+                                                                        }}
+                                                                        style={{ display: 'inline-block', marginTop: 4, fontSize: 12, color: btnColor, textDecoration: 'none', fontWeight: 600 }}>
+                                                                        <Map size={12} style={{ display: 'inline-block', verticalAlign: -2, marginRight: 4 }} aria-hidden="true" />{s.openInMaps}
+                                                                    </a>
+                                                                )}
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })}
+                                            </tbody>
+                                        </table>
                                     </div>
 
                                     {/* Verification card (expanded) */}
