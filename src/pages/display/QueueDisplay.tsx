@@ -270,30 +270,44 @@ export default function QueueDisplay() {
         return () => document.removeEventListener('fullscreenchange', onChange);
     }, []);
 
-    // Browsers only allow sound after a user gesture, and forget it on every
-    // page load, so the kiosk never reloads itself. A TV remote's OK button
-    // arrives as a key press, not a click; both count. Kiosk also goes full
-    // screen on it.
+    // Sound starts on its own where the browser allows it: a kiosk browser
+    // set to allow autoplay, Chrome started with
+    // --autoplay-policy=no-user-gesture-required, or the app installed from
+    // the browser menu. Anywhere else browsers hold sound back until someone
+    // presses a key, and forget that on every page load, which is why the
+    // kiosk never reloads itself. A TV remote's OK arrives as a key press,
+    // not a click; both count, and the kiosk also goes full screen on it.
     useEffect(() => {
+        let ctx: AudioContext;
+        try {
+            ctx = new AudioContext();
+        } catch {
+            return; // no Web Audio: stay silent
+        }
+        audioRef.current = ctx;
+        const onState = () => setSoundOn(ctx.state === 'running');
+        ctx.addEventListener('statechange', onState);
+        onState();
+        fetch(CALL_SOUND_URL)
+            .then(res => res.arrayBuffer())
+            .then(data => ctx.decodeAudioData(data))
+            .then(buffer => { callSoundRef.current = buffer; })
+            .catch(() => { /* chime instead */ });
+
         const events = ['click', 'touchstart', 'keydown'] as const;
         const unlock = () => {
-            try {
-                const ctx = audioRef.current ??= new AudioContext();
-                void ctx.resume().catch(() => {});
-                fetch(CALL_SOUND_URL)
-                    .then(res => res.arrayBuffer())
-                    .then(data => ctx.decodeAudioData(data))
-                    .then(buffer => { callSoundRef.current = buffer; })
-                    .catch(() => { /* chime instead */ });
-            } catch { /* no Web Audio: stay silent */ }
-            setSoundOn(true);
+            void ctx.resume().catch(() => {});
             if (isKiosk && !document.fullscreenElement) {
                 document.documentElement.requestFullscreen?.().catch(() => {});
             }
             events.forEach(e => window.removeEventListener(e, unlock));
         };
         events.forEach(e => window.addEventListener(e, unlock));
-        return () => events.forEach(e => window.removeEventListener(e, unlock));
+        return () => {
+            events.forEach(e => window.removeEventListener(e, unlock));
+            ctx.removeEventListener('statechange', onState);
+            void ctx.close().catch(() => {});
+        };
     }, []);
 
     // Kiosk: the wake lock keeps the TV from sleeping
@@ -312,7 +326,6 @@ export default function QueueDisplay() {
         };
     }, []);
 
-    useEffect(() => () => { void audioRef.current?.close().catch(() => {}); }, []);
 
     const toggleFullScreen = () => {
         if (document.fullscreenElement) void document.exitFullscreen();
