@@ -16,6 +16,9 @@ import { formatTicket } from '../../utils/ticket';
 import { toDateObject, type BackendDateResponse } from '../../utils/dateResponse';
 import { placeLabel, placeWord } from '../../data/categories';
 
+/** Server default NO_SHOW_GRACE_MINUTES: no no-show before 15 minutes past the booked time */
+const NO_SHOW_GRACE_MS = 15 * 60_000;
+
 interface Appointment {
     _id: string;
     serviceId: {
@@ -308,6 +311,9 @@ export default function StaffQueue() {
         return () => window.clearInterval(tick);
     }, []);
     const isDue = (a: Appointment, at = now) => !(Date.parse(a.appointmentDate) > at);
+    // A no-show can only be recorded once the grace period after the booked
+    // time is over (the server enforces the same NO_SHOW_GRACE_MINUTES)
+    const noShowAllowed = (a: Appointment) => !(Date.parse(a.appointmentDate) + NO_SHOW_GRACE_MS > now);
     const nextDue = waitingList.find(a => isDue(a));
     const timeOf = (a: Appointment) => formatEthiopianTimeOnly(a.appointmentDate, i18n.language as 'en' | 'am');
     const awayList = useMemo(() => {
@@ -715,6 +721,7 @@ export default function StaffQueue() {
                                         </div>
                                         <QueueRowActions
                                             key={serving._id}
+                                            noShowAllowed={noShowAllowed(serving)}
                                             appointment={serving}
                                             isViewingToday={isViewingToday}
                                             canCancel={canStaffCancel(serving)}
@@ -810,6 +817,7 @@ export default function StaffQueue() {
                                                         onReturn={returnToLine}
                                                         onCancel={openCancelModal}
                                                         dueLabel={isDue(a) ? undefined : timeOf(a)}
+                                                        noShowAllowed={noShowAllowed(a)}
                                                     />
                                                 </li>
                                             ))}
@@ -841,6 +849,7 @@ export default function StaffQueue() {
                                                         onReturn={returnToLine}
                                                         onCancel={openCancelModal}
                                                         windowBusy={Boolean(serving)}
+                                                        noShowAllowed={noShowAllowed(a)}
                                                     />
                                                 </li>
                                             ))}

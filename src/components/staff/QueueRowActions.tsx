@@ -46,6 +46,7 @@ export default function QueueRowActions({
     nextNumber,
     windowBusy,
     dueLabel,
+    noShowAllowed = true,
 }: {
     appointment: QueueRowAppointment;
     isViewingToday: boolean;
@@ -66,6 +67,8 @@ export default function QueueRowActions({
     windowBusy?: boolean;
     /** Booked time, when it hasn't come yet: they can't be called before it */
     dueLabel?: string;
+    /** Past the grace period after the booked time, so a no-show can be recorded */
+    noShowAllowed?: boolean;
 }) {
     const { t } = useTranslation();
     const [menuOpen, setMenuOpen] = useState(false);
@@ -154,7 +157,9 @@ export default function QueueRowActions({
                                 )}
                                 {isViewingToday && (
                                     <>
-                                        <button onClick={() => { setMenuOpen(false); onMiss(a._id); }} className={heroMenuItem}>{t('staffQueue.buttons.miss')}</button>
+                                        {noShowAllowed && (
+                                            <button onClick={() => { setMenuOpen(false); onMiss(a._id); }} className={heroMenuItem}>{t('staffQueue.buttons.miss')}</button>
+                                        )}
                                         <button onClick={() => { setMenuOpen(false); onRelease(a._id); }} className={heroMenuItem}>{t('staffQueue.buttons.release')}</button>
                                     </>
                                 )}
@@ -203,7 +208,9 @@ export default function QueueRowActions({
                 </button>
                 {menuOpen && (
                     <div className="absolute right-0 mt-1 w-64 bg-white border border-gray-200 rounded-xl shadow-lg z-20 py-1">
-                        <button onClick={() => { setMenuOpen(false); onMiss(a._id); }} className={`${menuItem} text-gray-800`}>{t('staffQueue.buttons.miss')}</button>
+                        {noShowAllowed && (
+                            <button onClick={() => { setMenuOpen(false); onMiss(a._id); }} className={`${menuItem} text-gray-800`}>{t('staffQueue.buttons.miss')}</button>
+                        )}
                         <button onClick={() => { setMenuOpen(false); onRelease(a._id); }} className={`${menuItem} text-gray-800`}>{t('staffQueue.buttons.release')}</button>
                         {canCancel && (
                             <button onClick={() => { setMenuOpen(false); onCancel(a._id, cancelLabel); }} className={`${menuItem} text-red-600`}>{t('staffQueue.buttons.cancel')}</button>
