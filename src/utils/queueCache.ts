@@ -37,7 +37,6 @@ export interface QueuePayload {
     serving: QueuePerson[];
     waiting: QueuePerson[];
     services?: QueueService[];
-    business?: string;
 }
 
 interface CachedData {

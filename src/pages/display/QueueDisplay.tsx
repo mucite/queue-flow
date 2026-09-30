@@ -205,7 +205,6 @@ export default function QueueDisplay() {
                 serving: Array.isArray(data.serving) ? data.serving : data.serving ? [data.serving] : [],
                 waiting: data.waiting || [],
                 services: data.services || [],
-                business: data.business || '',
             };
             QueueCache.save(slug, next);
             setError('');
