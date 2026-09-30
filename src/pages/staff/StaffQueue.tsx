@@ -100,9 +100,11 @@ export default function StaffQueue() {
     const tRef = useRef(t);
     useEffect(() => { tRef.current = t; }, [t]);
 
-    const fetchAppointments = useCallback(async () => {
+    // `silent`: refreshes after a tap or on a timer, which shouldn't blur the
+    // page with the loading overlay; the screen has already updated
+    const fetchAppointments = useCallback(async (silent = false) => {
         try {
-            const res = await axiosInstance.get(`/appointments/today?date=${selectedDate}`);
+            const res = await axiosInstance.get(`/appointments/today?date=${selectedDate}`, { silent });
             const data = Array.isArray(res.data)
                 ? res.data
                 : (Array.isArray(res.data?.items) ? res.data.items : []);
@@ -234,7 +236,7 @@ export default function StaffQueue() {
     useEffect(() => {
         if (selectedDate !== today) return;
         let id: number | null = null;
-        const start = () => { id = window.setInterval(() => { void fetchAppointments(); }, 15_000); };
+        const start = () => { id = window.setInterval(() => { void fetchAppointments(true); }, 15_000); };
         const stop = () => { if (id !== null) { window.clearInterval(id); id = null; } };
         const onVisibility = () => { if (document.hidden) stop(); else start(); };
         if (!document.hidden) start();
@@ -252,7 +254,7 @@ export default function StaffQueue() {
         const connect = () => {
             if (destroyed) return;
             es = new EventSource(`${baseUrl}/events`, { withCredentials: true });
-            const refresh = () => { void fetchAppointments(); };
+            const refresh = () => { void fetchAppointments(true); };
             es.addEventListener('provider-appointment-created', refresh);
             es.addEventListener('provider-appointment-updated', refresh);
             es.onerror = () => {
@@ -354,7 +356,7 @@ export default function StaffQueue() {
             app._id === id ? { ...app, status: nextStatus } : app
         )));
         try {
-            await axiosInstance.patch(`/appointments/${id}/${endpoint}`, body);
+            await axiosInstance.patch(`/appointments/${id}/${endpoint}`, body, { silent: true });
             return true;
         } catch (err: unknown) {
             const message = axios.isAxiosError(err) ? err.response?.data?.message : '';
@@ -368,12 +370,12 @@ export default function StaffQueue() {
         // Staff serve at their assigned window; a provider sends the one picked on this device
         await updateStatusOptimistic(id, 'SERVING', 'serve', isProvider && providerDesk ? { deskNumber: providerDesk } : undefined);
         // Refetch for the server's call time and window
-        await fetchAppointments();
+        await fetchAppointments(true);
     };
     // After Complete or Not here, auto-next calls the next in line (never
     // someone who stepped away) so staff don't need a second tap.
     const callNextAfter = async () => {
-        const latest: Appointment[] = await fetchAppointments();
+        const latest: Appointment[] = await fetchAppointments(true);
         if (!autoNext) return;
         const next = latest
             .filter(a => ['SCHEDULED', 'WAITING'].includes(a.status) && !a.onHoldSince && isDue(a, Date.now()))
@@ -389,7 +391,7 @@ export default function StaffQueue() {
             app._id === id ? { ...app, status: 'WAITING', onHoldSince: stamp, arrivedAt: undefined, calledAt: undefined } : app
         )));
         try {
-            await axiosInstance.patch(`/appointments/${id}/hold`);
+            await axiosInstance.patch(`/appointments/${id}/hold`, undefined, { silent: true });
         } catch (err: unknown) {
             const message = axios.isAxiosError(err) ? err.response?.data?.message : '';
             setError(message || t('staffQueue.errors.holdFailed'));
@@ -402,7 +404,7 @@ export default function StaffQueue() {
         const stamp = new Date().toISOString();
         setAppointments(current => current.map(app => (app._id === id ? { ...app, arrivedAt: stamp } : app)));
         try {
-            await axiosInstance.patch(`/appointments/${id}/arrived`);
+            await axiosInstance.patch(`/appointments/${id}/arrived`, undefined, { silent: true });
         } catch (err: unknown) {
             const message = axios.isAxiosError(err) ? err.response?.data?.message : '';
             setError(message || t('staffQueue.errors.arrivedFailed'));
@@ -413,20 +415,20 @@ export default function StaffQueue() {
         setError('');
         setAppointments(current => current.map(app => (app._id === id ? { ...app, onHoldSince: undefined } : app)));
         try {
-            await axiosInstance.patch(`/appointments/${id}/requeue`);
+            await axiosInstance.patch(`/appointments/${id}/requeue`, undefined, { silent: true });
         } catch (err: unknown) {
             const message = axios.isAxiosError(err) ? err.response?.data?.message : '';
             setError(message || t('staffQueue.errors.updateFailed'));
         }
-        await fetchAppointments();
+        await fetchAppointments(true);
     };
     const miss = async (id: string) => {
         if (await updateStatusOptimistic(id, 'MISSED', 'miss')) await callNextAfter();
-        else await fetchAppointments();
+        else await fetchAppointments(true);
     };
     const release = async (id: string) => {
         await updateStatusOptimistic(id, 'CANCELLED', 'release');
-        await fetchAppointments();
+        await fetchAppointments(true);
     };
 
     const cancelAppointment = async (id: string, reason: string) => {
@@ -434,7 +436,7 @@ export default function StaffQueue() {
         try {
             // Staff uses the release endpoint (sets status to CANCELLED with reason)
             await axiosInstance.patch(`/appointments/${id}/release`, { reason });
-            await fetchAppointments();
+            await fetchAppointments(true);
             setCancelModal({ show: false, appointmentId: null, appointmentInfo: '' });
             setCancelReason('');
         } catch (err: unknown) {
@@ -456,8 +458,8 @@ export default function StaffQueue() {
     const reactivate = async (id: string) => {
         setError('');
         try {
-            await axiosInstance.patch(`/appointments/${id}/reactivate`);
-            await fetchAppointments();
+            await axiosInstance.patch(`/appointments/${id}/reactivate`, undefined, { silent: true });
+            await fetchAppointments(true);
         } catch (err: unknown) {
             const message = axios.isAxiosError(err) ? err.response?.data?.message : '';
             setError(message || t('staffQueue.errors.reactivateFailed', 'Failed to reactivate appointment'));
@@ -549,7 +551,7 @@ export default function StaffQueue() {
                         </div>
                         <button
                             type="button"
-                            onClick={fetchAppointments}
+                            onClick={() => void fetchAppointments()}
                             className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold flex items-center justify-center gap-2 transition"
                         >
                             <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -903,7 +905,7 @@ export default function StaffQueue() {
                     // Refresh queue list in background — don't close modal here.
                     // The modal shows a success message for 8s so staff can write queue# on paper,
                     // then calls onClose() itself after the timer.
-                    fetchAppointments();
+                    void fetchAppointments(true);
                 }}
                 assignedServiceIds={assignedServices.map(s => s._id).filter(Boolean) as string[]}
             />

@@ -16,8 +16,10 @@ import { NO_SHOW_MS } from '../../utils/queueCache';
  *           Once a call has gone unanswered as long as the TV takes to turn
  *           it red, "Not here" joins it: the number steps aside (no penalty,
  *           one tap to call back) and the next is called.
- *           Stepping away (sent for a test), no-show, release and cancel sit
- *           under it as quieter buttons.
+ *           Under it at most two quiet buttons: "Away · call back later"
+ *           (sent for a test; the same as Not here, so hidden once that
+ *           shows) and "More" for the rare ones: complete without arrival,
+ *           no-show, release, cancel.
  */
 interface QueueRowAppointment {
     _id: string;
@@ -96,6 +98,7 @@ export default function QueueRowActions({
         if (a.status !== 'SERVING') return null;
         const quiet = 'min-h-[44px] px-4 rounded-xl text-sm font-semibold bg-white/10 hover:bg-white/20 text-white transition';
         const big = 'min-h-[60px] rounded-xl text-lg font-black transition';
+        const heroMenuItem = 'block w-full text-left px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/10';
         const withNext = (key: string) => (nextNumber ? t(`${key}Next`, { number: nextNumber }) : t(key));
         const calledMs = now - shownAt;
         const overdue = !a.arrivedAt && calledMs >= NO_SHOW_MS;
@@ -129,21 +132,38 @@ export default function QueueRowActions({
                         </div>
                     </>
                 )}
-                <div className="flex flex-wrap gap-2">
-                    {!a.arrivedAt && (
-                        // Served on the spot without tapping Arrived first
-                        <button onClick={() => onComplete(a._id)} className={quiet}>{t('staffQueue.buttons.complete')}</button>
+                <div className="flex items-center gap-2">
+                    {!overdue && (
+                        <button onClick={() => onHold(a._id)} className={quiet}>{t('staffQueue.buttons.hold')}</button>
                     )}
-                    <button onClick={() => onHold(a._id)} className={quiet}>{t('staffQueue.buttons.hold')}</button>
-                    {isViewingToday && (
-                        <>
-                            <button onClick={() => onMiss(a._id)} className={quiet}>{t('staffQueue.buttons.miss')}</button>
-                            <button onClick={() => onRelease(a._id)} className={quiet}>{t('staffQueue.buttons.release')}</button>
-                        </>
-                    )}
-                    {canCancel && (
-                        <button onClick={() => onCancel(a._id, cancelLabel)} className={`${quiet} text-red-200`}>{t('staffQueue.buttons.cancel')}</button>
-                    )}
+                    <div className="relative" ref={menuRef}>
+                        <button
+                            type="button"
+                            onClick={() => setMenuOpen(o => !o)}
+                            aria-expanded={menuOpen}
+                            className={`${quiet} inline-flex items-center gap-1.5`}
+                        >
+                            <MoreHorizontal className="w-4 h-4" aria-hidden="true" />
+                            {t('staffQueue.buttons.more', 'More')}
+                        </button>
+                        {menuOpen && (
+                            <div className="absolute left-0 mt-1 w-60 bg-slate-800 border border-white/10 rounded-xl shadow-xl z-20 py-1">
+                                {!a.arrivedAt && (
+                                    // Served on the spot without tapping Arrived first
+                                    <button onClick={() => { setMenuOpen(false); onComplete(a._id); }} className={heroMenuItem}>{t('staffQueue.buttons.complete')}</button>
+                                )}
+                                {isViewingToday && (
+                                    <>
+                                        <button onClick={() => { setMenuOpen(false); onMiss(a._id); }} className={heroMenuItem}>{t('staffQueue.buttons.miss')}</button>
+                                        <button onClick={() => { setMenuOpen(false); onRelease(a._id); }} className={heroMenuItem}>{t('staffQueue.buttons.release')}</button>
+                                    </>
+                                )}
+                                {canCancel && (
+                                    <button onClick={() => { setMenuOpen(false); onCancel(a._id, cancelLabel); }} className={`${heroMenuItem} text-red-300`}>{t('staffQueue.buttons.cancel')}</button>
+                                )}
+                            </div>
+                        )}
+                    </div>
                 </div>
             </div>
         );
