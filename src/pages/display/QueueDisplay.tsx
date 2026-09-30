@@ -58,6 +58,14 @@ const isKiosk = new URLSearchParams(window.location.search).get('kiosk') === '1'
  * whoever set the TV up.
  */
 function autoplaySteps(ua: string): string {
+    // TVs first: their browsers call themselves Chrome or Safari too
+    if (/Tizen|Web0S|webOS|VIDAA|SMART-TV|SmartTV/i.test(ua)) {
+        return "this TV's browser can't allow it; use an Android TV stick with Fully Kiosk Browser, Autoplay Videos on";
+    }
+    if (/Android/.test(ua) && (/; wv\)|\bTV\b|AFT|BRAVIA|GoogleTV|AndroidTV/i.test(ua) || !/Chrome\//.test(ua))) {
+        return 'use Fully Kiosk Browser: Settings → Web Content Settings → Autoplay Videos on';
+    }
+    if (/Android/.test(ua)) return 'Chrome menu ⋮ → Add to Home screen, then open it from the home screen';
     if (/Edg\//.test(ua)) return 'Edge Settings → Cookies and site permissions → Media autoplay → Allow';
     if (/Firefox\//.test(ua)) return 'click the lock by the address → Autoplay → Allow Audio and Video';
     if (/OPR\/|SamsungBrowser/.test(ua)) return "allow autoplay with sound for this site in the browser's settings";
