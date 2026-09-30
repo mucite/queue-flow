@@ -9,7 +9,7 @@ import axiosInstance from '../../api/axios';
 import axios from 'axios';
 import Layout from '../../components/layout/Layout';
 import { useTranslation } from 'react-i18next';
-import { formatEthiopianDateTime } from '../../utils/ethiopian';
+import { formatEthiopianDateOnly, formatEthiopianDateTime, formatEthiopianTimeOnly } from '../../utils/ethiopian';
 import StaffAssistedBookingModal from '../../components/staff/StaffAssistedBookingModal';
 import Calendar from '../../components/ui/Calendar';
 import { formatTicket } from '../../utils/ticket';
@@ -303,7 +303,7 @@ export default function StaffQueue() {
     }, []);
     const isDue = (a: Appointment, at = now) => !(Date.parse(a.appointmentDate) > at);
     const nextDue = waitingList.find(a => isDue(a));
-    const timeOf = (a: Appointment) => formatDateTime(a.appointmentDate).split(' at ')[1] || formatDateTime(a.appointmentDate);
+    const timeOf = (a: Appointment) => formatEthiopianTimeOnly(a.appointmentDate, i18n.language as 'en' | 'am');
     const awayList = useMemo(() => {
         return activeAppointments.filter(a => a.status === 'WAITING' && a.onHoldSince).sort((a, b) => a.queueNumber - b.queueNumber);
     }, [activeAppointments]);
@@ -336,10 +336,6 @@ export default function StaffQueue() {
         completed: activeAppointments.filter(a => a.status === 'COMPLETED').length,
         missed: activeAppointments.filter(a => ['MISSED', 'MISSED_TIMEOUT', 'MISSED_EXPIRED'].includes(a.status)).length
     }), [activeAppointments, waitingList]);
-
-    const formatDateTime = (isoString: string) => {
-        return formatEthiopianDateTime(isoString, i18n.language as 'en' | 'am');
-    };
 
     const canStaffCancel = (appointment: Appointment) => {
         return appointment.paymentMethod === 'WALK_IN_ASSISTED';
@@ -544,7 +540,7 @@ export default function StaffQueue() {
                                 <svg className="w-4 h-4 text-gray-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                 </svg>
-                                <span className="truncate">{formatDateTime(selectedDate).split(' at ')[0]}</span>
+                                <span className="truncate">{formatEthiopianDateOnly(selectedDate, i18n.language as 'en' | 'am')}</span>
                             </button>
                         </div>
                         <button

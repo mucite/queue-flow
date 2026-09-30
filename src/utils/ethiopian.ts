@@ -288,6 +288,21 @@ export function formatEthiopianDateTime(isoString: string, language: 'en' | 'am'
 }
 
 /**
+ * Time of day only, in the same style as formatEthiopianDateTime
+ * Amharic: "2:30 ከቀኑ"   English: "8:30 AM"
+ */
+export function formatEthiopianTimeOnly(isoString: string, language: 'en' | 'am' = 'en'): string {
+  if (!isoString) return '—';
+  try {
+    const { hour, minute } = parseToEthiopianTimezone(isoString);
+    const ethTime = standardToEthiopianTime(hour, minute);
+    return formatEthiopianTimeWithPeriod(ethTime.hour, ethTime.minute, ethTime.period, language);
+  } catch {
+    return '—';
+  }
+}
+
+/**
  * Format Ethiopian time with period label
  */
 export function formatEthiopianTimeWithPeriod(
