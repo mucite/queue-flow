@@ -5,6 +5,11 @@
 
 let updatePromptShown = false;
 
+// The waiting-room TV must never reload on its own: a reload loses the sound
+// permission (someone has to press OK again) and the call timers. It picks
+// up a new version whenever it next loads.
+const isQueueScreen = () => window.location.pathname.startsWith('/display');
+
 export function registerServiceWorker() {
     // Check if service worker is enabled in env
     if (import.meta.env.VITE_ENABLE_SERVICE_WORKER === 'false') {
@@ -34,7 +39,8 @@ export function registerServiceWorker() {
                             if (
                                 newWorker.state === 'installed' &&
                                 navigator.serviceWorker.controller &&
-                                !updatePromptShown
+                                !updatePromptShown &&
+                                !isQueueScreen()
                             ) {
                                 updatePromptShown = true;
                                 console.log('[App] New version available! Please reload.');
@@ -55,7 +61,7 @@ export function registerServiceWorker() {
             // Handle controller change (service worker updated)
             let refreshing = false;
             navigator.serviceWorker.addEventListener('controllerchange', () => {
-                if (!refreshing) {
+                if (!refreshing && !isQueueScreen()) {
                     console.log('[App] ServiceWorker controller changed, reloading...');
                     refreshing = true;
                     window.location.reload();

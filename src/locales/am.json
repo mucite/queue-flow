@@ -609,9 +609,15 @@
       "release": "ለቀቅ",
       "cancel": "ሰርዝ",
       "complete": "አጠናቅቅ",
-      "requeue": "እንደገና ወረፋ አስገባ",
       "reactivate": "እንደገና አንቃ",
-      "more": "ተጨማሪ"
+      "more": "ተጨማሪ",
+      "arrived": "ደንበኛው ቀርቧል",
+      "completeNext": "አጠናቅቅ · {{number}} ጥራ",
+      "notHere": "አልቀረበም",
+      "notHereNext": "አልቀረበም · {{number}} ጥራ",
+      "hold": "ወጥቷል · በኋላ ጥራ",
+      "callBack": "ተመልሷል · አሁን ጥራ",
+      "backNext": "ተመልሷል · ቀጣይ"
     },
     "cancelModal": {
       "title": "ቀጠሮ ይሰረዝ?",
@@ -633,16 +639,25 @@
       "providerAssignmentRequired": "እባክዎ አገልግሎት ሰጪዎ ወደ አገልግሎት እንዲመድብዎ ይጠይቁ።",
       "fetchFailed": "ቀጠሮዎችን ማምጣት አልተሳካም።",
       "updateFailed": "ሁኔታ ማዘመን አልተሳካም።",
-      "requeueFailed": "እንደገና ወረፋ ማስገባት አልተሳካም።",
       "cancelFailed": "ቀጠሮ መሰረዝ አልተሳካም። እባክዎ እንደገና ይሞክሩ።",
-      "reactivateFailed": "ቀጠሮውን እንደገና ማንቃት አልተሳካም"
+      "reactivateFailed": "ቀጠሮውን እንደገና ማንቃት አልተሳካም",
+      "arrivedFailed": "መቅረቡን መመዝገብ አልተሳካም።",
+      "holdFailed": "ማቆየት አልተሳካም።"
     },
     "walkIn": "በቦታው የተመዘገበ",
     "online": "በመስመር ላይ",
     "callNextNumber": "ቀጣዩን ጥራ · {{number}}",
     "autoNextShort": "ከጨረሱ በኋላ ቀጣዩን በራስ-ሰር ጥራ",
     "upNext": "ቀጣይ",
-    "offlineHint": "በ{{time}} በዚህ መሳሪያ ላይ ተቀምጧል፦ ኢንተርኔት ቢቋረጥም ፍለጋው ሰዎችን ያገኛል፤ ዝርዝሩ ላይ የሌለን ሰው በቀጠሮ ማረጋገጫው ያረጋግጡ።"
+    "offlineHint": "በ{{time}} በዚህ መሳሪያ ላይ ተቀምጧል፦ ኢንተርኔት ቢቋረጥም ፍለጋው ሰዎችን ያገኛል፤ ዝርዝሩ ላይ የሌለን ሰው በቀጠሮ ማረጋገጫው ያረጋግጡ።",
+    "arrivedNote": "ቀርቧል",
+    "calledAgo": "ከ{{time}} በፊት ተጠርቷል",
+    "notHereYet": "ገና አልቀረበም፣ በስክሪኑ ላይ ቀይ ነው",
+    "awaySection": "ለጊዜው የወጡ",
+    "awayHint": "መልሰው እስኪጠሯቸው ድረስ ከወረፋው ውጪ ናቸው",
+    "alsoCalled": "በሌላ መስኮት የሚስተናገዱ",
+    "nextAt": "ቀጣይ በ{{time}}",
+    "dueAt": "በ{{time}}"
   },
   "queueDisplay": {
     "loadError": "ወረፋ መጫን አልተሳካም።"

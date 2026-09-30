@@ -13,6 +13,7 @@ import { formatEthiopianDateTime } from '../../utils/ethiopian';
 import StaffAssistedBookingModal from '../../components/staff/StaffAssistedBookingModal';
 import Calendar from '../../components/ui/Calendar';
 import { formatTicket } from '../../utils/ticket';
+import { toDateObject, type BackendDateResponse } from '../../utils/dateResponse';
 
 interface Appointment {
     _id: string;
@@ -34,6 +35,9 @@ interface Appointment {
     subCity: string;
     woreda: string;
     assignedDeskNumber?: number;
+    calledAt?: string | BackendDateResponse;
+    arrivedAt?: string | BackendDateResponse;   // only presence matters
+    onHoldSince?: string | BackendDateResponse; // stepped away, coming back
     paymentMethod?: string;
 }
 
@@ -284,14 +288,39 @@ export default function StaffQueue() {
         });
     }, [activeAppointments, offlineSearch]);
 
-    // The counter and Call next ignore the search; only the Up next list follows it
+    // The counter and Call next ignore the search; only the Up next list follows it.
+    // Someone who stepped away (sent for a test) is out of the line until called back.
     const waitingList = useMemo(() => {
-        return activeAppointments.filter(a => ['SCHEDULED', 'WAITING'].includes(a.status)).sort((a, b) => a.queueNumber - b.queueNumber);
+        return activeAppointments.filter(a => ['SCHEDULED', 'WAITING'].includes(a.status) && !a.onHoldSince).sort((a, b) => a.queueNumber - b.queueNumber);
     }, [activeAppointments]);
-    const serving = useMemo(
-        () => activeAppointments.find(a => a.status === 'SERVING'),
+    // Nobody is called before their booked time (walk-ins are always due), so
+    // Call next and auto-next take the first in line whose time has come.
+    // Late is fine: a busy day just calls them when it gets to them.
+    const [now, setNow] = useState(Date.now);
+    useEffect(() => {
+        const tick = window.setInterval(() => setNow(Date.now()), 15_000);
+        return () => window.clearInterval(tick);
+    }, []);
+    const isDue = (a: Appointment, at = now) => !(Date.parse(a.appointmentDate) > at);
+    const nextDue = waitingList.find(a => isDue(a));
+    const timeOf = (a: Appointment) => formatDateTime(a.appointmentDate).split(' at ')[1] || formatDateTime(a.appointmentDate);
+    const awayList = useMemo(() => {
+        return activeAppointments.filter(a => a.status === 'WAITING' && a.onHoldSince).sort((a, b) => a.queueNumber - b.queueNumber);
+    }, [activeAppointments]);
+    // The window this screen works: staff have one assigned, a provider picks
+    // one when the service has several. The card shows that window's person;
+    // anyone being served at another window is listed under it.
+    const myDesk = isProvider ? (providerDeskCount > 1 ? providerDesk : null) : (staffProfile?.assignedDeskNumber ?? null);
+    const servingAll = useMemo(
+        () => activeAppointments
+            .filter(a => a.status === 'SERVING')
+            .sort((a, b) => (toDateObject(a.calledAt)?.getTime() ?? 0) - (toDateObject(b.calledAt)?.getTime() ?? 0)),
         [activeAppointments]
     );
+    const serving = myDesk
+        ? servingAll.find(a => a.assignedDeskNumber === myDesk) ?? servingAll.find(a => !a.assignedDeskNumber)
+        : servingAll[0];
+    const otherServing = servingAll.filter(a => a !== serving);
     const completedList = useMemo(
         () => filteredAppointments.filter(a => a.status === 'COMPLETED').sort((a, b) => b.queueNumber - a.queueNumber),
         [filteredAppointments]
@@ -326,32 +355,74 @@ export default function StaffQueue() {
         )));
         try {
             await axiosInstance.patch(`/appointments/${id}/${endpoint}`, body);
+            return true;
         } catch (err: unknown) {
             const message = axios.isAxiosError(err) ? err.response?.data?.message : '';
             setError(message || t('staffQueue.errors.updateFailed'));
             setAppointments(previous);
+            return false;
         }
     };
 
     const serve = async (id: string) => {
         // Staff serve at their assigned window; a provider sends the one picked on this device
         await updateStatusOptimistic(id, 'SERVING', 'serve', isProvider && providerDesk ? { deskNumber: providerDesk } : undefined);
-        // Refetch to ensure display is updated
+        // Refetch for the server's call time and window
         await fetchAppointments();
+    };
+    // After Complete or Not here, auto-next calls the next in line (never
+    // someone who stepped away) so staff don't need a second tap.
+    const callNextAfter = async () => {
+        const latest: Appointment[] = await fetchAppointments();
+        if (!autoNext) return;
+        const next = latest
+            .filter(a => ['SCHEDULED', 'WAITING'].includes(a.status) && !a.onHoldSince && isDue(a, Date.now()))
+            .sort((a, b) => a.queueNumber - b.queueNumber)[0];
+        if (next) await serve(next._id);
     };
     const complete = async (id: string) => {
-        await updateStatusOptimistic(id, 'COMPLETED', 'complete');
-        if (!autoNext) return;
-        const latest = await fetchAppointments();
-        const next = latest.filter((a: Appointment) => a.status === 'WAITING').sort((a: Appointment, b: Appointment) => a.queueNumber - b.queueNumber)[0];
-        if (next) {
-            await serve(next._id);
-            await fetchAppointments();
+        if (await updateStatusOptimistic(id, 'COMPLETED', 'complete')) await callNextAfter();
+    };
+    const hold = async (id: string) => {
+        const stamp = new Date().toISOString();
+        setAppointments(current => current.map(app => (
+            app._id === id ? { ...app, status: 'WAITING', onHoldSince: stamp, arrivedAt: undefined, calledAt: undefined } : app
+        )));
+        try {
+            await axiosInstance.patch(`/appointments/${id}/hold`);
+        } catch (err: unknown) {
+            const message = axios.isAxiosError(err) ? err.response?.data?.message : '';
+            setError(message || t('staffQueue.errors.holdFailed'));
+        }
+        await callNextAfter();
+    };
+    const markArrived = async (id: string) => {
+        setError('');
+        const previous = appointments;
+        const stamp = new Date().toISOString();
+        setAppointments(current => current.map(app => (app._id === id ? { ...app, arrivedAt: stamp } : app)));
+        try {
+            await axiosInstance.patch(`/appointments/${id}/arrived`);
+        } catch (err: unknown) {
+            const message = axios.isAxiosError(err) ? err.response?.data?.message : '';
+            setError(message || t('staffQueue.errors.arrivedFailed'));
+            setAppointments(previous);
         }
     };
-    const miss = async (id: string) => {
-        await updateStatusOptimistic(id, 'MISSED', 'miss');
+    const returnToLine = async (id: string) => {
+        setError('');
+        setAppointments(current => current.map(app => (app._id === id ? { ...app, onHoldSince: undefined } : app)));
+        try {
+            await axiosInstance.patch(`/appointments/${id}/requeue`);
+        } catch (err: unknown) {
+            const message = axios.isAxiosError(err) ? err.response?.data?.message : '';
+            setError(message || t('staffQueue.errors.updateFailed'));
+        }
         await fetchAppointments();
+    };
+    const miss = async (id: string) => {
+        if (await updateStatusOptimistic(id, 'MISSED', 'miss')) await callNextAfter();
+        else await fetchAppointments();
     };
     const release = async (id: string) => {
         await updateStatusOptimistic(id, 'CANCELLED', 'release');
@@ -382,16 +453,6 @@ export default function StaffQueue() {
         setCancelReason('');
     };
 
-    const requeue = async (id: string) => {
-        setError('');
-        try {
-            await axiosInstance.patch(`/appointments/${id}/requeue`);
-            await fetchAppointments();
-        } catch (err: unknown) {
-            const message = axios.isAxiosError(err) ? err.response?.data?.message : '';
-            setError(message || t('staffQueue.errors.requeueFailed'));
-        }
-    };
     const reactivate = async (id: string) => {
         setError('');
         try {
@@ -403,10 +464,9 @@ export default function StaffQueue() {
         }
     };
     const serveNext = async () => {
-        const next = waitingList[0];
+        const next = nextDue;
         if (!next) return;
         await serve(next._id);
-        await fetchAppointments();
     };
 
     const copyToClipboard = async (value: string, field?: 'public' | 'kiosk') => {
@@ -652,6 +712,7 @@ export default function StaffQueue() {
                                             </div>
                                         </div>
                                         <QueueRowActions
+                                            key={serving._id}
                                             appointment={serving}
                                             isViewingToday={isViewingToday}
                                             canCancel={canStaffCancel(serving)}
@@ -660,7 +721,10 @@ export default function StaffQueue() {
                                             onMiss={miss}
                                             onRelease={release}
                                             onComplete={complete}
-                                            onRequeue={requeue}
+                                            onArrived={markArrived}
+                                            onHold={hold}
+                                            onReturn={returnToLine}
+                                            nextNumber={autoNext && nextDue ? formatTicket(nextDue.queueNumber) : undefined}
                                             onCancel={openCancelModal}
                                         />
                                     </>
@@ -670,13 +734,21 @@ export default function StaffQueue() {
                                         <button
                                             type="button"
                                             onClick={serveNext}
-                                            disabled={waitingList.length === 0 || !isViewingToday}
+                                            disabled={!nextDue || !isViewingToday}
                                             className="min-h-[64px] w-full max-w-sm rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xl font-black transition disabled:bg-white/10 disabled:text-slate-500 disabled:cursor-not-allowed"
                                         >
-                                            {waitingList.length > 0
-                                                ? t('staffQueue.callNextNumber', { number: formatTicket(waitingList[0].queueNumber), defaultValue: 'Call next · {{number}}' })
-                                                : t('staffQueue.noOneWaiting')}
+                                            {nextDue
+                                                ? t('staffQueue.callNextNumber', { number: formatTicket(nextDue.queueNumber), defaultValue: 'Call next · {{number}}' })
+                                                : waitingList.length > 0
+                                                    ? t('staffQueue.nextAt', { time: timeOf(waitingList.reduce((a, b) => (Date.parse(a.appointmentDate) <= Date.parse(b.appointmentDate) ? a : b))) })
+                                                    : t('staffQueue.noOneWaiting')}
                                         </button>
+                                    </div>
+                                )}
+                                {otherServing.length > 0 && (
+                                    <div className="text-sm text-slate-300">
+                                        <span className="font-bold text-slate-400">{t('staffQueue.alsoCalled')}:</span>{' '}
+                                        {otherServing.map(a => `${formatTicket(a.queueNumber)}${a.assignedDeskNumber ? ` · ${t('staffQueue.counter')} ${a.assignedDeskNumber}` : ''}`).join(', ')}
                                     </div>
                                 )}
                                 <label className="flex items-center gap-2 text-xs text-slate-400">
@@ -719,7 +791,7 @@ export default function StaffQueue() {
                                                             </span>
                                                         </div>
                                                         <div className="text-xs text-gray-500 truncate">
-                                                            {[a.serviceId?.name, formatDateTime(a.appointmentDate).split(' at ')[1] || formatDateTime(a.appointmentDate), a.userId?.phone].filter(Boolean).join(' · ')}
+                                                            {[a.serviceId?.name, timeOf(a), a.userId?.phone].filter(Boolean).join(' · ')}
                                                         </div>
                                                     </div>
                                                     <QueueRowActions
@@ -731,14 +803,48 @@ export default function StaffQueue() {
                                                         onMiss={miss}
                                                         onRelease={release}
                                                         onComplete={complete}
-                                                        onRequeue={requeue}
+                                                        onArrived={markArrived}
+                                                        onHold={hold}
+                                                        onReturn={returnToLine}
                                                         onCancel={openCancelModal}
+                                                        dueLabel={isDue(a) ? undefined : timeOf(a)}
                                                     />
                                                 </li>
                                             ))}
                                         </ul>
                                     );
                                 })()}
+
+                                {/* Sent for a test or similar: out of the line, one tap to call back */}
+                                {awayList.length > 0 && (
+                                    <div className="mt-2 rounded-2xl bg-amber-50 border border-amber-100 p-3">
+                                        <div className="text-sm font-black uppercase tracking-wide text-amber-800">{t('staffQueue.awaySection')}</div>
+                                        <div className="text-xs text-amber-700 mb-1">{t('staffQueue.awayHint')}</div>
+                                        <ul className="divide-y divide-amber-100">
+                                            {awayList.map(a => (
+                                                <li key={a._id} className="flex items-center gap-3 py-2">
+                                                    <span className="w-14 shrink-0 text-center text-xl font-extrabold tabular-nums text-amber-800">{formatTicket(a.queueNumber)}</span>
+                                                    <div className="min-w-0 flex-1 font-semibold text-gray-900 truncate">{a.userId?.firstName} {a.userId?.fatherName}</div>
+                                                    <QueueRowActions
+                                                        appointment={a}
+                                                        isViewingToday={isViewingToday}
+                                                        canCancel={canStaffCancel(a)}
+                                                        layout="row"
+                                                        onServe={serve}
+                                                        onMiss={miss}
+                                                        onRelease={release}
+                                                        onComplete={complete}
+                                                        onArrived={markArrived}
+                                                        onHold={hold}
+                                                        onReturn={returnToLine}
+                                                        onCancel={openCancelModal}
+                                                        windowBusy={Boolean(serving)}
+                                                    />
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
                             </section>
                         </div>
 

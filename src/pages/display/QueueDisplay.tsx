@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { QueueCache, type QueuePayload, type QueuePerson } from '../../utils/queueCache';
+import { NO_SHOW_MS, QueueCache, type QueuePayload, type QueuePerson } from '../../utils/queueCache';
 import { useNetworkStatus } from '../../hooks/useNetworkStatus';
 import { gregorianToEthiopian, getEthiopianMonthName, standardToEthiopianTime } from '../../utils/ethiopian';
 import { Maximize, Minimize, Volume2 } from 'lucide-react';
@@ -16,8 +16,8 @@ import { callPoint } from '../../data/categories';
  * 43" 4K set all show exactly the same picture. Sizes below are canvas pixels.
  *
  * One table: each called number and where to go, newest call on top. A
- * number leaves the table once it is served. One that has been called a
- * while and still sits on the board turns red, with a soft reminder chime.
+ * number leaves the table once it is served. One called a while ago that
+ * staff haven't marked as arrived turns red, with a soft reminder chime.
  *
  * Amharic leads every label, English sits under it smaller. Works for a
  * business with numbered counters and for one that just calls numbers in
@@ -40,7 +40,6 @@ const FETCH_TIMEOUT_MS = 5000;
 const POLL_MS = 30_000;      // safety net only; SSE is the real-time path
 const RECONNECT_MS = 5000;
 const MAX_RECONNECTS = 10;
-const NO_SHOW_MS = 90_000;         // called this long and still up: turn red
 const REMIND_EVERY_MS = 60_000;   // at most one reminder chime a minute
 const MAX_REMINDERS = 2;          // per number, so a slow service doesn't nag
 
@@ -128,8 +127,8 @@ export default function QueueDisplay() {
     const stage = useStage();
 
     const [queue, setQueue] = useState<QueuePayload>(EMPTY_QUEUE);
-    // When each number now being served was first seen as called. Orders the
-    // table (newest on top) and tells when a number has gone unanswered.
+    // When this screen first saw each number called. Times the red "not here
+    // yet" on the TV's own clock, which may not agree with the server's.
     const [calledAt, setCalledAt] = useState<Map<string, number>>(new Map());
     const [error, setError] = useState('');
     const [now, setNow] = useState(Date.now);
@@ -314,9 +313,12 @@ export default function QueueDisplay() {
         else void document.documentElement.requestFullscreen();
     };
 
-    // Newest call on top; each stays until staff finish with it
-    const called = [...queue.serving].sort((a, b) => (calledAt.get(b._id) ?? 0) - (calledAt.get(a._id) ?? 0));
-    const isOverdue = (p: QueuePerson) => now - (calledAt.get(p._id) ?? now) >= NO_SHOW_MS;
+    // Newest call on top, by the server's call time so the order survives a
+    // reload; numbers called before the server recorded it fall back to when
+    // this screen saw them.
+    const callOrder = (p: QueuePerson) => (p.calledAt ? Date.parse(p.calledAt) : calledAt.get(p._id) ?? 0);
+    const called = [...queue.serving].sort((a, b) => callOrder(b) - callOrder(a));
+    const isOverdue = (p: QueuePerson) => !p.arrivedAt && now - (calledAt.get(p._id) ?? now) >= NO_SHOW_MS;
     const overdueKey = called.filter(isOverdue).map(p => p._id).join();
 
     // Nudge the room about numbers that haven't come up: one soft note, at

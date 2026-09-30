@@ -12,6 +12,9 @@
  * This cache is for DISPLAY PURPOSES ONLY when network is unavailable.
  */
 
+/** A call still unanswered after this long shows red on the TV and the staff card. */
+export const NO_SHOW_MS = 90_000;
+
 export interface QueuePerson {
     _id: string;
     queueNumber: number;
@@ -19,6 +22,8 @@ export interface QueuePerson {
     status: 'WAITING' | 'SERVING';
     assignedDeskNumber?: number;
     serviceId?: string;
+    calledAt?: string | null;
+    arrivedAt?: string | null;   // staff confirmed the customer came up
 }
 
 interface QueueService {

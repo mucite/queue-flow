@@ -1,18 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MoreHorizontal } from 'lucide-react';
+import type { BackendDateResponse } from '../../utils/dateResponse';
+import { NO_SHOW_MS } from '../../utils/queueCache';
 
 /*
  * What a staff member can do to one person in the queue. One set of rules
  * for which action is allowed when, shown two ways:
- * - 'row':  a waiting person in the list. One main action (Call) and the
- *           rest behind "More", so the list is not a wall of coloured buttons.
- * - 'hero': the person being served. Complete is the main action; send back,
- *           no-show, release and cancel sit next to it as quieter buttons.
+ * - 'row':  a waiting person in the list. One main action (Call, or "Back"
+ *           for someone who stepped away) and the rest behind "More", so the
+ *           list is not a wall of coloured buttons.
+ * - 'hero': the person being served. One big button, always the next step
+ *           and always in the same place: "Customer arrived", then
+ *           "Complete" (which calls the next number when auto-next is on).
+ *           Once a call has gone unanswered as long as the TV takes to turn
+ *           it red, "Not here" joins it: the number steps aside (no penalty,
+ *           one tap to call back) and the next is called.
+ *           Stepping away (sent for a test), no-show, release and cancel sit
+ *           under it as quieter buttons.
  */
 interface QueueRowAppointment {
     _id: string;
     status: string;
+    arrivedAt?: string | BackendDateResponse;   // only presence matters
+    onHoldSince?: string | BackendDateResponse; // stepped away, coming back
     userId?: { firstName?: string; fatherName?: string };
     serviceId?: { name?: string };
 }
@@ -26,8 +37,13 @@ export default function QueueRowActions({
     onMiss,
     onRelease,
     onComplete,
-    onRequeue,
+    onArrived,
+    onHold,
+    onReturn,
     onCancel,
+    nextNumber,
+    windowBusy,
+    dueLabel,
 }: {
     appointment: QueueRowAppointment;
     isViewingToday: boolean;
@@ -37,8 +53,17 @@ export default function QueueRowActions({
     onMiss: (id: string) => void;
     onRelease: (id: string) => void;
     onComplete: (id: string) => void;
-    onRequeue: (id: string) => void;
+    onArrived: (id: string) => void;
+    onHold: (id: string) => void;
+    /** Back from stepping away, into the line (they hold the lowest numbers, so next) */
+    onReturn: (id: string) => void;
     onCancel: (id: string, label: string) => void;
+    /** Ticket that Complete / Not here will call next, when auto-next is on */
+    nextNumber?: string;
+    /** Someone is being served at this window, so a returning person goes next in line */
+    windowBusy?: boolean;
+    /** Booked time, when it hasn't come yet: they can't be called before it */
+    dueLabel?: string;
 }) {
     const { t } = useTranslation();
     const [menuOpen, setMenuOpen] = useState(false);
@@ -52,19 +77,64 @@ export default function QueueRowActions({
         return () => document.removeEventListener('mousedown', onDown);
     }, [menuOpen]);
 
+    // Seconds since the call, for the hero while nobody has come up. Timed
+    // from when this card first showed it (the parent keys the hero by
+    // appointment), like the TV, so a staff PC with a wrong clock still agrees.
+    const [shownAt] = useState(Date.now);
+    const [now, setNow] = useState(Date.now);
+    const waitingForArrival = layout === 'hero' && a.status === 'SERVING' && !a.arrivedAt;
+    useEffect(() => {
+        if (!waitingForArrival) return;
+        const tick = window.setInterval(() => setNow(Date.now()), 1000);
+        return () => window.clearInterval(tick);
+    }, [waitingForArrival]);
+
     const cancelLabel = `${a.userId?.firstName} ${a.userId?.fatherName} - ${a.serviceId?.name}`;
     const isPending = a.status === 'SCHEDULED' || a.status === 'WAITING';
 
     if (layout === 'hero') {
         if (a.status !== 'SERVING') return null;
         const quiet = 'min-h-[44px] px-4 rounded-xl text-sm font-semibold bg-white/10 hover:bg-white/20 text-white transition';
+        const big = 'min-h-[60px] rounded-xl text-lg font-black transition';
+        const withNext = (key: string) => (nextNumber ? t(`${key}Next`, { number: nextNumber }) : t(key));
+        const calledMs = now - shownAt;
+        const overdue = !a.arrivedAt && calledMs >= NO_SHOW_MS;
+        const seconds = Math.max(0, Math.floor(calledMs / 1000));
+        const ago = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
         return (
             <div className="flex flex-col gap-3">
-                <button onClick={() => onComplete(a._id)} className="min-h-[56px] w-full rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-lg font-black transition">
-                    {t('staffQueue.buttons.complete')}
-                </button>
+                {a.arrivedAt ? (
+                    <>
+                        <div className="text-sm font-bold text-emerald-300">✓ {t('staffQueue.arrivedNote')}</div>
+                        <button onClick={() => onComplete(a._id)} className={`${big} w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950`}>
+                            {withNext('staffQueue.buttons.complete')}
+                        </button>
+                    </>
+                ) : (
+                    <>
+                        <div className={`text-sm font-bold tabular-nums ${overdue ? 'text-red-300' : 'text-slate-300'}`}>
+                            {t('staffQueue.calledAgo', { time: ago })}{overdue && ` · ${t('staffQueue.notHereYet')}`}
+                        </div>
+                        <div className={`grid gap-3 ${overdue && isViewingToday ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                            <button onClick={() => onArrived(a._id)} className={`${big} bg-sky-400 hover:bg-sky-300 text-slate-950`}>
+                                {t('staffQueue.buttons.arrived')}
+                            </button>
+                            {overdue && isViewingToday && (
+                                // Parks them rather than recording a no-show: no penalty, and
+                                // one tap brings them back if they turn up
+                                <button onClick={() => onHold(a._id)} className={`${big} bg-red-500 hover:bg-red-400 text-white`}>
+                                    {withNext('staffQueue.buttons.notHere')}
+                                </button>
+                            )}
+                        </div>
+                    </>
+                )}
                 <div className="flex flex-wrap gap-2">
-                    <button onClick={() => onRequeue(a._id)} className={quiet}>{t('staffQueue.buttons.requeue')}</button>
+                    {!a.arrivedAt && (
+                        // Served on the spot without tapping Arrived first
+                        <button onClick={() => onComplete(a._id)} className={quiet}>{t('staffQueue.buttons.complete')}</button>
+                    )}
+                    <button onClick={() => onHold(a._id)} className={quiet}>{t('staffQueue.buttons.hold')}</button>
                     {isViewingToday && (
                         <>
                             <button onClick={() => onMiss(a._id)} className={quiet}>{t('staffQueue.buttons.miss')}</button>
@@ -83,9 +153,24 @@ export default function QueueRowActions({
     const menuItem = 'block w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50';
     return (
         <div className="flex items-center gap-2">
-            <button onClick={() => onServe(a._id)} className="min-h-[40px] px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition">
-                {t('staffQueue.buttons.serve')}
-            </button>
+            {a.onHoldSince ? (
+                // Back from the test: to the window now if it's free, otherwise
+                // first in line, so the next Complete calls them
+                <button
+                    onClick={() => (windowBusy ? onReturn(a._id) : onServe(a._id))}
+                    className="min-h-[40px] px-4 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold transition"
+                >
+                    {t(windowBusy ? 'staffQueue.buttons.backNext' : 'staffQueue.buttons.callBack')}
+                </button>
+            ) : dueLabel ? (
+                <span className="min-h-[40px] px-3 inline-flex items-center rounded-lg bg-gray-100 text-gray-600 text-sm font-bold whitespace-nowrap">
+                    {t('staffQueue.dueAt', { time: dueLabel })}
+                </span>
+            ) : (
+                <button onClick={() => onServe(a._id)} className="min-h-[40px] px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition">
+                    {t('staffQueue.buttons.serve')}
+                </button>
+            )}
             <div className="relative" ref={menuRef}>
                 <button
                     type="button"

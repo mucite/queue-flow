@@ -609,9 +609,15 @@
       "release": "Release",
       "cancel": "Cancel",
       "complete": "Complete",
-      "requeue": "Requeue",
       "reactivate": "Reactivate",
-      "more": "More"
+      "more": "More",
+      "arrived": "Customer arrived",
+      "completeNext": "Complete · call {{number}}",
+      "notHere": "Not here",
+      "notHereNext": "Not here · call {{number}}",
+      "hold": "Away · call back later",
+      "callBack": "Back · call now",
+      "backNext": "Back · next in line"
     },
     "cancelModal": {
       "title": "Cancel Appointment?",
@@ -633,16 +639,25 @@
       "providerAssignmentRequired": "Please ask your provider to assign you to a service.",
       "fetchFailed": "Failed to fetch appointments.",
       "updateFailed": "Failed to update status.",
-      "requeueFailed": "Failed to requeue appointment.",
       "cancelFailed": "Failed to cancel appointment. Please try again.",
-      "reactivateFailed": "Failed to reactivate appointment"
+      "reactivateFailed": "Failed to reactivate appointment",
+      "arrivedFailed": "Failed to mark arrived.",
+      "holdFailed": "Failed to put on hold."
     },
     "walkIn": "Walk-in",
     "online": "Online",
     "callNextNumber": "Call next · {{number}}",
     "autoNextShort": "Call the next person automatically after Complete",
     "upNext": "Up next",
-    "offlineHint": "Saved on this device at {{time}}: if the internet drops, search still finds people; check anyone not listed against their booking confirmation."
+    "offlineHint": "Saved on this device at {{time}}: if the internet drops, search still finds people; check anyone not listed against their booking confirmation.",
+    "arrivedNote": "Arrived",
+    "calledAgo": "Called {{time}} ago",
+    "notHereYet": "not here yet, red on the screen",
+    "awaySection": "Stepped away",
+    "awayHint": "Out of the line until you call them back",
+    "alsoCalled": "Also being served",
+    "nextAt": "Next at {{time}}",
+    "dueAt": "At {{time}}"
   },
   "queueDisplay": {
     "loadError": "Failed to load queue."
