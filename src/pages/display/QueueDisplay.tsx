@@ -30,7 +30,7 @@ const PORTRAIT = { width: 1080, height: 1920 };
 const SAFE_X = 64;           // side margin, clear of TV overscan
 const HEADER_H = 96;         // one slim bar: date and time, nothing else
 const MAIN_PAD_Y = 32;
-const TABLE_HEAD_H = 56;
+const TABLE_HEAD_H = { landscape: 56, portrait: 96 }; // portrait puts the waiting count on its own line
 const NEWEST_ROW_H = 220;    // the latest call, the one everyone is looking for
 const ROW_H = 88;
 const ROW_GAP = 14;
@@ -38,8 +38,8 @@ const ROW_GAP = 14;
 // TV shows the same: landscape has room for 5 rows under the newest (with
 // the "+N more" line), and splits them into two columns when there are more,
 // so up to 11 numbers show at once; portrait is too narrow to split and
-// stacks 14 under the newest, 15 in all.
-const OLDER_PER_COLUMN = { landscape: 5, portrait: 14 };
+// stacks 13 under the newest, 14 in all.
+const OLDER_PER_COLUMN = { landscape: 5, portrait: 13 };
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const FETCH_TIMEOUT_MS = 5000;
@@ -489,8 +489,8 @@ export default function QueueDisplay() {
                     ) : (
                         <div className="flex flex-col" style={{ gap: ROW_GAP }}>
                             <div
-                                className="flex items-end justify-between gap-6 font-black border-b-2 border-white/20"
-                                style={{ height: TABLE_HEAD_H, padding: '0 40px 8px', lineHeight: 1.2 }}
+                                className={`flex font-black border-b-2 border-white/20 ${portrait ? 'flex-col-reverse justify-start items-stretch' : 'items-end justify-between gap-6'}`}
+                                style={{ height: portrait ? TABLE_HEAD_H.portrait : TABLE_HEAD_H.landscape, padding: '0 40px 8px', lineHeight: 1.2 }}
                             >
                                 <div className="text-slate-50 whitespace-nowrap" style={{ fontSize: 36 }}>
                                     ቁጥር <span className="text-slate-300 font-bold" style={{ fontSize: 28 }}>· Number</span>
@@ -499,7 +499,7 @@ export default function QueueDisplay() {
                                 </div>
                                 {totalWaiting > 0 && (
                                     // Written out, never a bare number, so it can't be mistaken for a ticket
-                                    <div className="text-slate-200 font-bold whitespace-nowrap" style={{ fontSize: 28 }}>{totalWaiting} ሰው ይጠብቃሉ · {totalWaiting} waiting</div>
+                                    <div className={`text-slate-200 font-bold whitespace-nowrap ${portrait ? 'text-right mb-2' : ''}`} style={{ fontSize: 28 }}>{totalWaiting} ሰው ይጠብቃሉ · {totalWaiting} waiting</div>
                                 )}
                             </div>
 
