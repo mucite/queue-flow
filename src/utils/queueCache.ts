@@ -15,6 +15,28 @@
 /** A call still unanswered after this long shows red on the TV and the staff card. */
 export const NO_SHOW_MS = 90_000;
 
+/**
+ * How far the server's clock is ahead of this device's, from the
+ * X-Server-Time header the API puts on every response. Null when it's missing.
+ */
+export function serverClockOffset(header: string | null | undefined): number | null {
+    const serverNow = Number(header);
+    return header && Number.isFinite(serverNow) ? serverNow - Date.now() : null;
+}
+
+/**
+ * When a number was called, on this device's clock: the server's call time
+ * moved by the clock offset, so a screen or counter opened (or reloaded) after
+ * the call still counts from the call, and a device with the wrong time still
+ * agrees with the others. `seenAt` is the fallback when either is unknown, and
+ * the answer is never later than it.
+ */
+export function localCallTime(calledAt: string | null | undefined, offset: number | null, seenAt: number): number {
+    const server = calledAt ? Date.parse(calledAt) : NaN;
+    if (offset === null || !Number.isFinite(server)) return seenAt;
+    return Math.min(seenAt, server - offset);
+}
+
 export interface QueuePerson {
     _id: string;
     queueNumber: number;

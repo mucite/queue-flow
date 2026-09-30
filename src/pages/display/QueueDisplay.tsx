@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { NO_SHOW_MS, QueueCache, type QueuePayload, type QueuePerson } from '../../utils/queueCache';
+import { NO_SHOW_MS, QueueCache, localCallTime, serverClockOffset, type QueuePayload, type QueuePerson } from '../../utils/queueCache';
 import { useNetworkStatus } from '../../hooks/useNetworkStatus';
 import { gregorianToEthiopian, getEthiopianMonthName, standardToEthiopianTime } from '../../utils/ethiopian';
 import { Maximize, Minimize, Volume2 } from 'lucide-react';
@@ -134,8 +134,8 @@ export default function QueueDisplay() {
     const stage = useStage();
 
     const [queue, setQueue] = useState<QueuePayload>(EMPTY_QUEUE);
-    // When this screen first saw each number called. Times the red "not here
-    // yet" on the TV's own clock, which may not agree with the server's.
+    // When each number was called, on the TV's own clock (which may not agree
+    // with the server's). Times the red "not here yet".
     const [calledAt, setCalledAt] = useState<Map<string, number>>(new Map());
     const [error, setError] = useState('');
     const [now, setNow] = useState(Date.now);
@@ -143,6 +143,9 @@ export default function QueueDisplay() {
     const [soundOn, setSoundOn] = useState(false);
 
     const prevQueueRef = useRef<QueuePayload | null>(null);
+    // Server clock minus this TV's, so "not here yet" counts from the call
+    // itself even when the TV opened late or keeps the wrong time
+    const clockOffsetRef = useRef<number | null>(null);
     const signatureRef = useRef('');
     const audioRef = useRef<AudioContext | null>(null);
     const callSoundRef = useRef<AudioBuffer | null>(null);
@@ -187,7 +190,8 @@ export default function QueueDisplay() {
         prevQueueRef.current = next;
         const stamp = Date.now();
         setQueue(next);
-        setCalledAt(old => new Map(next.serving.map(p => [p._id, old.get(p._id) ?? stamp])));
+        const offset = clockOffsetRef.current;
+        setCalledAt(old => new Map(next.serving.map(p => [p._id, localCallTime(p.calledAt, offset, old.get(p._id) ?? stamp)])));
         const reminders = remindersRef.current;
         reminders.forEach((_, id) => { if (!next.serving.some(p => p._id === id)) reminders.delete(id); });
         if (prev && next.serving.some(p => !prev.serving.some(q => q._id === p._id))) playCall();
@@ -200,6 +204,7 @@ export default function QueueDisplay() {
                 signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
             });
             if (!res.ok) throw new Error('Failed to load queue');
+            clockOffsetRef.current = serverClockOffset(res.headers.get('X-Server-Time')) ?? clockOffsetRef.current;
             const data = await res.json();
             const next: QueuePayload = {
                 serving: Array.isArray(data.serving) ? data.serving : data.serving ? [data.serving] : [],

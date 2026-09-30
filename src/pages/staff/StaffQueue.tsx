@@ -14,6 +14,7 @@ import StaffAssistedBookingModal from '../../components/staff/StaffAssistedBooki
 import Calendar from '../../components/ui/Calendar';
 import { formatTicket } from '../../utils/ticket';
 import { toDateObject, type BackendDateResponse } from '../../utils/dateResponse';
+import { serverClockOffset } from '../../utils/queueCache';
 import { placeLabel, placeWord } from '../../data/categories';
 
 /** Server default NO_SHOW_GRACE_MINUTES: no no-show before 15 minutes past the booked time */
@@ -72,6 +73,8 @@ export default function StaffQueue() {
     const [activeSection, setActiveSection] = useState<'QUEUE' | 'DISPLAY' | 'SETTINGS'>('QUEUE');
     const [offlineSearch, setOfflineSearch] = useState('');
     const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+    // Server clock minus this PC's, so the "not here yet" timer counts from the call
+    const [clockOffset, setClockOffset] = useState<number | null>(null);
     const [showCompleted, setShowCompleted] = useState(false);
     const [showMissed, setShowMissed] = useState(false);
     const [showBookingModal, setShowBookingModal] = useState(false);
@@ -108,6 +111,8 @@ export default function StaffQueue() {
     const fetchAppointments = useCallback(async (silent = false) => {
         try {
             const res = await axiosInstance.get(`/appointments/today?date=${selectedDate}`, { silent });
+            const offset = serverClockOffset(res.headers?.['x-server-time']);
+            if (offset !== null) setClockOffset(offset);
             const data = Array.isArray(res.data)
                 ? res.data
                 : (Array.isArray(res.data?.items) ? res.data.items : []);
@@ -726,6 +731,7 @@ export default function StaffQueue() {
                                             isViewingToday={isViewingToday}
                                             canCancel={canStaffCancel(serving)}
                                             layout="hero"
+                                            clockOffset={clockOffset}
                                             onServe={serve}
                                             onMiss={miss}
                                             onRelease={release}

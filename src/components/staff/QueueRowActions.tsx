@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MoreHorizontal } from 'lucide-react';
-import type { BackendDateResponse } from '../../utils/dateResponse';
-import { NO_SHOW_MS } from '../../utils/queueCache';
+import { toDateObject, type BackendDateResponse } from '../../utils/dateResponse';
+import { NO_SHOW_MS, localCallTime } from '../../utils/queueCache';
 
 /*
  * What a staff member can do to one person in the queue. One set of rules
@@ -25,6 +25,7 @@ interface QueueRowAppointment {
     _id: string;
     status: string;
     arrivedAt?: string | BackendDateResponse;   // only presence matters
+    calledAt?: string | BackendDateResponse;
     onHoldSince?: string | BackendDateResponse; // stepped away, coming back
     userId?: { firstName?: string; fatherName?: string };
     serviceId?: { name?: string };
@@ -47,6 +48,7 @@ export default function QueueRowActions({
     windowBusy,
     dueLabel,
     noShowAllowed = true,
+    clockOffset = null,
 }: {
     appointment: QueueRowAppointment;
     isViewingToday: boolean;
@@ -69,6 +71,8 @@ export default function QueueRowActions({
     dueLabel?: string;
     /** Past the grace period after the booked time, so a no-show can be recorded */
     noShowAllowed?: boolean;
+    /** Server clock minus this device's, from the last queue fetch */
+    clockOffset?: number | null;
 }) {
     const { t } = useTranslation();
     const [menuOpen, setMenuOpen] = useState(false);
@@ -83,8 +87,10 @@ export default function QueueRowActions({
     }, [menuOpen]);
 
     // Seconds since the call, for the hero while nobody has come up. Timed
-    // from when this card first showed it (the parent keys the hero by
-    // appointment), like the TV, so a staff PC with a wrong clock still agrees.
+    // from the server's call time moved onto this PC's clock, like the TV, so
+    // a reload doesn't restart it and a PC with a wrong clock still agrees.
+    // Until the server's time is known, from when this card first showed it
+    // (the parent keys the hero by appointment).
     const [shownAt] = useState(Date.now);
     const [now, setNow] = useState(Date.now);
     const waitingForArrival = layout === 'hero' && a.status === 'SERVING' && !a.arrivedAt;
@@ -103,7 +109,7 @@ export default function QueueRowActions({
         const big = 'min-h-[60px] rounded-xl text-lg font-black transition';
         const heroMenuItem = 'block w-full text-left px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/10';
         const withNext = (key: string) => (nextNumber ? t(`${key}Next`, { number: nextNumber }) : t(key));
-        const calledMs = now - shownAt;
+        const calledMs = now - localCallTime(toDateObject(a.calledAt)?.toISOString(), clockOffset, shownAt);
         const overdue = !a.arrivedAt && calledMs >= NO_SHOW_MS;
         const seconds = Math.max(0, Math.floor(calledMs / 1000));
         const ago = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
