@@ -31,9 +31,14 @@ const SAFE_X = 64;           // side margin, clear of TV overscan
 const HEADER_H = 172;        // tall enough for a clock read across the room
 const TABLE_HEAD_H = 72;
 const NEWEST_ROW_H = 220;    // the latest call, the one everyone is looking for
-const ROW_H = 104;
+const ROW_H = 100;
 const ROW_GAP = 14;
-const MAX_ROWS = { landscape: 5, portrait: 12 }; // newest + the rest that fit, with room for "+N more"
+// Older calls under the newest one. Worked out on the fixed canvas, so any
+// TV shows the same: landscape has room for 4 rows under the newest (with
+// the "+N more" line), and splits them into two columns when there are more,
+// so up to 9 numbers show at once; portrait is too narrow to split and
+// stacks 11 under the newest, 12 in all.
+const OLDER_PER_COLUMN = { landscape: 4, portrait: 11 };
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const FETCH_TIMEOUT_MS = 5000;
@@ -114,8 +119,9 @@ const REMIND_CHIME = [523.25];        // one soft lower note
 function Label({ am, en, amSize, enSize, className = '' }: { am: ReactNode; en: ReactNode; amSize: number; enSize: number; className?: string }) {
     return (
         <div className={className}>
-            <div className="font-black" style={{ fontSize: amSize, lineHeight: 1.2 }}>{am}</div>
-            <div className="font-semibold text-slate-300" style={{ fontSize: enSize, lineHeight: 1.2 }}>{en}</div>
+            {/* A long service name ends in "…" rather than being cut mid-letter */}
+            <div className="font-black truncate" style={{ fontSize: amSize, lineHeight: 1.2 }}>{am}</div>
+            <div className="font-semibold text-slate-300 truncate" style={{ fontSize: enSize, lineHeight: 1.2 }}>{en}</div>
         </div>
     );
 }
@@ -340,8 +346,68 @@ export default function QueueDisplay() {
     const pointFor = (p: QueuePerson) => callPoint(serviceOf(p.serviceId)?.category ?? services[0]?.category);
     const totalWaiting = queue.waiting.length;
     const portrait = stage.width < stage.height;
-    const maxRows = portrait ? MAX_ROWS.portrait : MAX_ROWS.landscape;
-    const rows = called.slice(0, maxRows);
+    // Portrait floats the "press OK for sound" hint at the bottom; keep a row
+    // clear for it until sound is on
+    const soundHint = isKiosk && !soundOn;
+    const perColumn = portrait ? OLDER_PER_COLUMN.portrait - (soundHint ? 1 : 0) : OLDER_PER_COLUMN.landscape;
+    const older = called.slice(1);
+    const twoColumns = !portrait && older.length > perColumn;
+    const shownOlder = older.slice(0, twoColumns ? perColumn * 2 : perColumn);
+    const hiddenCount = older.length - shownOlder.length;
+    const olderRows = twoColumns ? Math.ceil(shownOlder.length / 2) : shownOlder.length;
+
+    const renderRow = (person: QueuePerson, newest: boolean) => {
+        const point = pointFor(person);
+        const desk = person.assignedDeskNumber;
+        const overdue = isOverdue(person);
+        const service = multiService ? serviceOf(person.serviceId)?.name : '';
+        const size = newest
+            // Portrait's narrower number column fits three digits at 150
+            ? { row: NEWEST_ROW_H, number: portrait ? 150 : 180, am: 96, en: 44, badgeAm: 34, badgeEn: 28 }
+            : { row: ROW_H, number: 80, am: 50, en: 26, badgeAm: 26, badgeEn: 22 };
+        return (
+            <div
+                key={person._id}
+                className={`grid items-center rounded-3xl ${
+                    overdue
+                        ? 'bg-red-600/25 border-2 border-red-500 text-red-50 animate-[pulse_2.5s_ease-in-out_infinite]'
+                        : newest
+                            ? 'bg-emerald-500/20 border-4 border-emerald-400 animate-[pulse_1s_ease-in-out_3]'
+                            : 'bg-white/[0.04] border-2 border-white/10 animate-[pulse_1s_ease-in-out_3]'
+                }`}
+                style={{ height: size.row, gridTemplateColumns: '1fr 1.6fr', padding: '0 40px' }}
+            >
+                <div className={`font-black tabular-nums ${overdue ? 'text-red-100' : 'text-white'}`} style={{ fontSize: size.number, lineHeight: 1 }}>
+                    {formatTicket(person.queueNumber)}
+                </div>
+                <div className="flex items-center justify-between gap-6 min-w-0">
+                    {desk ? (
+                        <Label
+                            className="min-w-0 truncate"
+                            am={`${point.am} ${desk}`}
+                            en={[`${capitalize(point.en)} ${desk}`, service].filter(Boolean).join(' · ')}
+                            amSize={size.am}
+                            enSize={size.en}
+                        />
+                    ) : (
+                        <Label
+                            className="min-w-0 truncate"
+                            am="እባክዎ ይቅረቡ"
+                            en={['Please come forward', service].filter(Boolean).join(' · ')}
+                            amSize={size.am}
+                            enSize={size.en}
+                        />
+                    )}
+                    {overdue && (
+                        <div className="flex-shrink-0 text-right font-bold text-red-200" style={{ fontSize: size.badgeAm, lineHeight: 1.25 }}>
+                            <div>እየጠበቅንዎ ነው</div>
+                            <div className="text-red-300" style={{ fontSize: size.badgeEn }}>Waiting for you</div>
+                        </div>
+                    )}
+                </div>
+            </div>
+        );
+    };
 
     return (
         <div className="fixed inset-0 overflow-hidden bg-[#0b1220]">
@@ -364,7 +430,7 @@ export default function QueueDisplay() {
                     </div>
                     <div className="flex items-center gap-8 flex-shrink-0">
                         {/* The chime can't play until someone presses a key. Say so without covering the queue. */}
-                        {isKiosk && !soundOn && (
+                        {soundHint && (
                             // Portrait has no room beside the clock: float it at the bottom instead
                             <div
                                 className={`flex items-center gap-3 bg-[#141c2e] border-2 border-white/15 text-slate-200 rounded-full font-bold whitespace-nowrap ${portrait ? 'absolute left-1/2 -translate-x-1/2 z-30' : ''}`}
@@ -394,8 +460,8 @@ export default function QueueDisplay() {
                     </div>
                 </header>
 
-                <main className="flex-1 min-h-0 flex flex-col" style={{ padding: `40px ${SAFE_X}px` }}>
-                    {rows.length === 0 ? (
+                <main className="flex-1 min-h-0 flex flex-col overflow-hidden" style={{ padding: `40px ${SAFE_X}px` }}>
+                    {called.length === 0 ? (
                         <div className="flex-1 flex flex-col items-center justify-center text-center">
                             <Label className="text-slate-200" am="እንኳን ደህና መጡ" en="Welcome" amSize={88} enSize={40} />
                             {totalWaiting > 0 && (
@@ -424,62 +490,24 @@ export default function QueueDisplay() {
                                 </div>
                             </div>
 
-                            {rows.map((person, i) => {
-                                const point = pointFor(person);
-                                const desk = person.assignedDeskNumber;
-                                const overdue = isOverdue(person);
-                                const service = multiService ? serviceOf(person.serviceId)?.name : '';
-                                const newest = i === 0;
-                                const size = newest
-                                    ? { row: NEWEST_ROW_H, number: 180, am: 96, en: 44, badgeAm: 34, badgeEn: 28 }
-                                    : { row: ROW_H, number: 80, am: 50, en: 26, badgeAm: 26, badgeEn: 22 };
-                                return (
-                                    <div
-                                        key={person._id}
-                                        className={`grid items-center rounded-3xl ${
-                                            overdue
-                                                ? 'bg-red-600/25 border-2 border-red-500 text-red-50 animate-[pulse_2.5s_ease-in-out_infinite]'
-                                                : newest
-                                                    ? 'bg-emerald-500/20 border-4 border-emerald-400 animate-[pulse_1s_ease-in-out_3]'
-                                                    : 'bg-white/[0.04] border-2 border-white/10 animate-[pulse_1s_ease-in-out_3]'
-                                        }`}
-                                        style={{ height: size.row, gridTemplateColumns: '1fr 1.6fr', padding: '0 40px' }}
-                                    >
-                                        <div className={`font-black tabular-nums ${overdue ? 'text-red-100' : 'text-white'}`} style={{ fontSize: size.number, lineHeight: 1 }}>
-                                            {formatTicket(person.queueNumber)}
-                                        </div>
-                                        <div className="flex items-center justify-between gap-6 min-w-0">
-                                            {desk ? (
-                                                <Label
-                                                    className="min-w-0 truncate"
-                                                    am={`${point.am} ${desk}`}
-                                                    en={[`${capitalize(point.en)} ${desk}`, service].filter(Boolean).join(' · ')}
-                                                    amSize={size.am}
-                                                    enSize={size.en}
-                                                />
-                                            ) : (
-                                                <Label
-                                                    className="min-w-0 truncate"
-                                                    am="እባክዎ ይቅረቡ"
-                                                    en={['Please come forward', service].filter(Boolean).join(' · ')}
-                                                    amSize={size.am}
-                                                    enSize={size.en}
-                                                />
-                                            )}
-                                            {overdue && (
-                                                <div className="flex-shrink-0 text-right font-bold text-red-200" style={{ fontSize: size.badgeAm, lineHeight: 1.25 }}>
-                                                    <div>እየጠበቅንዎ ነው</div>
-                                                    <div className="text-red-300" style={{ fontSize: size.badgeEn }}>Waiting for you</div>
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-                                );
-                            })}
-
-                            {called.length > maxRows && (
+                            {renderRow(called[0], true)}
+                            {shownOlder.length > 0 && (
+                                // Column by column, so the order still reads top to bottom
+                                <div
+                                    className="grid"
+                                    style={{
+                                        gap: ROW_GAP,
+                                        gridTemplateColumns: twoColumns ? '1fr 1fr' : '1fr',
+                                        gridTemplateRows: `repeat(${olderRows}, ${ROW_H}px)`,
+                                        gridAutoFlow: 'column',
+                                    }}
+                                >
+                                    {shownOlder.map(person => renderRow(person, false))}
+                                </div>
+                            )}
+                            {hiddenCount > 0 && (
                                 <div className="text-center text-slate-400 font-bold" style={{ fontSize: 26 }}>
-                                    + {called.length - maxRows} ተጨማሪ · more called
+                                    + {hiddenCount} ተጨማሪ · more called
                                 </div>
                             )}
                         </div>
