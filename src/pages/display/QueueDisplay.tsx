@@ -28,17 +28,18 @@ import { callPoint } from '../../data/categories';
 const LANDSCAPE = { width: 1920, height: 1080 };
 const PORTRAIT = { width: 1080, height: 1920 };
 const SAFE_X = 64;           // side margin, clear of TV overscan
-const HEADER_H = 172;        // tall enough for a clock read across the room
-const TABLE_HEAD_H = 72;
+const HEADER_H = 96;         // one slim bar: date and time, nothing else
+const MAIN_PAD_Y = 32;
+const TABLE_HEAD_H = 56;
 const NEWEST_ROW_H = 220;    // the latest call, the one everyone is looking for
-const ROW_H = 100;
+const ROW_H = 88;
 const ROW_GAP = 14;
 // Older calls under the newest one. Worked out on the fixed canvas, so any
-// TV shows the same: landscape has room for 4 rows under the newest (with
+// TV shows the same: landscape has room for 5 rows under the newest (with
 // the "+N more" line), and splits them into two columns when there are more,
-// so up to 9 numbers show at once; portrait is too narrow to split and
-// stacks 11 under the newest, 12 in all.
-const OLDER_PER_COLUMN = { landscape: 4, portrait: 11 };
+// so up to 11 numbers show at once; portrait is too narrow to split and
+// stacks 14 under the newest, 15 in all.
+const OLDER_PER_COLUMN = { landscape: 5, portrait: 14 };
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const FETCH_TIMEOUT_MS = 5000;
@@ -369,15 +370,20 @@ export default function QueueDisplay() {
     const hiddenCount = older.length - shownOlder.length;
     const olderRows = twoColumns ? Math.ceil(shownOlder.length / 2) : shownOlder.length;
 
+    // Number, an arrow, then where to go, close together so the eye goes
+    // straight from a ticket to its room. The newest call is big with the
+    // English under the Amharic; older ones fit on one line.
     const renderRow = (person: QueuePerson, newest: boolean) => {
         const point = pointFor(person);
         const desk = person.assignedDeskNumber;
         const overdue = isOverdue(person);
         const service = multiService ? serviceOf(person.serviceId)?.name : '';
         const size = newest
-            // Portrait's narrower number column fits three digits at 150
-            ? { row: NEWEST_ROW_H, number: portrait ? 150 : 180, am: 96, en: 44, badgeAm: 34, badgeEn: 28 }
-            : { row: ROW_H, number: 80, am: 50, en: 26, badgeAm: 26, badgeEn: 22 };
+            // Portrait's narrower screen fits three digits at 150
+            ? { row: NEWEST_ROW_H, number: portrait ? 150 : 180, am: 112, en: 44, badgeAm: 34, badgeEn: 28 }
+            : { row: ROW_H, number: 72, am: 58, en: 30, badgeAm: 26, badgeEn: 22 };
+        const am = desk ? `${point.am} ${desk}` : 'እባክዎ ይቅረቡ';
+        const en = [desk ? `${capitalize(point.en)} ${desk}` : 'Please come forward', service].filter(Boolean).join(' · ');
         return (
             <div
                 key={person._id}
@@ -388,36 +394,27 @@ export default function QueueDisplay() {
                             ? 'bg-emerald-500/20 border-4 border-emerald-400 animate-[pulse_1s_ease-in-out_3]'
                             : 'bg-white/[0.04] border-2 border-white/10 animate-[pulse_1s_ease-in-out_3]'
                 }`}
-                style={{ height: size.row, gridTemplateColumns: '1fr 1.6fr', padding: '0 40px' }}
+                // Number column wide enough for three digits, then the arrow, then the place
+                style={{ height: size.row, gridTemplateColumns: `${Math.round(size.number * 2.1)}px ${Math.round(size.am * 1.1)}px minmax(0, 1fr) auto`, padding: '0 36px' }}
             >
                 <div className={`font-black tabular-nums ${overdue ? 'text-red-100' : 'text-white'}`} style={{ fontSize: size.number, lineHeight: 1 }}>
                     {formatTicket(person.queueNumber)}
                 </div>
-                <div className="flex items-center justify-between gap-6 min-w-0">
-                    {desk ? (
-                        <Label
-                            className="min-w-0 truncate"
-                            am={`${point.am} ${desk}`}
-                            en={[`${capitalize(point.en)} ${desk}`, service].filter(Boolean).join(' · ')}
-                            amSize={size.am}
-                            enSize={size.en}
-                        />
-                    ) : (
-                        <Label
-                            className="min-w-0 truncate"
-                            am="እባክዎ ይቅረቡ"
-                            en={['Please come forward', service].filter(Boolean).join(' · ')}
-                            amSize={size.am}
-                            enSize={size.en}
-                        />
-                    )}
-                    {overdue && (
-                        <div className="flex-shrink-0 text-right font-bold text-red-200" style={{ fontSize: size.badgeAm, lineHeight: 1.25 }}>
-                            <div>እየጠበቅንዎ ነው</div>
-                            <div className="text-red-300" style={{ fontSize: size.badgeEn }}>Waiting for you</div>
-                        </div>
-                    )}
-                </div>
+                <div className={overdue ? 'text-red-300' : newest ? 'text-emerald-300' : 'text-slate-500'} style={{ fontSize: size.am * 0.8, lineHeight: 1 }} aria-hidden="true">→</div>
+                {newest ? (
+                    <Label className="min-w-0" am={am} en={en} amSize={size.am} enSize={size.en} />
+                ) : (
+                    <div className="min-w-0 truncate whitespace-nowrap" style={{ lineHeight: 1.2 }}>
+                        <span className="font-black" style={{ fontSize: size.am }}>{am}</span>
+                        <span className="font-semibold text-slate-300" style={{ fontSize: size.en }}> · {en}</span>
+                    </div>
+                )}
+                {overdue ? (
+                    <div className="text-right font-bold text-red-200 pl-4" style={{ fontSize: size.badgeAm, lineHeight: 1.25 }}>
+                        <div>እየጠበቅንዎ ነው</div>
+                        <div className="text-red-300" style={{ fontSize: size.badgeEn }}>Waiting for you</div>
+                    </div>
+                ) : <div />}
             </div>
         );
     };
@@ -437,43 +434,40 @@ export default function QueueDisplay() {
                     lineHeight: 1.25,
                 }}
             >
-                <header className="flex items-center justify-between gap-10 border-b-2 border-white/10 flex-shrink-0" style={{ height: HEADER_H, padding: `0 ${SAFE_X}px` }}>
-                    <div className="min-w-0 font-black tracking-tight truncate" style={{ fontSize: 60, lineHeight: 1.15 }}>
-                        {queue.business || 'Teraye'}
-                    </div>
-                    <div className="flex items-center gap-8 flex-shrink-0">
-                        {/* The chime can't play until someone presses a key. Say so without covering the queue. */}
-                        {soundHint && (
-                            // Portrait has no room beside the clock: float it at the bottom instead
-                            <div
-                                className={`flex items-center gap-3 bg-[#141c2e] border-2 border-white/15 text-slate-200 rounded-full font-bold whitespace-nowrap ${portrait ? 'absolute left-1/2 -translate-x-1/2 z-30' : ''}`}
-                                style={{ padding: '8px 24px', fontSize: 22, lineHeight: 1.25, bottom: portrait ? 32 : undefined }}
-                            >
-                                <Volume2 className="w-7 h-7 flex-shrink-0 text-emerald-400" aria-hidden="true" />
-                                <div>
-                                    <div>ድምፅ ለማብራት OK ይጫኑ</div>
-                                    <div className="text-slate-400" style={{ fontSize: 18 }}>Press OK to turn on sound</div>
-                                </div>
+                {/* One slim bar: the date and the time, clear but not shouting. The
+                    queue itself is what the room reads. */}
+                <header className="flex items-center justify-between gap-8 border-b-2 border-white/10 flex-shrink-0" style={{ height: HEADER_H, padding: `0 ${SAFE_X}px` }}>
+                    <div className="text-slate-200 font-bold whitespace-nowrap" style={{ fontSize: 36, lineHeight: 1.1 }}>{clock.date}</div>
+                    {/* The chime can't play until someone presses a key. Say so without covering the queue. */}
+                    {soundHint && (
+                        // Portrait has no room in the bar: float it at the bottom instead
+                        <div
+                            className={`flex items-center gap-3 bg-[#141c2e] border-2 border-white/15 text-slate-200 rounded-full font-bold whitespace-nowrap ${portrait ? 'absolute left-1/2 -translate-x-1/2 z-30' : ''}`}
+                            style={{ padding: '6px 22px', fontSize: 20, lineHeight: 1.25, bottom: portrait ? 32 : undefined }}
+                        >
+                            <Volume2 className="w-6 h-6 flex-shrink-0 text-emerald-400" aria-hidden="true" />
+                            <div>
+                                <div>ድምፅ ለማብራት OK ይጫኑ</div>
+                                <div className="text-slate-400" style={{ fontSize: 16 }}>Press OK to turn on sound</div>
                             </div>
-                        )}
-                        <div className="text-right whitespace-nowrap">
-                            <div className="font-black tabular-nums text-emerald-300" style={{ fontSize: 104, lineHeight: 1 }}>{clock.time}</div>
-                            <div className="text-slate-200 font-bold" style={{ fontSize: 40, lineHeight: 1.2 }}>{clock.date}</div>
                         </div>
+                    )}
+                    <div className="flex items-center gap-6 flex-shrink-0">
+                        <div className="font-black tabular-nums text-emerald-300 whitespace-nowrap" style={{ fontSize: 64, lineHeight: 1 }}>{clock.time}</div>
                         {!isKiosk && (
                             <button
                                 type="button"
                                 onClick={toggleFullScreen}
                                 aria-label={isFullScreen ? 'Exit full screen' : 'Full screen'}
-                                className="rounded-2xl bg-white/5 hover:bg-white/10 p-4 text-slate-300"
+                                className="rounded-2xl bg-white/5 hover:bg-white/10 p-3 text-slate-300"
                             >
-                                {isFullScreen ? <Minimize className="w-8 h-8" aria-hidden="true" /> : <Maximize className="w-8 h-8" aria-hidden="true" />}
+                                {isFullScreen ? <Minimize className="w-7 h-7" aria-hidden="true" /> : <Maximize className="w-7 h-7" aria-hidden="true" />}
                             </button>
                         )}
                     </div>
                 </header>
 
-                <main className="flex-1 min-h-0 flex flex-col overflow-hidden" style={{ padding: `40px ${SAFE_X}px` }}>
+                <main className="flex-1 min-h-0 flex flex-col overflow-hidden" style={{ padding: `${MAIN_PAD_Y}px ${SAFE_X}px` }}>
                     {called.length === 0 ? (
                         <div className="flex-1 flex flex-col items-center justify-center text-center">
                             <Label className="text-slate-200" am="እንኳን ደህና መጡ" en="Welcome" amSize={88} enSize={40} />
@@ -490,17 +484,18 @@ export default function QueueDisplay() {
                     ) : (
                         <div className="flex flex-col" style={{ gap: ROW_GAP }}>
                             <div
-                                className="grid items-end text-slate-400 font-bold border-b-2 border-white/10"
-                                style={{ height: TABLE_HEAD_H, gridTemplateColumns: '1fr 1.6fr', padding: '0 40px 12px' }}
+                                className="flex items-end justify-between gap-6 text-slate-400 font-bold border-b-2 border-white/10"
+                                style={{ height: TABLE_HEAD_H, padding: '0 40px 10px' }}
                             >
-                                <div style={{ fontSize: 30 }}>ቁጥር <span className="text-slate-500" style={{ fontSize: 24 }}>· Number</span></div>
-                                <div className="flex items-end justify-between gap-6">
-                                    <div style={{ fontSize: 30 }}>ወደ <span className="text-slate-500" style={{ fontSize: 24 }}>· Go to</span></div>
-                                    {totalWaiting > 0 && (
-                                        // Written out, never a bare number, so it can't be mistaken for a ticket
-                                        <div className="whitespace-nowrap" style={{ fontSize: 24 }}>{totalWaiting} ሰው ይጠብቃሉ · {totalWaiting} waiting</div>
-                                    )}
+                                <div style={{ fontSize: 28 }}>
+                                    ቁጥር <span className="text-slate-500" style={{ fontSize: 22 }}>· Number</span>
+                                    <span className="text-slate-500 mx-4">→</span>
+                                    ወደ <span className="text-slate-500" style={{ fontSize: 22 }}>· Go to</span>
                                 </div>
+                                {totalWaiting > 0 && (
+                                    // Written out, never a bare number, so it can't be mistaken for a ticket
+                                    <div className="whitespace-nowrap" style={{ fontSize: 24 }}>{totalWaiting} ሰው ይጠብቃሉ · {totalWaiting} waiting</div>
+                                )}
                             </div>
 
                             {renderRow(called[0], true)}
