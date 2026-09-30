@@ -405,7 +405,7 @@ export default function QueueDisplay() {
                 <div className={`font-black tabular-nums ${overdue ? 'text-red-100' : 'text-white'}`} style={{ fontSize: size.number, lineHeight: 1 }}>
                     {formatTicket(person.queueNumber)}
                 </div>
-                <div className={overdue ? 'text-red-300' : newest ? 'text-emerald-300' : 'text-slate-500'} style={{ fontSize: size.am * 0.8, lineHeight: 1 }} aria-hidden="true">→</div>
+                <div className={overdue ? 'text-red-300' : newest ? 'text-emerald-300' : 'text-slate-300'} style={{ fontSize: size.am * 0.8, lineHeight: 1 }} aria-hidden="true">→</div>
                 {newest ? (
                     <Label className="min-w-0" am={am} en={en} amSize={size.am} enSize={size.en} />
                 ) : (
@@ -489,17 +489,17 @@ export default function QueueDisplay() {
                     ) : (
                         <div className="flex flex-col" style={{ gap: ROW_GAP }}>
                             <div
-                                className="flex items-end justify-between gap-6 text-slate-400 font-bold border-b-2 border-white/10"
-                                style={{ height: TABLE_HEAD_H, padding: '0 40px 10px' }}
+                                className="flex items-end justify-between gap-6 font-black border-b-2 border-white/20"
+                                style={{ height: TABLE_HEAD_H, padding: '0 40px 8px', lineHeight: 1.2 }}
                             >
-                                <div style={{ fontSize: 28 }}>
-                                    ቁጥር <span className="text-slate-500" style={{ fontSize: 22 }}>· Number</span>
-                                    <span className="text-slate-500 mx-4">→</span>
-                                    ወደ <span className="text-slate-500" style={{ fontSize: 22 }}>· Go to</span>
+                                <div className="text-slate-50 whitespace-nowrap" style={{ fontSize: 36 }}>
+                                    ቁጥር <span className="text-slate-300 font-bold" style={{ fontSize: 28 }}>· Number</span>
+                                    <span className="text-emerald-300 mx-5">→</span>
+                                    ወደ <span className="text-slate-300 font-bold" style={{ fontSize: 28 }}>· Go to</span>
                                 </div>
                                 {totalWaiting > 0 && (
                                     // Written out, never a bare number, so it can't be mistaken for a ticket
-                                    <div className="whitespace-nowrap" style={{ fontSize: 24 }}>{totalWaiting} ሰው ይጠብቃሉ · {totalWaiting} waiting</div>
+                                    <div className="text-slate-200 font-bold whitespace-nowrap" style={{ fontSize: 28 }}>{totalWaiting} ሰው ይጠብቃሉ · {totalWaiting} waiting</div>
                                 )}
                             </div>
 
