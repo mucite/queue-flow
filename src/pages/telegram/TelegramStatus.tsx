@@ -38,7 +38,8 @@ function buildLocation(appt: Appointment, s: TgStrings): string {
         appt.subCity || appt.serviceId?.subCity,
         woreda ? s.woreda(woreda) : null,
     ].filter(Boolean);
-    return parts.join(' · ');
+    // The dot stays with the part before it, so a wrapped line never starts with "·"
+    return parts.join('\u00a0· ');
 }
 
 interface Appointment {
@@ -425,7 +426,7 @@ export default function TelegramStatus() {
                                                     <LandPlot size={16} style={{ flexShrink: 0, marginTop: 2, color: hint }} aria-hidden="true" />
                                                     <div style={{ flex: 1 }}>
                                                         <div style={{ fontSize: 11, color: hint, textTransform: 'uppercase', letterSpacing: 0.5 }}>{placeLabel(appt.serviceId?.category, lang)}</div>
-                                                        <div style={{ fontWeight: 600 }}>{appt.assignedDeskNumber}</div>
+                                                        <div style={{ fontWeight: 600 }}>{deskName(appt.serviceId?.deskLabels, appt.assignedDeskNumber)}</div>
                                                     </div>
                                                 </div>
                                             )}
@@ -466,7 +467,8 @@ export default function TelegramStatus() {
                                             </div>
 
                                             {/* Detail rows */}
-                                            <div style={{ backgroundColor: '#ffffff', borderRadius: 12, padding: '14px 16px', marginBottom: 10, boxShadow: '0 1px 4px rgba(0,0,0,0.08)' }}>
+                                            <div style={{ backgroundColor: '#ffffff', borderRadius: 12, padding: '4px 16px', marginBottom: 10, boxShadow: '0 1px 4px rgba(0,0,0,0.08)' }}>
+                                                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, lineHeight: 1.4 }}><tbody>
                                                 {([
                                                     appt.serviceId?.name ? { label: s.serviceLabel, value: appt.serviceId.name } : null,
                                                     (appt.providerName || appt.serviceId?.providerName) ? { label: s.providerLabel, value: (appt.providerName || appt.serviceId?.providerName)! } : null,
@@ -475,12 +477,20 @@ export default function TelegramStatus() {
                                                     buildLocation(appt, s) ? { label: s.locationLabel, value: buildLocation(appt, s) } : null,
                                                     appt.assignedDeskNumber ? { label: placeLabel(appt.serviceId?.category, lang), value: deskName(appt.serviceId?.deskLabels, appt.assignedDeskNumber) } : null,
                                                     { label: s.statusLabel, value: cfg.label, valueColor: cfg.color },
-                                                ] as ({ label: string; value: string; valueColor?: string } | null)[]).filter((r): r is { label: string; value: string; valueColor?: string } => r !== null).map((row, i, arr) => (
-                                                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', paddingBottom: i < arr.length - 1 ? 10 : 0, marginBottom: i < arr.length - 1 ? 10 : 0, borderBottom: i < arr.length - 1 ? '1px solid #f3f4f6' : 'none', fontSize: 13 }}>
-                                                        <span style={{ color: '#6b7280', flexShrink: 0, marginRight: 12 }}>{row.label}</span>
-                                                        <span style={{ fontWeight: 700, color: row.valueColor || '#111827', textAlign: 'right' }}>{row.value}</span>
-                                                    </div>
-                                                ))}
+                                                ] as ({ label: string; value: string; valueColor?: string } | null)[]).filter((r): r is { label: string; value: string; valueColor?: string } => r !== null).map((row, i, arr) => {
+                                                    // A real two-column table: labels in one column as wide as the
+                                                    // longest, values all starting on the same line, a long location
+                                                    // wrapping under itself, a divider across the whole row.
+                                                    const divider = i < arr.length - 1 ? '1px solid #f3f4f6' : 'none';
+                                                    const cell = { padding: '10px 0', borderBottom: divider, verticalAlign: 'top' as const };
+                                                    return (
+                                                        <tr key={i}>
+                                                            <th scope="row" style={{ ...cell, paddingRight: 16, textAlign: 'left', fontWeight: 400, color: '#6b7280', whiteSpace: 'nowrap', width: '1%' }}>{row.label}</th>
+                                                            <td style={{ ...cell, fontWeight: 700, color: row.valueColor || '#111827', overflowWrap: 'anywhere' }}>{row.value}</td>
+                                                        </tr>
+                                                    );
+                                                })}
+                                                </tbody></table>
                                             </div>
 
                                             {/* Staff instruction */}
