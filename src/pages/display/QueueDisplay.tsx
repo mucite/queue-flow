@@ -112,7 +112,7 @@ function chime(ctx: AudioContext, notes: number[], volume: number) {
     });
 }
 const CALL_SOUND_URL = '/announce.mp3';
-const CALL_VOLUME = 0.6;              // the recording peaks near full scale; the TV's own volume does the rest
+const CALL_VOLUME = 1;                // full; the TV's own volume sets how loud the room hears it
 const CALL_CHIME = [659.25, 523.25];  // E5 → C5, if the recording can't load
 const REMIND_CHIME = [523.25];        // one soft lower note
 
@@ -366,7 +366,12 @@ export default function QueueDisplay() {
     const perColumn = portrait ? OLDER_PER_COLUMN.portrait - (soundHint ? 1 : 0) : OLDER_PER_COLUMN.landscape;
     const older = called.slice(1);
     const twoColumns = !portrait && older.length > perColumn;
-    const shownOlder = older.slice(0, twoColumns ? perColumn * 2 : perColumn);
+    // When they don't all fit, the ones still expected keep their place: a
+    // person who has already come up is at the counter and doesn't need the
+    // screen, so arrived calls give way first. Shown ones stay newest first.
+    const capacity = twoColumns ? perColumn * 2 : perColumn;
+    const keep = new Set([...older.filter(p => !p.arrivedAt), ...older.filter(p => p.arrivedAt)].slice(0, capacity).map(p => p._id));
+    const shownOlder = older.filter(p => keep.has(p._id));
     const hiddenCount = older.length - shownOlder.length;
     const olderRows = twoColumns ? Math.ceil(shownOlder.length / 2) : shownOlder.length;
 
