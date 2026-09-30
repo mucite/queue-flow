@@ -28,11 +28,12 @@ import { callPoint } from '../../data/categories';
 const LANDSCAPE = { width: 1920, height: 1080 };
 const PORTRAIT = { width: 1080, height: 1920 };
 const SAFE_X = 64;           // side margin, clear of TV overscan
-const HEADER_H = 136;
+const HEADER_H = 172;        // tall enough for a clock read across the room
 const TABLE_HEAD_H = 72;
-const ROW_H = 120;
+const NEWEST_ROW_H = 220;    // the latest call, the one everyone is looking for
+const ROW_H = 104;
 const ROW_GAP = 14;
-const MAX_ROWS = { landscape: 5, portrait: 11 }; // what fits the panel, with room for "+N more"
+const MAX_ROWS = { landscape: 5, portrait: 12 }; // newest + the rest that fit, with room for "+N more"
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const FETCH_TIMEOUT_MS = 5000;
@@ -105,8 +106,10 @@ function chime(ctx: AudioContext, notes: number[], volume: number) {
         osc.stop(at + 1.7);
     });
 }
-const CALL_CHIME = [659.25, 523.25];  // E5 → C5, "ding-dong"
-const REMIND_CHIME = [523.25];        // one lower note
+const CALL_SOUND_URL = '/announce.mp3';
+const CALL_VOLUME = 0.6;              // the recording peaks near full scale; the TV's own volume does the rest
+const CALL_CHIME = [659.25, 523.25];  // E5 → C5, if the recording can't load
+const REMIND_CHIME = [523.25];        // one soft lower note
 
 /** Amharic line with its English under it. */
 function Label({ am, en, amSize, enSize, className = '' }: { am: ReactNode; en: ReactNode; amSize: number; enSize: number; className?: string }) {
@@ -136,6 +139,7 @@ export default function QueueDisplay() {
     const prevQueueRef = useRef<QueuePayload | null>(null);
     const signatureRef = useRef('');
     const audioRef = useRef<AudioContext | null>(null);
+    const callSoundRef = useRef<AudioBuffer | null>(null);
     const remindersRef = useRef(new Map<string, number>());
     const lastReminderRef = useRef(0);
     const tRef = useRef(t);
@@ -148,6 +152,22 @@ export default function QueueDisplay() {
         if (!isKiosk || !ctx) return;
         void ctx.resume().then(() => chime(ctx, notes, volume)).catch(() => {});
     }, []);
+
+    // The call recording, through the same unlocked audio context as the chime
+    const playCall = useCallback(() => {
+        const ctx = audioRef.current;
+        const buffer = callSoundRef.current;
+        if (!isKiosk || !ctx) return;
+        if (!buffer) { play(CALL_CHIME, 0.18); return; }
+        void ctx.resume().then(() => {
+            const source = ctx.createBufferSource();
+            const gain = ctx.createGain();
+            source.buffer = buffer;
+            gain.gain.value = CALL_VOLUME;
+            source.connect(gain).connect(ctx.destination);
+            source.start();
+        }).catch(() => {});
+    }, [play]);
 
     // Take in a new snapshot and chime once if anything was just called,
     // however many. The first snapshot is only a baseline, or the screen
@@ -164,8 +184,8 @@ export default function QueueDisplay() {
         setCalledAt(old => new Map(next.serving.map(p => [p._id, old.get(p._id) ?? stamp])));
         const reminders = remindersRef.current;
         reminders.forEach((_, id) => { if (!next.serving.some(p => p._id === id)) reminders.delete(id); });
-        if (prev && next.serving.some(p => !prev.serving.some(q => q._id === p._id))) play(CALL_CHIME, 0.18);
-    }, [play]);
+        if (prev && next.serving.some(p => !prev.serving.some(q => q._id === p._id))) playCall();
+    }, [playCall]);
 
     const loadQueue = useCallback(async () => {
         if (!slug) return;
@@ -253,8 +273,13 @@ export default function QueueDisplay() {
         const events = ['click', 'touchstart', 'keydown'] as const;
         const unlock = () => {
             try {
-                audioRef.current ??= new AudioContext();
-                void audioRef.current.resume().catch(() => {});
+                const ctx = audioRef.current ??= new AudioContext();
+                void ctx.resume().catch(() => {});
+                fetch(CALL_SOUND_URL)
+                    .then(res => res.arrayBuffer())
+                    .then(data => ctx.decodeAudioData(data))
+                    .then(buffer => { callSoundRef.current = buffer; })
+                    .catch(() => { /* chime instead */ });
             } catch { /* no Web Audio: stay silent */ }
             setSoundOn(true);
             if (isKiosk && !document.fullscreenElement) {
@@ -332,13 +357,17 @@ export default function QueueDisplay() {
                 }}
             >
                 <header className="flex items-center justify-between gap-10 border-b-2 border-white/10 flex-shrink-0" style={{ height: HEADER_H, padding: `0 ${SAFE_X}px` }}>
-                    <div className="min-w-0 font-black tracking-tight truncate" style={{ fontSize: 56, lineHeight: 1.15 }}>
+                    <div className="min-w-0 font-black tracking-tight truncate" style={{ fontSize: 60, lineHeight: 1.15 }}>
                         {queue.business || 'Teraye'}
                     </div>
                     <div className="flex items-center gap-8 flex-shrink-0">
                         {/* The chime can't play until someone presses a key. Say so without covering the queue. */}
                         {isKiosk && !soundOn && (
-                            <div className="flex items-center gap-3 bg-white/5 border-2 border-white/15 text-slate-200 rounded-full font-bold whitespace-nowrap" style={{ padding: '8px 24px', fontSize: 22, lineHeight: 1.25 }}>
+                            // Portrait has no room beside the clock: float it at the bottom instead
+                            <div
+                                className={`flex items-center gap-3 bg-[#141c2e] border-2 border-white/15 text-slate-200 rounded-full font-bold whitespace-nowrap ${portrait ? 'absolute left-1/2 -translate-x-1/2 z-30' : ''}`}
+                                style={{ padding: '8px 24px', fontSize: 22, lineHeight: 1.25, bottom: portrait ? 32 : undefined }}
+                            >
                                 <Volume2 className="w-7 h-7 flex-shrink-0 text-emerald-400" aria-hidden="true" />
                                 <div>
                                     <div>ድምፅ ለማብራት OK ይጫኑ</div>
@@ -347,8 +376,8 @@ export default function QueueDisplay() {
                             </div>
                         )}
                         <div className="text-right whitespace-nowrap">
-                            <div className="font-black tabular-nums text-emerald-400" style={{ fontSize: 56, lineHeight: 1.1 }}>{clock.time}</div>
-                            <div className="text-slate-400 font-semibold" style={{ fontSize: 28 }}>{clock.date}</div>
+                            <div className="font-black tabular-nums text-emerald-300" style={{ fontSize: 104, lineHeight: 1 }}>{clock.time}</div>
+                            <div className="text-slate-200 font-bold" style={{ fontSize: 40, lineHeight: 1.2 }}>{clock.date}</div>
                         </div>
                         {!isKiosk && (
                             <button
@@ -398,19 +427,23 @@ export default function QueueDisplay() {
                                 const desk = person.assignedDeskNumber;
                                 const overdue = isOverdue(person);
                                 const service = multiService ? serviceOf(person.serviceId)?.name : '';
+                                const newest = i === 0;
+                                const size = newest
+                                    ? { row: NEWEST_ROW_H, number: 180, am: 96, en: 44, badgeAm: 34, badgeEn: 28 }
+                                    : { row: ROW_H, number: 80, am: 50, en: 26, badgeAm: 26, badgeEn: 22 };
                                 return (
                                     <div
                                         key={person._id}
-                                        className={`grid items-center rounded-3xl border-2 ${
+                                        className={`grid items-center rounded-3xl ${
                                             overdue
-                                                ? 'bg-red-600/25 border-red-500 text-red-50 animate-[pulse_2.5s_ease-in-out_infinite]'
-                                                : i === 0
-                                                    ? 'bg-emerald-500/15 border-emerald-400/70 animate-[pulse_1s_ease-in-out_3]'
-                                                    : 'bg-white/[0.04] border-white/10 animate-[pulse_1s_ease-in-out_3]'
+                                                ? 'bg-red-600/25 border-2 border-red-500 text-red-50 animate-[pulse_2.5s_ease-in-out_infinite]'
+                                                : newest
+                                                    ? 'bg-emerald-500/20 border-4 border-emerald-400 animate-[pulse_1s_ease-in-out_3]'
+                                                    : 'bg-white/[0.04] border-2 border-white/10 animate-[pulse_1s_ease-in-out_3]'
                                         }`}
-                                        style={{ height: ROW_H, gridTemplateColumns: '1fr 1.6fr', padding: '0 40px' }}
+                                        style={{ height: size.row, gridTemplateColumns: '1fr 1.6fr', padding: '0 40px' }}
                                     >
-                                        <div className={`font-black tabular-nums ${overdue ? 'text-red-100' : 'text-white'}`} style={{ fontSize: 96, lineHeight: 1 }}>
+                                        <div className={`font-black tabular-nums ${overdue ? 'text-red-100' : 'text-white'}`} style={{ fontSize: size.number, lineHeight: 1 }}>
                                             {formatTicket(person.queueNumber)}
                                         </div>
                                         <div className="flex items-center justify-between gap-6 min-w-0">
@@ -419,22 +452,22 @@ export default function QueueDisplay() {
                                                     className="min-w-0 truncate"
                                                     am={`${point.am} ${desk}`}
                                                     en={[`${capitalize(point.en)} ${desk}`, service].filter(Boolean).join(' · ')}
-                                                    amSize={56}
-                                                    enSize={28}
+                                                    amSize={size.am}
+                                                    enSize={size.en}
                                                 />
                                             ) : (
                                                 <Label
                                                     className="min-w-0 truncate"
                                                     am="እባክዎ ይቅረቡ"
                                                     en={['Please come forward', service].filter(Boolean).join(' · ')}
-                                                    amSize={56}
-                                                    enSize={28}
+                                                    amSize={size.am}
+                                                    enSize={size.en}
                                                 />
                                             )}
                                             {overdue && (
-                                                <div className="flex-shrink-0 text-right font-bold text-red-200" style={{ fontSize: 26, lineHeight: 1.25 }}>
+                                                <div className="flex-shrink-0 text-right font-bold text-red-200" style={{ fontSize: size.badgeAm, lineHeight: 1.25 }}>
                                                     <div>እየጠበቅንዎ ነው</div>
-                                                    <div className="text-red-300" style={{ fontSize: 22 }}>Waiting for you</div>
+                                                    <div className="text-red-300" style={{ fontSize: size.badgeEn }}>Waiting for you</div>
                                                 </div>
                                             )}
                                         </div>
