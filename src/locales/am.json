@@ -611,7 +611,7 @@
     "service": "አገልግሎት",
     "buttons": {
       "serve": "አገልግል",
-      "miss": "አመለጠ",
+      "miss": "አልመጣም (ይመዘገባል)",
       "release": "ለቀቅ",
       "cancel": "ሰርዝ",
       "complete": "አጠናቅቅ",

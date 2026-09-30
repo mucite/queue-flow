@@ -611,7 +611,7 @@
     "service": "Service",
     "buttons": {
       "serve": "Serve",
-      "miss": "Miss",
+      "miss": "No-show (counts against them)",
       "release": "Release",
       "cancel": "Cancel",
       "complete": "Complete",

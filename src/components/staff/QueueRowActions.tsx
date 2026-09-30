@@ -147,7 +147,7 @@ export default function QueueRowActions({
                             {t('staffQueue.buttons.more', 'More')}
                         </button>
                         {menuOpen && (
-                            <div className="absolute left-0 mt-1 w-60 bg-slate-800 border border-white/10 rounded-xl shadow-xl z-20 py-1">
+                            <div className="absolute left-0 mt-1 w-72 bg-slate-800 border border-white/10 rounded-xl shadow-xl z-20 py-1">
                                 {!a.arrivedAt && (
                                     // Served on the spot without tapping Arrived first
                                     <button onClick={() => { setMenuOpen(false); onComplete(a._id); }} className={heroMenuItem}>{t('staffQueue.buttons.complete')}</button>
@@ -202,7 +202,7 @@ export default function QueueRowActions({
                     <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
                 </button>
                 {menuOpen && (
-                    <div className="absolute right-0 mt-1 w-44 bg-white border border-gray-200 rounded-xl shadow-lg z-20 py-1">
+                    <div className="absolute right-0 mt-1 w-64 bg-white border border-gray-200 rounded-xl shadow-lg z-20 py-1">
                         <button onClick={() => { setMenuOpen(false); onMiss(a._id); }} className={`${menuItem} text-gray-800`}>{t('staffQueue.buttons.miss')}</button>
                         <button onClick={() => { setMenuOpen(false); onRelease(a._id); }} className={`${menuItem} text-gray-800`}>{t('staffQueue.buttons.release')}</button>
                         {canCancel && (
