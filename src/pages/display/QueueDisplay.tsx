@@ -35,7 +35,8 @@ const TABLE_HEAD_H = 64;
 // board. Sized so a landscape TV shows 6 rows a column (12 in two columns)
 // and a portrait one 13, read from across a waiting room.
 const ROW_H = 112;
-const ROW = { number: 80, place: 60, sub: 26, badge: 24 };
+// Ticket and place read as one line of the board, so they share a size
+const ROW = { number: 80, place: 80, sub: 26, badge: 24 };
 const BADGE_W = 250;         // the "Waiting for you" pill at the row's end
 const NUMBER_HEAD_W = 300;   // the "ቁጥር · Number" heading
 const CELL_X = 40;           // side padding inside the board
@@ -451,7 +452,9 @@ export default function QueueDisplay() {
         const placeRoom = columnWidth - CELL_X * 2 - numberW - (overdue ? row.badgeW : 0);
         const oneLine = Math.min(row.place, Math.floor(placeRoom / textEm(main)));
         const wraps = oneLine < Math.round(ROW.place * 0.75);
-        const placeSize = wraps ? Math.max(28, Math.min(Math.round(row.place * 0.77), Math.floor((2 * placeRoom) / (textEm(main) * 1.15)))) : oneLine;
+        // Two wrapped lines must fit in the row's height as well as its width
+        const twoLinesMax = Math.floor((row.height - 12) / (2 * 1.1));
+        const placeSize = wraps ? Math.max(24, Math.min(Math.round(row.place * 0.77), twoLinesMax, Math.floor((2 * placeRoom) / (textEm(main) * 1.15)))) : oneLine;
         const subFits = Boolean(sub) && !wraps && textEm(sub) * row.sub <= placeRoom;
         return (
             <div
