@@ -58,45 +58,18 @@ const isKiosk = new URLSearchParams(window.location.search).get('kiosk') === '1'
  * key press on every load. Shown on the screen while sound is held back, for
  * whoever set the TV up.
  */
-function autoplaySteps(ua: string): { am: string; en: string } {
+function autoplaySteps(ua: string): string {
     // TVs first: their browsers call themselves Chrome or Safari too.
-    // Menu names stay in English: that is how the device shows them.
-    if (/Tizen|Web0S|webOS|VIDAA|SMART-TV|SmartTV/i.test(ua)) return {
-        am: 'የዚህ ቲቪ ብራውዘር አይፈቅድም፤ Android TV ስቲክ ከ Fully Kiosk Browser ጋር ይጠቀሙ (Autoplay Videos ያብሩ)',
-        en: "this TV's browser can't allow it; use an Android TV stick with Fully Kiosk Browser, Autoplay Videos on",
-    };
-    if (/Android/.test(ua) && (/; wv\)|\bTV\b|AFT|BRAVIA|GoogleTV|AndroidTV/i.test(ua) || !/Chrome\//.test(ua))) return {
-        am: 'Fully Kiosk Browser ይጠቀሙ፦ Settings → Web Content Settings → Autoplay Videos ያብሩ',
-        en: 'use Fully Kiosk Browser: Settings → Web Content Settings → Autoplay Videos on',
-    };
-    if (/Android/.test(ua)) return {
-        am: 'Chrome ሜኑ ⋮ → Add to Home screen፣ ከዚያ ከመነሻ ገጹ ይክፈቱት',
-        en: 'Chrome menu ⋮ → Add to Home screen, then open it from the home screen',
-    };
-    if (/Edg\//.test(ua)) return {
-        am: 'Edge Settings → Cookies and site permissions → Media autoplay → Allow ይምረጡ',
-        en: 'Edge Settings → Cookies and site permissions → Media autoplay → Allow',
-    };
-    if (/Firefox\//.test(ua)) return {
-        am: 'ከአድራሻው አጠገብ ያለውን የቁልፍ ምልክት ይጫኑ → Autoplay → Allow Audio and Video',
-        en: 'click the lock by the address → Autoplay → Allow Audio and Video',
-    };
-    if (/OPR\/|SamsungBrowser/.test(ua)) return {
-        am: 'በብራውዘሩ ቅንብሮች ውስጥ ለዚህ ገጽ ድምፅ ያለው autoplay ይፍቀዱ',
-        en: "allow autoplay with sound for this site in the browser's settings",
-    };
-    if (/Chrome\//.test(ua)) return {
-        am: 'Chrome ሜኑ ⋮ → Cast, save and share → Install page as app፣ ከዚያ ከመተግበሪያው ይክፈቱት',
-        en: 'Chrome menu ⋮ → Cast, save and share → Install page as app, then open it from the app',
-    };
-    if (/Safari\//.test(ua)) return {
-        am: 'Safari → Settings for this website → Auto-Play → Allow All Auto-Play ይምረጡ',
-        en: 'Safari → Settings for this website → Auto-Play → Allow All Auto-Play',
-    };
-    return {
-        am: 'በብራውዘሩ ቅንብሮች ለዚህ ገጽ ድምፅ ያለው autoplay ይፍቀዱ፣ ወይም autoplay የበራ የኪዮስክ ብራውዘር ይጠቀሙ',
-        en: "allow autoplay with sound for this site in the browser's settings, or use a kiosk browser with autoplay on",
-    };
+    // Just the menu path, in the device's own (English) words.
+    if (/Tizen|Web0S|webOS|VIDAA|SMART-TV|SmartTV/i.test(ua)) return 'Android TV stick + Fully Kiosk → Autoplay Videos';
+    if (/Android/.test(ua) && (/; wv\)|\bTV\b|AFT|BRAVIA|GoogleTV|AndroidTV/i.test(ua) || !/Chrome\//.test(ua))) return 'Fully Kiosk → Web Content Settings → Autoplay Videos';
+    if (/Android/.test(ua)) return 'Chrome ⋮ → Add to Home screen';
+    if (/Edg\//.test(ua)) return 'Edge Settings → Media autoplay → Allow';
+    if (/Firefox\//.test(ua)) return 'lock icon → Autoplay → Allow Audio and Video';
+    if (/OPR\/|SamsungBrowser/.test(ua)) return 'browser settings → allow autoplay for this site';
+    if (/Chrome\//.test(ua)) return 'Chrome ⋮ → Cast, save and share → Install page as app';
+    if (/Safari\//.test(ua)) return 'Safari → Settings for this website → Auto-Play → Allow All';
+    return 'browser settings → allow autoplay for this site';
 }
 const AUTOPLAY_STEPS = autoplaySteps(navigator.userAgent);
 
@@ -597,11 +570,8 @@ export default function QueueDisplay() {
                             <div className="font-bold whitespace-nowrap" style={{ fontSize: 22 }}>
                                 ድምፅ ለማብራት OK ይጫኑ <span className="text-slate-400">· Press OK to turn on sound</span>
                             </div>
-                            <div className="text-slate-300 truncate" style={{ fontSize: 17 }}>
-                                <span className="font-bold">ራስ-ሰር ለማድረግ፦</span> {AUTOPLAY_STEPS.am}
-                            </div>
-                            <div className="text-slate-400 truncate" style={{ fontSize: 15 }}>
-                                <span className="font-bold">Make it automatic:</span> {AUTOPLAY_STEPS.en}
+                            <div className="text-slate-400 truncate" style={{ fontSize: 17 }}>
+                                <span className="font-bold text-slate-300">ራስ-ሰር ድምፅ · Automatic sound:</span> {AUTOPLAY_STEPS}
                             </div>
                         </div>
                     </div>
