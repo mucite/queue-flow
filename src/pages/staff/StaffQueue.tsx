@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import CopyableUrl from '../../components/ui/CopyableUrl';
+import Modal from '../../components/ui/Modal';
 import SearchInput from '../../components/ui/SearchInput';
 import Select from '../../components/ui/Select';
 import { FieldShell } from '../../components/ui/Field';
@@ -27,6 +28,9 @@ interface Appointment {
         subCity?: string;
         woreda?: string;
         category?: string;
+        _id?: string;
+        deskCount?: number;
+        deskLabels?: string[];
     };
     appointmentDate: string;
     userId: {
@@ -52,12 +56,11 @@ interface StaffProfile {
     fatherName: string;
     role: string;
     assignedDeskNumber?: number;
-    assignedServiceIds?: Array<{ _id?: string; name?: string; publicSlug?: string; deskCount?: number; category?: string }>;
+    assignedServiceIds?: Array<{ _id?: string; name?: string; publicSlug?: string; deskCount?: number; deskLabels?: string[]; category?: string }>;
     assignedServiceId?: { _id?: string; name?: string; publicSlug?: string };
     staffRoleTitle?: string;
 }
 
-const PROVIDER_DESK_KEY = 'provider_queue_window';
 
 const getAddisToday = () =>
     new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Addis_Ababa' }).format(new Date());
@@ -170,17 +173,12 @@ export default function StaffQueue() {
     const isProvider = staffProfile?.role === 'PROVIDER';
     // The business's sector names its places: room, chair, office or window
     const sector = staffProfile?.assignedServiceIds?.find(sv => sv.category)?.category ?? appointments.find(a => a.serviceId?.category)?.serviceId.category;
-    // A provider has no fixed window. With several desks they can say which one
-    // they are at (remembered on this device); with one desk there is nothing to pick.
-    const providerDeskCount = isProvider
-        ? Math.max(1, ...(staffProfile?.assignedServiceIds || []).map(s => s.deskCount || 1))
-        : 0;
-    const [providerDesk, setProviderDesk] = useState<number | null>(() => {
-        try {
-            const v = Number(localStorage.getItem(PROVIDER_DESK_KEY));
-            return Number.isInteger(v) && v > 0 ? v : null;
-        } catch { return null; }
-    });
+    // Where a call goes: staff with a window of their own (a bank teller, a
+    // doctor calling their own patients) call to it. Anyone without one, the
+    // provider or a receptionist, picks the room or chair per call when the
+    // service has several: a clinic's reception sends each patient to a doctor.
+    const fixedDesk = isProvider ? null : (staffProfile?.assignedDeskNumber ?? null);
+    const [pickFor, setPickFor] = useState<Appointment | null>(null);
 
     useEffect(() => {
         // Clean up old localStorage entries (keep only last 3 days to prevent memory issues)
@@ -327,10 +325,7 @@ export default function StaffQueue() {
     // The window this screen works: staff have one assigned, a provider picks
     // one when the service has several. The card shows that window's person;
     // anyone being served at another window is listed under it.
-    // A provider always works at a numbered place, desk 1 until they pick
-    // another, so the TV can say which room or window to go to
-    const providerDeskNow = providerDesk && providerDesk <= providerDeskCount ? providerDesk : 1;
-    const myDesk = isProvider ? (providerDeskCount > 1 ? providerDeskNow : null) : (staffProfile?.assignedDeskNumber ?? null);
+    const myDesk = fixedDesk;
     const servingAll = useMemo(
         () => activeAppointments
             .filter(a => a.status === 'SERVING')
@@ -341,6 +336,18 @@ export default function StaffQueue() {
         ? servingAll.find(a => a.assignedDeskNumber === myDesk) ?? servingAll.find(a => !a.assignedDeskNumber)
         : servingAll[0];
     const otherServing = servingAll.filter(a => a !== serving);
+    // The rooms or chairs to offer when sending someone: a busy one shows who
+    // is in it and can't be picked (the server refuses it anyway)
+    const pickPlaces = pickFor
+        ? Array.from({ length: pickFor.serviceId?.deskCount ?? 1 }, (_, i) => i + 1).map(desk => {
+            const inIt = servingAll.find(a => a.serviceId?._id === pickFor.serviceId?._id && a.assignedDeskNumber === desk);
+            return {
+                desk,
+                label: placeLabel(pickFor.serviceId?.category ?? sector, i18n.language, desk, pickFor.serviceId?.deskLabels),
+                busyWith: inIt ? formatTicket(inIt.queueNumber) : '',
+            };
+        })
+        : [];
     const completedList = useMemo(
         () => filteredAppointments.filter(a => a.status === 'COMPLETED').sort((a, b) => b.queueNumber - a.queueNumber),
         [filteredAppointments]
@@ -380,26 +387,42 @@ export default function StaffQueue() {
         }
     };
 
-    const serve = async (id: string) => {
-        // Staff serve at their assigned window; a provider sends the one picked on this device
-        await updateStatusOptimistic(id, 'SERVING', 'serve', isProvider ? { deskNumber: providerDeskNow } : undefined);
+    // `desk`: the room or chair to send them to. Left out, someone without a
+    // window of their own is asked which, when the service has several.
+    const serve = async (id: string, desk?: number) => {
+        const appt = appointments.find(a => a._id === id);
+        if (desk === undefined && !fixedDesk && (appt?.serviceId?.deskCount ?? 1) > 1) {
+            setPickFor(appt ?? null);
+            return;
+        }
+        setPickFor(null);
+        await updateStatusOptimistic(id, 'SERVING', 'serve', desk ? { deskNumber: desk } : undefined);
         // Refetch for the server's call time and window
         await fetchAppointments(true);
     };
     // After Complete or Not here, auto-next calls the next in line (never
     // someone who stepped away) so staff don't need a second tap.
-    const callNextAfter = async () => {
+    // The next one goes to the room that just came free, when it's for the
+    // same service; another service's rooms are asked for.
+    const callNextAfter = async (freed?: { desk?: number; serviceId?: string }) => {
         const latest: Appointment[] = await fetchAppointments(true);
         if (!autoNext) return;
         const next = latest
             .filter(a => ['SCHEDULED', 'WAITING'].includes(a.status) && !a.onHoldSince && isDue(a, Date.now()))
             .sort((a, b) => a.queueNumber - b.queueNumber)[0];
-        if (next) await serve(next._id);
+        const sameService = freed?.serviceId && next?.serviceId?._id === freed.serviceId;
+        if (next) await serve(next._id, !fixedDesk && sameService ? freed.desk : undefined);
+    };
+    const deskOf = (id: string) => {
+        const appt = appointments.find(a => a._id === id);
+        return { desk: appt?.assignedDeskNumber, serviceId: appt?.serviceId?._id };
     };
     const complete = async (id: string) => {
-        if (await updateStatusOptimistic(id, 'COMPLETED', 'complete')) await callNextAfter();
+        const freed = deskOf(id);
+        if (await updateStatusOptimistic(id, 'COMPLETED', 'complete')) await callNextAfter(freed);
     };
     const hold = async (id: string) => {
+        const freed = deskOf(id);
         const stamp = new Date().toISOString();
         setAppointments(current => current.map(app => (
             app._id === id ? { ...app, status: 'WAITING', onHoldSince: stamp, arrivedAt: undefined, calledAt: undefined } : app
@@ -410,7 +433,7 @@ export default function StaffQueue() {
             const message = axios.isAxiosError(err) ? err.response?.data?.message : '';
             setError(message || t('staffQueue.errors.holdFailed'));
         }
-        await callNextAfter();
+        await callNextAfter(freed);
     };
     const markArrived = async (id: string) => {
         setError('');
@@ -437,7 +460,8 @@ export default function StaffQueue() {
         await fetchAppointments(true);
     };
     const miss = async (id: string) => {
-        if (await updateStatusOptimistic(id, 'MISSED', 'miss')) await callNextAfter();
+        const freed = deskOf(id);
+        if (await updateStatusOptimistic(id, 'MISSED', 'miss')) await callNextAfter(freed);
         else await fetchAppointments(true);
     };
     const release = async (id: string) => {
@@ -523,29 +547,9 @@ export default function StaffQueue() {
                         <h2 className="text-2xl font-bold text-gray-800">{isProvider ? t('staffQueue.providerTitle') : t('staffQueue.title')}</h2>
                         <div className="text-sm text-gray-500 mt-1">
                             {assignedServiceNames.length > 0 ? `${t('staffQueue.services')}: ${assignedServiceNames.join(', ')}` : ''}
-                            {!isProvider && staffProfile?.assignedDeskNumber ? ` • ${placeLabel(sector, i18n.language, staffProfile.assignedDeskNumber)}` : ''}
+                            {!isProvider && staffProfile?.assignedDeskNumber ? ` • ${placeLabel(sector, i18n.language, staffProfile.assignedDeskNumber, staffProfile.assignedServiceIds?.find(sv => sv.deskLabels?.length)?.deskLabels)}` : ''}
                             {staffProfile?.staffRoleTitle ? ` • ${staffProfile.staffRoleTitle}` : ''}
                         </div>
-                        {isProvider && providerDeskCount > 1 && (
-                            <label className="mt-2 inline-flex items-center gap-2 text-sm text-gray-700">
-                                <span className="font-semibold">{t('staffQueue.myPlace', { place: placeWord(sector, i18n.language) })}:</span>
-                                <select
-                                    value={providerDeskNow}
-                                    onChange={e => {
-                                        const value = Number(e.target.value);
-                                        setProviderDesk(value);
-                                        try {
-                                            localStorage.setItem(PROVIDER_DESK_KEY, String(value));
-                                        } catch { /* private mode: the choice lasts this visit only */ }
-                                    }}
-                                    className="rounded-lg border border-gray-200 bg-white px-2 py-1 text-sm font-semibold"
-                                >
-                                    {Array.from({ length: providerDeskCount }, (_, i) => i + 1).map(n => (
-                                        <option key={n} value={n}>{n}</option>
-                                    ))}
-                                </select>
-                            </label>
-                        )}
                     </div>
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
                         <div className="flex items-center gap-2">
@@ -718,6 +722,12 @@ export default function StaffQueue() {
                                             <div className="font-black tabular-nums leading-none text-[clamp(64px,12vw,140px)]">
                                                 {formatTicket(serving.queueNumber)}
                                             </div>
+                                            {/* Where they were sent, as the TV shows it */}
+                                            {serving.assignedDeskNumber && (serving.serviceId?.deskCount ?? 1) > 1 && (
+                                                <div className="mt-3 text-2xl font-black text-emerald-300 break-words">
+                                                    → {placeLabel(serving.serviceId?.category ?? sector, i18n.language, serving.assignedDeskNumber, serving.serviceId?.deskLabels)}
+                                                </div>
+                                            )}
                                             <div className="mt-4 text-xl font-bold break-words">
                                                 {serving.userId?.firstName} {serving.userId?.fatherName} {serving.userId?.grandfatherName}
                                             </div>
@@ -764,7 +774,7 @@ export default function StaffQueue() {
                                 {otherServing.length > 0 && (
                                     <div className="text-sm text-slate-300">
                                         <span className="font-bold text-slate-400">{t('staffQueue.alsoCalled')}:</span>{' '}
-                                        {otherServing.map(a => `${formatTicket(a.queueNumber)}${a.assignedDeskNumber ? ` · ${placeLabel(a.serviceId?.category ?? sector, i18n.language, a.assignedDeskNumber)}` : ''}`).join(', ')}
+                                        {otherServing.map(a => `${formatTicket(a.queueNumber)}${a.assignedDeskNumber ? ` · ${placeLabel(a.serviceId?.category ?? sector, i18n.language, a.assignedDeskNumber, a.serviceId?.deskLabels)}` : ''}`).join(', ')}
                                     </div>
                                 )}
                                 <label className="flex items-center gap-2 text-xs text-slate-400">
@@ -927,6 +937,34 @@ export default function StaffQueue() {
             />
 
             {/* Cancel Confirmation Modal */}
+            {/* Which room or chair: reception sends each person to one. A busy
+                one is shown with who is in it; the server refuses it anyway. */}
+            {pickFor && (
+                <Modal
+                    open
+                    title={t('staffQueue.pickPlace.title', { ticket: formatTicket(pickFor.queueNumber), place: placeWord(pickFor.serviceId?.category ?? sector, i18n.language) })}
+                    onClose={() => setPickFor(null)}
+                    secondaryLabel={t('common.cancel', 'Cancel')}
+                >
+                    <div className="grid grid-cols-2 gap-2">
+                        {pickPlaces.map(place => (
+                            <button
+                                key={place.desk}
+                                type="button"
+                                disabled={Boolean(place.busyWith)}
+                                onClick={() => void serve(pickFor._id, place.desk)}
+                                className="min-h-[56px] rounded-xl border-2 border-blue-200 bg-blue-50 px-3 py-2 text-left font-bold text-blue-900 hover:bg-blue-100 disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed"
+                            >
+                                <div className="truncate">{place.label}</div>
+                                {place.busyWith && (
+                                    <div className="text-xs font-semibold">{t('staffQueue.pickPlace.busy', { ticket: place.busyWith })}</div>
+                                )}
+                            </button>
+                        ))}
+                    </div>
+                </Modal>
+            )}
+
             {cancelModal.show && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
                     <div className="bg-white rounded-lg max-w-md w-full p-4 sm:p-6 shadow-xl max-h-[90vh] overflow-y-auto">

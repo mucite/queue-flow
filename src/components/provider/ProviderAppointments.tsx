@@ -177,7 +177,7 @@ const ProviderAppointments = memo(function ProviderAppointments() {
                                     {' · '}
                                     {formatEthiopianDateTime(appointment.appointmentDate, language)}
                                     {appointment.assignedDeskNumber ? (
-                                        <span className="text-gray-500"> · {placeLabel(appointment.serviceId?.category, language, appointment.assignedDeskNumber)}</span>
+                                        <span className="text-gray-500"> · {placeLabel(appointment.serviceId?.category, language, appointment.assignedDeskNumber, appointment.serviceId?.deskLabels)}</span>
                                     ) : null}
                                 </div>
                             </div>

@@ -12,7 +12,7 @@ import {
     formatEthiopianTimeWithPeriod,
 } from '../../utils/ethiopian';
 import { formatTicket } from '../../utils/ticket';
-import { placeLabel } from '../../data/categories';
+import { deskName, placeLabel } from '../../data/categories';
 
 function formatAppointmentTime(iso: string, lang: 'en' | 'am'): string {
     if (!iso) return ', ';
@@ -54,6 +54,7 @@ interface Appointment {
         name: string;
         providerName?: string;
         category?: string;
+        deskLabels?: string[];
         area?: string;
         landmark?: string;
         address?: string;
@@ -472,7 +473,7 @@ export default function TelegramStatus() {
                                                     { label: s.dateConfirmLabel, value: formatEthiopianDateOnly(appt.appointmentDate, lang) },
                                                     { label: s.timeConfirmLabel, value: formatAppointmentTime(appt.appointmentDate, lang) },
                                                     buildLocation(appt, s) ? { label: s.locationLabel, value: buildLocation(appt, s) } : null,
-                                                    appt.assignedDeskNumber ? { label: placeLabel(appt.serviceId?.category, lang), value: String(appt.assignedDeskNumber) } : null,
+                                                    appt.assignedDeskNumber ? { label: placeLabel(appt.serviceId?.category, lang), value: deskName(appt.serviceId?.deskLabels, appt.assignedDeskNumber) } : null,
                                                     { label: s.statusLabel, value: cfg.label, valueColor: cfg.color },
                                                 ] as ({ label: string; value: string; valueColor?: string } | null)[]).filter((r): r is { label: string; value: string; valueColor?: string } => r !== null).map((row, i, arr) => (
                                                     <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', paddingBottom: i < arr.length - 1 ? 10 : 0, marginBottom: i < arr.length - 1 ? 10 : 0, borderBottom: i < arr.length - 1 ? '1px solid #f3f4f6' : 'none', fontSize: 13 }}>

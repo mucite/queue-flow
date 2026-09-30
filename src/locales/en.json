@@ -342,7 +342,9 @@
     "editService": "Edit service",
     "selectDayError": "Please select at least one available day.",
     "selectPlace": "Select {{place}}",
-    "placeCount": "Number of {{places}}"
+    "placeCount": "Number of {{places}}",
+    "placeNames": "{{places}} names (optional)",
+    "placeNamesHint": "Blank shows the number. For example 204, or 204 · Dr. Abebe."
   },
   "bookAppointment": {
     "slotsMorning": "Morning",
@@ -663,7 +665,10 @@
     "alsoCalled": "Also being served",
     "nextAt": "Next at {{time}}",
     "dueAt": "At {{time}}",
-    "myPlace": "My {{place}}"
+    "pickPlace": {
+        "title": "Send {{ticket}} to which {{place}}?",
+        "busy": "Busy · {{ticket}}"
+    }
   },
   "queueDisplay": {
     "loadError": "Failed to load queue."

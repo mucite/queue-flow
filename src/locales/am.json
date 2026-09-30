@@ -342,7 +342,9 @@
     "editService": "አገልግሎት አርትዕ",
     "selectDayError": "እባክዎ ቢያንስ አንድ የስራ ቀን ይምረጡ።",
     "selectPlace": "{{place}} ይምረጡ",
-    "placeCount": "የ{{places}} ብዛት"
+    "placeCount": "የ{{places}} ብዛት",
+    "placeNames": "የ{{places}} ስሞች (አማራጭ)",
+    "placeNamesHint": "ባዶ ከሆነ ቁጥሩ ይታያል። ለምሳሌ 204፣ ወይም 204 · ዶ/ር አበበ።"
   },
   "bookAppointment": {
     "slotsMorning": "ጠዋት",
@@ -663,7 +665,10 @@
     "alsoCalled": "ሌሎች በአገልግሎት ላይ ያሉ",
     "nextAt": "ቀጣይ በ{{time}}",
     "dueAt": "በ{{time}}",
-    "myPlace": "የእኔ {{place}}"
+    "pickPlace": {
+        "title": "{{ticket}} ወደ የትኛው {{place}} ይላክ?",
+        "busy": "ተይዟል · {{ticket}}"
+    }
   },
   "queueDisplay": {
     "loadError": "ወረፋ መጫን አልተሳካም።"

@@ -10,7 +10,7 @@ import { formatEthiopianDateTime, formatEthiopianTimeWithPeriod, standardToEthio
 import { Calendar, Store } from 'lucide-react';
 import IconBadge from '../../components/ui/IconBadge';
 import { formatTicket } from '../../utils/ticket';
-import { callPoint, placeLabel } from '../../data/categories';
+import { callPoint, deskName, placeLabel } from '../../data/categories';
 
 interface Appointment {
     _id: string;
@@ -25,6 +25,7 @@ interface Appointment {
         area?: string;
         landmark?: string;
         category?: string;
+        deskLabels?: string[];
     };
     userId?: {
         firstName: string;
@@ -299,7 +300,7 @@ export default function QueueStatus() {
                     [t('queueStatus.verificationCard.provider'), a.providerName],
                     [t('queueStatus.verificationCard.dateTime'), formatDateTime(a.appointmentDate)],
                     [t('queueStatus.verificationCard.location'), formatAddress(a)],
-                    a.assignedDeskNumber ? [placeLabel(a.serviceId?.category, lang), String(a.assignedDeskNumber)] : null,
+                    a.assignedDeskNumber ? [placeLabel(a.serviceId?.category, lang), deskName(a.serviceId?.deskLabels, a.assignedDeskNumber)] : null,
                     [t('queueStatus.verificationCard.status'), statusLabel(a.status)],
                 ].filter(Boolean) as Array<[string, string | undefined]>).map(([label, value]) => (
                     <div key={label} className="flex justify-between items-start gap-4">
@@ -341,7 +342,7 @@ export default function QueueStatus() {
     );
 
     // The sector's word for where to go: a clinic's room, a salon's chair, a bank's window
-    const placeOf = (a: Appointment) => (a.assignedDeskNumber ? placeLabel(a.serviceId?.category, lang, a.assignedDeskNumber) : '');
+    const placeOf = (a: Appointment) => (a.assignedDeskNumber ? placeLabel(a.serviceId?.category, lang, a.assignedDeskNumber, a.serviceId?.deskLabels) : '');
 
     // Where they stand today: your turn (and where to go), stepped away, or
     // how many are ahead and who is being served now

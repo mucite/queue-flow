@@ -52,6 +52,8 @@ interface QueueService {
     _id: string;
     name: string;
     category?: string;
+    /** Own names for the rooms or chairs, by desk number */
+    deskLabels?: string[];
     waitingCount: number;
 }
 

@@ -57,11 +57,19 @@ export const callPoint = (category?: string): CallPoint =>
 type Lang = 'en' | 'am' | string;
 const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 
-/** "Room 3" / "ክፍል 3", or just "Room" / "ክፍል" without a number. */
-export const placeLabel = (category: string | undefined, lang: Lang, number?: number | string): string => {
+/** What a desk is called: the provider's own name for it ("204"), else its number. */
+export const deskName = (labels: string[] | null | undefined, desk: number): string =>
+    labels?.[desk - 1]?.trim() || String(desk);
+
+/**
+ * "Room 3" / "ክፍል 3", or just "Room" / "ክፍል" without a number. With the
+ * service's own names for its rooms, "Room 204" for room 3.
+ */
+export const placeLabel = (category: string | undefined, lang: Lang, number?: number | string, labels?: string[] | null): string => {
     const point = callPoint(category);
     const word = lang === 'am' ? point.am : cap(point.en);
-    return number === undefined || number === null || number === '' ? word : `${word} ${number}`;
+    if (number === undefined || number === null || number === '') return word;
+    return `${word} ${typeof number === 'number' ? deskName(labels, number) : number}`;
 };
 
 /** The word inside a sentence: "room" / "ክፍል"; plural "rooms" / "ክፍሎች". */

@@ -21,6 +21,7 @@ interface Service {
     subCity?: string;
     woreda?: string;
     deskCount?: number;
+    deskLabels?: string[];
     slotInterval?: number;
     address?: string;
     buildingName?: string;
@@ -78,6 +79,7 @@ interface Appointment {
         _id: string;
         name: string;
         category?: string;
+        deskLabels?: string[];
     };
     appointmentDate: string;
     userId: {
@@ -108,6 +110,8 @@ interface ServiceForm {
     woreda: string;
     branch: string;
     deskCount: string;
+    /** Own name per room or chair, by number; blank shows the number */
+    deskLabels: string[];
     slotInterval: string;
     walkInBookingEnabled: boolean;
     maxWalkInsPerDay: string;
@@ -185,10 +189,10 @@ export interface ProviderDashboardContextType {
     handleProfileChange: (key: string, value: string) => void;
     handleSaveProfile: (e: React.FormEvent) => Promise<void>;
     handleAddService: (e: React.FormEvent) => Promise<void>;
-    handleAddServiceChange: (key: string, value: string | number[] | boolean | IdType[]) => void;
+    handleAddServiceChange: (key: string, value: string | number[] | string[] | boolean | IdType[]) => void;
     openEditService: (service: Service) => void;
     handleUpdateService: (e: React.FormEvent) => Promise<void>;
-    handleEditChange: (key: string, value: string | number[] | boolean | IdType[]) => void;
+    handleEditChange: (key: string, value: string | number[] | string[] | boolean | IdType[]) => void;
     toggleAcceptedIdType: (current: IdType[], value: IdType) => IdType[];
     allIdTypes: IdType[];
     setServiceEmbedOrigins: (serviceId: string, origins: string[]) => void;
@@ -249,6 +253,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         woreda: '',
         branch: '',
         deskCount: '',
+        deskLabels: [] as string[],
         slotInterval: '',
         walkInBookingEnabled: true,
         maxWalkInsPerDay: '',
@@ -271,6 +276,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         woreda: '',
         branch: '',
         deskCount: '',
+        deskLabels: [] as string[],
         slotInterval: '',
         walkInBookingEnabled: true,
         maxWalkInsPerDay: '',
@@ -532,7 +538,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         }
     };
 
-    const handleAddServiceChange = (key: string, value: string | number[] | boolean | IdType[]) => {
+    const handleAddServiceChange = (key: string, value: string | number[] | string[] | boolean | IdType[]) => {
         setAddServiceForm(prev => ({ ...prev, [key]: value }));
     };
 
@@ -561,6 +567,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
                 woreda: profile?.providerWoreda || '',
                 ...(addServiceForm.branch.trim() && { branch: addServiceForm.branch.trim() }),
                 deskCount: Number(addServiceForm.deskCount),
+                deskLabels: addServiceForm.deskLabels.slice(0, Number(addServiceForm.deskCount) || 1),
                 slotInterval: Number(addServiceForm.slotInterval),
                 walkInBookingEnabled: addServiceForm.walkInBookingEnabled,
                 ...(addServiceForm.maxWalkInsPerDay !== '' && { maxWalkInsPerDay: Number(addServiceForm.maxWalkInsPerDay) }),
@@ -584,6 +591,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
                 woreda: profile?.providerWoreda || '',
                 branch: '',
                 deskCount: '',
+                deskLabels: [],
                 slotInterval: '',
                 walkInBookingEnabled: true,
                 maxWalkInsPerDay: '',
@@ -615,6 +623,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
             woreda: service.woreda || '',
             branch: service.branch || '',
             deskCount: String(service.deskCount || 1),
+            deskLabels: service.deskLabels || [],
             slotInterval: String(service.slotInterval || 30),
             walkInBookingEnabled: service.walkInBookingEnabled !== false,
             maxWalkInsPerDay: service.maxWalkInsPerDay != null ? String(service.maxWalkInsPerDay) : '',
@@ -633,7 +642,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         });
     };
 
-    const handleEditChange = (key: string, value: string | number[] | boolean | IdType[]) => {
+    const handleEditChange = (key: string, value: string | number[] | string[] | boolean | IdType[]) => {
         setEditForm(prev => ({ ...prev, [key]: value }));
     };
 
@@ -651,7 +660,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
             return;
         }
         try {
-            const payload: Record<string, string | number | number[] | BreakPeriod[] | boolean | IdType[]> = {
+            const payload: Record<string, string | number | number[] | string[] | BreakPeriod[] | boolean | IdType[]> = {
                 name: editForm.name,
                 address: editForm.address,
                 area: editForm.area,
@@ -660,6 +669,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
                 branch: editForm.branch.trim(),
             };
             payload.deskCount = Number(editForm.deskCount);
+            payload.deskLabels = editForm.deskLabels.slice(0, Number(editForm.deskCount) || 1);
             payload.slotInterval = Number(editForm.slotInterval);
             payload.walkInBookingEnabled = editForm.walkInBookingEnabled;
             if (editForm.maxWalkInsPerDay !== '') payload.maxWalkInsPerDay = Number(editForm.maxWalkInsPerDay);

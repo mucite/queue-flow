@@ -6,7 +6,7 @@ import { useNetworkStatus } from '../../hooks/useNetworkStatus';
 import { gregorianToEthiopian, getEthiopianMonthName, standardToEthiopianTime } from '../../utils/ethiopian';
 import { Maximize, Minimize, Volume2 } from 'lucide-react';
 import { formatTicket } from '../../utils/ticket';
-import { callPoint } from '../../data/categories';
+import { callPoint, deskName } from '../../data/categories';
 
 /*
  * The public TV screen in a waiting room.
@@ -412,7 +412,7 @@ export default function QueueDisplay() {
     // English under the Amharic; older ones fit on one line.
     const renderRow = (person: QueuePerson, newest: boolean) => {
         const point = pointFor(person);
-        const desk = person.assignedDeskNumber;
+        const desk = person.assignedDeskNumber ? deskName(serviceOf(person.serviceId)?.deskLabels, person.assignedDeskNumber) : '';
         const overdue = isOverdue(person);
         const service = multiService ? serviceOf(person.serviceId)?.name : '';
         const size = newest

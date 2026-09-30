@@ -48,6 +48,8 @@ export default function ServiceFormFields({ mode }: { mode: 'add' | 'edit' }) {
 
     const form = isEdit ? editForm : addServiceForm;
     const onChange = isEdit ? handleEditChange : handleAddServiceChange;
+    const sector = services.find(sv => sv.category)?.category;
+    const deskCount = Math.min(50, Math.max(1, Number(form.deskCount) || 1));
 
     const dayOptions = [
         { value: 1, label: t('providerDashboard.monday') },
@@ -146,6 +148,38 @@ export default function ServiceFormFields({ mode }: { mode: 'add' | 'edit' }) {
                     />
                 </FieldShell>
             </div>
+
+            {/* Own names for the rooms or chairs, when there are several: a
+                clinic's receptionist sends patients to "Room 204 · Dr. Abebe",
+                not to "Room 2". Blank ones show their number. */}
+            {deskCount > 1 && (
+                <div className="rounded-xl border border-gray-200 bg-gray-50 p-3">
+                    <p className="text-sm font-medium text-gray-800">
+                        {t('providerDashboard.placeNames', { places: placeWord(sector, lang, true) })}
+                    </p>
+                    <p className="text-xs text-gray-500 mb-3">{t('providerDashboard.placeNamesHint')}</p>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        {Array.from({ length: deskCount }, (_, i) => (
+                            <label key={i} className="flex items-center gap-2">
+                                <span className="text-sm text-gray-500 w-6 text-right tabular-nums">{i + 1}</span>
+                                <input
+                                    type="text"
+                                    maxLength={24}
+                                    value={form.deskLabels[i] ?? ''}
+                                    placeholder={String(i + 1)}
+                                    aria-label={`${placeWord(sector, lang)} ${i + 1}`}
+                                    onChange={e => {
+                                        const next = Array.from({ length: deskCount }, (_, j) => form.deskLabels[j] ?? '');
+                                        next[i] = e.target.value;
+                                        onChange('deskLabels', next);
+                                    }}
+                                    className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                />
+                            </label>
+                        ))}
+                    </div>
+                </div>
+            )}
 
             {/* Walk-ins */}
             <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-3">
