@@ -15,6 +15,10 @@ import { callPoint } from '../../data/categories';
  * scaled to fit, so a 32" Android TV reporting 960×540, a 1366×768 panel and a
  * 43" 4K set all show exactly the same picture. Sizes below are canvas pixels.
  *
+ * One table: each called number and where to go, newest call on top. A
+ * number leaves the table once it is served. One that has been called a
+ * while and still sits on the board turns red, with a soft reminder chime.
+ *
  * Amharic leads every label, English sits under it smaller. Works for a
  * business with numbered counters and for one that just calls numbers in
  * order ("please come forward"). Counters are named the sector's way: a
@@ -25,21 +29,19 @@ const LANDSCAPE = { width: 1920, height: 1080 };
 const PORTRAIT = { width: 1080, height: 1920 };
 const SAFE_X = 64;           // side margin, clear of TV overscan
 const HEADER_H = 136;
-const MAX_WAITING = { landscape: 10, portrait: 8 }; // two columns that fit the panel
-const WAITING_ROW_H = 112;
-const MAX_SERVICE_BLOCKS = 4;
-const CHIPS_PER_SERVICE = 3;
-const MAX_RECENT = 4;
+const TABLE_HEAD_H = 72;
+const ROW_H = 120;
+const ROW_GAP = 14;
+const MAX_ROWS = { landscape: 5, portrait: 11 }; // what fits the panel, with room for "+N more"
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const FETCH_TIMEOUT_MS = 5000;
 const POLL_MS = 30_000;      // safety net only; SSE is the real-time path
 const RECONNECT_MS = 5000;
 const MAX_RECONNECTS = 10;
-const RECENT_VISIBLE_MS = 2 * 60_000;
-const ANNOUNCE_REPEAT_MS = 30_000;
-const ANNOUNCE_STAGGER_MS = 4000;
-const FLASH_MS = 8000;
+const NO_SHOW_MS = 90_000;         // called this long and still up: turn red
+const REMIND_EVERY_MS = 60_000;   // at most one reminder chime a minute
+const MAX_REMINDERS = 2;          // per number, so a slow service doesn't nag
 
 const EMPTY_QUEUE: QueuePayload = { serving: [], waiting: [] };
 const isKiosk = new URLSearchParams(window.location.search).get('kiosk') === '1';
@@ -83,9 +85,28 @@ function addisClock(now: number) {
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-function playAnnouncement() {
-    new Audio('/announcement.mp3').play().catch(() => {});
+/**
+ * A soft bell, synthesized so there is no loud recording to tame: sine
+ * notes, quick fade in, long fade out, well under full volume.
+ */
+function chime(ctx: AudioContext, notes: number[], volume: number) {
+    const start = ctx.currentTime + 0.05;
+    notes.forEach((freq, i) => {
+        const at = start + i * 0.4;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, at);
+        gain.gain.exponentialRampToValueAtTime(volume, at + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, at + 1.6);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(at);
+        osc.stop(at + 1.7);
+    });
 }
+const CALL_CHIME = [659.25, 523.25];  // E5 → C5, "ding-dong"
+const REMIND_CHIME = [523.25];        // one lower note
 
 /** Amharic line with its English under it. */
 function Label({ am, en, amSize, enSize, className = '' }: { am: ReactNode; en: ReactNode; amSize: number; enSize: number; className?: string }) {
@@ -105,9 +126,8 @@ export default function QueueDisplay() {
 
     const [queue, setQueue] = useState<QueuePayload>(EMPTY_QUEUE);
     // When each number now being served was first seen as called. Orders the
-    // calls (newest is the big one) and expires the smaller "recent" cards.
+    // table (newest on top) and tells when a number has gone unanswered.
     const [calledAt, setCalledAt] = useState<Map<string, number>>(new Map());
-    const [flashIds, setFlashIds] = useState<string[]>([]);
     const [error, setError] = useState('');
     const [now, setNow] = useState(Date.now);
     const [isFullScreen, setIsFullScreen] = useState(false);
@@ -115,31 +135,23 @@ export default function QueueDisplay() {
 
     const prevQueueRef = useRef<QueuePayload | null>(null);
     const signatureRef = useRef('');
-    const canPlaySoundRef = useRef(false);
-    const timersRef = useRef(new Set<number>());
+    const audioRef = useRef<AudioContext | null>(null);
+    const remindersRef = useRef(new Map<string, number>());
+    const lastReminderRef = useRef(0);
     const tRef = useRef(t);
     const isOnlineRef = useRef(isOnline);
     useEffect(() => { tRef.current = t; }, [t]);
     useEffect(() => { isOnlineRef.current = isOnline; }, [isOnline]);
 
-    // setTimeout that is cancelled on unmount, for flashes and staggered announcements
-    const schedule = useCallback((fn: () => void, delay: number) => {
-        const id = window.setTimeout(() => { timersRef.current.delete(id); fn(); }, delay);
-        timersRef.current.add(id);
-    }, []);
-    useEffect(() => {
-        const timers = timersRef.current;
-        return () => { timers.forEach(id => window.clearTimeout(id)); timers.clear(); };
+    const play = useCallback((notes: number[], volume: number) => {
+        const ctx = audioRef.current;
+        if (!isKiosk || !ctx) return;
+        void ctx.resume().then(() => chime(ctx, notes, volume)).catch(() => {});
     }, []);
 
-    const announce = useCallback((times: number) => {
-        if (!isKiosk || !canPlaySoundRef.current) return;
-        for (let i = 0; i < times; i++) schedule(playAnnouncement, i * ANNOUNCE_STAGGER_MS);
-    }, [schedule]);
-
-    // Take in a new snapshot: highlight numbers that just joined, announce
-    // numbers that were just called. The first snapshot is only a baseline,
-    // or everything on screen would light up and ring when the page opens.
+    // Take in a new snapshot and chime once if anything was just called,
+    // however many. The first snapshot is only a baseline, or the screen
+    // would ring for everything already up when the page opens.
     const applyQueue = useCallback((next: QueuePayload) => {
         const signature = JSON.stringify(next);
         if (signature === signatureRef.current) return;
@@ -150,16 +162,10 @@ export default function QueueDisplay() {
         const stamp = Date.now();
         setQueue(next);
         setCalledAt(old => new Map(next.serving.map(p => [p._id, old.get(p._id) ?? stamp])));
-        if (!prev) return;
-
-        const seen = (list: QueuePerson[], id: string) => list.some(p => p._id === id);
-        const joined = next.waiting.filter(p => !seen(prev.waiting, p._id)).map(p => p._id);
-        if (joined.length) {
-            setFlashIds(ids => [...ids, ...joined]);
-            schedule(() => setFlashIds(ids => ids.filter(id => !joined.includes(id))), FLASH_MS);
-        }
-        announce(next.serving.filter(p => !seen(prev.serving, p._id)).length);
-    }, [announce, schedule]);
+        const reminders = remindersRef.current;
+        reminders.forEach((_, id) => { if (!next.serving.some(p => p._id === id)) reminders.delete(id); });
+        if (prev && next.serving.some(p => !prev.serving.some(q => q._id === p._id))) play(CALL_CHIME, 0.18);
+    }, [play]);
 
     const loadQueue = useCallback(async () => {
         if (!slug) return;
@@ -246,7 +252,10 @@ export default function QueueDisplay() {
     useEffect(() => {
         const events = ['click', 'touchstart', 'keydown'] as const;
         const unlock = () => {
-            canPlaySoundRef.current = true;
+            try {
+                audioRef.current ??= new AudioContext();
+                void audioRef.current.resume().catch(() => {});
+            } catch { /* no Web Audio: stay silent */ }
             setSoundOn(true);
             if (isKiosk && !document.fullscreenElement) {
                 document.documentElement.requestFullscreen?.().catch(() => {});
@@ -273,43 +282,39 @@ export default function QueueDisplay() {
         };
     }, []);
 
+    useEffect(() => () => { void audioRef.current?.close().catch(() => {}); }, []);
+
     const toggleFullScreen = () => {
         if (document.fullscreenElement) void document.exitFullscreen();
         else void document.documentElement.requestFullscreen();
     };
 
-    // Newest call first. The newest stays up for as long as it is being
-    // served; the others show for a couple of minutes so someone who looked
-    // away can still find their number.
+    // Newest call on top; each stays until staff finish with it
     const called = [...queue.serving].sort((a, b) => (calledAt.get(b._id) ?? 0) - (calledAt.get(a._id) ?? 0));
-    const current = called[0];
-    const recent = called.slice(1)
-        .filter(p => now - (calledAt.get(p._id) ?? 0) < RECENT_VISIBLE_MS)
-        .slice(0, MAX_RECENT);
-    const freshCalls = called.filter(p => now - (calledAt.get(p._id) ?? 0) < RECENT_VISIBLE_MS).length;
+    const isOverdue = (p: QueuePerson) => now - (calledAt.get(p._id) ?? now) >= NO_SHOW_MS;
+    const overdueKey = called.filter(isOverdue).map(p => p._id).join();
 
-    // Repeat the chime while a call is fresh
+    // Nudge the room about numbers that haven't come up: one soft note, at
+    // most once a minute, a couple of times per number.
     useEffect(() => {
-        if (freshCalls === 0) return;
-        const repeat = window.setInterval(() => announce(freshCalls), ANNOUNCE_REPEAT_MS);
-        return () => window.clearInterval(repeat);
-    }, [freshCalls, announce]);
+        if (!overdueKey || now - lastReminderRef.current < REMIND_EVERY_MS) return;
+        const reminders = remindersRef.current;
+        const due = overdueKey.split(',').filter(id => (reminders.get(id) ?? 0) < MAX_REMINDERS);
+        if (!due.length) return;
+        due.forEach(id => reminders.set(id, (reminders.get(id) ?? 0) + 1));
+        lastReminderRef.current = now;
+        play(REMIND_CHIME, 0.12);
+    }, [overdueKey, now, play]);
 
     const clock = addisClock(now);
     const services = queue.services ?? [];
     const multiService = services.length > 1;
     const serviceOf = (id?: string) => services.find(sv => sv._id === String(id));
-    const serviceName = (id?: string) => serviceOf(id)?.name ?? '';
     const pointFor = (p: QueuePerson) => callPoint(serviceOf(p.serviceId)?.category ?? services[0]?.category);
-    const currentPoint = current && pointFor(current);
     const totalWaiting = queue.waiting.length;
     const portrait = stage.width < stage.height;
-    const maxWaiting = portrait ? MAX_WAITING.portrait : MAX_WAITING.landscape;
-    const waitingServices = services.filter(sv => sv.waitingCount > 0);
-    const shownServices = waitingServices.length > MAX_SERVICE_BLOCKS
-        ? waitingServices.slice(0, MAX_SERVICE_BLOCKS - 1)
-        : waitingServices;
-    const hiddenServices = waitingServices.length - shownServices.length;
+    const maxRows = portrait ? MAX_ROWS.portrait : MAX_ROWS.landscape;
+    const rows = called.slice(0, maxRows);
 
     return (
         <div className="fixed inset-0 overflow-hidden bg-[#0b1220]">
@@ -358,152 +363,92 @@ export default function QueueDisplay() {
                     </div>
                 </header>
 
-                <main
-                    className="flex-1 min-h-0 grid"
-                    style={{
-                        gap: 40,
-                        padding: `40px ${SAFE_X}px`,
-                        gridTemplateColumns: portrait ? '1fr' : '1.7fr 1fr',
-                        gridTemplateRows: portrait ? '1.3fr 1fr' : '1fr',
-                    }}
-                >
-                    {/* Now serving: the one thing everyone in the room is looking for */}
-                    <section className="min-h-0 min-w-0 flex flex-col" style={{ gap: 24 }}>
-                        <Label className="text-emerald-400 flex-shrink-0" am="አሁን የተጠራ ቁጥር" en="Now serving" amSize={44} enSize={26} />
-
-                        {current ? (
-                            <div
-                                key={current._id}
-                                className="flex-1 min-h-0 rounded-[40px] bg-gradient-to-br from-emerald-500/20 to-emerald-500/5 ring-4 ring-emerald-400/60 flex flex-col items-center justify-center text-center px-12 animate-[pulse_1s_ease-in-out_3]"
-                            >
-                                <div className="font-black tabular-nums text-white" style={{ fontSize: portrait ? 300 : multiService ? 250 : 320, lineHeight: 1 }}>
-                                    {formatTicket(current.queueNumber)}
-                                </div>
-                                {current.assignedDeskNumber && currentPoint ? (
-                                    <Label
-                                        className="mt-8"
-                                        am={`ወደ ${currentPoint.am} ${current.assignedDeskNumber} ${currentPoint.amVerb}`}
-                                        en={`Please go to ${currentPoint.en} ${current.assignedDeskNumber}`}
-                                        amSize={68}
-                                        enSize={36}
-                                    />
-                                ) : (
-                                    <Label className="mt-8" am="እባክዎ ይቅረቡ" en="Please come forward" amSize={68} enSize={36} />
-                                )}
-                                {multiService && (
-                                    <div className="mt-4 text-emerald-300 font-bold truncate max-w-full" style={{ fontSize: 36 }}>{serviceName(current.serviceId)}</div>
-                                )}
-                            </div>
-                        ) : (
-                            <div className="flex-1 min-h-0 rounded-[40px] bg-white/5 flex flex-col items-center justify-center text-center px-10">
+                <main className="flex-1 min-h-0 flex flex-col" style={{ padding: `40px ${SAFE_X}px` }}>
+                    {rows.length === 0 ? (
+                        <div className="flex-1 flex flex-col items-center justify-center text-center">
+                            <Label className="text-slate-200" am="እንኳን ደህና መጡ" en="Welcome" amSize={88} enSize={40} />
+                            {totalWaiting > 0 && (
                                 <Label
-                                    className="text-slate-200"
-                                    am="እንኳን ደህና መጡ"
-                                    en={totalWaiting > 0 ? 'Your number will appear here when it is called' : 'Welcome'}
-                                    amSize={80}
-                                    enSize={34}
+                                    className="mt-8 text-slate-400"
+                                    am="ቁጥርዎ ሲጠራ እዚህ ይታያል"
+                                    en="Your number will appear here when it is called"
+                                    amSize={40}
+                                    enSize={28}
                                 />
-                                {totalWaiting > 0 && (
-                                    <div className="mt-4 text-slate-400 font-bold" style={{ fontSize: 40 }}>ቁጥርዎ ሲጠራ እዚህ ይታያል</div>
-                                )}
+                            )}
+                        </div>
+                    ) : (
+                        <div className="flex flex-col" style={{ gap: ROW_GAP }}>
+                            <div
+                                className="grid items-end text-slate-400 font-bold border-b-2 border-white/10"
+                                style={{ height: TABLE_HEAD_H, gridTemplateColumns: '1fr 1.6fr', padding: '0 40px 12px' }}
+                            >
+                                <div style={{ fontSize: 30 }}>ቁጥር <span className="text-slate-500" style={{ fontSize: 24 }}>· Number</span></div>
+                                <div className="flex items-end justify-between gap-6">
+                                    <div style={{ fontSize: 30 }}>ወደ <span className="text-slate-500" style={{ fontSize: 24 }}>· Go to</span></div>
+                                    {totalWaiting > 0 && (
+                                        // Written out, never a bare number, so it can't be mistaken for a ticket
+                                        <div className="whitespace-nowrap" style={{ fontSize: 24 }}>{totalWaiting} ሰው ይጠብቃሉ · {totalWaiting} waiting</div>
+                                    )}
+                                </div>
                             </div>
-                        )}
 
-                        {recent.length > 0 && (
-                            <div className="flex-shrink-0">
-                                <div className="text-slate-400 font-bold" style={{ fontSize: 26, marginBottom: 12 }}>ቀደም ብለው የተጠሩ · Recently called</div>
-                                <div className="grid" style={{ gap: 20, gridTemplateColumns: `repeat(${MAX_RECENT}, minmax(0, 1fr))` }}>
-                                    {recent.map(person => (
-                                        <div key={person._id} className="rounded-3xl bg-white/5 border-2 border-white/10 text-center min-w-0" style={{ padding: '16px 12px' }}>
-                                            <div className="font-black tabular-nums" style={{ fontSize: 84, lineHeight: 1 }}>{formatTicket(person.queueNumber)}</div>
-                                            {person.assignedDeskNumber ? (
+                            {rows.map((person, i) => {
+                                const point = pointFor(person);
+                                const desk = person.assignedDeskNumber;
+                                const overdue = isOverdue(person);
+                                const service = multiService ? serviceOf(person.serviceId)?.name : '';
+                                return (
+                                    <div
+                                        key={person._id}
+                                        className={`grid items-center rounded-3xl border-2 ${
+                                            overdue
+                                                ? 'bg-red-600/25 border-red-500 text-red-50 animate-[pulse_2.5s_ease-in-out_infinite]'
+                                                : i === 0
+                                                    ? 'bg-emerald-500/15 border-emerald-400/70 animate-[pulse_1s_ease-in-out_3]'
+                                                    : 'bg-white/[0.04] border-white/10 animate-[pulse_1s_ease-in-out_3]'
+                                        }`}
+                                        style={{ height: ROW_H, gridTemplateColumns: '1fr 1.6fr', padding: '0 40px' }}
+                                    >
+                                        <div className={`font-black tabular-nums ${overdue ? 'text-red-100' : 'text-white'}`} style={{ fontSize: 96, lineHeight: 1 }}>
+                                            {formatTicket(person.queueNumber)}
+                                        </div>
+                                        <div className="flex items-center justify-between gap-6 min-w-0">
+                                            {desk ? (
                                                 <Label
-                                                    className="mt-2 text-slate-300 truncate"
-                                                    am={`${pointFor(person).am} ${person.assignedDeskNumber}`}
-                                                    en={`${capitalize(pointFor(person).en)} ${person.assignedDeskNumber}`}
-                                                    amSize={30}
-                                                    enSize={22}
+                                                    className="min-w-0 truncate"
+                                                    am={`${point.am} ${desk}`}
+                                                    en={[`${capitalize(point.en)} ${desk}`, service].filter(Boolean).join(' · ')}
+                                                    amSize={56}
+                                                    enSize={28}
                                                 />
                                             ) : (
-                                                <div className="mt-2 text-slate-300 font-semibold truncate" style={{ fontSize: 26 }}>
-                                                    {multiService ? serviceName(person.serviceId) : 'ተጠርቷል · Called'}
+                                                <Label
+                                                    className="min-w-0 truncate"
+                                                    am="እባክዎ ይቅረቡ"
+                                                    en={['Please come forward', service].filter(Boolean).join(' · ')}
+                                                    amSize={56}
+                                                    enSize={28}
+                                                />
+                                            )}
+                                            {overdue && (
+                                                <div className="flex-shrink-0 text-right font-bold text-red-200" style={{ fontSize: 26, lineHeight: 1.25 }}>
+                                                    <div>እየጠበቅንዎ ነው</div>
+                                                    <div className="text-red-300" style={{ fontSize: 22 }}>Waiting for you</div>
                                                 </div>
                                             )}
                                         </div>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-                    </section>
+                                    </div>
+                                );
+                            })}
 
-                    {/* Up next */}
-                    <aside className="min-h-0 min-w-0 rounded-[40px] bg-white/[0.04] border-2 border-white/10 flex flex-col overflow-hidden" style={{ padding: 36, gap: 24 }}>
-                        <div className="flex items-start justify-between gap-4 flex-shrink-0">
-                            <Label className="text-sky-300" am="ቀጣይ ተራ" en="Next in line" amSize={44} enSize={26} />
-                            {totalWaiting > 0 && (
-                                // Written out, never a bare number, so it can't be mistaken for a ticket
-                                <div className="text-right text-slate-300 font-bold whitespace-nowrap" style={{ fontSize: 26, lineHeight: 1.3 }}>
-                                    <div>{totalWaiting} ሰው ይጠብቃሉ</div>
-                                    <div className="text-slate-400" style={{ fontSize: 24 }}>{totalWaiting} waiting</div>
+                            {called.length > maxRows && (
+                                <div className="text-center text-slate-400 font-bold" style={{ fontSize: 26 }}>
+                                    + {called.length - maxRows} ተጨማሪ · more called
                                 </div>
                             )}
                         </div>
-
-                        {totalWaiting === 0 ? (
-                            <Label className="flex-1 flex flex-col items-center justify-center text-center text-slate-500" am="የሚጠብቅ የለም" en="No one waiting" amSize={40} enSize={26} />
-                        ) : multiService ? (
-                            // One block per service with its next few numbers; capped so the
-                            // last block never runs off the panel.
-                            <div className="flex-1 min-h-0 flex flex-col" style={{ gap: 16 }}>
-                                {shownServices.map(sv => {
-                                    const list = queue.waiting.filter(p => String(p.serviceId) === sv._id);
-                                    return (
-                                        <div key={sv._id} className="rounded-3xl bg-white/5" style={{ padding: '16px 22px' }}>
-                                            <div className="font-bold text-slate-200 truncate" style={{ fontSize: 28 }}>{sv.name}</div>
-                                            <div className="mt-3 flex items-center" style={{ gap: 12 }}>
-                                                {list.slice(0, CHIPS_PER_SERVICE).map(p => (
-                                                    <span
-                                                        key={p._id}
-                                                        className={`rounded-2xl font-black tabular-nums text-center ${flashIds.includes(p._id) ? 'bg-yellow-400 text-black' : 'bg-sky-500/15 text-sky-100'}`}
-                                                        style={{ fontSize: 56, lineHeight: 1, padding: '10px 18px', minWidth: 124 }}
-                                                    >
-                                                        {formatTicket(p.queueNumber)}
-                                                    </span>
-                                                ))}
-                                                {list.length > CHIPS_PER_SERVICE && (
-                                                    <span className="text-slate-400 font-bold whitespace-nowrap" style={{ fontSize: 28 }}>+{list.length - CHIPS_PER_SERVICE}</span>
-                                                )}
-                                            </div>
-                                        </div>
-                                    );
-                                })}
-                                {hiddenServices > 0 && (
-                                    <div className="text-center text-slate-400 font-bold" style={{ fontSize: 26 }}>
-                                        + {hiddenServices} ተጨማሪ አገልግሎት · more services
-                                    </div>
-                                )}
-                            </div>
-                        ) : (
-                            <div className="flex-1 min-h-0 grid grid-cols-2 content-start" style={{ gap: 16, gridAutoRows: WAITING_ROW_H }}>
-                                {queue.waiting.slice(0, maxWaiting).map((p, i) => (
-                                    <div
-                                        key={p._id}
-                                        className={`rounded-3xl flex items-center justify-center font-black tabular-nums ${
-                                            flashIds.includes(p._id) ? 'bg-yellow-400 text-black' : i === 0 ? 'bg-sky-500/25 text-white ring-4 ring-sky-300/50' : 'bg-white/5 text-sky-100'
-                                        }`}
-                                        style={{ fontSize: 80, lineHeight: 1 }}
-                                    >
-                                        {formatTicket(p.queueNumber)}
-                                    </div>
-                                ))}
-                                {totalWaiting > maxWaiting && (
-                                    <div className="col-span-2 flex items-center justify-center text-slate-400 font-bold" style={{ fontSize: 26 }}>
-                                        + {totalWaiting - maxWaiting} ተጨማሪ · more waiting
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                    </aside>
+                    )}
                 </main>
 
                 {/* Overlaid rather than in the flow, so a dropped connection doesn't shift the layout */}
