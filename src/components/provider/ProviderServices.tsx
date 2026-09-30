@@ -7,6 +7,7 @@ import Modal from '../ui/Modal';
 import { useProviderDashboard, ID_TYPE_LABELS, type IdType } from '../../contexts/providerDashboardShared';
 import axiosInstance from '../../api/axios';
 import { TIERS, isUnlimited, type TierKey } from '../../config/pricing';
+import { placeWord } from '../../data/categories';
 
 const ProviderServices = memo(function ProviderServices() {
     const { t, i18n } = useTranslation();
@@ -121,7 +122,7 @@ const ProviderServices = memo(function ProviderServices() {
                                         </h4>
                                         {address && <p className="text-sm text-gray-500 mt-0.5">{address}</p>}
                                         <p className="text-xs text-gray-500 mt-1">
-                                            {service.deskCount || 1} {t('providerDashboard.desks')} · {service.slotInterval || 30} {t('providerDashboard.minutes')}
+                                            {service.deskCount || 1} {placeWord(service.category, lang, true)} · {service.slotInterval || 30} {t('providerDashboard.minutes')}
                                             {service.walkInBookingEnabled === false
                                                 ? ` · ${t('providerDashboard.walkInDisabledTag')}`
                                                 : service.maxWalkInsPerDay != null && ` · ${t('providerDashboard.walkInCapTag', { cap: service.maxWalkInsPerDay })}`}

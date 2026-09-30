@@ -196,7 +196,6 @@
     "selectSubCityError": "እባክዎ ክፍለ ከተማ ይምረጡ"
   },
   "providerDashboard": {
-    "windowLabel": "መስኮት",
     "searchAppointments": "በስም፣ በስልክ ወይም በወረፋ ቁጥር ይፈልጉ",
     "searchAppointmentsLabel": "ቀጠሮዎችን ይፈልጉ",
     "noSearchMatches": "ከ\"{{query}}\" ጋር የሚዛመድ ቀጠሮ የለም",
@@ -234,11 +233,8 @@
     "noAppointmentsDesc": "ደንበኞች ሲያስይዙ ቀጠሮዎች እዚህ ይታያሉ",
     "service": "አገልግሎት",
     "status": "ሁኔታ",
-    "desk": "መስኮት",
-    "deskNumber": "መስኮት {{number}}",
     "servicesTitle": "አገልግሎቶች",
     "noServices": "አገልግሎቶች አልተገኙም።",
-    "desks": "መስኮቶች",
     "minutes": "ደቂቃ",
     "profileSuccess": "የአካባቢ መረጃ ተዘምኗል።",
     "profileError": "የአካባቢ መረጃ ማዘምን አልተሳካም።",
@@ -253,7 +249,6 @@
     "branchCapHit": "የቅርንጫፍ ገደቡ ደርሷል። ተጨማሪ ለመጨመር ዕቅዶን ያሳድጉ።",
     "mapUrlPlaceholder": "የጉግል ካርታ አድራሻ (አማራጭ)",
     "openInMaps": "ካርታ ይክፈቱ",
-    "deskCount": "የመስኮት ብዛት",
     "selectSlotInterval": "የጊዜ ክፍተት ይምረጡ",
     "walkInEnabledLabel": "ለዚህ አገልግሎት በአካል ቀጠሮ ማስያዝ ፍቀድ",
     "walkInEnabledHelp": "ሲዘጋ ሰራተኞች በአካል ቀጠሮ መያዝ አይችሉም፣ ዜጎች በመስመር ላይ እንዲያዙ መምራት አለባቸው።",
@@ -316,7 +311,6 @@
     "password": "የይለፍ ቃል",
     "roleTitle": "የስራ ማዕረግ",
     "assignToServices": "ወደ አገልግሎቶች ይመድቡ (አማራጭ)",
-    "selectDesk": "መስኮት ይምረጡ",
     "auditLogs": "የምርመራ መዝገቦች",
     "openQueue": "ወረፋ አስተዳድር",
     "confirm": "አረጋግጥ",
@@ -346,7 +340,9 @@
     "minutesOption": "{{count}} ደቂቃ",
     "assignAtLeastOneService": "ለዚህ ሰራተኛ ቢያንስ አንድ አገልግሎት ይምረጡ።",
     "editService": "አገልግሎት አርትዕ",
-    "selectDayError": "እባክዎ ቢያንስ አንድ የስራ ቀን ይምረጡ።"
+    "selectDayError": "እባክዎ ቢያንስ አንድ የስራ ቀን ይምረጡ።",
+    "selectPlace": "{{place}} ይምረጡ",
+    "placeCount": "የ{{places}} ብዛት"
   },
   "bookAppointment": {
     "slotsMorning": "ጠዋት",
@@ -506,7 +502,6 @@
     "noCompleted": "እስካሁን የተጠናቀቁ ቀጠሮዎች የሉም።",
     "bookNew": "አዲስ ቀጠሮ ይይዙ →",
     "queueLabel": "ወረፋ",
-    "counterLabel": "መስኮት",
     "loadError": "ቀጠሮዎችን መጫን አልተሳካም።",
     "status": {
       "scheduled": "ቀጠሮ ተይዟል",
@@ -569,13 +564,11 @@
     }
   },
   "staffQueue": {
-    "myWindow": "የእኔ መስኮት",
     "noWindow": "ቁጥር የለም",
     "providerTitle": "የወረፋ አስተዳደር",
     "backToDashboard": "ወደ ዳሽቦርድ ተመለስ",
     "title": "የወረፋ አስተዳደር",
     "services": "አገልግሎቶች",
-    "counter": "መስኮት",
     "selectDate": "ቀን ይምረጡ",
     "refreshQueue": "ወረፋ አድስ",
     "viewOnlyMode": "ለመመልከት ብቻ። ደንበኞችን ለማገልገል፣ ለማሳለፍ ወይም ለመልቀቅ ወደ ዛሬ ይመለሱ።",
@@ -668,9 +661,10 @@
     "notHereYet": "ገና አልቀረበም፣ በስክሪኑ ላይ ቀይ ነው",
     "awaySection": "ለጊዜው የወጡ",
     "awayHint": "መልሰው እስኪጠሯቸው ድረስ ከወረፋው ውጪ ናቸው",
-    "alsoCalled": "በሌላ መስኮት የሚስተናገዱ",
+    "alsoCalled": "ሌሎች በአገልግሎት ላይ ያሉ",
     "nextAt": "ቀጣይ በ{{time}}",
-    "dueAt": "በ{{time}}"
+    "dueAt": "በ{{time}}",
+    "myPlace": "የእኔ {{place}}"
   },
   "queueDisplay": {
     "loadError": "ወረፋ መጫን አልተሳካም።"

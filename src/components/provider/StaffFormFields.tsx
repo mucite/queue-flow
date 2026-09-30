@@ -28,12 +28,15 @@ export default function StaffFormFields({
     onPhoneChange,
     phoneError,
     deskOptions,
+    placeTitle,
 }: {
     form: StaffFormValues;
     onChange: (key: string, value: string) => void;
     onPhoneChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
     phoneError?: string;
     deskOptions: SelectOption[];
+    /** The sector's word for a desk: "Room", "Chair", "Office" or "Window" */
+    placeTitle: string;
 }) {
     const { t } = useTranslation();
 
@@ -81,7 +84,7 @@ export default function StaffFormFields({
             />
             {/* No list when no service has more than one desk: there is no window to pick */}
             {deskOptions.length > 0 && (
-                <FieldShell label={t('providerDashboard.windowLabel', 'Window')} optional>
+                <FieldShell label={placeTitle} optional>
                     <Select
                         value={form.deskNumber}
                         onChange={val => onChange('deskNumber', val)}

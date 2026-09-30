@@ -4,9 +4,10 @@ import { Plus } from 'lucide-react';
 import StaffFormFields from './StaffFormFields';
 import { Field } from '../ui/Field';
 import { useProviderDashboard } from '../../contexts/providerDashboardShared';
+import { placeLabel, placeWord } from '../../data/categories';
 
 const ProviderStaff = memo(function ProviderStaff() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const {
         staff,
         services,
@@ -37,17 +38,19 @@ const ProviderStaff = memo(function ProviderStaff() {
 
     // A window only means something where a service has more than one desk.
     // The saved value is just the number, so list each number once.
+    // The business's sector names its places: room, chair, office or window
+    const sector = services.find(service => service.category)?.category;
     const deskOptions = useMemo(() => {
         const maxDesks = Math.max(0, ...services.map(service => service.deskCount || 1));
         if (maxDesks <= 1) return [];
         return [
-            { value: '', label: t('providerDashboard.selectDesk') },
+            { value: '', label: t('providerDashboard.selectPlace', { place: placeWord(sector, i18n.language) }) },
             ...Array.from({ length: maxDesks }, (_, i) => ({
                 value: String(i + 1),
-                label: t('providerDashboard.deskNumber', { number: i + 1 }),
+                label: placeLabel(sector, i18n.language, i + 1),
             })),
         ];
-    }, [services, t]);
+    }, [services, t, sector, i18n.language]);
     const windowsInUse = deskOptions.length > 0;
 
     // Phone validation handler for Add form
@@ -198,6 +201,7 @@ const ProviderStaff = memo(function ProviderStaff() {
                         {editingStaffId === member._id ? (
                             <form onSubmit={handleEditSubmit} className="space-y-4">
                                 <StaffFormFields
+                                    placeTitle={placeLabel(sector, i18n.language)}
                                     form={staffEditForm}
                                     onChange={handleStaffEditChange}
                                     onPhoneChange={handleEditPhoneChange}
@@ -256,7 +260,7 @@ const ProviderStaff = memo(function ProviderStaff() {
                                             {(member.assignedServiceIds || []).map((service) => service.name).filter(Boolean).join(', ')}
                                             {windowsInUse && member.assignedDeskNumber ? (
                                                 <span className="text-gray-500">
-                                                    {member.assignedServiceIds?.length ? ' · ' : ''}{t('providerDashboard.deskNumber', { number: member.assignedDeskNumber })}
+                                                    {member.assignedServiceIds?.length ? ' · ' : ''}{placeLabel(sector, i18n.language, member.assignedDeskNumber)}
                                                 </span>
                                             ) : null}
                                         </p>
@@ -300,6 +304,7 @@ const ProviderStaff = memo(function ProviderStaff() {
                     </div>
                     <form onSubmit={handleAddSubmit} className="space-y-4">
                         <StaffFormFields
+                                    placeTitle={placeLabel(sector, i18n.language)}
                             form={staffForm}
                             onChange={handleStaffChange}
                             onPhoneChange={handleAddPhoneChange}

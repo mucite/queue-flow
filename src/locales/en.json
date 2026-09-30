@@ -196,7 +196,6 @@
     "selectSubCityError": "Please select a sub-city"
   },
   "providerDashboard": {
-    "windowLabel": "Window",
     "searchAppointments": "Search by name, phone or queue number",
     "searchAppointmentsLabel": "Search appointments",
     "noSearchMatches": "No appointments match \"{{query}}\"",
@@ -234,11 +233,8 @@
     "noAppointmentsDesc": "Appointments will appear here when customers book",
     "service": "Service",
     "status": "Status",
-    "desk": "Desk",
-    "deskNumber": "Window {{number}}",
     "servicesTitle": "Services",
     "noServices": "No services found.",
-    "desks": "Desks",
     "minutes": "mins",
     "profileSuccess": "Location updated.",
     "profileError": "Failed to update location.",
@@ -253,7 +249,6 @@
     "branchCapHit": "You have reached your branch limit. Upgrade your plan to add more.",
     "mapUrlPlaceholder": "Google Maps link (optional)",
     "openInMaps": "Open in Maps",
-    "deskCount": "Desk count",
     "selectSlotInterval": "Select slot interval",
     "walkInEnabledLabel": "Allow walk-in booking for this service",
     "walkInEnabledHelp": "When off, staff cannot create walk-in bookings and must direct citizens to book online.",
@@ -316,7 +311,6 @@
     "password": "Password",
     "roleTitle": "Role Title",
     "assignToServices": "Assign to Services (optional)",
-    "selectDesk": "Select Desk",
     "auditLogs": "Audit Logs",
     "openQueue": "Run queue",
     "confirm": "Confirm",
@@ -346,7 +340,9 @@
     "minutesOption": "{{count}} minutes",
     "assignAtLeastOneService": "Choose at least one service for this staff member.",
     "editService": "Edit service",
-    "selectDayError": "Please select at least one available day."
+    "selectDayError": "Please select at least one available day.",
+    "selectPlace": "Select {{place}}",
+    "placeCount": "Number of {{places}}"
   },
   "bookAppointment": {
     "slotsMorning": "Morning",
@@ -506,7 +502,6 @@
     "noCompleted": "No completed appointments yet.",
     "bookNew": "Book a new appointment →",
     "queueLabel": "Queue",
-    "counterLabel": "Window",
     "loadError": "Failed to load your appointments.",
     "status": {
       "scheduled": "Scheduled",
@@ -569,13 +564,11 @@
     }
   },
   "staffQueue": {
-    "myWindow": "My window",
     "noWindow": "No number",
     "providerTitle": "Queue",
     "backToDashboard": "Back to dashboard",
     "title": "Staff Dashboard",
     "services": "Services",
-    "counter": "Window",
     "selectDate": "Select Date",
     "refreshQueue": "Refresh Queue",
     "viewOnlyMode": "View only, switch back to today to serve, miss, or release appointments.",
@@ -670,7 +663,8 @@
     "awayHint": "Out of the line until you call them back",
     "alsoCalled": "Also being served",
     "nextAt": "Next at {{time}}",
-    "dueAt": "At {{time}}"
+    "dueAt": "At {{time}}",
+    "myPlace": "My {{place}}"
   },
   "queueDisplay": {
     "loadError": "Failed to load queue."

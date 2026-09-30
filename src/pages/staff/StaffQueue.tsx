@@ -14,6 +14,7 @@ import StaffAssistedBookingModal from '../../components/staff/StaffAssistedBooki
 import Calendar from '../../components/ui/Calendar';
 import { formatTicket } from '../../utils/ticket';
 import { toDateObject, type BackendDateResponse } from '../../utils/dateResponse';
+import { placeLabel, placeWord } from '../../data/categories';
 
 interface Appointment {
     _id: string;
@@ -21,6 +22,7 @@ interface Appointment {
         name: string;
         subCity?: string;
         woreda?: string;
+        category?: string;
     };
     appointmentDate: string;
     userId: {
@@ -46,7 +48,7 @@ interface StaffProfile {
     fatherName: string;
     role: string;
     assignedDeskNumber?: number;
-    assignedServiceIds?: Array<{ _id?: string; name?: string; publicSlug?: string; deskCount?: number }>;
+    assignedServiceIds?: Array<{ _id?: string; name?: string; publicSlug?: string; deskCount?: number; category?: string }>;
     assignedServiceId?: { _id?: string; name?: string; publicSlug?: string };
     staffRoleTitle?: string;
 }
@@ -156,6 +158,8 @@ export default function StaffQueue() {
         }
     };
     const isProvider = staffProfile?.role === 'PROVIDER';
+    // The business's sector names its places: room, chair, office or window
+    const sector = staffProfile?.assignedServiceIds?.find(sv => sv.category)?.category ?? appointments.find(a => a.serviceId?.category)?.serviceId.category;
     // A provider has no fixed window. With several desks they can say which one
     // they are at (remembered on this device); with one desk there is nothing to pick.
     const providerDeskCount = isProvider
@@ -503,12 +507,12 @@ export default function StaffQueue() {
                         <h2 className="text-2xl font-bold text-gray-800">{isProvider ? t('staffQueue.providerTitle') : t('staffQueue.title')}</h2>
                         <div className="text-sm text-gray-500 mt-1">
                             {assignedServiceNames.length > 0 ? `${t('staffQueue.services')}: ${assignedServiceNames.join(', ')}` : ''}
-                            {!isProvider && staffProfile?.assignedDeskNumber ? ` • ${t('staffQueue.counter')} ${staffProfile.assignedDeskNumber}` : ''}
+                            {!isProvider && staffProfile?.assignedDeskNumber ? ` • ${placeLabel(sector, i18n.language, staffProfile.assignedDeskNumber)}` : ''}
                             {staffProfile?.staffRoleTitle ? ` • ${staffProfile.staffRoleTitle}` : ''}
                         </div>
                         {isProvider && providerDeskCount > 1 && (
                             <label className="mt-2 inline-flex items-center gap-2 text-sm text-gray-700">
-                                <span className="font-semibold">{t('staffQueue.myWindow', 'My window')}:</span>
+                                <span className="font-semibold">{t('staffQueue.myPlace', { place: placeWord(sector, i18n.language) })}:</span>
                                 <select
                                     value={providerDesk ?? ''}
                                     onChange={e => {
@@ -744,7 +748,7 @@ export default function StaffQueue() {
                                 {otherServing.length > 0 && (
                                     <div className="text-sm text-slate-300">
                                         <span className="font-bold text-slate-400">{t('staffQueue.alsoCalled')}:</span>{' '}
-                                        {otherServing.map(a => `${formatTicket(a.queueNumber)}${a.assignedDeskNumber ? ` · ${t('staffQueue.counter')} ${a.assignedDeskNumber}` : ''}`).join(', ')}
+                                        {otherServing.map(a => `${formatTicket(a.queueNumber)}${a.assignedDeskNumber ? ` · ${placeLabel(a.serviceId?.category ?? sector, i18n.language, a.assignedDeskNumber)}` : ''}`).join(', ')}
                                     </div>
                                 )}
                                 <label className="flex items-center gap-2 text-xs text-slate-400">

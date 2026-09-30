@@ -3,6 +3,7 @@ import EthiopianTimeInput from '../ui/EthiopianTimeInput';
 import Select from '../ui/Select';
 import { Field, FieldShell } from '../ui/Field';
 import { useProviderDashboard, ID_TYPE_LABELS, type IdType } from '../../contexts/providerDashboardShared';
+import { placeWord } from '../../data/categories';
 
 /*
  * The fields of a service, written once.
@@ -128,7 +129,7 @@ export default function ServiceFormFields({ mode }: { mode: 'add' | 'edit' }) {
             />
             <div className="grid sm:grid-cols-2 gap-4">
                 <Field
-                    label={t('providerDashboard.deskCount')}
+                    label={t('providerDashboard.placeCount', { places: placeWord(services.find(sv => sv.category)?.category, lang, true) })}
                     type="number"
                     min="1"
                     inputMode="numeric"

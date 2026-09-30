@@ -28,6 +28,7 @@ interface Service {
     landmark?: string;
     mapUrl?: string;
     branch?: string;
+    category?: string;
     status: 'PENDING' | 'ACTIVE';
     publicSlug?: string;
     embedAllowedOrigins?: string[];
@@ -76,6 +77,7 @@ interface Appointment {
     serviceId: {
         _id: string;
         name: string;
+        category?: string;
     };
     appointmentDate: string;
     userId: {

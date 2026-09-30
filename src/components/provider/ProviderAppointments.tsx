@@ -8,6 +8,7 @@ import { formatEthiopianDateTime, getTodayEthiopian } from '../../utils/ethiopia
 import { Calendar } from 'lucide-react';
 import IconBadge from '../ui/IconBadge';
 import { formatTicket } from '../../utils/ticket';
+import { placeLabel } from '../../data/categories';
 
 const ProviderAppointments = memo(function ProviderAppointments() {
     const { t, i18n } = useTranslation();
@@ -176,7 +177,7 @@ const ProviderAppointments = memo(function ProviderAppointments() {
                                     {' · '}
                                     {formatEthiopianDateTime(appointment.appointmentDate, language)}
                                     {appointment.assignedDeskNumber ? (
-                                        <span className="text-gray-500"> · {t('providerDashboard.deskNumber', { number: appointment.assignedDeskNumber })}</span>
+                                        <span className="text-gray-500"> · {placeLabel(appointment.serviceId?.category, language, appointment.assignedDeskNumber)}</span>
                                     ) : null}
                                 </div>
                             </div>
