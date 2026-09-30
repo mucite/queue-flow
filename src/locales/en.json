@@ -553,7 +553,20 @@
       "next": "Next",
       "page": "Page {{page}} of {{total}}"
     },
-    "bookAgain": "Book again"
+    "bookAgain": "Book again",
+    "live": {
+      "yourTurn": "It's your turn!",
+      "goTo": "Go to {{place}}",
+      "comeForward": "Please come forward",
+      "beingServed": "You're being served",
+      "steppedAway": "You stepped away. Tell the staff when you're back and they'll call you in.",
+      "youreNext": "You're next",
+      "ahead_one": "{{count}} person ahead of you",
+      "ahead_other": "{{count}} people ahead of you",
+      "nowServing": "Now serving {{numbers}}",
+      "notStarted": "Not started yet",
+      "updatesItself": "Updates by itself"
+    }
   },
   "staffQueue": {
     "myWindow": "My window",

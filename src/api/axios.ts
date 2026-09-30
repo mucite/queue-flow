@@ -2,6 +2,13 @@ import axios from 'axios';
 
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 
+declare module 'axios' {
+    interface AxiosRequestConfig {
+        /** Background refresh: don't cover the page with the loading overlay */
+        silent?: boolean;
+    }
+}
+
 const instance = axios.create({
     baseURL: API_URL,
     headers: { 'Content-Type': 'application/json' },
@@ -17,8 +24,10 @@ const notifyLoading = () => {
 };
 
 instance.interceptors.request.use(config => {
-    pendingRequests += 1;
-    notifyLoading();
+    if (!config.silent) {
+        pendingRequests += 1;
+        notifyLoading();
+    }
     // Inject Bearer token only when on a Telegram Mini App path.
     // Guards against stale tg_token interfering with normal cookie-based auth.
     const isOnTelegramPath = window.location.pathname.startsWith('/tg');
@@ -28,18 +37,24 @@ instance.interceptors.request.use(config => {
     }
     return config;
 }, error => {
-    pendingRequests = Math.max(0, pendingRequests - 1);
-    notifyLoading();
+    if (!error?.config?.silent) {
+        pendingRequests = Math.max(0, pendingRequests - 1);
+        notifyLoading();
+    }
     return Promise.reject(error);
 });
 
 instance.interceptors.response.use(response => {
-    pendingRequests = Math.max(0, pendingRequests - 1);
-    notifyLoading();
+    if (!response.config.silent) {
+        pendingRequests = Math.max(0, pendingRequests - 1);
+        notifyLoading();
+    }
     return response;
 }, error => {
-    pendingRequests = Math.max(0, pendingRequests - 1);
-    notifyLoading();
+    if (!error.config?.silent) {
+        pendingRequests = Math.max(0, pendingRequests - 1);
+        notifyLoading();
+    }
 
     // Log errors for debugging
     if (error.code === 'ECONNABORTED') {

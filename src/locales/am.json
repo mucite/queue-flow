@@ -553,7 +553,20 @@
       "next": "ቀጣይ",
       "page": "ገጽ {{page}} ከ {{total}}"
     },
-    "bookAgain": "እንደገና ያዙ"
+    "bookAgain": "እንደገና ያዙ",
+    "live": {
+      "yourTurn": "ተራዎ ደርሷል!",
+      "goTo": "ወደ {{place}} {{verb}}",
+      "comeForward": "እባክዎ ይቅረቡ",
+      "beingServed": "እየተስተናገዱ ነው",
+      "steppedAway": "ለጊዜው ወጥተዋል። ሲመለሱ ለሰራተኞች ይንገሩ፣ ይጠሩዎታል።",
+      "youreNext": "ቀጣዩ እርስዎ ነዎት",
+      "ahead_one": "ከፊትዎ {{count}} ሰው አለ",
+      "ahead_other": "ከፊትዎ {{count}} ሰዎች አሉ",
+      "nowServing": "አሁን የሚስተናገደው፦ {{numbers}}",
+      "notStarted": "ገና አልተጀመረም",
+      "updatesItself": "በራሱ ይታደሳል"
+    }
   },
   "staffQueue": {
     "myWindow": "የእኔ መስኮት",

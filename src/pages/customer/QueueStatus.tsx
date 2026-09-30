@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import axiosInstance from '../../api/axios';
@@ -10,6 +10,7 @@ import { formatEthiopianDateTime, formatEthiopianTimeWithPeriod, standardToEthio
 import { Calendar, Store } from 'lucide-react';
 import IconBadge from '../../components/ui/IconBadge';
 import { formatTicket } from '../../utils/ticket';
+import { callPoint } from '../../data/categories';
 
 interface Appointment {
     _id: string;
@@ -23,6 +24,7 @@ interface Appointment {
         address?: string;
         area?: string;
         landmark?: string;
+        category?: string;
     };
     userId?: {
         firstName: string;
@@ -37,6 +39,11 @@ interface Appointment {
     subCity: string;
     woreda: string;
     assignedDeskNumber?: number;
+    // Presence only; the API sends these as { iso, ethiopian } objects
+    arrivedAt?: unknown;
+    onHoldSince?: unknown;
+    /** Today's bookings still in the line: people ahead and numbers being served */
+    queueInfo?: { ahead: number; nowServing: number[] };
     cancelledByRole?: 'CUSTOMER' | 'PROVIDER' | 'ADMIN' | 'SYSTEM' | 'STAFF';
     idType?: 'FAYDA' | 'KEBELE' | 'PASSPORT' | 'DRIVER_LICENSE';
     idNumber?: string;
@@ -103,6 +110,30 @@ export default function QueueStatus() {
         navigate('/book', { state: { rebook: { serviceId: a.serviceId._id, subcity: a.subCity || '' } } });
     };
 
+    // While a booking is live today, keep the position fresh: every 15s, and
+    // straight away when the phone comes back to this page
+    const [refreshTick, setRefreshTick] = useState(0);
+    const hasLiveBooking = appointments.some(a => a.queueInfo);
+    useEffect(() => {
+        if (view !== 'ACTIVE' || !hasLiveBooking) return;
+        const bump = () => setRefreshTick(n => n + 1);
+        const timer = window.setInterval(bump, 15_000);
+        const onVisible = () => { if (document.visibilityState === 'visible') bump(); };
+        document.addEventListener('visibilitychange', onVisible);
+        return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', onVisible); };
+    }, [view, hasLiveBooking]);
+
+    // A short buzz the moment a number is called, on phones that can
+    const calledRef = useRef(new Set<string>());
+    useEffect(() => {
+        for (const a of appointments) {
+            if (a.status === 'SERVING' && !a.arrivedAt && !calledRef.current.has(a._id)) {
+                if (calledRef.current.size || refreshTick) navigator.vibrate?.([300, 150, 300]);
+                calledRef.current.add(a._id);
+            }
+        }
+    }, [appointments, refreshTick]);
+
     useEffect(() => {
         let status = '';
         if (view === 'ACTIVE') {
@@ -128,8 +159,11 @@ export default function QueueStatus() {
             queryUrl += `&fromDate=${encodeURIComponent(fromDate)}`;
         }
 
-        axiosInstance.get(queryUrl)
+        // A newer load (next refresh, tab change) makes this one's answer stale
+        let stale = false;
+        axiosInstance.get(queryUrl, { silent: refreshTick > 0 })
             .then(res => {
+                if (stale) return;
                 // The service is the source of truth for provider and location;
                 // older appointments stored the subcity the customer filtered by.
                 const items: Appointment[] = (res.data.items || []).map((a: Appointment) => ({
@@ -142,10 +176,13 @@ export default function QueueStatus() {
                 setTotalCount(res.data.total || 0);
             })
             .catch(err => {
+                if (stale) return;
                 console.error(err);
-                setError(t('queueStatus.loadError'));
+                // A missed background refresh isn't worth an error; the next one retries
+                if (refreshTick === 0) setError(t('queueStatus.loadError'));
             });
-    }, [view, page, archiveFilter, t, pageSize]);
+        return () => { stale = true; };
+    }, [view, page, archiveFilter, t, pageSize, refreshTick]);
 
     const confirmCancel = async () => {
         if (!cancelModal.appointment) return;
@@ -303,6 +340,49 @@ export default function QueueStatus() {
         </div>
     );
 
+    // The sector's word for where to go: a clinic's room, a salon's chair, a bank's window
+    const placeOf = (a: Appointment) => {
+        const point = callPoint(a.serviceId?.category);
+        const word = lang === 'am' ? point.am : `${point.en.charAt(0).toUpperCase()}${point.en.slice(1)}`;
+        return a.assignedDeskNumber ? `${word} ${a.assignedDeskNumber}` : '';
+    };
+
+    // Where they stand today: your turn (and where to go), stepped away, or
+    // how many are ahead and who is being served now
+    const renderLive = (a: Appointment) => {
+        const info = a.queueInfo;
+        if (!info) return null;
+        const point = callPoint(a.serviceId?.category);
+        const place = placeOf(a);
+        if (a.status === 'SERVING') {
+            if (a.arrivedAt) {
+                return <div className="mt-4 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm font-bold text-emerald-800">{t('queueStatus.live.beingServed')}</div>;
+            }
+            return (
+                <div role="status" className="mt-4 rounded-2xl bg-emerald-600 text-white px-4 py-4 text-center shadow-sm animate-[pulse_1.5s_ease-in-out_3]">
+                    <div className="text-2xl font-black">{t('queueStatus.live.yourTurn')}</div>
+                    <div className="mt-1 text-lg font-bold">
+                        {place ? t('queueStatus.live.goTo', { place, verb: point.amVerb }) : t('queueStatus.live.comeForward')}
+                    </div>
+                </div>
+            );
+        }
+        if (a.onHoldSince) {
+            return <div className="mt-4 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm font-semibold text-amber-800">{t('queueStatus.live.steppedAway')}</div>;
+        }
+        return (
+            <div className="mt-4 rounded-xl bg-blue-50 border border-blue-100 px-4 py-3">
+                <div className="text-base font-black text-blue-800">
+                    {info.ahead === 0 ? t('queueStatus.live.youreNext') : t('queueStatus.live.ahead', { count: info.ahead })}
+                </div>
+                <div className="mt-0.5 flex items-center justify-between gap-3 text-xs text-blue-700">
+                    <span>{info.nowServing.length > 0 ? t('queueStatus.live.nowServing', { numbers: info.nowServing.map(formatTicket).join(', ') }) : t('queueStatus.live.notStarted')}</span>
+                    <span className="shrink-0 text-blue-500">{t('queueStatus.live.updatesItself')}</span>
+                </div>
+            </div>
+        );
+    };
+
     const renderCard = (a: Appointment) => {
         const active = isActiveStatus(a.status);
         const expanded = expandedAppointmentId === a._id && active;
@@ -334,7 +414,7 @@ export default function QueueStatus() {
                         <div className="mt-2 flex items-center justify-between gap-3">
                             <div className={`text-sm font-semibold ${active ? 'text-gray-900' : 'text-gray-500'}`}>
                                 {active ? whenLabel(a.appointmentDate) : formatDateTime(a.appointmentDate)}
-                                {a.assignedDeskNumber ? <span className="font-normal text-gray-500"> · {t('queueStatus.counterLabel')} {a.assignedDeskNumber}</span> : null}
+                                {a.assignedDeskNumber ? <span className="font-normal text-gray-500"> · {placeOf(a)}</span> : null}
                             </div>
                             {!active && a.serviceId?._id && (
                                 <button
@@ -347,6 +427,8 @@ export default function QueueStatus() {
                         </div>
                     </div>
                 </div>
+
+                {renderLive(a)}
 
                 {expanded && renderStaffCard(a)}
 
