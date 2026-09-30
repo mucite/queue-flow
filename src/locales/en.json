@@ -344,7 +344,7 @@
     "selectPlace": "Select {{place}}",
     "placeCount": "Number of {{places}}",
     "placeNames": "{{places}} names (optional)",
-    "placeNamesHint": "Blank shows the number. For example 204, or 204 · Dr. Abebe."
+    "placeNamesHint": "Blank shows the number. A short label only, for example 204 or B2."
   },
   "bookAppointment": {
     "slotsMorning": "Morning",

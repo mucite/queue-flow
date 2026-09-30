@@ -344,7 +344,7 @@
     "selectPlace": "{{place}} ይምረጡ",
     "placeCount": "የ{{places}} ብዛት",
     "placeNames": "የ{{places}} ስሞች (አማራጭ)",
-    "placeNamesHint": "ባዶ ከሆነ ቁጥሩ ይታያል። ለምሳሌ 204፣ ወይም 204 · ዶ/ር አበበ።"
+    "placeNamesHint": "ባዶ ከሆነ ቁጥሩ ይታያል። አጭር መለያ ብቻ፣ ለምሳሌ 204 ወይም B2።"
   },
   "bookAppointment": {
     "slotsMorning": "ጠዋት",

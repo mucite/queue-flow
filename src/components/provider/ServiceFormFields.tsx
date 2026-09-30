@@ -150,8 +150,8 @@ export default function ServiceFormFields({ mode }: { mode: 'add' | 'edit' }) {
             </div>
 
             {/* Own names for the rooms or chairs, when there are several: a
-                clinic's receptionist sends patients to "Room 204 · Dr. Abebe",
-                not to "Room 2". Blank ones show their number. */}
+                clinic's receptionist sends patients to "Room 204", not "Room 2".
+                A short label only; blank ones show their number. */}
             {deskCount > 1 && (
                 <div className="rounded-xl border border-gray-200 bg-gray-50 p-3">
                     <p className="text-sm font-medium text-gray-800">
@@ -164,7 +164,7 @@ export default function ServiceFormFields({ mode }: { mode: 'add' | 'edit' }) {
                                 <span className="text-sm text-gray-500 w-6 text-right tabular-nums">{i + 1}</span>
                                 <input
                                     type="text"
-                                    maxLength={24}
+                                    maxLength={8}
                                     value={form.deskLabels[i] ?? ''}
                                     placeholder={String(i + 1)}
                                     aria-label={`${placeWord(sector, lang)} ${i + 1}`}
