@@ -331,11 +331,11 @@ export default function StaffQueue() {
     );
     const stats = useMemo(() => ({
         total: activeAppointments.length,
-        waiting: activeAppointments.filter(a => ['SCHEDULED', 'WAITING'].includes(a.status)).length,
+        waiting: waitingList.length, // same count as Up next: people who stepped away aren't in the line
         serving: activeAppointments.filter(a => a.status === 'SERVING').length,
         completed: activeAppointments.filter(a => a.status === 'COMPLETED').length,
         missed: activeAppointments.filter(a => ['MISSED', 'MISSED_TIMEOUT', 'MISSED_EXPIRED'].includes(a.status)).length
-    }), [activeAppointments]);
+    }), [activeAppointments, waitingList]);
 
     const formatDateTime = (isoString: string) => {
         return formatEthiopianDateTime(isoString, i18n.language as 'en' | 'am');
