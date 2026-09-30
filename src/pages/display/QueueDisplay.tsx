@@ -30,17 +30,19 @@ const PORTRAIT = { width: 1080, height: 1920 };
 const SAFE_X = 64;           // side margin, clear of TV overscan
 const HEADER_H = 96;         // one slim bar: date and time, nothing else
 const MAIN_PAD_Y = 32;
-const TABLE_HEAD_H = { landscape: 56, portrait: 96 }; // portrait puts the waiting count on its own line
-const NEWEST_ROW_H = 220;    // the latest call, the one everyone is looking for
-const ROW_H = 88;
-const NEWEST_BADGE_W = 260;  // "Waiting for you" beside the newest call
+const TABLE_HEAD_H = 56;
+// One table: every call gets the same row, newest on top. Sized so a
+// landscape TV shows 6 rows a column (12 in two columns) and a portrait
+// one 12, read from across a waiting room.
+const ROW_H = 120;
+const ROW = { number: 84, am: 60, en: 26, badgeAm: 28, badgeEn: 22 };
+const BADGE_W = 230;         // "Waiting for you" at the row's end
+const NUMBER_HEAD_W = 280;   // the "ቁጥር · Number" heading, plus a gap before the arrow
+const ARROW_W = 80;
+const TABLE_INSET = 40;      // from the row's edge to the first column, its 2px border included
 const ROW_GAP = 14;
-// Older calls under the newest one. Worked out on the fixed canvas, so any
-// TV shows the same: landscape has room for 5 rows under the newest (with
-// the "+N more" line), and splits them into two columns when there are more,
-// so up to 11 numbers show at once; portrait is too narrow to split and
-// stacks 13 under the newest, 14 in all.
-const OLDER_PER_COLUMN = { landscape: 5, portrait: 13 };
+const MORE_LINE_H = 40;      // under the table: how many wait, "+N more called"
+const SOUND_CARD_H = 100;    // the "press OK for sound" card, while it shows
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const FETCH_TIMEOUT_MS = 5000;
@@ -399,73 +401,79 @@ export default function QueueDisplay() {
     // The "press OK for sound" card floats at the bottom; keep a row clear
     // for it until sound is on
     const soundHint = isKiosk && !soundOn;
-    const perColumn = (portrait ? OLDER_PER_COLUMN.portrait : OLDER_PER_COLUMN.landscape) - (soundHint ? 1 : 0);
-    const older = called.slice(1);
-    const twoColumns = !portrait && older.length > perColumn;
-    const capacity = twoColumns ? perColumn * 2 : perColumn;
-    const shownOlder = older.slice(0, capacity);
-    const hiddenCount = older.length - shownOlder.length;
-    const olderRows = twoColumns ? Math.ceil(shownOlder.length / 2) : shownOlder.length;
+    // How many rows fit in a column, worked out on the fixed canvas so every
+    // TV shows the same; landscape splits into two columns when there are more
+    const headH = TABLE_HEAD_H;
+    const tableH = stage.height - HEADER_H - MAIN_PAD_Y * 2 - headH - ROW_GAP - MORE_LINE_H - (soundHint ? SOUND_CARD_H : 0);
+    const perColumn = Math.max(1, Math.floor((tableH + ROW_GAP) / (ROW_H + ROW_GAP)));
+    const twoColumns = !portrait && called.length > perColumn;
+    const shown = called.slice(0, twoColumns ? perColumn * 2 : perColumn);
+    const hiddenCount = called.length - shown.length;
+    const columnsOfRows = twoColumns ? [shown.slice(0, perColumn), shown.slice(perColumn)] : [shown];
+    // The table's columns: the number as wide as the longest ticket on screen
+    // (never narrower than its heading), the arrow, then the place
+    const digits = Math.max(1, ...shown.map(p => formatTicket(p.queueNumber).length));
+    const numberW = Math.max(NUMBER_HEAD_W, Math.round(ROW.number * (0.62 * digits + 0.5)));
+    const gridColumns = `${numberW}px ${ARROW_W}px minmax(0, 1fr) auto`;
+    const columnWidth = twoColumns ? (stage.width - SAFE_X * 2 - ROW_GAP * 2) / 2 : stage.width - SAFE_X * 2;
+    // Written out, never a bare number, so it can't be mistaken for a ticket
+    const waitingText = `${totalWaiting} ሰው ይጠብቃሉ · ${totalWaiting} waiting`;
 
-    // Number, an arrow, then where to go, close together so the eye goes
-    // straight from a ticket to its room. The newest call is big with the
-    // English under the Amharic; older ones fit on one line.
-    const renderRow = (person: QueuePerson, newest: boolean) => {
+    // Number, an arrow, then where to go: Amharic, the English under it
+    const renderRow = (person: QueuePerson) => {
         const point = pointFor(person);
         const desk = person.assignedDeskNumber ? deskName(serviceOf(person.serviceId)?.deskLabels, person.assignedDeskNumber) : '';
         const overdue = isOverdue(person);
         const service = multiService ? serviceOf(person.serviceId)?.name : '';
-        const size = newest
-            // Portrait's narrower screen fits three digits at 150
-            ? { row: NEWEST_ROW_H, number: portrait ? 150 : 180, am: 112, en: 44, badgeAm: 34, badgeEn: 28 }
-            : { row: ROW_H, number: 72, am: 58, en: 30, badgeAm: 26, badgeEn: 22 };
         // No number when the place has one desk (or none was picked): still
         // say where, in the sector's word, "go to the room"
         const am = desk ? `${point.am} ${desk}` : `ወደ ${point.amThe} ${point.amVerb}`;
         const en = [desk ? `${capitalize(point.en)} ${desk}` : `Please go to the ${point.en}`, service].filter(Boolean).join(' · ');
-        if (newest) {
-            // The newest call's place is the one line people must read in
-            // full, so it shrinks to fit rather than end in "…" (portrait
-            // is narrow). What's left once the number, the arrow (1.1em),
-            // any "Waiting for you" badge, the padding and border are taken.
-            const room = stage.width - SAFE_X * 2 - 36 * 2 - 4 * 2 - Math.round(size.number * 2.1) - (overdue ? NEWEST_BADGE_W : 0);
-            size.am = Math.min(size.am, Math.floor(room / (textEm(am) + 1.1)));
-            size.en = Math.min(size.en, Math.round(size.am * 0.4));
-        }
+        // A long place shrinks a little to fit before it is ever cut
+        const placeRoom = columnWidth - TABLE_INSET * 2 - numberW - ARROW_W - (overdue ? BADGE_W : 0);
+        const amSize = Math.max(Math.round(ROW.am * 0.75), Math.min(ROW.am, Math.floor(placeRoom / textEm(am))));
         return (
             <div
                 key={person._id}
-                className={`grid items-center rounded-3xl ${
+                // A new call pulses three times as it arrives; a late one keeps pulsing red
+                className={`grid items-center rounded-3xl border-2 ${
                     overdue
-                        ? 'bg-red-600/25 border-2 border-red-500 text-red-50 animate-[pulse_2.5s_ease-in-out_infinite]'
-                        : newest
-                            ? 'bg-emerald-500/20 border-4 border-emerald-400 animate-[pulse_1s_ease-in-out_3]'
-                            : 'bg-white/[0.04] border-2 border-white/10 animate-[pulse_1s_ease-in-out_3]'
+                        ? 'bg-red-600/25 border-red-500 text-red-50 animate-[pulse_2.5s_ease-in-out_infinite]'
+                        : 'bg-white/[0.04] border-white/10 animate-[pulse_1s_ease-in-out_3]'
                 }`}
-                // Number column wide enough for three digits, then the arrow, then the place
-                style={{ height: size.row, gridTemplateColumns: `${Math.round(size.number * 2.1)}px ${Math.round(size.am * 1.1)}px minmax(0, 1fr) auto`, padding: '0 36px' }}
+                style={{ height: ROW_H, gridTemplateColumns: gridColumns, padding: `0 ${TABLE_INSET - 2}px` }}
             >
-                <div className={`font-black tabular-nums ${overdue ? 'text-red-100' : 'text-white'}`} style={{ fontSize: size.number, lineHeight: 1 }}>
+                <div className={`font-black tabular-nums ${overdue ? 'text-red-100' : 'text-white'}`} style={{ fontSize: ROW.number, lineHeight: 1 }}>
                     {formatTicket(person.queueNumber)}
                 </div>
-                <div className={overdue ? 'text-red-300' : newest ? 'text-emerald-300' : 'text-slate-300'} style={{ fontSize: size.am * 0.8, lineHeight: 1 }} aria-hidden="true">→</div>
-                {newest ? (
-                    <Label className="min-w-0" am={am} en={en} amSize={size.am} enSize={size.en} />
-                ) : (
-                    <div className="min-w-0 truncate whitespace-nowrap" style={{ lineHeight: 1.2 }}>
-                        <span className="font-black" style={{ fontSize: size.am }}>{am}</span>
-                        <span className="font-semibold text-slate-300" style={{ fontSize: size.en }}> · {en}</span>
-                    </div>
-                )}
+                <div className={overdue ? 'text-red-300' : 'text-emerald-300'} style={{ fontSize: 48, lineHeight: 1 }} aria-hidden="true">→</div>
+                <Label className="min-w-0" am={am} en={en} amSize={amSize} enSize={ROW.en} />
                 {overdue ? (
-                    <div className="text-right font-bold text-red-200 pl-4" style={{ fontSize: size.badgeAm, lineHeight: 1.25 }}>
+                    <div className="text-right font-bold text-red-200 pl-4" style={{ fontSize: ROW.badgeAm, lineHeight: 1.25 }}>
                         <div>እየጠበቅንዎ ነው</div>
-                        <div className="text-red-300" style={{ fontSize: size.badgeEn }}>Waiting for you</div>
+                        <div className="text-red-300" style={{ fontSize: ROW.badgeEn }}>Waiting for you</div>
                     </div>
                 ) : <div />}
             </div>
         );
     };
+
+    // The table's heading, on the rows' own columns; one per column
+    const renderHead = () => (
+        <div
+            className="grid items-end font-black border-b-2 border-white/20"
+            style={{ height: headH, gridTemplateColumns: gridColumns, padding: `0 ${TABLE_INSET}px 8px`, lineHeight: 1.2 }}
+        >
+            <div className="text-slate-50 whitespace-nowrap" style={{ fontSize: 36 }}>
+                ቁጥር <span className="text-slate-300 font-bold" style={{ fontSize: 28 }}>· Number</span>
+            </div>
+            <div className="text-emerald-300" style={{ fontSize: 36 }} aria-hidden="true">→</div>
+            <div className="text-slate-50 whitespace-nowrap" style={{ fontSize: 36 }}>
+                ወደ <span className="text-slate-300 font-bold" style={{ fontSize: 28 }}>· Go to</span>
+            </div>
+            <div />
+        </div>
+    );
 
     return (
         <div className="fixed inset-0 overflow-hidden bg-[#0b1220]">
@@ -517,39 +525,20 @@ export default function QueueDisplay() {
                         </div>
                     ) : (
                         <div className="flex flex-col" style={{ gap: ROW_GAP }}>
-                            <div
-                                className={`flex font-black border-b-2 border-white/20 ${portrait ? 'flex-col-reverse justify-start items-stretch' : 'items-end justify-between gap-6'}`}
-                                style={{ height: portrait ? TABLE_HEAD_H.portrait : TABLE_HEAD_H.landscape, padding: '0 40px 8px', lineHeight: 1.2 }}
-                            >
-                                <div className="text-slate-50 whitespace-nowrap" style={{ fontSize: 36 }}>
-                                    ቁጥር <span className="text-slate-300 font-bold" style={{ fontSize: 28 }}>· Number</span>
-                                    <span className="text-emerald-300 mx-5">→</span>
-                                    ወደ <span className="text-slate-300 font-bold" style={{ fontSize: 28 }}>· Go to</span>
-                                </div>
-                                {totalWaiting > 0 && (
-                                    // Written out, never a bare number, so it can't be mistaken for a ticket
-                                    <div className={`text-slate-200 font-bold whitespace-nowrap ${portrait ? 'text-right mb-2' : ''}`} style={{ fontSize: 28 }}>{totalWaiting} ሰው ይጠብቃሉ · {totalWaiting} waiting</div>
-                                )}
+                            {/* Newest first, top to bottom, then down the second column */}
+                            <div className="grid" style={{ gridTemplateColumns: twoColumns ? '1fr 1fr' : '1fr', columnGap: ROW_GAP * 2 }}>
+                                {columnsOfRows.map((rows, c) => (
+                                    <div key={c} className="flex flex-col min-w-0" style={{ gap: ROW_GAP }}>
+                                        {renderHead()}
+                                        {rows.map(renderRow)}
+                                    </div>
+                                ))}
                             </div>
-
-                            {renderRow(called[0], true)}
-                            {shownOlder.length > 0 && (
-                                // Column by column, so the order still reads top to bottom
-                                <div
-                                    className="grid"
-                                    style={{
-                                        gap: ROW_GAP,
-                                        gridTemplateColumns: twoColumns ? '1fr 1fr' : '1fr',
-                                        gridTemplateRows: `repeat(${olderRows}, ${ROW_H}px)`,
-                                        gridAutoFlow: 'column',
-                                    }}
-                                >
-                                    {shownOlder.map(person => renderRow(person, false))}
-                                </div>
-                            )}
-                            {hiddenCount > 0 && (
-                                <div className="text-center text-slate-400 font-bold" style={{ fontSize: 26 }}>
-                                    + {hiddenCount} ተጨማሪ · more called
+                            {/* Under the table, never in it: how many wait, and how many calls didn't fit */}
+                            {(totalWaiting > 0 || hiddenCount > 0) && (
+                                <div className="flex justify-center gap-10 text-slate-300 font-bold whitespace-nowrap" style={{ fontSize: 26 }}>
+                                    {totalWaiting > 0 && <span>{waitingText}</span>}
+                                    {hiddenCount > 0 && <span className="text-slate-400">+ {hiddenCount} ተጨማሪ · more called</span>}
                                 </div>
                             )}
                         </div>
