@@ -112,6 +112,7 @@ function chime(ctx: AudioContext, notes: number[], volume: number) {
     });
 }
 const CALL_SOUND_URL = '/announce.mp3';
+const CALL_SOUND_WAIT_MS = 4000;     // how long a call waits for the recording to load
 const CALL_VOLUME = 1;                // full; the TV's own volume sets how loud the room hears it
 const CALL_CHIME = [659.25, 523.25];  // E5 → C5, if the recording can't load
 const REMIND_CHIME = [523.25];        // one soft lower note
@@ -148,7 +149,7 @@ export default function QueueDisplay() {
     const clockOffsetRef = useRef<number | null>(null);
     const signatureRef = useRef('');
     const audioRef = useRef<AudioContext | null>(null);
-    const callSoundRef = useRef<AudioBuffer | null>(null);
+    const callSoundRef = useRef<Promise<AudioBuffer | null>>(Promise.resolve(null));
     const remindersRef = useRef(new Map<string, number>());
     const lastReminderRef = useRef(0);
     const tRef = useRef(t);
@@ -156,27 +157,33 @@ export default function QueueDisplay() {
     useEffect(() => { tRef.current = t; }, [t]);
     useEffect(() => { isOnlineRef.current = isOnline; }, [isOnline]);
 
+    // Sound only while the browser lets it out. A call made while the screen
+    // is still waiting for its first key press is dropped, not queued: a
+    // queued sound would ring on that key press, long after the call.
     const play = useCallback((notes: number[], volume: number) => {
         const ctx = audioRef.current;
-        if (!isKiosk || !ctx) return;
-        void ctx.resume().then(() => chime(ctx, notes, volume)).catch(() => {});
+        if (!isKiosk || !ctx || ctx.state !== 'running') return;
+        chime(ctx, notes, volume);
     }, []);
 
-    // The call recording, through the same unlocked audio context as the chime
+    // The call recording, through the same unlocked audio context as the chime.
+    // A call right after the page opens can beat the download, so wait for it
+    // (briefly) rather than chime; the chime is for when it can't load at all.
     const playCall = useCallback(() => {
         const ctx = audioRef.current;
-        const buffer = callSoundRef.current;
-        if (!isKiosk || !ctx) return;
-        if (!buffer) { play(CALL_CHIME, 0.18); return; }
-        void ctx.resume().then(() => {
+        if (!isKiosk || !ctx || ctx.state !== 'running') return;
+        const giveUp = new Promise<null>(resolve => window.setTimeout(() => resolve(null), CALL_SOUND_WAIT_MS));
+        void Promise.race([callSoundRef.current, giveUp]).then(buffer => {
+            if (ctx.state !== 'running') return;
+            if (!buffer) { chime(ctx, CALL_CHIME, 0.18); return; }
             const source = ctx.createBufferSource();
             const gain = ctx.createGain();
             source.buffer = buffer;
             gain.gain.value = CALL_VOLUME;
             source.connect(gain).connect(ctx.destination);
             source.start();
-        }).catch(() => {});
-    }, [play]);
+        });
+    }, []);
 
     // Take in a new snapshot and chime once if anything was just called,
     // however many. The first snapshot is only a baseline, or the screen
@@ -293,11 +300,10 @@ export default function QueueDisplay() {
         const onState = () => setSoundOn(ctx.state === 'running');
         ctx.addEventListener('statechange', onState);
         onState();
-        fetch(CALL_SOUND_URL)
+        callSoundRef.current = fetch(CALL_SOUND_URL)
             .then(res => res.arrayBuffer())
             .then(data => ctx.decodeAudioData(data))
-            .then(buffer => { callSoundRef.current = buffer; })
-            .catch(() => { /* chime instead */ });
+            .catch(() => null); // chime instead
 
         const events = ['click', 'touchstart', 'keydown'] as const;
         const unlock = () => {
