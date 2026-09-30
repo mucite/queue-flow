@@ -30,17 +30,17 @@ const PORTRAIT = { width: 1080, height: 1920 };
 const SAFE_X = 64;           // side margin, clear of TV overscan
 const HEADER_H = 96;         // one slim bar: date and time, nothing else
 const MAIN_PAD_Y = 32;
-const TABLE_HEAD_H = 56;
-// One table: every call gets the same row, newest on top. Sized so a
-// landscape TV shows 6 rows a column (12 in two columns) and a portrait
-// one 12, read from across a waiting room.
-const ROW_H = 120;
-const ROW = { number: 84, am: 60, en: 26, badgeAm: 28, badgeEn: 22 };
-const BADGE_W = 230;         // "Waiting for you" at the row's end
-const NUMBER_HEAD_W = 280;   // the "ቁጥር · Number" heading, plus a gap before the arrow
-const ARROW_W = 80;
-const TABLE_INSET = 40;      // from the row's edge to the first column, its 2px border included
-const ROW_GAP = 14;
+const TABLE_HEAD_H = 64;
+// One board: every call gets the same row, newest on top, like a departures
+// board. Sized so a landscape TV shows 6 rows a column (12 in two columns)
+// and a portrait one 13, read from across a waiting room.
+const ROW_H = 112;
+const ROW = { number: 80, place: 60, sub: 26, badge: 24 };
+const BADGE_W = 250;         // the "Waiting for you" pill at the row's end
+const NUMBER_HEAD_W = 300;   // the "ቁጥር · Number" heading
+const CELL_X = 40;           // side padding inside the board
+const COLUMN_GAP = 28;       // between the two boards of a split screen
+const MAX_ROW_SCALE = 2.2;   // how far rows grow when few numbers are up
 const MORE_LINE_H = 40;      // under the table: how many wait, "+N more called"
 const SOUND_CARD_H = 100;    // the "press OK for sound" card, while it shows
 
@@ -401,96 +401,101 @@ export default function QueueDisplay() {
     // The "press OK for sound" card floats at the bottom; keep a row clear
     // for it until sound is on
     const soundHint = isKiosk && !soundOn;
-    // How many rows fit in a column, worked out on the fixed canvas so every
-    // TV shows the same; landscape splits into two columns when there are more
-    const headH = TABLE_HEAD_H;
-    const tableH = stage.height - HEADER_H - MAIN_PAD_Y * 2 - headH - ROW_GAP - MORE_LINE_H - (soundHint ? SOUND_CARD_H : 0);
-    const perColumn = Math.max(1, Math.floor((tableH + ROW_GAP) / (ROW_H + ROW_GAP)));
+    // How many rows fit in a board, worked out on the fixed canvas so every
+    // TV shows the same; landscape splits into two boards when there are more
+    const tableH = stage.height - HEADER_H - MAIN_PAD_Y * 2 - TABLE_HEAD_H - MORE_LINE_H - (soundHint ? SOUND_CARD_H : 0);
+    const perColumn = Math.max(1, Math.floor(tableH / ROW_H));
     const twoColumns = !portrait && called.length > perColumn;
     const shown = called.slice(0, twoColumns ? perColumn * 2 : perColumn);
     const hiddenCount = called.length - shown.length;
     const columnsOfRows = twoColumns ? [shown.slice(0, perColumn), shown.slice(perColumn)] : [shown];
-    // The table's columns: the number as wide as the longest ticket on screen
-    // (never narrower than its heading), the arrow, then the place
+    // With only a few calls the rows grow to fill the screen, all alike,
+    // and read from further away; they shrink back as more are called
+    const rowsTall = twoColumns ? perColumn : Math.max(1, shown.length);
+    const scale = Math.min(MAX_ROW_SCALE, Math.max(1, Math.floor(tableH / rowsTall) / ROW_H));
+    const row = {
+        height: Math.round(ROW_H * scale),
+        number: Math.round(ROW.number * scale),
+        place: Math.round(ROW.place * scale),
+        sub: Math.round(ROW.sub * scale),
+        // The pill barely grows: it is a status, and the place needs the room
+        badge: Math.round(ROW.badge * Math.min(scale, 1.2)),
+        badgeW: Math.round(BADGE_W * Math.min(scale, 1.2)),
+    };
+    // When every service is one sector the heading names the place ("ክፍል ·
+    // Room") and each row needs only which one: "1", "204 · Dr. Abebe"
+    const sectors = new Set(services.map(sv => sv.category ?? 'OTHER'));
+    const boardPoint = sectors.size <= 1 ? callPoint(services[0]?.category) : null;
+    // Columns: the number as wide as the longest ticket on screen (never
+    // narrower than its heading, except on a split screen, where the heading
+    // stacks), then the place
     const digits = Math.max(1, ...shown.map(p => formatTicket(p.queueNumber).length));
-    // A split screen stacks the heading ("ቁጥር" over "Number") so the column
-    // can shrink to the digits and leave the room names their space
-    const numberW = Math.max(twoColumns ? 0 : NUMBER_HEAD_W, Math.round(ROW.number * (0.62 * digits + 0.5)));
-    const gridColumns = `${numberW}px ${ARROW_W}px minmax(0, 1fr) auto`;
-    const columnWidth = twoColumns ? (stage.width - SAFE_X * 2 - ROW_GAP * 2) / 2 : stage.width - SAFE_X * 2;
+    const numberW = Math.max(twoColumns ? 0 : NUMBER_HEAD_W, Math.round(row.number * (0.62 * digits + 0.6)));
+    const gridColumns = `${numberW}px minmax(0, 1fr) auto`;
+    const columnWidth = twoColumns ? (stage.width - SAFE_X * 2 - COLUMN_GAP) / 2 : stage.width - SAFE_X * 2;
     // Written out, never a bare number, so it can't be mistaken for a ticket
     const waitingText = `${totalWaiting} ሰው ይጠብቃሉ · ${totalWaiting} waiting`;
 
-    // Number, an arrow, then where to go: Amharic, the English under it
-    const renderRow = (person: QueuePerson) => {
+    // A row: the ticket, then where to go, in Amharic with the English under it
+    const renderRow = (person: QueuePerson, index: number) => {
         const point = pointFor(person);
         const desk = person.assignedDeskNumber ? deskName(serviceOf(person.serviceId)?.deskLabels, person.assignedDeskNumber) : '';
         const overdue = isOverdue(person);
         const service = multiService ? serviceOf(person.serviceId)?.name : '';
         // No number when the place has one desk (or none was picked): still
         // say where, in the sector's word, "go to the room"
-        const am = desk ? `${point.am} ${desk}` : `ወደ ${point.amThe} ${point.amVerb}`;
-        const en = [desk ? `${capitalize(point.en)} ${desk}` : `Please go to the ${point.en}`, service].filter(Boolean).join(' · ');
-        // A room name is never cut. It shrinks a little to fit on one line;
-        // if it still doesn't, it wraps onto two, smaller, and the English
-        // line (the same name again) makes way for it
-        const placeRoom = columnWidth - TABLE_INSET * 2 - numberW - ARROW_W - (overdue ? BADGE_W : 0);
-        const oneLine = Math.min(ROW.am, Math.floor(placeRoom / textEm(am)));
-        const wraps = oneLine < Math.round(ROW.am * 0.75);
-        const amSize = wraps ? Math.max(28, Math.min(46, Math.floor((2 * placeRoom) / (textEm(am) * 1.15)))) : oneLine;
-        const enFits = textEm(en) * ROW.en <= placeRoom;
+        const main = !desk ? `ወደ ${point.amThe} ${point.amVerb}` : boardPoint ? desk : `${point.am} ${desk}`;
+        const sub = [!desk ? `Please go to the ${point.en}` : boardPoint ? '' : `${capitalize(point.en)} ${desk}`, service].filter(Boolean).join(' · ');
+        // A place is never cut: it shrinks a little to fit on one line, and
+        // failing that wraps onto two, smaller, with the English making way
+        const placeRoom = columnWidth - CELL_X * 2 - numberW - (overdue ? row.badgeW : 0);
+        const oneLine = Math.min(row.place, Math.floor(placeRoom / textEm(main)));
+        const wraps = oneLine < Math.round(ROW.place * 0.75);
+        const placeSize = wraps ? Math.max(28, Math.min(Math.round(row.place * 0.77), Math.floor((2 * placeRoom) / (textEm(main) * 1.15)))) : oneLine;
+        const subFits = Boolean(sub) && !wraps && textEm(sub) * row.sub <= placeRoom;
         return (
             <div
                 key={person._id}
-                // A new call pulses three times as it arrives; a late one keeps pulsing red
-                className={`grid items-center rounded-3xl border-2 ${
-                    overdue
-                        ? 'bg-red-600/25 border-red-500 text-red-50 animate-[pulse_2.5s_ease-in-out_infinite]'
-                        : 'bg-white/[0.04] border-white/10 animate-[pulse_1s_ease-in-out_3]'
-                }`}
-                style={{ height: ROW_H, gridTemplateColumns: gridColumns, padding: `0 ${TABLE_INSET - 2}px` }}
+                // A new call glows as it arrives; a late one stays red
+                className={`grid items-center border-t border-white/10 ${
+                    overdue ? 'bg-red-600/20 text-red-50' : index % 2 ? 'bg-white/[0.025]' : ''
+                } animate-[pulse_1s_ease-in-out_3]`}
+                style={{ height: row.height, gridTemplateColumns: gridColumns, padding: `0 ${CELL_X}px` }}
             >
-                <div className={`font-black tabular-nums ${overdue ? 'text-red-100' : 'text-white'}`} style={{ fontSize: ROW.number, lineHeight: 1 }}>
+                <div className={`font-black tabular-nums ${overdue ? 'text-red-200' : 'text-white'}`} style={{ fontSize: row.number, lineHeight: 1 }}>
                     {formatTicket(person.queueNumber)}
                 </div>
-                <div className={overdue ? 'text-red-300' : 'text-emerald-300'} style={{ fontSize: 48, lineHeight: 1 }} aria-hidden="true">→</div>
-                {wraps ? (
-                    <div className="min-w-0 font-black" style={{ fontSize: amSize, lineHeight: 1.1, overflowWrap: 'anywhere' }}>{am}</div>
-                ) : (
-                    <div className="min-w-0">
-                        <div className="font-black whitespace-nowrap" style={{ fontSize: amSize, lineHeight: 1.2 }}>{am}</div>
-                        {enFits && <div className="font-semibold text-slate-300 whitespace-nowrap" style={{ fontSize: ROW.en, lineHeight: 1.2 }}>{en}</div>}
-                    </div>
-                )}
+                <div className="min-w-0">
+                    <div className={`font-black ${wraps ? '' : 'whitespace-nowrap'} ${overdue ? 'text-red-50' : 'text-emerald-300'}`} style={{ fontSize: placeSize, lineHeight: wraps ? 1.1 : 1.15 }}>{main}</div>
+                    {subFits && <div className="font-semibold text-slate-400 whitespace-nowrap" style={{ fontSize: row.sub, lineHeight: 1.25 }}>{sub}</div>}
+                </div>
                 {overdue ? (
-                    <div className="text-right font-bold text-red-200 pl-4" style={{ fontSize: ROW.badgeAm, lineHeight: 1.25 }}>
+                    <div className="rounded-full bg-red-600 text-white font-bold text-center whitespace-nowrap" style={{ fontSize: row.badge, lineHeight: 1.2, padding: '8px 22px' }}>
                         <div>እየጠበቅንዎ ነው</div>
-                        <div className="text-red-300" style={{ fontSize: ROW.badgeEn }}>Waiting for you</div>
+                        <div className="font-semibold text-red-100" style={{ fontSize: Math.round(row.badge * 0.8) }}>Waiting for you</div>
                     </div>
                 ) : <div />}
             </div>
         );
     };
 
-    // The table's heading, on the rows' own columns; one per column
+    // The board's heading, on the rows' own columns; one per board
+    const headLabel = (am: string, en: string) => twoColumns ? (
+        <div className="whitespace-nowrap" style={{ fontSize: 26, lineHeight: 1.05 }}>
+            {am}<div className="text-slate-400 font-bold" style={{ fontSize: 20 }}>{en}</div>
+        </div>
+    ) : (
+        <div className="whitespace-nowrap" style={{ fontSize: 32 }}>
+            {am} <span className="text-slate-400 font-bold" style={{ fontSize: 24 }}>· {en}</span>
+        </div>
+    );
     const renderHead = () => (
         <div
-            className="grid items-end font-black border-b-2 border-white/20"
-            style={{ height: headH, gridTemplateColumns: gridColumns, padding: `0 ${TABLE_INSET}px 8px`, lineHeight: 1.2 }}
+            className="grid items-center font-black text-slate-100 bg-white/[0.06]"
+            style={{ height: TABLE_HEAD_H, gridTemplateColumns: gridColumns, padding: `0 ${CELL_X}px` }}
         >
-            {twoColumns ? (
-                <div className="text-slate-50 whitespace-nowrap" style={{ fontSize: 26, lineHeight: 1.05 }}>
-                    ቁጥር<div className="text-slate-300 font-bold" style={{ fontSize: 20 }}>Number</div>
-                </div>
-            ) : (
-                <div className="text-slate-50 whitespace-nowrap" style={{ fontSize: 36 }}>
-                    ቁጥር <span className="text-slate-300 font-bold" style={{ fontSize: 28 }}>· Number</span>
-                </div>
-            )}
-            <div className="text-emerald-300" style={{ fontSize: 36 }} aria-hidden="true">→</div>
-            <div className="text-slate-50 whitespace-nowrap" style={{ fontSize: 36 }}>
-                ወደ <span className="text-slate-300 font-bold" style={{ fontSize: 28 }}>· Go to</span>
-            </div>
+            {headLabel('ቁጥር', 'Number')}
+            {boardPoint ? headLabel(boardPoint.am, capitalize(boardPoint.en)) : headLabel('ወደ', 'Go to')}
             <div />
         </div>
     );
@@ -544,11 +549,11 @@ export default function QueueDisplay() {
                             )}
                         </div>
                     ) : (
-                        <div className="flex flex-col" style={{ gap: ROW_GAP }}>
-                            {/* Newest first, top to bottom, then down the second column */}
-                            <div className="grid" style={{ gridTemplateColumns: twoColumns ? '1fr 1fr' : '1fr', columnGap: ROW_GAP * 2 }}>
+                        <div className="flex flex-col" style={{ gap: 16 }}>
+                            {/* Newest first, top to bottom, then down the second board */}
+                            <div className="grid items-start" style={{ gridTemplateColumns: twoColumns ? '1fr 1fr' : '1fr', columnGap: COLUMN_GAP }}>
                                 {columnsOfRows.map((rows, c) => (
-                                    <div key={c} className="flex flex-col min-w-0" style={{ gap: ROW_GAP }}>
+                                    <div key={c} className="min-w-0 rounded-3xl border-2 border-white/10 bg-white/[0.03] overflow-hidden">
                                         {renderHead()}
                                         {rows.map(renderRow)}
                                     </div>
