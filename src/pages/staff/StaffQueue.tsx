@@ -327,7 +327,10 @@ export default function StaffQueue() {
     // The window this screen works: staff have one assigned, a provider picks
     // one when the service has several. The card shows that window's person;
     // anyone being served at another window is listed under it.
-    const myDesk = isProvider ? (providerDeskCount > 1 ? providerDesk : null) : (staffProfile?.assignedDeskNumber ?? null);
+    // A provider always works at a numbered place, desk 1 until they pick
+    // another, so the TV can say which room or window to go to
+    const providerDeskNow = providerDesk && providerDesk <= providerDeskCount ? providerDesk : 1;
+    const myDesk = isProvider ? (providerDeskCount > 1 ? providerDeskNow : null) : (staffProfile?.assignedDeskNumber ?? null);
     const servingAll = useMemo(
         () => activeAppointments
             .filter(a => a.status === 'SERVING')
@@ -379,7 +382,7 @@ export default function StaffQueue() {
 
     const serve = async (id: string) => {
         // Staff serve at their assigned window; a provider sends the one picked on this device
-        await updateStatusOptimistic(id, 'SERVING', 'serve', isProvider && providerDesk ? { deskNumber: providerDesk } : undefined);
+        await updateStatusOptimistic(id, 'SERVING', 'serve', isProvider ? { deskNumber: providerDeskNow } : undefined);
         // Refetch for the server's call time and window
         await fetchAppointments(true);
     };
@@ -527,18 +530,16 @@ export default function StaffQueue() {
                             <label className="mt-2 inline-flex items-center gap-2 text-sm text-gray-700">
                                 <span className="font-semibold">{t('staffQueue.myPlace', { place: placeWord(sector, i18n.language) })}:</span>
                                 <select
-                                    value={providerDesk ?? ''}
+                                    value={providerDeskNow}
                                     onChange={e => {
-                                        const value = e.target.value ? Number(e.target.value) : null;
+                                        const value = Number(e.target.value);
                                         setProviderDesk(value);
                                         try {
-                                            if (value) localStorage.setItem(PROVIDER_DESK_KEY, String(value));
-                                            else localStorage.removeItem(PROVIDER_DESK_KEY);
+                                            localStorage.setItem(PROVIDER_DESK_KEY, String(value));
                                         } catch { /* private mode: the choice lasts this visit only */ }
                                     }}
                                     className="rounded-lg border border-gray-200 bg-white px-2 py-1 text-sm font-semibold"
                                 >
-                                    <option value="">{t('staffQueue.noWindow', 'No number')}</option>
                                     {Array.from({ length: providerDeskCount }, (_, i) => i + 1).map(n => (
                                         <option key={n} value={n}>{n}</option>
                                     ))}

@@ -23,14 +23,16 @@ export interface CallPoint {
     enPlural: string;
     /** "go" in Amharic; a room or office is entered, not gone to */
     amVerb: string;
+    /** "the window", for a call with no number: ወደ መስኮቱ ይሂዱ */
+    amThe: string;
 }
 
 // Each sector's own word, so a patient is sent to room 3, a salon client to
 // chair 3, a student to office 3 and a bank customer to window 3.
-const WINDOW: CallPoint = { am: 'መስኮት', en: 'window', amPlural: 'መስኮቶች', enPlural: 'windows', amVerb: 'ይሂዱ' };
-const ROOM: CallPoint = { am: 'ክፍል', en: 'room', amPlural: 'ክፍሎች', enPlural: 'rooms', amVerb: 'ይግቡ' };
-const CHAIR: CallPoint = { am: 'ወንበር', en: 'chair', amPlural: 'ወንበሮች', enPlural: 'chairs', amVerb: 'ይሂዱ' };
-const OFFICE: CallPoint = { am: 'ቢሮ', en: 'office', amPlural: 'ቢሮዎች', enPlural: 'offices', amVerb: 'ይግቡ' };
+const WINDOW: CallPoint = { am: 'መስኮት', en: 'window', amPlural: 'መስኮቶች', enPlural: 'windows', amVerb: 'ይሂዱ', amThe: 'መስኮቱ' };
+const ROOM: CallPoint = { am: 'ክፍል', en: 'room', amPlural: 'ክፍሎች', enPlural: 'rooms', amVerb: 'ይግቡ', amThe: 'ክፍሉ' };
+const CHAIR: CallPoint = { am: 'ወንበር', en: 'chair', amPlural: 'ወንበሮች', enPlural: 'chairs', amVerb: 'ይሂዱ', amThe: 'ወንበሩ' };
+const OFFICE: CallPoint = { am: 'ቢሮ', en: 'office', amPlural: 'ቢሮዎች', enPlural: 'offices', amVerb: 'ይግቡ', amThe: 'ቢሮው' };
 
 export const SERVICE_CATEGORIES: CategoryInfo[] = [
     { value: 'HEALTH', icon: Stethoscope, label: 'Health & Clinics', labelAm: 'ጤና እና ክሊኒኮች', short: 'Health', point: ROOM },

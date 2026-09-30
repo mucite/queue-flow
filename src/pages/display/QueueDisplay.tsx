@@ -370,9 +370,10 @@ export default function QueueDisplay() {
 
     // Newest call on top, by the server's call time so the order survives a
     // reload; numbers called before the server recorded it fall back to when
-    // this screen saw them.
+    // this screen saw them. Someone who has come up is at the counter and no
+    // longer needs the screen, so once staff mark them arrived they leave it.
     const callOrder = (p: QueuePerson) => (p.calledAt ? Date.parse(p.calledAt) : calledAt.get(p._id) ?? 0);
-    const called = [...queue.serving].sort((a, b) => callOrder(b) - callOrder(a));
+    const called = queue.serving.filter(p => !p.arrivedAt).sort((a, b) => callOrder(b) - callOrder(a));
     const isOverdue = (p: QueuePerson) => !p.arrivedAt && now - (calledAt.get(p._id) ?? now) >= NO_SHOW_MS;
     const overdueKey = called.filter(isOverdue).map(p => p._id).join();
 
@@ -401,12 +402,8 @@ export default function QueueDisplay() {
     const perColumn = (portrait ? OLDER_PER_COLUMN.portrait : OLDER_PER_COLUMN.landscape) - (soundHint ? 1 : 0);
     const older = called.slice(1);
     const twoColumns = !portrait && older.length > perColumn;
-    // When they don't all fit, the ones still expected keep their place: a
-    // person who has already come up is at the counter and doesn't need the
-    // screen, so arrived calls give way first. Shown ones stay newest first.
     const capacity = twoColumns ? perColumn * 2 : perColumn;
-    const keep = new Set([...older.filter(p => !p.arrivedAt), ...older.filter(p => p.arrivedAt)].slice(0, capacity).map(p => p._id));
-    const shownOlder = older.filter(p => keep.has(p._id));
+    const shownOlder = older.slice(0, capacity);
     const hiddenCount = older.length - shownOlder.length;
     const olderRows = twoColumns ? Math.ceil(shownOlder.length / 2) : shownOlder.length;
 
@@ -422,8 +419,10 @@ export default function QueueDisplay() {
             // Portrait's narrower screen fits three digits at 150
             ? { row: NEWEST_ROW_H, number: portrait ? 150 : 180, am: 112, en: 44, badgeAm: 34, badgeEn: 28 }
             : { row: ROW_H, number: 72, am: 58, en: 30, badgeAm: 26, badgeEn: 22 };
-        const am = desk ? `${point.am} ${desk}` : 'እባክዎ ይቅረቡ';
-        const en = [desk ? `${capitalize(point.en)} ${desk}` : 'Please come forward', service].filter(Boolean).join(' · ');
+        // No number when the place has one desk (or none was picked): still
+        // say where, in the sector's word, "go to the room"
+        const am = desk ? `${point.am} ${desk}` : `ወደ ${point.amThe} ${point.amVerb}`;
+        const en = [desk ? `${capitalize(point.en)} ${desk}` : `Please go to the ${point.en}`, service].filter(Boolean).join(' · ');
         if (newest) {
             // The newest call's place is the one line people must read in
             // full, so it shrinks to fit rather than end in "…" (portrait
