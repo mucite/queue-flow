@@ -149,18 +149,17 @@ const Footer = memo(function Footer() {
                         </Link>
                     )}
 
-                    <div className="text-sm text-center">
-                        {t('landing.footer', 'Smart appointment booking for Ethiopia')}
+                    <div className="flex flex-col items-center gap-1 text-sm text-center">
+                        <span>{t('landing.footer', 'Smart appointment booking for Ethiopia')}</span>
+                        <a
+                            href="https://t.me/easymaz"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={linkClass}
+                        >
+                            {t('footer.contactTelegram', 'Contact us on Telegram')}
+                        </a>
                     </div>
-
-                    <a
-                        href="https://t.me/easymaz"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={linkClass}
-                    >
-                        {t('footer.contactTelegram', 'Contact us on Telegram')}
-                    </a>
 
                     <div className="text-sm">
                         {t('layout.footer', { year: new Date().getFullYear() })}
