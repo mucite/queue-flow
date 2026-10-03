@@ -165,12 +165,16 @@ const Footer = memo(function Footer() {
 
                     <div className="flex flex-col items-center gap-1 text-sm text-center">
                         <span>{t('landing.footer', 'Smart appointment booking for Ethiopia')}</span>
-                        {/* Signed-in users get no link columns, so the contact
-                            link lives here for them instead. */}
+                        {/* Signed-in users get no link columns, so their contact
+                            links live here instead. */}
                         {isAuthenticated && (
-                            <TelegramLink className={linkClass}>
-                                {t('footer.contactTelegram', 'Contact us on Telegram')}
-                            </TelegramLink>
+                            <span className="flex flex-wrap justify-center gap-x-2">
+                                <TelegramLink className={linkClass}>
+                                    {t('footer.contactTelegram', 'Contact us on Telegram')}
+                                </TelegramLink>
+                                <span aria-hidden="true">·</span>
+                                <a href="mailto:info@easymaz.app" className={linkClass}>info@easymaz.app</a>
+                            </span>
                         )}
                     </div>
 
