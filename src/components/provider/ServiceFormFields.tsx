@@ -173,7 +173,7 @@ export default function ServiceFormFields({ mode }: { mode: 'add' | 'edit' }) {
                                         next[i] = e.target.value;
                                         onChange('deskLabels', next);
                                     }}
-                                    className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-base sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                                 />
                             </label>
                         ))}
@@ -186,7 +186,7 @@ export default function ServiceFormFields({ mode }: { mode: 'add' | 'edit' }) {
                 <label className="flex items-start gap-2 cursor-pointer">
                     <input
                         type="checkbox"
-                        className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        className="mt-1 h-4 w-4 rounded-sm border-gray-300 text-blue-600 focus:ring-blue-500"
                         checked={form.walkInBookingEnabled}
                         onChange={e => onChange('walkInBookingEnabled', e.target.checked)}
                     />
@@ -322,7 +322,7 @@ export default function ServiceFormFields({ mode }: { mode: 'add' | 'edit' }) {
                         type="checkbox"
                         checked={form.requireIdVerification}
                         onChange={e => onChange('requireIdVerification', e.target.checked)}
-                        className="mt-1 h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                        className="mt-1 h-4 w-4 rounded-sm border-gray-300 text-purple-600 focus:ring-purple-500"
                     />
                     <span>
                         <div className="text-sm font-medium text-gray-900">

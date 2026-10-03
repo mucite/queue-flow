@@ -120,7 +120,7 @@ export default function SetupAuthenticator() {
                 {/* Header */}
                 <div className="text-center mb-8">
                     <div className="flex justify-center mb-4">
-                        <div className="w-16 h-16 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-2xl flex items-center justify-center shadow-lg">
+                        <div className="w-16 h-16 bg-linear-to-br from-emerald-600 to-emerald-500 rounded-2xl flex items-center justify-center shadow-lg">
                             <Shield className="w-10 h-10 text-white" strokeWidth={2.5} />
                         </div>
                     </div>
@@ -137,7 +137,7 @@ export default function SetupAuthenticator() {
                     {/* Step 1: Download App */}
                     <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-5">
                         <div className="flex items-start gap-3 mb-3">
-                            <div className="w-8 h-8 bg-emerald-600 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0">
+                            <div className="w-8 h-8 bg-emerald-600 text-white rounded-full flex items-center justify-center font-bold shrink-0">
                                 1
                             </div>
                             <div>
@@ -169,7 +169,7 @@ export default function SetupAuthenticator() {
                     {/* Step 2: Scan QR Code */}
                     <div className="bg-blue-50 border border-blue-200 rounded-xl p-5">
                         <div className="flex items-start gap-3">
-                            <div className="w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0">
+                            <div className="w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold shrink-0">
                                 2
                             </div>
                             <div className="flex-1">
@@ -180,7 +180,7 @@ export default function SetupAuthenticator() {
                                 {/* QR Code */}
                                 {qrCodeUrl ? (
                                     <div className="flex flex-col items-center mb-4">
-                                        <div className="bg-white p-4 rounded-xl border-2 border-blue-300 shadow-sm">
+                                        <div className="bg-white p-4 rounded-xl border-2 border-blue-300 shadow-xs">
                                             <img
                                                 src={qrCodeUrl}
                                                 alt="QR Code"
@@ -229,7 +229,7 @@ export default function SetupAuthenticator() {
                     {/* Step 3: Verify */}
                     <div className="bg-purple-50 border border-purple-200 rounded-xl p-5">
                         <div className="flex items-start gap-3">
-                            <div className="w-8 h-8 bg-purple-600 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0">
+                            <div className="w-8 h-8 bg-purple-600 text-white rounded-full flex items-center justify-center font-bold shrink-0">
                                 3
                             </div>
                             <div className="flex-1">
@@ -256,7 +256,7 @@ export default function SetupAuthenticator() {
 
                                 {error && (
                                     <div className="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm flex items-start gap-2">
-                                        <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                                        <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
                                         <span>{error}</span>
                                     </div>
                                 )}
@@ -269,7 +269,7 @@ export default function SetupAuthenticator() {
                                     className={`w-full p-3 rounded-lg font-bold transition-all ${
                                         verificationCode.some(d => !d) || isVerifying
                                             ? 'bg-gray-400 cursor-not-allowed'
-                                            : 'bg-gradient-to-r from-purple-600 to-purple-500 text-white hover:from-purple-700 hover:to-purple-600 shadow-lg'
+                                            : 'bg-linear-to-r from-purple-600 to-purple-500 text-white hover:from-purple-700 hover:to-purple-600 shadow-lg'
                                     }`}
                                 >
                                     {isVerifying ? (
@@ -289,7 +289,7 @@ export default function SetupAuthenticator() {
                 {/* Security Info */}
                 <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
                     <div className="flex items-start gap-3">
-                        <CheckCircle className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+                        <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
                         <div className="text-sm text-gray-700">
                             <p className="font-semibold mb-1">
                                 {t('setup2FA.securityTitle', 'Why Two-Factor Authentication?')}

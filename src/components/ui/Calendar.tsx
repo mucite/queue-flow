@@ -255,7 +255,7 @@ const Calendar = memo(({ selectedDate, onDateSelect, serviceId, slotInterval, bo
                     disabled={disabled}
                     onClick={() => onDateSelect(dateStr)}
                     className={`relative p-2 rounded-full w-10 h-10 flex items-center justify-center text-sm transition-colors
-                        ${isSelected ? 'bg-emerald-600 text-white font-bold shadow-sm' : ''}
+                        ${isSelected ? 'bg-emerald-600 text-white font-bold shadow-xs' : ''}
                         ${!isSelected && !disabled ? 'hover:bg-emerald-50 text-gray-700' : ''}
                         ${isToday && !isSelected ? 'border-2 border-emerald-600 text-emerald-600 font-semibold' : ''}
                         ${disabled ? 'text-gray-300 cursor-not-allowed' : ''}
@@ -295,7 +295,7 @@ const Calendar = memo(({ selectedDate, onDateSelect, serviceId, slotInterval, bo
     const canGoNext = compareEthiopianDates({ year: currentYear, month: currentMonth, day: 1 }, maxMonthStart) < 0;
 
     return (
-        <div className="bg-gradient-to-br from-white to-emerald-50/30 rounded-2xl p-6 shadow-sm border border-emerald-100/50">
+        <div className="bg-linear-to-br from-white to-emerald-50/30 rounded-2xl p-6 shadow-xs border border-emerald-100/50">
             {/* Header with navigation */}
             <div className="flex justify-between items-center mb-6">
                 <button
@@ -345,7 +345,7 @@ const Calendar = memo(({ selectedDate, onDateSelect, serviceId, slotInterval, bo
             {/* Legend */}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs border-t border-emerald-100 pt-4">
                 <div className="flex items-center gap-1.5">
-                    <div className="w-3 h-3 bg-emerald-600 rounded-full shadow-sm"></div>
+                    <div className="w-3 h-3 bg-emerald-600 rounded-full shadow-xs"></div>
                     <span className="text-gray-600 font-medium">{t('calendar.selected', 'Selected')}</span>
                 </div>
                 <div className="flex items-center gap-1.5">

@@ -98,7 +98,7 @@ function ProviderDashboardContent() {
                                 {t('providerDashboard.auditLogs')}
                             </Link>
                         </div>
-                        <div className="pointer-events-none absolute right-0 top-0 bottom-2 w-8 bg-gradient-to-l from-[#f7f5f0] sm:hidden" aria-hidden="true" />
+                        <div className="pointer-events-none absolute right-0 top-0 bottom-2 w-8 bg-linear-to-l from-[#f7f5f0] sm:hidden" aria-hidden="true" />
                     </div>
 
                     {error && (

@@ -41,7 +41,7 @@ export default function LanguageSwitcher({ variant = 'compact' }: LanguageSwitch
                     disabled={isChanging}
                     className={`px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-all disabled:opacity-50 ${
                         i18n.language === 'en'
-                            ? 'bg-white text-gray-900 shadow-sm'
+                            ? 'bg-white text-gray-900 shadow-xs'
                             : 'text-gray-500 hover:text-gray-800'
                     }`}
                     title="Switch to English"
@@ -53,7 +53,7 @@ export default function LanguageSwitcher({ variant = 'compact' }: LanguageSwitch
                     disabled={isChanging}
                     className={`px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-all disabled:opacity-50 ${
                         i18n.language === 'am'
-                            ? 'bg-white text-gray-900 shadow-sm'
+                            ? 'bg-white text-gray-900 shadow-xs'
                             : 'text-gray-500 hover:text-gray-800'
                     }`}
                     title="ወደ አማርኛ ተለወጡ"
@@ -72,12 +72,12 @@ export default function LanguageSwitcher({ variant = 'compact' }: LanguageSwitch
                 disabled={isChanging}
                 className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all disabled:opacity-50 ${
                     i18n.language === 'en'
-                        ? 'bg-emerald-50 text-emerald-700 border-2 border-emerald-600 shadow-sm'
+                        ? 'bg-emerald-50 text-emerald-700 border-2 border-emerald-600 shadow-xs'
                         : 'bg-gray-50 text-gray-700 border-2 border-transparent hover:border-emerald-200 hover:bg-gray-100'
                 }`}
                 title="Switch to English"
             >
-                <div className={`w-10 h-10 rounded-lg flex items-center justify-center font-bold text-lg flex-shrink-0 ${
+                <div className={`w-10 h-10 rounded-lg flex items-center justify-center font-bold text-lg shrink-0 ${
                     i18n.language === 'en'
                         ? 'bg-emerald-100 text-emerald-700'
                         : 'bg-gray-200 text-gray-600'
@@ -89,7 +89,7 @@ export default function LanguageSwitcher({ variant = 'compact' }: LanguageSwitch
                     <div className="text-xs opacity-75">English</div>
                 </div>
                 {i18n.language === 'en' && (
-                    <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center flex-shrink-0">
+                    <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
                         <Check className="w-3 h-3" aria-hidden="true" />
                     </span>
                 )}
@@ -100,12 +100,12 @@ export default function LanguageSwitcher({ variant = 'compact' }: LanguageSwitch
                 disabled={isChanging}
                 className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all disabled:opacity-50 ${
                     i18n.language === 'am'
-                        ? 'bg-emerald-50 text-emerald-700 border-2 border-emerald-600 shadow-sm'
+                        ? 'bg-emerald-50 text-emerald-700 border-2 border-emerald-600 shadow-xs'
                         : 'bg-gray-50 text-gray-700 border-2 border-transparent hover:border-emerald-200 hover:bg-gray-100'
                 }`}
                 title="ወደ አማርኛ ተለወጡ"
             >
-                <div className={`w-10 h-10 rounded-lg flex items-center justify-center font-bold text-lg flex-shrink-0 ${
+                <div className={`w-10 h-10 rounded-lg flex items-center justify-center font-bold text-lg shrink-0 ${
                     i18n.language === 'am'
                         ? 'bg-emerald-100 text-emerald-700'
                         : 'bg-gray-200 text-gray-600'
@@ -117,7 +117,7 @@ export default function LanguageSwitcher({ variant = 'compact' }: LanguageSwitch
                     <div className="text-xs opacity-75">Amharic</div>
                 </div>
                 {i18n.language === 'am' && (
-                    <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center flex-shrink-0">
+                    <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
                         <Check className="w-3 h-3" aria-hidden="true" />
                     </span>
                 )}

@@ -46,7 +46,7 @@ export default function Select({ value, onChange, options, placeholder = 'Select
                 className={`w-full min-h-[46px] rounded-xl border px-3.5 py-2.5 text-left text-base transition-colors flex items-center justify-between ${
                     disabled
                         ? 'border-gray-300 bg-gray-50 text-gray-500 cursor-not-allowed'
-                        : 'border-gray-500 bg-white text-gray-900 hover:border-gray-600 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none'
+                        : 'border-gray-500 bg-white text-gray-900 hover:border-gray-600 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-hidden'
                 } ${!value ? 'text-gray-400' : ''}`}
             >
                 <span>{displayText}</span>

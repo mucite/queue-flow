@@ -109,7 +109,7 @@ export default function OTPVerificationModal({ phone, onVerificationSuccess, onC
                 </div>
 
                 {/* Phone number display */}
-                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-4 mb-6 text-center border-2 border-blue-100">
+                <div className="bg-linear-to-r from-blue-50 to-indigo-50 rounded-xl p-4 mb-6 text-center border-2 border-blue-100">
                     <p className="text-xs font-semibold text-blue-600 uppercase tracking-wider mb-1">
                         {t('otp.phoneLabel', 'Phone Number')}
                     </p>

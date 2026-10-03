@@ -112,7 +112,7 @@ export default function AdminLayout() {
                         >
                             <Bell className="w-5 h-5" aria-hidden="true" />
                             {total > 0 && (
-                                <span className="absolute -top-1.5 -right-1.5 min-w-[1.25rem] h-5 px-1 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center">
+                                <span className="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center">
                                     {badgeText(total)}
                                 </span>
                             )}
@@ -129,7 +129,7 @@ export default function AdminLayout() {
                                         className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-gray-800 hover:bg-gray-50"
                                     >
                                         <span>{item.label}</span>
-                                        <span className="shrink-0 min-w-[1.5rem] px-1.5 py-0.5 rounded-full bg-red-50 text-red-700 text-xs font-bold text-center">{badgeText(item.count)}</span>
+                                        <span className="shrink-0 min-w-6 px-1.5 py-0.5 rounded-full bg-red-50 text-red-700 text-xs font-bold text-center">{badgeText(item.count)}</span>
                                     </Link>
                                 ))}
                             </div>
@@ -152,7 +152,7 @@ export default function AdminLayout() {
                             <item.icon className="w-4 h-4 mr-1.5 inline-block -mt-0.5" aria-hidden="true" />
                             {item.label}
                             {badgeFor[item.key] > 0 && (
-                                <span className={`ml-2 inline-flex min-w-[1.25rem] h-5 px-1 items-center justify-center rounded-full text-xs font-bold ${
+                                <span className={`ml-2 inline-flex min-w-5 h-5 px-1 items-center justify-center rounded-full text-xs font-bold ${
                                     activeSection === item.key ? 'bg-white text-blue-700' : 'bg-red-600 text-white'
                                 }`}>
                                     {badgeText(badgeFor[item.key])}

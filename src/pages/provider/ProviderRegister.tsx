@@ -155,14 +155,14 @@ export default function ProviderRegister() {
 
     return (
         <Layout>
-            <div className="max-w-2xl mx-auto bg-white p-8 rounded-2xl shadow-sm border border-gray-100 mt-6">
+            <div className="max-w-2xl mx-auto bg-white p-8 rounded-2xl shadow-xs border border-gray-100 mt-6">
                 <h1 className="text-2xl font-bold text-gray-900 mb-2">{t('providerRegister.title')}</h1>
                 <p className="text-sm text-gray-500 mb-4">{t('providerRegister.subtitle')}</p>
 
                 {selectedTier && (
                     <div className="rounded-xl p-4 mb-6 bg-blue-50 border-2 border-blue-200">
                         <p className="text-sm text-blue-900 font-medium flex items-start gap-2">
-                            <Sparkles className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                            <Sparkles className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                             <span>{t('providerRegister.bannerSelectedTier', {
                                 tier: t(`pricing.tier_${selectedTier.key}_label`, selectedTier.label),
                                 price: selectedTier.priceEtb.toLocaleString(),
@@ -174,7 +174,7 @@ export default function ProviderRegister() {
                 {success && (
                     <div className="bg-emerald-50 border-2 border-emerald-300 rounded-xl p-6 mb-4">
                         <div className="flex items-start gap-3">
-                            <div className="flex-shrink-0 w-10 h-10 bg-emerald-600 rounded-full flex items-center justify-center">
+                            <div className="shrink-0 w-10 h-10 bg-emerald-600 rounded-full flex items-center justify-center">
                                 <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                                 </svg>
@@ -184,24 +184,24 @@ export default function ProviderRegister() {
                                 <p className="text-emerald-800 text-sm mb-3">{success}</p>
                                 <div className="bg-white/60 rounded-lg p-3 text-sm text-emerald-900">
                                     <p className="font-semibold mb-2 flex items-center gap-2">
-                                        <Rocket className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                                        <Rocket className="w-4 h-4 shrink-0" aria-hidden="true" />
                                         <strong>{t('providerRegister.successYoureAllSet')}</strong>
                                     </p>
                                     <ul className="space-y-1 text-emerald-800 text-sm">
                                         <li className="flex items-start gap-2">
-                                            <Check className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                                            <Check className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                                             <span>{t('providerRegister.successItemPayment')}</span>
                                         </li>
                                         <li className="flex items-start gap-2">
-                                            <Check className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                                            <Check className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                                             <span>{t('providerRegister.successItemDashboard')}</span>
                                         </li>
                                         <li className="flex items-start gap-2">
-                                            <Check className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                                            <Check className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                                             <span>{t('providerRegister.successItemQueues')}</span>
                                         </li>
                                         <li className="flex items-start gap-2">
-                                            <Check className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                                            <Check className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                                             <span>{t('providerRegister.successItemAdmin')}</span>
                                         </li>
                                     </ul>
@@ -268,7 +268,7 @@ export default function ProviderRegister() {
                                         }`}
                                     >
                                         <div className="flex items-start gap-2">
-                                            <category.icon className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
+                                            <category.icon className="w-5 h-5 shrink-0" aria-hidden="true" />
                                             <span className="text-xs leading-tight">{label}</span>
                                         </div>
                                     </button>
@@ -368,7 +368,7 @@ export default function ProviderRegister() {
                         className={`w-full p-3.5 rounded-xl font-bold transition-all shadow-md ${
                             loading
                                 ? 'bg-gray-400 cursor-not-allowed'
-                                : 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-700 hover:to-emerald-600 hover:shadow-lg'
+                                : 'bg-linear-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-700 hover:to-emerald-600 hover:shadow-lg'
                         }`}
                     >
                         {loading ? (

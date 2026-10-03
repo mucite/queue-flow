@@ -59,7 +59,7 @@ export default function Landing() {
                         <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black text-gray-900 leading-[1.1] mb-6">
                             {t('landing.heroTitle', 'Your time is')}
                             <br />
-                            <span className="bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 bg-clip-text text-transparent">
+                            <span className="bg-linear-to-r from-emerald-600 via-emerald-500 to-teal-500 bg-clip-text text-transparent">
                                 {t('landing.heroHighlight', 'too valuable')}
                             </span>
                         </h1>
@@ -92,7 +92,7 @@ export default function Landing() {
                         <div className="flex flex-col sm:flex-row gap-3 justify-center items-stretch mb-6">
                             <Link
                                 to="/login"
-                                className="group inline-flex items-center justify-center gap-2 w-full sm:w-auto sm:min-w-[212px] px-8 py-4 rounded-xl bg-emerald-600 text-white font-semibold text-base shadow-sm hover:bg-emerald-700 hover:shadow transition-all"
+                                className="group inline-flex items-center justify-center gap-2 w-full sm:w-auto sm:min-w-[212px] px-8 py-4 rounded-xl bg-emerald-600 text-white font-semibold text-base shadow-xs hover:bg-emerald-700 hover:shadow-sm transition-all"
                             >
                                 {t('landing.cta', 'Book appointment')}
                                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
@@ -146,7 +146,7 @@ export default function Landing() {
                                     t('landing.pain3', 'Lose 3-5 hours')
                                 ].map((text, i) => (
                                     <li key={i} className="flex items-center gap-2 text-gray-700">
-                                        <XCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
+                                        <XCircle className="w-4 h-4 text-red-500 shrink-0" />
                                         <span>{text}</span>
                                     </li>
                                 ))}
@@ -154,7 +154,7 @@ export default function Landing() {
                         </div>
 
                         {/* After */}
-                        <div className="bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-300 rounded-2xl p-6">
+                        <div className="bg-linear-to-br from-emerald-50 to-teal-50 border-2 border-emerald-300 rounded-2xl p-6">
                             <div className="flex items-center gap-3 mb-6">
                                 <div className="w-10 h-10 bg-emerald-600 rounded-lg flex items-center justify-center">
                                     <CheckCircle className="w-5 h-5 text-white" />
@@ -168,7 +168,7 @@ export default function Landing() {
                                     t('landing.benefit3', 'Get SMS reminder')
                                 ].map((text, i) => (
                                     <li key={i} className="flex items-center gap-2 text-gray-900 font-medium">
-                                        <CheckCircle className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                                        <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
                                         <span>{text}</span>
                                     </li>
                                 ))}
@@ -182,7 +182,7 @@ export default function Landing() {
             </section>
 
             {/* PROVIDER SECTION */}
-            <section id="provider-section" className="py-20 px-4 sm:px-6 bg-gradient-to-b from-white to-gray-50">
+            <section id="provider-section" className="py-20 px-4 sm:px-6 bg-linear-to-b from-white to-gray-50">
                 <div className="max-w-6xl mx-auto">
                     {/* Section Header */}
                     <div className="text-center mb-12">
@@ -214,7 +214,7 @@ export default function Landing() {
                                     t('landing.providerFeature8', 'Email / priority support')
                                 ].map((item, i) => (
                                     <li key={i} className="flex items-start gap-3">
-                                        <CheckCircle className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+                                        <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
                                         <span className="text-gray-700">{item}</span>
                                     </li>
                                 ))}
@@ -259,7 +259,7 @@ export default function Landing() {
                     <div className="flex flex-col sm:flex-row gap-3 justify-center items-stretch">
                         <Link
                             to="/business/login"
-                            className="group inline-flex items-center justify-center gap-2 w-full sm:w-auto sm:min-w-[212px] px-8 py-4 rounded-xl bg-emerald-600 text-white font-semibold text-base shadow-sm hover:bg-emerald-700 hover:shadow transition-all"
+                            className="group inline-flex items-center justify-center gap-2 w-full sm:w-auto sm:min-w-[212px] px-8 py-4 rounded-xl bg-emerald-600 text-white font-semibold text-base shadow-xs hover:bg-emerald-700 hover:shadow-sm transition-all"
                         >
                             {t('landing.businessLogin', 'Business login')}
                             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
@@ -361,7 +361,7 @@ export default function Landing() {
                             <details key={n} className="group bg-white rounded-xl border border-gray-200 px-5 py-4 open:shadow-md transition">
                                 <summary className="flex items-center justify-between cursor-pointer list-none">
                                     <span className="font-bold text-gray-900 pr-4">{t(`landing.faq${n}Q`)}</span>
-                                    <ArrowRight className="w-4 h-4 text-gray-400 group-open:rotate-90 transition flex-shrink-0" />
+                                    <ArrowRight className="w-4 h-4 text-gray-400 group-open:rotate-90 transition shrink-0" />
                                 </summary>
                                 <p className="mt-3 text-gray-700 leading-relaxed text-sm">{t(`landing.faq${n}A`)}</p>
                             </details>

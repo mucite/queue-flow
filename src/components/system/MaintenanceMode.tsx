@@ -42,7 +42,7 @@ export default function MaintenanceMode() {
     };
 
     return (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs z-9999 flex items-center justify-center p-4">
             <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 text-center animate-in fade-in zoom-in duration-300 relative">
                 {/* Close button for development */}
                 {import.meta.env.DEV && (
@@ -57,7 +57,7 @@ export default function MaintenanceMode() {
 
                 {/* Icon */}
                 <div className="flex justify-center mb-6">
-                    <div className="w-20 h-20 bg-gradient-to-br from-amber-500 to-orange-500 rounded-full flex items-center justify-center shadow-lg">
+                    <div className="w-20 h-20 bg-linear-to-br from-amber-500 to-orange-500 rounded-full flex items-center justify-center shadow-lg">
                         <Construction className="w-10 h-10 text-white" strokeWidth={2.5} />
                     </div>
                 </div>
@@ -90,7 +90,7 @@ export default function MaintenanceMode() {
                 {/* Refresh Button */}
                 <button
                     onClick={() => window.location.reload()}
-                    className="w-full bg-gradient-to-r from-amber-600 to-orange-500 hover:from-amber-700 hover:to-orange-600 text-white px-6 py-3 rounded-xl font-bold transition-all shadow-md hover:shadow-lg"
+                    className="w-full bg-linear-to-r from-amber-600 to-orange-500 hover:from-amber-700 hover:to-orange-600 text-white px-6 py-3 rounded-xl font-bold transition-all shadow-md hover:shadow-lg"
                 >
                     Refresh Page
                 </button>

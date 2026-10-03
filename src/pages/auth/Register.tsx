@@ -159,10 +159,10 @@ export default function Register() {
                     <button
                         type="submit"
                         disabled={isSubmitting}
-                        className={`w-full p-4 rounded-xl font-bold shadow-sm transition-all mt-6 ${
+                        className={`w-full p-4 rounded-xl font-bold shadow-xs transition-all mt-6 ${
                             isSubmitting
                                 ? 'bg-gray-400 cursor-not-allowed'
-                                : 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-700 hover:to-emerald-600 hover:shadow-md active:scale-[0.98]'
+                                : 'bg-linear-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-700 hover:to-emerald-600 hover:shadow-md active:scale-[0.98]'
                         }`}
                     >
                         {isSubmitting ? t('common.loading') || 'Creating account...' : t('register.registerButton')}

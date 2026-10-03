@@ -140,7 +140,7 @@ function BillingToggle({ value, onChange }: { value: BillingPeriod; onChange: (v
                         onClick={() => onChange(opt.key)}
                         aria-pressed={isActive}
                         className={`relative px-3 py-1.5 rounded-lg text-sm font-semibold transition-all ${
-                            isActive ? 'bg-white shadow text-gray-900' : 'text-gray-500 hover:text-gray-700'
+                            isActive ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500 hover:text-gray-700'
                         }`}
                     >
                         {`${opt.months} ${t('pricing.billingMonths', 'mo')}`}
@@ -150,7 +150,7 @@ function BillingToggle({ value, onChange }: { value: BillingPeriod; onChange: (v
                             </span>
                         )}
                         {opt.key === 'ANNUAL' && (
-                            <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-400 text-gray-900">
+                            <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-1.5 py-0.5 rounded-sm text-[10px] font-bold bg-amber-400 text-gray-900">
                                 {t('pricing.bestValue', 'Best value')}
                             </span>
                         )}
@@ -189,7 +189,7 @@ function PlanCard({ tier, billingPeriod }: { tier: Tier; billingPeriod: BillingP
 
     return (
         <article
-            className={`relative bg-white rounded-2xl border-2 p-6 shadow-sm flex flex-col ${HIGHLIGHT[tier.key]}`}
+            className={`relative bg-white rounded-2xl border-2 p-6 shadow-xs flex flex-col ${HIGHLIGHT[tier.key]}`}
             aria-label={`${tierLabel}, ${monthlyPrice.toLocaleString()} ${currency} ${t('pricing.perMonth', 'per month')}`}
         >
             {badgeKey && badgeColor && (
@@ -258,7 +258,7 @@ function EnterpriseCard() {
     ];
     return (
         <article
-            className="relative bg-gray-900 rounded-2xl border-2 border-gray-900 p-6 shadow-sm flex flex-col text-white"
+            className="relative bg-gray-900 rounded-2xl border-2 border-gray-900 p-6 shadow-xs flex flex-col text-white"
             aria-label={`${tierLabel}, ${t('pricing.custom', 'Custom')} pricing`}
         >
             <span aria-hidden="true" className="absolute -top-3 left-6 px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-gray-900">
@@ -275,7 +275,7 @@ function EnterpriseCard() {
             <ul className="mt-3 flex-1 space-y-2 text-sm text-gray-100" aria-label={`${tierLabel} ${t('pricing.planFeatures', 'plan features')}`}>
                 {perks.map(p => (
                     <li key={p} className="flex items-start gap-2">
-                        <CheckIcon className="w-4 h-4 flex-shrink-0 mt-0.5 text-amber-400" aria-hidden="true" />
+                        <CheckIcon className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" aria-hidden="true" />
                         <span>{p}</span>
                     </li>
                 ))}

@@ -170,7 +170,7 @@ export default function EmbedWidgetPanel({
                     </p>
                     {placement === 'inline' && (
                         <label className="flex items-center gap-2 text-xs text-gray-700">
-                            <input type="checkbox" checked={fullWidth} onChange={e => setFullWidth(e.target.checked)} className="h-4 w-4 rounded border-gray-300" />
+                            <input type="checkbox" checked={fullWidth} onChange={e => setFullWidth(e.target.checked)} className="h-4 w-4 rounded-sm border-gray-300" />
                             {t('embed.fullWidth', 'Stretch to fill the space (for wide sections)')}
                         </label>
                     )}

@@ -218,7 +218,7 @@ export default function Subscribe() {
                     })}
                 </div>
 
-                <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+                <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs">
                     <div className="flex flex-col md:flex-row gap-6 md:items-center md:justify-between">
                         <div>
                             <label className="text-xs font-bold text-gray-400 uppercase tracking-wider">

@@ -83,7 +83,7 @@ export default function ProviderNoShowPolicy() {
             {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{error}</div>}
             {success && <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl text-sm">{success}</div>}
 
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 space-y-6">
+            <div className="bg-white rounded-2xl p-6 shadow-xs border border-gray-100 space-y-6">
                 <div>
                     <h3 className="text-xl font-bold text-gray-900 mb-1">{t('noShow.policyTitle')}</h3>
                     <p className="text-sm text-gray-600">
@@ -96,7 +96,7 @@ export default function ProviderNoShowPolicy() {
                         type="checkbox"
                         checked={policy.enabled}
                         onChange={e => update('enabled', e.target.checked)}
-                        className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        className="mt-1 h-4 w-4 rounded-sm border-gray-300 text-blue-600 focus:ring-blue-500"
                     />
                     <div>
                         <div className="text-sm font-semibold text-gray-900">{t('noShow.enableTracking')}</div>
@@ -111,7 +111,7 @@ export default function ProviderNoShowPolicy() {
                         type="checkbox"
                         checked={policy.sendSmsWarning}
                         onChange={e => update('sendSmsWarning', e.target.checked)}
-                        className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        className="mt-1 h-4 w-4 rounded-sm border-gray-300 text-blue-600 focus:ring-blue-500"
                     />
                     <div>
                         <div className="text-sm font-semibold text-gray-900">{t('noShow.sendSmsWarning')}</div>

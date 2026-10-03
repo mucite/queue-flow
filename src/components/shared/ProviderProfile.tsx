@@ -202,7 +202,7 @@ export default function ProviderProfile() {
             )}
 
             {/* Business Information */}
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+            <div className="bg-white rounded-2xl p-6 shadow-xs border border-gray-100">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">
                     {t('profile.businessInfo', 'Business Information')}
                 </h3>
@@ -261,7 +261,7 @@ export default function ProviderProfile() {
             </div>
 
             {/* Contact Information */}
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+            <div className="bg-white rounded-2xl p-6 shadow-xs border border-gray-100">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">
                     {t('profile.contactInfo', 'Contact Information')}
                 </h3>
@@ -292,7 +292,7 @@ export default function ProviderProfile() {
             </div>
 
             {/* Telegram notifications */}
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+            <div className="bg-white rounded-2xl p-6 shadow-xs border border-gray-100">
                 <h3 className="text-lg font-semibold text-gray-900 mb-1">
                     {t('profile.telegramTitle', 'Telegram notifications')}
                 </h3>
@@ -374,7 +374,7 @@ export default function ProviderProfile() {
 
             {/* Action Buttons */}
             {editMode && (
-                <div className="sticky bottom-0 z-10 -mx-4 px-4 sm:mx-0 sm:px-0 py-3 bg-white/95 backdrop-blur border-t border-gray-100 flex gap-3 justify-end">
+                <div className="sticky bottom-0 z-10 -mx-4 px-4 sm:mx-0 sm:px-0 py-3 bg-white/95 backdrop-blur-sm border-t border-gray-100 flex gap-3 justify-end">
                     <button
                         onClick={handleCancel}
                         disabled={saving}

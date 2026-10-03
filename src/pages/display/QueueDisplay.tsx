@@ -461,7 +461,7 @@ export default function QueueDisplay() {
                 key={person._id}
                 // A new call glows as it arrives; a late one stays red
                 className={`grid items-center border-t border-white/10 ${
-                    overdue ? 'bg-red-600/20 text-red-50' : index % 2 ? 'bg-white/[0.025]' : ''
+                    overdue ? 'bg-red-600/20 text-red-50' : index % 2 ? 'bg-white/2.5' : ''
                 } animate-[pulse_1s_ease-in-out_3]`}
                 style={{ height: row.height, gridTemplateColumns: gridColumns, padding: `0 ${CELL_X}px` }}
             >
@@ -494,7 +494,7 @@ export default function QueueDisplay() {
     );
     const renderHead = () => (
         <div
-            className="grid items-center font-black text-slate-100 bg-white/[0.06]"
+            className="grid items-center font-black text-slate-100 bg-white/6"
             style={{ height: TABLE_HEAD_H, gridTemplateColumns: gridColumns, padding: `0 ${CELL_X}px` }}
         >
             {headLabel('ቁጥር', 'Number')}
@@ -520,9 +520,9 @@ export default function QueueDisplay() {
             >
                 {/* One slim bar: the date and the time, clear but not shouting. The
                     queue itself is what the room reads. */}
-                <header className="flex items-center justify-between gap-8 border-b-2 border-white/10 flex-shrink-0" style={{ height: HEADER_H, padding: `0 ${SAFE_X}px` }}>
+                <header className="flex items-center justify-between gap-8 border-b-2 border-white/10 shrink-0" style={{ height: HEADER_H, padding: `0 ${SAFE_X}px` }}>
                     <div className="text-slate-200 font-bold whitespace-nowrap" style={{ fontSize: 36, lineHeight: 1.1 }}>{clock.date}</div>
-                    <div className="flex items-center gap-6 flex-shrink-0">
+                    <div className="flex items-center gap-6 shrink-0">
                         <div className="font-black tabular-nums text-emerald-300 whitespace-nowrap" style={{ fontSize: 64, lineHeight: 1 }}>{clock.time}</div>
                         {!isKiosk && (
                             <button
@@ -556,7 +556,7 @@ export default function QueueDisplay() {
                             {/* Newest first, top to bottom, then down the second board */}
                             <div className="grid items-start" style={{ gridTemplateColumns: twoColumns ? '1fr 1fr' : '1fr', columnGap: COLUMN_GAP }}>
                                 {columnsOfRows.map((rows, c) => (
-                                    <div key={c} className="min-w-0 rounded-3xl border-2 border-white/10 bg-white/[0.03] overflow-hidden">
+                                    <div key={c} className="min-w-0 rounded-3xl border-2 border-white/10 bg-white/3 overflow-hidden">
                                         {renderHead()}
                                         {rows.map(renderRow)}
                                     </div>
@@ -581,7 +581,7 @@ export default function QueueDisplay() {
                         className="absolute left-1/2 -translate-x-1/2 flex items-center gap-4 bg-[#141c2e] border-2 border-white/15 text-slate-200 rounded-3xl z-30"
                         style={{ bottom: 24, padding: '10px 28px', maxWidth: stage.width - SAFE_X * 2, lineHeight: 1.25 }}
                     >
-                        <Volume2 className="w-8 h-8 flex-shrink-0 text-emerald-400" aria-hidden="true" />
+                        <Volume2 className="w-8 h-8 shrink-0 text-emerald-400" aria-hidden="true" />
                         <div className="min-w-0">
                             <div className="font-bold whitespace-nowrap" style={{ fontSize: 22 }}>
                                 ድምፅ ለማብራት OK ይጫኑ <span className="text-slate-400">· Press OK to turn on sound</span>

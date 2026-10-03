@@ -139,7 +139,7 @@ export default function UpgradeAccount() {
         <div className="min-h-screen bg-gray-50 flex flex-col">
             <Header />
             <div className="flex-1 flex items-center justify-center p-4 pt-24 pb-12">
-                <div className="max-w-md w-full bg-white p-10 rounded-2xl shadow-sm border border-gray-200">
+                <div className="max-w-md w-full bg-white p-10 rounded-2xl shadow-xs border border-gray-200">
                     <div className="text-center mb-8">
                         <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
                             <IconBadge icon={Smartphone} tone="emerald" size="md" />
@@ -178,10 +178,10 @@ export default function UpgradeAccount() {
                             <button
                                 type="submit"
                                 disabled={loading || phone.length !== 10}
-                                className={`w-full p-4 rounded-xl font-bold shadow-sm transition-all ${
+                                className={`w-full p-4 rounded-xl font-bold shadow-xs transition-all ${
                                     loading || phone.length !== 10
                                         ? 'bg-gray-400 cursor-not-allowed'
-                                        : 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-700 hover:to-emerald-600 hover:shadow-md active:scale-[0.98]'
+                                        : 'bg-linear-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-700 hover:to-emerald-600 hover:shadow-md active:scale-[0.98]'
                                 }`}
                             >
                                 {loading ? t('otp.sending', 'Sending...') : t('otp.sendCode', 'Send Verification Code')}
@@ -207,10 +207,10 @@ export default function UpgradeAccount() {
                             <button
                                 type="submit"
                                 disabled={loading || otp.length !== 6}
-                                className={`w-full p-4 rounded-xl font-bold shadow-sm transition-all ${
+                                className={`w-full p-4 rounded-xl font-bold shadow-xs transition-all ${
                                     loading || otp.length !== 6
                                         ? 'bg-gray-400 cursor-not-allowed'
-                                        : 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-700 hover:to-emerald-600 hover:shadow-md active:scale-[0.98]'
+                                        : 'bg-linear-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-700 hover:to-emerald-600 hover:shadow-md active:scale-[0.98]'
                                 }`}
                             >
                                 {loading ? t('otp.verifying', 'Verifying...') : t('otp.verify', 'Verify Code')}
@@ -274,10 +274,10 @@ export default function UpgradeAccount() {
                             <button
                                 type="submit"
                                 disabled={loading || password !== confirmPassword}
-                                className={`w-full p-4 rounded-xl font-bold shadow-sm transition-all ${
+                                className={`w-full p-4 rounded-xl font-bold shadow-xs transition-all ${
                                     loading || password !== confirmPassword
                                         ? 'bg-gray-400 cursor-not-allowed'
-                                        : 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-700 hover:to-emerald-600 hover:shadow-md active:scale-[0.98]'
+                                        : 'bg-linear-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-700 hover:to-emerald-600 hover:shadow-md active:scale-[0.98]'
                                 }`}
                             >
                                 {loading ? t('otp.settingUp', 'Setting up...') : t('otp.completeSetup', 'Complete Setup & Login')}

@@ -1,6 +1,58 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+/* Classes built at runtime that the source scan cannot see */
+@source inline("opacity-25 opacity-75 animate-spin text-white text-gray-{500,600,700} bg-gray-{50,100} bg-emerald-{50,100} bg-red-{50,100} border-emerald-{200,600} border-gray-200 text-emerald-700 text-red-700 hover:bg-gray-{100,200} hover:bg-red-100 hover:text-emerald-600 rounded-full rounded-lg rounded-md shadow-xs border-2 border-t-emerald-600 fill-none stroke-current fill-current");
+
+@theme {
+  --animate-slide-up: slideUp 0.3s ease-out;
+  --animate-bounce-slow: bounce 3s infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-fade-slide-up: fadeSlideUp 1.6s ease-out forwards;
+
+  @keyframes slideUp {
+    0% { transform: translateY(100%); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+  }
+  @keyframes fadeSlideUp {
+    0% { transform: translateY(4px); opacity: 0; }
+    15% { transform: translateY(-4px); opacity: 1; }
+    85% { transform: translateY(-4px); opacity: 1; }
+    100% { transform: translateY(-10px); opacity: 0; }
+  }
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+
+  /* v3 defaults that v4 dropped: gray placeholders and pointer buttons */
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-400);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
 
 :root {
   --brand-ink: #0b1220;

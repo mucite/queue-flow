@@ -99,7 +99,7 @@ export default function VerifyTOTP() {
                 {/* Header */}
                 <div className="text-center mb-8">
                     <div className="flex justify-center mb-4">
-                        <div className="w-16 h-16 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-2xl flex items-center justify-center shadow-lg">
+                        <div className="w-16 h-16 bg-linear-to-br from-emerald-600 to-emerald-500 rounded-2xl flex items-center justify-center shadow-lg">
                             <Shield className="w-10 h-10 text-white" strokeWidth={2.5} />
                         </div>
                     </div>
@@ -128,7 +128,7 @@ export default function VerifyTOTP() {
                 {/* Error Message */}
                 {error && (
                     <div className="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm flex items-start gap-2">
-                        <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                        <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
                         <span>{error}</span>
                     </div>
                 )}
@@ -141,7 +141,7 @@ export default function VerifyTOTP() {
                     className={`w-full p-4 rounded-xl font-bold shadow-lg transition-all mb-6 ${
                         totp.some(d => !d) || isVerifying
                             ? 'bg-gray-400 cursor-not-allowed'
-                            : 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-700 hover:to-emerald-600 shadow-emerald-200 active:scale-[0.98]'
+                            : 'bg-linear-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-700 hover:to-emerald-600 shadow-emerald-200 active:scale-[0.98]'
                     }`}
                 >
                     {isVerifying ? (

@@ -839,7 +839,7 @@ export default function BookAppointment() {
                         </div>
 
                         <div className="mt-6 flex items-start gap-3 text-left bg-amber-50/70 border border-amber-100 rounded-xl px-4 py-3">
-                            <Lightbulb className="w-5 h-5 flex-shrink-0 text-amber-600 mt-0.5" aria-hidden="true" />
+                            <Lightbulb className="w-5 h-5 shrink-0 text-amber-600 mt-0.5" aria-hidden="true" />
                             <p className="text-sm text-amber-900">{t('bookAppointment.confirmed.nextSteps')}</p>
                         </div>
 
@@ -874,7 +874,7 @@ export default function BookAppointment() {
                     ] as [number, string][]).map(([s, label]) => (
                         <div key={s} className="flex items-start flex-1 last:flex-none">
                             <div className="flex flex-col items-center gap-1.5 w-16 md:w-20 shrink-0">
-                                <div className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center font-bold text-base md:text-lg shadow-sm transition-all ${step > s ? 'bg-blue-600 text-white shadow-blue-200' : step === s ? 'bg-blue-600 text-white shadow-blue-200 ring-4 ring-blue-100' : 'bg-gray-100 text-gray-400'}`}>
+                                <div className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center font-bold text-base md:text-lg shadow-xs transition-all ${step > s ? 'bg-blue-600 text-white shadow-blue-200' : step === s ? 'bg-blue-600 text-white shadow-blue-200 ring-4 ring-blue-100' : 'bg-gray-100 text-gray-400'}`}>
                                     {step > s ? (
                                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
@@ -930,8 +930,8 @@ export default function BookAppointment() {
                                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3" aria-hidden="true">
                                     {[0, 1, 2, 3].map(i => (
                                         <div key={i} className="rounded-xl border border-gray-100 bg-gray-50 px-4 py-5 animate-pulse">
-                                            <div className="h-3.5 w-3/5 rounded bg-gray-200" />
-                                            <div className="mt-2 h-3 w-2/5 rounded bg-gray-200/80" />
+                                            <div className="h-3.5 w-3/5 rounded-sm bg-gray-200" />
+                                            <div className="mt-2 h-3 w-2/5 rounded-sm bg-gray-200/80" />
                                         </div>
                                     ))}
                                 </div>
@@ -1149,9 +1149,9 @@ export default function BookAppointment() {
                                                                 aria-pressed={serviceId === s._id}
                                                                 onClick={() => handleServiceChange(s._id)}
                                                                 onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleServiceChange(s._id); } }}
-                                                                className={`p-4 border-2 rounded-xl cursor-pointer transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                                                                className={`p-4 border-2 rounded-xl cursor-pointer transition-all focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500 ${
                                                                     serviceId === s._id
-                                                                        ? 'border-blue-600 bg-blue-50/50 shadow-sm'
+                                                                        ? 'border-blue-600 bg-blue-50/50 shadow-xs'
                                                                         : 'border-gray-100 hover:border-blue-200 hover:bg-blue-50/20'
                                                                 }`}
                                                             >
@@ -1166,7 +1166,7 @@ export default function BookAppointment() {
                                                                 </div>
                                                                 {s.providerName && (
                                                                     <div className="text-sm font-semibold text-gray-800 mt-1 flex items-center">
-                                                                        <Store className="w-4 h-4 mr-2 flex-shrink-0 text-gray-500" aria-hidden="true" /> {s.providerName}
+                                                                        <Store className="w-4 h-4 mr-2 shrink-0 text-gray-500" aria-hidden="true" /> {s.providerName}
                                                                     </div>
                                                                 )}
                                                                 {/* Subcity was picked in the first step; show where in it the service is */}
@@ -1257,7 +1257,7 @@ export default function BookAppointment() {
                                 </div>
                             )}
                         </div>
-                        <div className="sticky bottom-0 z-10 -mx-4 px-4 sm:mx-0 sm:px-0 bg-white/95 backdrop-blur flex justify-between items-center py-4 border-t border-gray-100 mt-8">
+                        <div className="sticky bottom-0 z-10 -mx-4 px-4 sm:mx-0 sm:px-0 bg-white/95 backdrop-blur-sm flex justify-between items-center py-4 border-t border-gray-100 mt-8">
                             <button onClick={prevStep} className="px-6 py-3 rounded-xl border-2 border-gray-200 font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-900 transition-all active:scale-95">
                                     &larr; {t('common.back')}
                                 </button>
@@ -1421,7 +1421,7 @@ export default function BookAppointment() {
                         )}
 
                         {selectedService?.requireIdVerification && (
-                            <div className="bg-gradient-to-br from-white to-purple-50/30 rounded-2xl p-5 shadow-sm border border-purple-100/50 space-y-4">
+                            <div className="bg-linear-to-br from-white to-purple-50/30 rounded-2xl p-5 shadow-xs border border-purple-100/50 space-y-4">
                                 <div>
                                     <div className="flex items-center gap-2 mb-1">
                                         <IdCard className="w-5 h-5 text-purple-600" aria-hidden="true" />
@@ -1452,7 +1452,7 @@ export default function BookAppointment() {
                                                     onClick={() => setIdType(type)}
                                                     className={`p-3 rounded-xl text-left text-sm font-semibold border-2 transition-all ${
                                                         isSelected
-                                                            ? 'border-purple-500 bg-purple-50 text-purple-900 shadow-sm'
+                                                            ? 'border-purple-500 bg-purple-50 text-purple-900 shadow-xs'
                                                             : 'border-gray-100 bg-white text-gray-700 hover:border-purple-200'
                                                     }`}
                                                 >
@@ -1505,7 +1505,7 @@ export default function BookAppointment() {
                             {t('bookAppointment.freePolicyNote', 'Booking is free. Please arrive on time, repeated no-shows may lead the business to temporarily block your bookings.')}
                         </p>
 
-                        <div className="sticky bottom-0 z-10 -mx-4 px-4 sm:mx-0 sm:px-0 bg-white/95 backdrop-blur py-4 border-t border-gray-100 flex items-center justify-between gap-3">
+                        <div className="sticky bottom-0 z-10 -mx-4 px-4 sm:mx-0 sm:px-0 bg-white/95 backdrop-blur-sm py-4 border-t border-gray-100 flex items-center justify-between gap-3">
                             <button type="button" onClick={prevStep} className="px-5 py-3 rounded-xl border-2 border-gray-200 font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-900 transition-all active:scale-95">
                                 &larr; {t('common.back')}
                             </button>

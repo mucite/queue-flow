@@ -110,7 +110,7 @@ const ProviderOverview = memo(function ProviderOverview() {
             )}
 
             {/* Today */}
-            <section className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
+            <section className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
                 <div className="flex items-center justify-between gap-3">
                     <div>
                         <h3 className="text-lg font-bold text-gray-900">{t('queueStatus.today', 'Today')}</h3>
@@ -158,7 +158,7 @@ const ProviderOverview = memo(function ProviderOverview() {
             </section>
 
             {/* Services at a glance */}
-            <section className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-sm">
+            <section className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-xs">
                 <div className="flex items-center justify-between mb-3">
                     <h3 className="text-lg font-bold text-gray-900">{t('providerDashboard.tabServices')}</h3>
                     <button onClick={() => setActiveTab('SERVICES')} className="text-sm font-semibold text-blue-600 hover:text-blue-700">

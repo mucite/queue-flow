@@ -110,13 +110,13 @@ const AdminAuditStats = () => {
                     <>
                         {/* Summary Cards */}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                            <div className="bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-lg shadow-lg p-6">
+                            <div className="bg-linear-to-br from-blue-500 to-blue-600 text-white rounded-lg shadow-lg p-6">
                                 <div className="text-sm opacity-90 mb-2">{t('auditStats.totalEvents')}</div>
                                 <div className="text-4xl font-bold">{stats.totalEvents.toLocaleString()}</div>
                                 <div className="text-xs opacity-75 mt-2">{t('auditStats.in', { timeframe })}</div>
                             </div>
 
-                            <div className="bg-gradient-to-br from-green-500 to-green-600 text-white rounded-lg shadow-lg p-6">
+                            <div className="bg-linear-to-br from-green-500 to-green-600 text-white rounded-lg shadow-lg p-6">
                                 <div className="text-sm opacity-90 mb-2">{t('auditStats.successRate')}</div>
                                 <div className="text-4xl font-bold">
                                     {stats.totalEvents > 0
@@ -128,7 +128,7 @@ const AdminAuditStats = () => {
                                 </div>
                             </div>
 
-                            <div className="bg-gradient-to-br from-red-500 to-red-600 text-white rounded-lg shadow-lg p-6">
+                            <div className="bg-linear-to-br from-red-500 to-red-600 text-white rounded-lg shadow-lg p-6">
                                 <div className="text-sm opacity-90 mb-2">{t('auditStats.failedEvents')}</div>
                                 <div className="text-4xl font-bold">{stats.failedEvents.toLocaleString()}</div>
                                 <div className="text-xs opacity-75 mt-2">

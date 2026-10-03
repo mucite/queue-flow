@@ -596,7 +596,7 @@ export default function StaffAssistedBookingModal({
                 {selectedService?.requireIdVerification && (
                     <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 space-y-3">
                         <p className="text-xs font-semibold text-amber-900 flex items-center gap-1.5">
-                            <IdCard className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                            <IdCard className="w-4 h-4 shrink-0" aria-hidden="true" />
                             {t('staffBooking.idRequiredBanner')}
                         </p>
                         <FieldShell label={t('staffBooking.idTypeLabel')}>
@@ -695,7 +695,7 @@ export default function StaffAssistedBookingModal({
                         type="checkbox"
                         checked={formData.needsAssistance}
                         onChange={(e) => setFormData(prev => ({ ...prev, needsAssistance: e.target.checked }))}
-                        className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        className="mt-1 h-4 w-4 rounded-sm border-gray-300 text-blue-600 focus:ring-blue-500"
                     />
                     <label htmlFor="needsAssistance" className="text-sm text-gray-700">
                         <span className="font-medium">{t('staffBooking.needsAssistanceLabel')}</span>
@@ -707,7 +707,7 @@ export default function StaffAssistedBookingModal({
                 {duplicateBooking && (
                     <div className="bg-yellow-50 border border-yellow-400 rounded-lg p-3">
                         <div className="flex items-start gap-2">
-                            <TriangleAlert className="w-5 h-5 flex-shrink-0 text-yellow-600" aria-hidden="true" />
+                            <TriangleAlert className="w-5 h-5 shrink-0 text-yellow-600" aria-hidden="true" />
                             <div className="flex-1">
                                 <p className="text-sm font-semibold text-yellow-900 mb-1">{t('staffBooking.duplicateBooking')}</p>
                                 <p className="text-xs text-yellow-800 mb-2">{t('staffBooking.duplicateMessage')}</p>
@@ -724,7 +724,7 @@ export default function StaffAssistedBookingModal({
                 {error && (
                     <div className="bg-red-50 border border-red-200 rounded-lg p-3">
                         <p className="text-sm text-red-700 flex items-start gap-2">
-                            <CircleX className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                            <CircleX className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                             <span>{error}</span>
                         </p>
                     </div>

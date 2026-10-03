@@ -26,7 +26,7 @@ export default function EthiopianTimeInput({ value, onChange, label, className, 
             {/* Amharic readers get the Ethiopian clock next to the standard one. In
                 English the time input below already shows the time, so no preview. */}
             {i18n.language === 'am' && (
-                <div className="bg-gradient-to-r from-blue-50 to-emerald-50 border border-blue-200 rounded-xl p-3 mb-2">
+                <div className="bg-linear-to-r from-blue-50 to-emerald-50 border border-blue-200 rounded-xl p-3 mb-2">
                     <div className="flex items-center justify-center gap-2 text-sm">
                         <div className="text-center">
                             <div className="text-xs text-gray-500 mb-0.5">ኢትዮጵያ</div>
@@ -45,7 +45,7 @@ export default function EthiopianTimeInput({ value, onChange, label, className, 
 
             {/* HTML time input for selection */}
             <input
-                className="w-full border border-gray-500 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
+                className="w-full border border-gray-500 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-hidden"
                 type="time"
                 value={value}
                 onChange={(e) => onChange(e.target.value)}

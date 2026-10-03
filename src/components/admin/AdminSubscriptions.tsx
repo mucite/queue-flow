@@ -111,7 +111,7 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
 
     return (
         <div className="space-y-4">
-            <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+            <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-xs">
                 <div className="flex items-center justify-between mb-4">
                     <h3 className="text-lg font-semibold">{t('adminDashboard.subscriptions.title')}</h3>
                     <button onClick={load} disabled={loading} className="text-sm font-semibold text-blue-600 hover:text-blue-700 disabled:opacity-50">

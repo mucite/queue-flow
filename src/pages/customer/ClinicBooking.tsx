@@ -125,7 +125,7 @@ export default function ClinicBooking() {
                     </p>
 
                     <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-                        <Link to="/login" className="px-7 py-3.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition shadow-sm">
+                        <Link to="/login" className="px-7 py-3.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition shadow-xs">
                             {t('clinics.bookCta', 'Book an appointment')}
                         </Link>
                         <Link to="/business/login" className="px-7 py-3.5 rounded-xl bg-white text-emerald-700 font-bold border-2 border-emerald-200 hover:border-emerald-400 transition">
@@ -142,7 +142,7 @@ export default function ClinicBooking() {
                         {FOR_PATIENTS.map(({ icon: Icon, ...copy }) => {
                             const { title, body } = isAmharic ? copy.am : copy.en;
                             return (
-                            <li key={title} className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
+                            <li key={title} className="bg-white rounded-2xl border border-gray-100 p-6 shadow-xs">
                                 <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-4">
                                     <Icon className="w-6 h-6" aria-hidden="true" />
                                 </div>
@@ -162,7 +162,7 @@ export default function ClinicBooking() {
                         {FOR_CLINICS.map(({ icon: Icon, ...copy }) => {
                             const { title, body } = isAmharic ? copy.am : copy.en;
                             return (
-                            <li key={title} className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
+                            <li key={title} className="bg-white rounded-2xl border border-gray-100 p-6 shadow-xs">
                                 <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-4">
                                     <Icon className="w-6 h-6" aria-hidden="true" />
                                 </div>
@@ -195,7 +195,7 @@ export default function ClinicBooking() {
                 </section>
 
                 <section className="py-12 text-center">
-                    <div className="bg-gradient-to-br from-emerald-600 to-teal-600 rounded-3xl px-6 py-12 text-white">
+                    <div className="bg-linear-to-br from-emerald-600 to-teal-600 rounded-3xl px-6 py-12 text-white">
                         <h2 className="text-2xl sm:text-3xl font-black mb-3">
                             {t('clinics.ctaHeading', 'Stop queueing at the clinic')}
                         </h2>

@@ -111,7 +111,7 @@ export default function BookLanding() {
                     <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
                         <Link
                             to="/login"
-                            className="px-7 py-3.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition shadow-sm"
+                            className="px-7 py-3.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition shadow-xs"
                         >
                             {t('book.signIn', 'Log in to book')}
                         </Link>
@@ -140,7 +140,7 @@ export default function BookLanding() {
                             return (
                                 <li
                                     key={copy.title}
-                                    className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm"
+                                    className="bg-white rounded-2xl border border-gray-100 p-6 shadow-xs"
                                 >
                                     <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-4">
                                         <Icon className="w-6 h-6" aria-hidden="true" />
@@ -175,7 +175,7 @@ export default function BookLanding() {
                                     key={category.en}
                                     className="flex items-center gap-3 bg-white rounded-xl border border-gray-100 px-4 py-3.5"
                                 >
-                                    <span className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center flex-shrink-0">
+                                    <span className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
                                         <Icon className="w-4.5 h-4.5" aria-hidden="true" />
                                     </span>
                                     <span className="font-semibold text-gray-800 text-sm">
@@ -188,7 +188,7 @@ export default function BookLanding() {
                 </section>
 
                 <section className="py-12 text-center">
-                    <div className="bg-gradient-to-br from-emerald-600 to-teal-600 rounded-3xl px-6 py-12 text-white">
+                    <div className="bg-linear-to-br from-emerald-600 to-teal-600 rounded-3xl px-6 py-12 text-white">
                         <h2 className="text-2xl sm:text-3xl font-black mb-3">
                             {t('book.ctaHeading', 'Ready to skip your next queue?')}
                         </h2>

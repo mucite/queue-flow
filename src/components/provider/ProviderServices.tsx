@@ -89,7 +89,7 @@ const ProviderServices = memo(function ProviderServices() {
                 <ShareQueuePanel services={services} onOriginsSaved={setServiceEmbedOrigins} />
             )}
 
-            <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
+            <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
                 <div className="flex items-center justify-between gap-3">
                     <h3 className="text-lg font-bold text-gray-900">
                         {t('providerDashboard.servicesTitle')}

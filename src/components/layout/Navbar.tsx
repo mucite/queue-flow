@@ -9,7 +9,7 @@ import { getDefaultRoute } from '../../utils/auth';
 function NavbarMark() {
     return (
         <>
-            <div aria-hidden="true" className="w-10 h-10 sm:w-11 sm:h-11 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-xl flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow">
+            <div aria-hidden="true" className="w-10 h-10 sm:w-11 sm:h-11 bg-linear-to-br from-emerald-600 to-emerald-500 rounded-xl flex items-center justify-center shadow-xs group-hover:shadow-md transition-shadow">
                 <span className="text-white font-bold text-xl sm:text-2xl">ተ</span>
             </div>
             <div className="flex flex-col leading-none text-left">
@@ -117,7 +117,7 @@ const Navbar = memo(function Navbar() {
 
     return (
         <>
-            <nav className="fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-lg border-b border-gray-100 z-50 shadow-sm">
+            <nav className="fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-lg border-b border-gray-100 z-50 shadow-xs">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6">
                     <div className="flex justify-between items-center h-16">
                         {/* Logo */}
@@ -191,7 +191,7 @@ const Navbar = memo(function Navbar() {
 
             {/* Mobile Menu Overlay */}
             <div
-                className={`fixed inset-0 bg-black/50 backdrop-blur-sm z-40 transition-opacity duration-300 md:hidden ${
+                className={`fixed inset-0 bg-black/50 backdrop-blur-xs z-40 transition-opacity duration-300 md:hidden ${
                     mobileMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
                 }`}
                 onClick={() => setMobileMenuOpen(false)}
@@ -217,7 +217,7 @@ const Navbar = memo(function Navbar() {
                                             to={link.to}
                                             className={`flex items-center gap-3 px-4 py-3.5 rounded-lg font-medium transition-all ${
                                                 isActive
-                                                    ? 'bg-emerald-50 text-emerald-700 shadow-sm'
+                                                    ? 'bg-emerald-50 text-emerald-700 shadow-xs'
                                                     : 'text-gray-700 hover:bg-gray-50'
                                             }`}
                                         >

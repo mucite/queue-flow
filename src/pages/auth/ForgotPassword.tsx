@@ -72,7 +72,7 @@ export default function ForgotPassword() {
     };
 
     return (
-        <div className="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 via-white to-emerald-50">
+        <div className="min-h-screen flex flex-col bg-linear-to-br from-slate-50 via-white to-emerald-50">
             <Header />
             <div className="flex-1 flex items-center justify-center px-4 py-12">
                 <div className="w-full max-w-md bg-white p-8 rounded-2xl shadow-xl border border-gray-100">

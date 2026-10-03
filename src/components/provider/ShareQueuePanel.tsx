@@ -38,7 +38,7 @@ export default function ShareQueuePanel({
 
     if (shareable.length === 0) {
         return (
-            <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-sm text-sm text-gray-500">
+            <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-xs text-sm text-gray-500">
                 {t('share.noneApproved', 'Once a service is approved you can show its queue on a TV, add it to your website and share a booking link here.')}
             </div>
         );
@@ -76,7 +76,7 @@ export default function ShareQueuePanel({
     ];
 
     return (
-        <section className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
+        <section className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
             <div>
                 <h3 className="text-lg font-bold text-gray-900">{t('share.title', 'Share your queue')}</h3>
                 {shareable.length > 1 && (

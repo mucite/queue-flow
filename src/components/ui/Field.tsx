@@ -27,7 +27,7 @@ import { useTranslation } from 'react-i18next';
 
 const CONTROL_BASE =
     'w-full min-h-[46px] rounded-xl border bg-white px-3.5 py-2.5 text-base text-gray-900 ' +
-    'placeholder:text-gray-400 placeholder:font-normal outline-none transition-colors ' +
+    'placeholder:text-gray-400 placeholder:font-normal outline-hidden transition-colors ' +
     'disabled:bg-gray-50 disabled:text-gray-500 disabled:border-gray-300';
 
 /*
@@ -214,7 +214,7 @@ export function StaticValue({
     return (
         <div className={`space-y-1 ${className}`}>
             <div className="text-sm font-medium text-gray-500">{label}</div>
-            <div className="text-base text-gray-900 break-words">{value?.trim() ? value : '—'}</div>
+            <div className="text-base text-gray-900 wrap-break-word">{value?.trim() ? value : '—'}</div>
         </div>
     );
 }

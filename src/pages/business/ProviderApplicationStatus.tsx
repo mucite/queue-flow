@@ -61,13 +61,13 @@ export default function ProviderApplicationStatus() {
         <div className="min-h-screen bg-gray-50 flex flex-col">
             <Header />
             <div className="flex-1 flex items-start justify-center p-4 pt-24 pb-12">
-                <div className="max-w-xl w-full bg-white p-8 rounded-2xl shadow-sm border border-gray-200">
+                <div className="max-w-xl w-full bg-white p-8 rounded-2xl shadow-xs border border-gray-200">
                     <div className="text-center mb-6">
                         <div className="flex justify-center mb-4">
-                            <div className={`w-16 h-16 rounded-2xl flex items-center justify-center shadow-sm ${
+                            <div className={`w-16 h-16 rounded-2xl flex items-center justify-center shadow-xs ${
                                 declined
-                                    ? 'bg-gradient-to-br from-red-600 to-red-500'
-                                    : 'bg-gradient-to-br from-amber-500 to-amber-400'
+                                    ? 'bg-linear-to-br from-red-600 to-red-500'
+                                    : 'bg-linear-to-br from-amber-500 to-amber-400'
                             }`}>
                                 {declined
                                     ? <XCircle className="w-9 h-9 text-white" strokeWidth={2.5} />

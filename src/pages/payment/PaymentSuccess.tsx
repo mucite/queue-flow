@@ -69,7 +69,7 @@ export default function PaymentSuccess() {
 
     if (status === 'loading') {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50">
+            <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-blue-50 to-indigo-50">
                 <div className="flex flex-col items-center">
                     <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mb-4"></div>
                     <h2 className="text-2xl font-bold text-gray-800 mb-2">
@@ -83,9 +83,9 @@ export default function PaymentSuccess() {
 
     if (status === 'failed') {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-red-50 to-orange-50">
+            <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-red-50 to-orange-50">
                 <div className="max-w-md w-full mx-auto px-4">
-                    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center">
+                    <div className="bg-white rounded-2xl shadow-xs border border-gray-100 p-8 text-center">
                         <div className="w-20 h-20 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-6">
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M6 18L18 6M6 6l12 12" />
@@ -118,7 +118,7 @@ export default function PaymentSuccess() {
     return (
         <Layout>
             <div className="max-w-md mx-auto mt-10 px-4">
-                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center">
+                <div className="bg-white rounded-2xl shadow-xs border border-gray-100 p-8 text-center">
                     <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />

@@ -198,7 +198,7 @@ const AuditLog = ({ endpoint, title, showUser = true, filters: initialFilters }:
             </div>
 
             {error && (
-                <div className="mb-4 p-4 bg-red-100 text-red-700 rounded">
+                <div className="mb-4 p-4 bg-red-100 text-red-700 rounded-sm">
                     {error}
                 </div>
             )}
@@ -298,7 +298,7 @@ const AuditLog = ({ endpoint, title, showUser = true, filters: initialFilters }:
                                                             </div>
                                                         )}
                                                         {log.details && (
-                                                            <pre className="bg-white p-3 rounded border overflow-auto max-h-48">
+                                                            <pre className="bg-white p-3 rounded-sm border overflow-auto max-h-48">
                                                                 {JSON.stringify(log.details, null, 2)}
                                                             </pre>
                                                         )}
@@ -322,7 +322,7 @@ const AuditLog = ({ endpoint, title, showUser = true, filters: initialFilters }:
                                 <button
                                     onClick={() => setPage(p => Math.max(1, p - 1))}
                                     disabled={page === 1}
-                                    className="px-4 py-2 border rounded bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="px-4 py-2 border rounded-sm bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     {t('auditLog.pagination.previous')}
                                 </button>
@@ -332,7 +332,7 @@ const AuditLog = ({ endpoint, title, showUser = true, filters: initialFilters }:
                                 <button
                                     onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                                     disabled={page === totalPages}
-                                    className="px-4 py-2 border rounded bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="px-4 py-2 border rounded-sm bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     {t('auditLog.pagination.next')}
                                 </button>

@@ -80,7 +80,7 @@ const AdminSecurity = memo(function AdminSecurity({
                 </div>
 
                 {/* Security Events List */}
-                <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm space-y-4">
+                <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-xs space-y-4">
                     <div className="flex flex-col gap-4">
                         <div className="flex items-center justify-between">
                             <h3 className="text-lg font-semibold">{t('adminDashboard.security.title')}</h3>
@@ -180,9 +180,9 @@ const AdminSecurity = memo(function AdminSecurity({
                                     }
 
                                     return (
-                                        <div key={event._id} className={`border ${borderColor} ${bgColor} rounded-xl p-4 transition-all hover:shadow-sm`}>
+                                        <div key={event._id} className={`border ${borderColor} ${bgColor} rounded-xl p-4 transition-all hover:shadow-xs`}>
                                             <div className="flex items-start gap-3">
-                                                <div className={`flex-shrink-0 mt-0.5 ${iconColor}`}>
+                                                <div className={`shrink-0 mt-0.5 ${iconColor}`}>
                                                     {isRateLimit ? (
                                                         <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -207,13 +207,13 @@ const AdminSecurity = memo(function AdminSecurity({
                                                             {event.type.replace(/_/g, ' ')}
                                                         </span>
                                                         {event.userId && (
-                                                            <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${roleBadgeColor} shadow-sm`}>
+                                                            <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${roleBadgeColor} shadow-xs`}>
                                                                 <RoleIcon className="w-3.5 h-3.5" aria-hidden="true" />
                                                                 <span>{event.userId.role}</span>
                                                             </span>
                                                         )}
                                                         {event.ip && (
-                                                            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono bg-gray-100 text-gray-600">
+                                                            <span className="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-mono bg-gray-100 text-gray-600">
                                                                 {event.ip}
                                                             </span>
                                                         )}

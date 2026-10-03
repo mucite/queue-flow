@@ -37,7 +37,7 @@ interface IconBadgeProps {
 export default function IconBadge({ icon: Icon, tone = 'gray', size = 'md', className = '' }: IconBadgeProps) {
     return (
         <span
-            className={`inline-flex flex-shrink-0 items-center justify-center rounded-full ${SIZES[size]} ${TONES[tone]} ${className}`}
+            className={`inline-flex shrink-0 items-center justify-center rounded-full ${SIZES[size]} ${TONES[tone]} ${className}`}
         >
             <Icon aria-hidden="true" strokeWidth={2} />
         </span>

@@ -356,7 +356,7 @@ export default function QueueStatus() {
                 return <div className="mt-4 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm font-bold text-emerald-800">{t('queueStatus.live.beingServed')}</div>;
             }
             return (
-                <div role="status" className="mt-4 rounded-2xl bg-emerald-600 text-white px-4 py-4 text-center shadow-sm animate-[pulse_1.5s_ease-in-out_3]">
+                <div role="status" className="mt-4 rounded-2xl bg-emerald-600 text-white px-4 py-4 text-center shadow-xs animate-[pulse_1.5s_ease-in-out_3]">
                     <div className="text-2xl font-black">{t('queueStatus.live.yourTurn')}</div>
                     <div className="mt-1 text-lg font-bold">
                         {place ? t('queueStatus.live.goTo', { place, verb: point.amVerb }) : t('queueStatus.live.comeForward')}
@@ -387,7 +387,7 @@ export default function QueueStatus() {
         return (
             <article
                 key={a._id}
-                className={`rounded-2xl border p-4 sm:p-5 ${a.status === 'SERVING' ? 'border-amber-300 bg-amber-50/40' : 'border-gray-100 bg-white'} shadow-sm`}
+                className={`rounded-2xl border p-4 sm:p-5 ${a.status === 'SERVING' ? 'border-amber-300 bg-amber-50/40' : 'border-gray-100 bg-white'} shadow-xs`}
             >
                 <div className="flex items-start gap-4">
                     <div className={`shrink-0 w-14 h-14 rounded-xl flex flex-col items-center justify-center ${active ? 'bg-blue-50 text-blue-700' : 'bg-gray-50 text-gray-500'}`}>
@@ -459,7 +459,7 @@ export default function QueueStatus() {
     return (
         <Layout>
             <div className="max-w-3xl mx-auto mt-6 sm:mt-8">
-                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div className="bg-white rounded-2xl shadow-xs border border-gray-100 overflow-hidden">
                     <div className="p-5 sm:p-6 border-b border-gray-100">
                         <h2 className="text-2xl font-bold text-gray-800">{t('queueStatus.pageTitle')}</h2>
                         <p className="text-sm text-gray-500 mt-1">{t('queueStatus.pageSubtitle')}</p>

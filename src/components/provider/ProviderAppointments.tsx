@@ -89,7 +89,7 @@ const ProviderAppointments = memo(function ProviderAppointments() {
         'bg-gray-100 text-gray-600';
 
     return (
-        <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
+        <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
             <SearchInput
                 value={searchDraft}
                 onChange={setSearchDraft}

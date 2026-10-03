@@ -71,7 +71,7 @@ const AdminOverview = memo(function AdminOverview({
         <div className="space-y-6">
             {/* Stats Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
+                <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-xs">
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="text-xs font-semibold text-gray-500 uppercase">{t('adminDashboard.totalAppointments')}</p>
@@ -80,7 +80,7 @@ const AdminOverview = memo(function AdminOverview({
                         <IconBadge icon={Calendar} tone="gray" />
                     </div>
                 </div>
-                <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
+                <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-xs">
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="text-xs font-semibold text-gray-500 uppercase">{t('adminDashboard.completed')}</p>
@@ -89,7 +89,7 @@ const AdminOverview = memo(function AdminOverview({
                         <IconBadge icon={CircleCheck} tone="green" />
                     </div>
                 </div>
-                <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
+                <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-xs">
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="text-xs font-semibold text-gray-500 uppercase">{t('adminDashboard.pending')}</p>
@@ -98,7 +98,7 @@ const AdminOverview = memo(function AdminOverview({
                         <IconBadge icon={Clock} tone="yellow" />
                     </div>
                 </div>
-                <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
+                <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-xs">
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="text-xs font-semibold text-gray-500 uppercase">{t('adminDashboard.cancelled')}</p>
@@ -107,7 +107,7 @@ const AdminOverview = memo(function AdminOverview({
                         <IconBadge icon={CircleX} tone="red" />
                     </div>
                 </div>
-                <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
+                <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-xs">
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="text-xs font-semibold text-gray-500 uppercase">{t('adminDashboard.noShow')}</p>
@@ -119,7 +119,7 @@ const AdminOverview = memo(function AdminOverview({
             </div>
 
             {/* Provider Stats */}
-            <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm space-y-4">
+            <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-xs space-y-4">
                 <h3 className="text-lg font-semibold">{t('adminDashboard.providerStats')}</h3>
 
                 {/* Filters */}
@@ -211,7 +211,7 @@ const AdminOverview = memo(function AdminOverview({
                                 : statsView === 'CANCELLED' ? row.cancelled
                                 : row.missed;
                             return (
-                                <div key={row.serviceId} className="border border-gray-100 rounded-xl p-4 bg-white shadow-sm">
+                                <div key={row.serviceId} className="border border-gray-100 rounded-xl p-4 bg-white shadow-xs">
                                     <div className="text-xs uppercase tracking-wider text-gray-400 font-bold">
                                         {row.providerName}
                                     </div>

@@ -55,7 +55,7 @@ const AdminServices = memo(function AdminServices({
 
     return (
         <div className="space-y-6">
-            <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+            <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-xs">
                 <div className="mb-4">
                     <h3 className="text-lg font-semibold mb-4">{t('adminDashboard.services.title')}</h3>
 

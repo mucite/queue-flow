@@ -214,7 +214,7 @@ export default function ProviderPage() {
                     )}
                 </dl>
 
-                <div className="bg-gradient-to-br from-emerald-600 to-teal-600 rounded-3xl px-6 py-10 text-center text-white mb-8">
+                <div className="bg-linear-to-br from-emerald-600 to-teal-600 rounded-3xl px-6 py-10 text-center text-white mb-8">
                     <h2 className="text-2xl font-black mb-3">
                         {t('provider.bookHeading', 'Book your appointment')}
                     </h2>

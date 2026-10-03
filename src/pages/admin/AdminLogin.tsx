@@ -172,11 +172,11 @@ export default function AdminLogin() {
         <div className="min-h-screen bg-gray-50 flex flex-col">
             <Header />
             <div className="flex-1 flex items-center justify-center p-4 pt-24 pb-12">
-            <div className="max-w-md w-full bg-white p-10 rounded-2xl shadow-sm border border-gray-200">
+            <div className="max-w-md w-full bg-white p-10 rounded-2xl shadow-xs border border-gray-200">
                 {/* Header */}
                 <div className="text-center mb-8">
                     <div className="flex justify-center mb-4">
-                        <div className="w-16 h-16 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-2xl flex items-center justify-center shadow-sm">
+                        <div className="w-16 h-16 bg-linear-to-br from-emerald-600 to-emerald-500 rounded-2xl flex items-center justify-center shadow-xs">
                             <Shield className="w-10 h-10 text-white" strokeWidth={2.5} />
                         </div>
                     </div>
@@ -190,7 +190,7 @@ export default function AdminLogin() {
 
                 {(error || errorKey) && (
                     <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6 text-sm font-medium flex items-start gap-2">
-                        <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                        <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
                         <span>{errorKey ? t(errorKey) : error}</span>
                     </div>
                 )}
@@ -225,10 +225,10 @@ export default function AdminLogin() {
                     <button
                         type="submit"
                         disabled={isSubmitting}
-                        className={`w-full p-4 rounded-xl font-bold shadow-sm transition-all ${
+                        className={`w-full p-4 rounded-xl font-bold shadow-xs transition-all ${
                             isSubmitting
                                 ? 'bg-gray-400 cursor-not-allowed'
-                                : 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-700 hover:to-emerald-600 hover:shadow-md active:scale-[0.98]'
+                                : 'bg-linear-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-700 hover:to-emerald-600 hover:shadow-md active:scale-[0.98]'
                         }`}
                     >
                         {isSubmitting ? t('common.loading', 'Loading...') : t('adminLogin.signInButton', 'Continue to verification')}

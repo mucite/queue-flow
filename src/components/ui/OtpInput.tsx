@@ -56,7 +56,7 @@ export default function OtpInput({
                     onKeyDown={e => onKeyDown(index, e)}
                     onPaste={index === 0 ? onPaste : undefined}
                     disabled={disabled}
-                    className={`w-11 h-14 sm:w-12 text-center text-2xl font-semibold bg-white border-2 rounded-xl outline-none transition-all focus:ring-2 disabled:bg-gray-50 disabled:text-gray-400 ${accentClass}`}
+                    className={`w-11 h-14 sm:w-12 text-center text-2xl font-semibold bg-white border-2 rounded-xl outline-hidden transition-all focus:ring-2 disabled:bg-gray-50 disabled:text-gray-400 ${accentClass}`}
                 />
             ))}
         </div>

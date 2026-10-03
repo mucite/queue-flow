@@ -8,7 +8,7 @@ import LanguageSwitcher from '../ui/LanguageSwitcher';
 function HeaderMark() {
     return (
         <>
-            <div aria-hidden="true" className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-xl flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow">
+            <div aria-hidden="true" className="w-10 h-10 sm:w-12 sm:h-12 bg-linear-to-br from-emerald-600 to-emerald-500 rounded-xl flex items-center justify-center shadow-xs group-hover:shadow-md transition-shadow">
                 <span className="text-white font-bold text-xl sm:text-2xl">ተ</span>
             </div>
             <div className="text-left leading-none">
@@ -123,7 +123,7 @@ export default function Header() {
 
     return (
         <>
-            <header className="fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-lg border-b border-gray-100 z-50 shadow-sm">
+            <header className="fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-lg border-b border-gray-100 z-50 shadow-xs">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex justify-between items-center">
                     {/* Logo - Clickable */}
                     {/* The logo points home from every page, the most-followed
@@ -149,7 +149,7 @@ export default function Header() {
                     {/* Desktop Navigation */}
                     <div className="hidden sm:flex items-center gap-3">
                         {!isAuthenticated && (
-                            <div className="flex items-center gap-0.5 bg-gray-100 rounded-lg p-0.5 shadow-sm" role="tablist">
+                            <div className="flex items-center gap-0.5 bg-gray-100 rounded-lg p-0.5 shadow-xs" role="tablist">
                                 {([
                                     ['private', t('common.private', 'Private')] as const,
                                     ['business', t('common.business', 'Business')] as const,
@@ -163,7 +163,7 @@ export default function Header() {
                                             onClick={() => handleAudienceClick(audience)}
                                             className={`px-3.5 py-1.5 rounded-md text-sm font-semibold transition-all ${
                                                 active
-                                                    ? 'bg-emerald-600 text-white shadow-sm'
+                                                    ? 'bg-emerald-600 text-white shadow-xs'
                                                     : 'text-gray-600 hover:bg-gray-200'
                                             }`}
                                         >
@@ -210,7 +210,7 @@ export default function Header() {
 
             {/* Mobile Menu Overlay */}
             <div
-                className={`fixed inset-0 bg-black/50 backdrop-blur-sm z-40 transition-opacity duration-300 sm:hidden ${
+                className={`fixed inset-0 bg-black/50 backdrop-blur-xs z-40 transition-opacity duration-300 sm:hidden ${
                     mobileMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
                 }`}
                 onClick={() => setMobileMenuOpen(false)}
@@ -230,7 +230,7 @@ export default function Header() {
                             {isAuthenticated && (
                                 <div className="pb-6 border-b border-gray-100">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-12 h-12 bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-full flex items-center justify-center shadow-sm">
+                                        <div className="w-12 h-12 bg-linear-to-br from-emerald-600 to-emerald-500 rounded-full flex items-center justify-center shadow-xs">
                                             <User className="w-6 h-6 text-white" />
                                         </div>
                                         <div>
@@ -264,7 +264,7 @@ export default function Header() {
                                                     aria-selected={active}
                                                     className={`flex-1 text-sm font-semibold px-4 py-2.5 rounded-lg transition-all ${
                                                         active
-                                                            ? 'bg-emerald-600 text-white shadow-sm'
+                                                            ? 'bg-emerald-600 text-white shadow-xs'
                                                             : 'text-gray-600'
                                                     }`}
                                                 >
@@ -292,7 +292,7 @@ export default function Header() {
                                 {!isAuthenticated ? (
                                     <button
                                         onClick={handleLoginClick}
-                                        className="w-full text-left px-4 py-3 rounded-lg bg-gradient-to-r from-emerald-600 to-emerald-500 text-white font-medium hover:from-emerald-700 hover:to-emerald-600 active:scale-[0.98] transition-all shadow-sm"
+                                        className="w-full text-left px-4 py-3 rounded-lg bg-linear-to-r from-emerald-600 to-emerald-500 text-white font-medium hover:from-emerald-700 hover:to-emerald-600 active:scale-[0.98] transition-all shadow-xs"
                                     >
                                         {t('common.login', 'Log in')}
                                     </button>

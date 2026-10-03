@@ -171,7 +171,7 @@ export default function ProviderSubscription() {
             {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{error}</div>}
 
             {/* Current plan */}
-            <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-xs border border-gray-100">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div>
                         <div className="text-sm font-semibold text-gray-500 mb-1">
@@ -221,7 +221,7 @@ export default function ProviderSubscription() {
 
             {/* Usage */}
             {tier && usage && (
-                <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
+                <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-xs border border-gray-100">
                     <h4 className="font-bold text-gray-900 mb-4">{t('subscription.usageThisMonth')}</h4>
                     <div className="space-y-4">
                         {usageRow(t('subscription.apptsThisMonth'), usage.appointmentsThisMonth, tier.monthlyAppointments)}
@@ -242,7 +242,7 @@ export default function ProviderSubscription() {
 
             {/* Payment history */}
             {payments.length > 0 && (
-                <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
+                <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-xs border border-gray-100">
                     <h4 className="font-bold text-gray-900 mb-4">{t('subscription.paymentHistory', 'Payment History')}</h4>
                     <div className="space-y-3">
                         {payments.map(p => {

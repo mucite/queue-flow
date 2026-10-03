@@ -30,7 +30,7 @@ export default function Modal({
 
     return (
         <div className="fixed inset-0 z-50 overflow-y-auto">
-            <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
+            <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs" onClick={onClose} />
             <div className={`flex min-h-full items-center justify-center ${size === 'lg' ? 'p-0 sm:p-4' : 'p-4'}`}>
                 <div className={`relative w-full bg-white shadow-2xl border border-slate-100 ${
                     size === 'lg' ? 'max-w-2xl min-h-screen sm:min-h-0 sm:rounded-2xl' : 'max-w-md rounded-2xl'

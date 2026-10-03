@@ -617,12 +617,12 @@ export default function StaffQueue() {
                     ))}
                 </div>
                 {error && (
-                    <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
+                    <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-sm relative mb-4" role="alert">
                         <span className="block sm:inline text-sm">{error}</span>
                     </div>
                 )}
                 {activeSection === 'DISPLAY' && (
-                    <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+                    <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-xs">
                         <h3 className="text-lg font-semibold mb-4">{t('staffQueue.queueDisplay')}</h3>
                         {combinedSlug ? (
                             <div className="space-y-4 text-sm text-gray-700">
@@ -658,7 +658,7 @@ export default function StaffQueue() {
                 {activeSection === 'SETTINGS' && (
                     <div className="space-y-6">
                         {/* Auto Next Setting */}
-                        <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+                        <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-xs">
                             <h3 className="text-lg font-semibold mb-4">{t('staffQueue.autoNext')}</h3>
                             <div className="text-sm text-gray-600 mb-4">
                                 {t('staffQueue.autoNextDesc')}
@@ -675,7 +675,7 @@ export default function StaffQueue() {
                         </div>
 
                         {/* On-Site Booking Setting */}
-                        <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+                        <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-xs">
                             <h3 className="text-lg font-semibold mb-4">{t('staffQueue.onSiteBooking')}</h3>
                             <div className="text-sm text-gray-600 mb-4">
                                 {t('staffQueue.onSiteBookingDesc')}
@@ -696,7 +696,7 @@ export default function StaffQueue() {
                 {activeSection === 'QUEUE' && (
                     <div className="space-y-5">
                         {/* Today at a glance */}
-                        <div className="grid grid-cols-4 rounded-2xl border border-gray-100 bg-white shadow-sm divide-x divide-gray-100">
+                        <div className="grid grid-cols-4 rounded-2xl border border-gray-100 bg-white shadow-xs divide-x divide-gray-100">
                             {([
                                 [t('staffQueue.stats.waiting'), stats.waiting, 'text-sky-700'],
                                 [t('staffQueue.stats.serving'), stats.serving, 'text-emerald-700'],
@@ -705,7 +705,7 @@ export default function StaffQueue() {
                             ] as const).map(([label, value, tone]) => (
                                 <div key={label} className="min-w-0 px-1 py-3 text-center">
                                     <div className={`text-2xl font-extrabold tabular-nums ${tone}`}>{value}</div>
-                                    <div className="text-xs text-gray-500 leading-tight break-words">{label}</div>
+                                    <div className="text-xs text-gray-500 leading-tight wrap-break-word">{label}</div>
                                 </div>
                             ))}
                         </div>
@@ -724,11 +724,11 @@ export default function StaffQueue() {
                                             </div>
                                             {/* Where they were sent, as the TV shows it */}
                                             {serving.assignedDeskNumber && (serving.serviceId?.deskCount ?? 1) > 1 && (
-                                                <div className="mt-3 text-2xl font-black text-emerald-300 break-words">
+                                                <div className="mt-3 text-2xl font-black text-emerald-300 wrap-break-word">
                                                     → {placeLabel(serving.serviceId?.category ?? sector, i18n.language, serving.assignedDeskNumber, serving.serviceId?.deskLabels)}
                                                 </div>
                                             )}
-                                            <div className="mt-4 text-xl font-bold break-words">
+                                            <div className="mt-4 text-xl font-bold wrap-break-word">
                                                 {serving.userId?.firstName} {serving.userId?.fatherName} {serving.userId?.grandfatherName}
                                             </div>
                                             <div className="mt-1 text-sm text-slate-300">
@@ -778,13 +778,13 @@ export default function StaffQueue() {
                                     </div>
                                 )}
                                 <label className="flex items-center gap-2 text-xs text-slate-400">
-                                    <input type="checkbox" checked={autoNext} onChange={e => setAutoNext(e.target.checked)} className="h-4 w-4 rounded" />
+                                    <input type="checkbox" checked={autoNext} onChange={e => setAutoNext(e.target.checked)} className="h-4 w-4 rounded-sm" />
                                     {t('staffQueue.autoNextShort', 'Call the next person automatically after Complete')}
                                 </label>
                             </section>
 
                             {/* Up next, in queue order */}
-                            <section className="min-w-0 rounded-3xl bg-white border border-gray-100 shadow-sm p-4 sm:p-5 flex flex-col gap-3 min-h-0">
+                            <section className="min-w-0 rounded-3xl bg-white border border-gray-100 shadow-xs p-4 sm:p-5 flex flex-col gap-3 min-h-0">
                                 <div className="flex items-center justify-between gap-3">
                                     <h3 className="text-sm font-black uppercase tracking-wide text-sky-700">{t('staffQueue.upNext', 'Up next')}</h3>
                                     <span className="rounded-full bg-sky-50 text-sky-700 font-bold px-3 py-0.5 text-sm tabular-nums">{waitingList.length}</span>
@@ -881,7 +881,7 @@ export default function StaffQueue() {
                             ['done', completedList, showCompleted, setShowCompleted, t('staffQueue.completedSection')],
                             ['missed', missedList, showMissed, setShowMissed, t('staffQueue.missedSection')],
                         ] as const).map(([key, list, open, setOpen, title]) => list.length > 0 && (
-                            <div key={key} className="rounded-2xl bg-white border border-gray-100 shadow-sm overflow-hidden">
+                            <div key={key} className="rounded-2xl bg-white border border-gray-100 shadow-xs overflow-hidden">
                                 <button
                                     type="button"
                                     onClick={() => setOpen(!open)}
