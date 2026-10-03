@@ -138,6 +138,9 @@ const Footer = memo(function Footer() {
                                 <li>
                                     <TelegramLink className={linkClass}>Telegram: @easymaz</TelegramLink>
                                 </li>
+                                <li>
+                                    <a href="mailto:info@easymaz.app" className={linkClass}>info@easymaz.app</a>
+                                </li>
                             </ul>
                         </div>
                     </nav>
