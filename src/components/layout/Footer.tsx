@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useState, useEffect, memo } from 'react';
+import { useState, useEffect, memo, type ReactNode } from 'react';
 import { getDefaultRoute } from '../../utils/auth';
 
 /*
@@ -82,7 +82,7 @@ const Footer = memo(function Footer() {
                 {!isAuthenticated && (
                     <nav
                         aria-label={t('footer.navLabel', 'Site links')}
-                        className="grid gap-8 sm:grid-cols-3 pb-8 mb-8 border-b border-gray-800"
+                        className="grid gap-8 sm:grid-cols-2 md:grid-cols-4 pb-8 mb-8 border-b border-gray-800"
                     >
                         <div>
                             <h2 className="text-white font-semibold text-sm mb-3">
@@ -129,6 +129,17 @@ const Footer = memo(function Footer() {
                                 </li>
                             </ul>
                         </div>
+
+                        <div>
+                            <h2 className="text-white font-semibold text-sm mb-3">
+                                {t('footer.contact', 'Contact')}
+                            </h2>
+                            <ul className="space-y-2 list-none p-0">
+                                <li>
+                                    <TelegramLink className={linkClass}>Telegram: @easymaz</TelegramLink>
+                                </li>
+                            </ul>
+                        </div>
                     </nav>
                 )}
 
@@ -151,14 +162,13 @@ const Footer = memo(function Footer() {
 
                     <div className="flex flex-col items-center gap-1 text-sm text-center">
                         <span>{t('landing.footer', 'Smart appointment booking for Ethiopia')}</span>
-                        <a
-                            href="https://t.me/easymaz"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={linkClass}
-                        >
-                            {t('footer.contactTelegram', 'Contact us on Telegram')}
-                        </a>
+                        {/* Signed-in users get no link columns, so the contact
+                            link lives here for them instead. */}
+                        {isAuthenticated && (
+                            <TelegramLink className={linkClass}>
+                                {t('footer.contactTelegram', 'Contact us on Telegram')}
+                            </TelegramLink>
+                        )}
                     </div>
 
                     <div className="text-sm">
@@ -169,6 +179,14 @@ const Footer = memo(function Footer() {
         </footer>
     );
 });
+
+function TelegramLink({ className, children }: { className: string; children: ReactNode }) {
+    return (
+        <a href="https://t.me/easymaz" target="_blank" rel="noopener noreferrer" className={className}>
+            {children}
+        </a>
+    );
+}
 
 function FooterMark() {
     // One ተ, not two. The badge glyph sat immediately left of a wordmark that
