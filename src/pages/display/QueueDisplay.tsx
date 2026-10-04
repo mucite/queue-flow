@@ -45,7 +45,7 @@ const MAX_ROW_SCALE = 2.2;   // how far rows grow when few numbers are up
 const MORE_LINE_H = 40;      // under the table: how many wait, "+N more called"
 const SOUND_CARD_H = 100;    // the "press OK for sound" card, while it shows
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_URL = import.meta.env.VITE_API_URL || '/api';
 const FETCH_TIMEOUT_MS = 5000;
 const POLL_MS = 30_000;      // safety net only; SSE is the real-time path
 const RECONNECT_MS = 5000;

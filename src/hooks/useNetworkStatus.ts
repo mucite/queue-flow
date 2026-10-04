@@ -25,7 +25,7 @@ export function useNetworkStatus() {
         // Check backend connectivity (skip public internet check to avoid CSP issues)
         const checkLANConnection = async () => {
             try {
-                const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+                const apiUrl = import.meta.env.VITE_API_URL || '/api';
                 const controller = new AbortController();
                 const timeoutId = setTimeout(() => controller.abort(), 2000);
 

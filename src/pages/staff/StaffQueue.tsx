@@ -252,7 +252,7 @@ export default function StaffQueue() {
 
     // SSE: instant update pushed from backend; auto-reconnects on failure
     useEffect(() => {
-        const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+        const baseUrl = import.meta.env.VITE_API_URL || '/api';
         let es: EventSource | null = null;
         let retryTimer: number | null = null;
         let destroyed = false;

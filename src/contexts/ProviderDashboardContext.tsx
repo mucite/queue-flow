@@ -446,7 +446,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
 
     // SSE connection — refetch appointments when provider-scoped events arrive
     useEffect(() => {
-        const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+        const baseUrl = import.meta.env.VITE_API_URL || '/api';
         const events = new EventSource(`${baseUrl}/events`, { withCredentials: true });
 
         // Events arrive one per appointment change. Bumping the refresh key on
