@@ -929,10 +929,6 @@
       "statusFrozenDeclined": "Frozen/Declined",
       "none": "No users found.",
       "reason": "Reason:",
-      "twoFactorOn": "2FA Enabled",
-      "twoFactorOff": "2FA Not Set",
-      "reset2FA": "Reset 2FA",
-      "reset2FATitle": "Reset Two-Factor Authentication",
       "activate": "Activate",
       "deactivate": "Deactivate",
       "freeze": "Freeze",
@@ -987,8 +983,7 @@
       "declineService": "Failed to decline service",
       "updateService": "Failed to update service",
       "updateUserStatus": "Failed to update user status",
-      "updateFreezeStatus": "Failed to update freeze status",
-      "reset2FA": "Failed to reset 2FA"
+      "updateFreezeStatus": "Failed to update freeze status"
     },
     "filterBySubcity": "Filter by sub-city",
     "filterByWoreda": "Filter by woreda",

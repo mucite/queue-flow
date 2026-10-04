@@ -2,7 +2,6 @@ import { memo, useState } from 'react';
 import SearchInput from '../ui/SearchInput';
 import FilterSelect from '../ui/FilterSelect';
 import { useTranslation } from 'react-i18next';
-import { KeyRound, ShieldAlert, ShieldCheck } from 'lucide-react';
 
 interface AdminUser {
     _id: string;
@@ -17,7 +16,6 @@ interface AdminUser {
     frozenReason?: string;
     createdAt?: string;
     deletedAt?: string;
-    twoFactorEnabled?: boolean;
 }
 
 interface AdminUsersProps {
@@ -34,7 +32,6 @@ interface AdminUsersProps {
     onLoadUsers: () => void;
     onUpdateUserStatus: (id: string, action: 'DEACTIVATE' | 'ACTIVATE' | 'DELETE', userRole?: string) => void;
     onProviderFreeze: (id: string, action: 'FREEZE' | 'UNFREEZE') => void;
-    onReset2FA: (userId: string, userName: string) => void;
 }
 
 const AdminUsers = memo(function AdminUsers({
@@ -50,8 +47,7 @@ const AdminUsers = memo(function AdminUsers({
     onStatusFilterChange,
     onLoadUsers,
     onUpdateUserStatus,
-    onProviderFreeze,
-    onReset2FA
+    onProviderFreeze
 }: AdminUsersProps) {
     const [deleteModal, setDeleteModal] = useState<{ open: boolean; userId: string; name: string }>({ open: false, userId: '', name: '' });
 
@@ -146,20 +142,6 @@ const AdminUsers = memo(function AdminUsers({
                                                 ? <span className="text-red-600 font-semibold">{t('adminDashboard.users.statusDeleted')}</span>
                                                 : user.isActive === false ? t('adminDashboard.users.statusDeactivated') : t('adminDashboard.users.statusActive')}
                                             {user.isFrozen ? ` • ${t('adminDashboard.services.statusFrozen')}` : ''}
-                                            {['STAFF', 'ADMIN', 'PROVIDER'].includes(user.role) && (
-                                                <span className={user.twoFactorEnabled ? 'text-emerald-600 font-semibold' : 'text-amber-600'}>
-                                                    {' • '}
-                                                    {user.twoFactorEnabled ? (
-                                                        <span className="inline-flex items-center gap-1">
-                                                            <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />{t('adminDashboard.users.twoFactorOn')}
-                                                        </span>
-                                                    ) : (
-                                                        <span className="inline-flex items-center gap-1">
-                                                            <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />{t('adminDashboard.users.twoFactorOff')}
-                                                        </span>
-                                                    )}
-                                                </span>
-                                            )}
                                         </div>
                                         {user.isFrozen && user.frozenReason && (
                                             <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-sm px-2 py-1 mt-1">
@@ -197,19 +179,6 @@ const AdminUsers = memo(function AdminUsers({
                                                 className="px-3 py-1.5 text-xs font-bold rounded-lg border border-red-200 text-red-600 hover:bg-red-50 disabled:opacity-50 disabled:cursor-not-allowed"
                                             >
                                                 {t('common.delete')}
-                                            </button>
-                                        )}
-                                        {['STAFF', 'ADMIN', 'PROVIDER'].includes(user.role) && user.twoFactorEnabled && (
-                                            <button
-                                                type="button"
-                                                onClick={() => onReset2FA(user._id, `${user.firstName} ${user.fatherName}`)}
-                                                disabled={isActioning}
-                                                className="px-3 py-1.5 text-xs font-bold rounded-lg border border-purple-200 text-purple-600 hover:bg-purple-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                                                title={t('adminDashboard.users.reset2FATitle')}
-                                            >
-                                                <span className="inline-flex items-center gap-1.5">
-                                                    <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />{t('adminDashboard.users.reset2FA')}
-                                                </span>
                                             </button>
                                         )}
                                         {user.role === 'PROVIDER' && (

@@ -929,10 +929,6 @@
       "statusFrozenDeclined": "የታገደ/ውድቅ የተደረገ",
       "none": "ተጠቃሚ አልተገኘም።",
       "reason": "ምክንያት፦",
-      "twoFactorOn": "2FA ነቅቷል",
-      "twoFactorOff": "2FA አልነቃም",
-      "reset2FA": "2FA ዳግም አስጀምር",
-      "reset2FATitle": "የሁለት-ደረጃ ማረጋገጫን ዳግም አስጀምር",
       "activate": "አንቃ",
       "deactivate": "አቦዝን",
       "freeze": "አግድ",
@@ -987,8 +983,7 @@
       "declineService": "አገልግሎቱን ውድቅ ማድረግ አልተሳካም",
       "updateService": "አገልግሎቱን ማዘመን አልተሳካም",
       "updateUserStatus": "የተጠቃሚውን ሁኔታ ማዘመን አልተሳካም",
-      "updateFreezeStatus": "የእገዳውን ሁኔታ ማዘመን አልተሳካም",
-      "reset2FA": "2FA ዳግም ማስጀመር አልተሳካም"
+      "updateFreezeStatus": "የእገዳውን ሁኔታ ማዘመን አልተሳካም"
     },
     "filterBySubcity": "በክፍለ ከተማ አጣራ",
     "filterByWoreda": "በወረዳ አጣራ",

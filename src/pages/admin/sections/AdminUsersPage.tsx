@@ -17,7 +17,6 @@ interface AdminUser {
     frozenReason?: string;
     createdAt?: string;
     deletedAt?: string;
-    twoFactorEnabled?: boolean;
 }
 
 export default function AdminUsersPage() {
@@ -112,22 +111,6 @@ export default function AdminUsersPage() {
         }
     };
 
-    const reset2FA = async (userId: string) => {
-        setIsActioning(true);
-        setError('');
-        setSuccess('');
-        try {
-            await axiosInstance.post('/auth/admin/reset-2fa', { userId });
-            setSuccess('2FA reset successfully');
-            await loadUsers();
-        } catch (err: unknown) {
-            const message = axios.isAxiosError(err) ? err.response?.data?.message : t('adminDashboard.errors.reset2FA');
-            setError(message);
-        } finally {
-            setIsActioning(false);
-        }
-    };
-
     return (
         <AdminUsers
             users={users}
@@ -143,7 +126,6 @@ export default function AdminUsersPage() {
             onLoadUsers={loadUsers}
             onUpdateUserStatus={updateUserStatus}
             onProviderFreeze={setProviderFreeze}
-            onReset2FA={reset2FA}
         />
     );
 }
