@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
@@ -14,6 +15,9 @@ import { formatTicket } from '../../utils/ticket';
  *
  * Printing: run Chrome with --kiosk --kiosk-printing and a default 80 mm
  * receipt printer, and window.print() goes straight to paper with no dialog.
+ * The page is sized to the ticket itself, so a printer whose driver has
+ * "cut at end of page/document" turned on cuts right under each ticket
+ * instead of feeding a full page of blank paper first.
  */
 
 type Refusal = 'KIOSK_DISABLED' | 'UNAVAILABLE' | 'CLOSED_TODAY' | 'DAY_FULL' | 'QUOTA_REACHED';
@@ -45,6 +49,9 @@ type Screen =
 const REFRESH_MS = 30_000;
 const TICKET_SCREEN_MS = 12_000;
 const MESSAGE_SCREEN_MS = 8_000;
+// Blank paper under the last line, so the cutter never slices through text
+const CUT_FEED_MM = 4;
+const PX_TO_MM = 25.4 / 96;
 
 const timeLabel = (hhmm: string, lang: 'am' | 'en') => {
     const [h, m] = hhmm.split(':').map(Number);
@@ -66,6 +73,8 @@ export default function TicketKiosk() {
     const [busy, setBusy] = useState<string | null>(null);
     const [screen, setScreen] = useState<Screen>({ kind: 'HOME' });
     const backTimer = useRef<number | undefined>(undefined);
+    const printRef = useRef<HTMLDivElement>(null);
+    const [pageMm, setPageMm] = useState(120);
 
     const load = useCallback(async () => {
         try {
@@ -115,6 +124,13 @@ export default function TicketKiosk() {
         backTimer.current = window.setTimeout(goHome, afterMs);
     }, [goHome]);
     useEffect(() => () => window.clearTimeout(backTimer.current), []);
+
+    // Measure the paper ticket so the printed page ends exactly where it does
+    const printedTicket = screen.kind === 'TICKET' ? screen.ticket : null;
+    useLayoutEffect(() => {
+        const el = printRef.current;
+        if (el) setPageMm(Math.ceil(el.getBoundingClientRect().height * PX_TO_MM) + CUT_FEED_MM);
+    }, [printedTicket, businessName]);
 
     const take = async (sv: KioskService) => {
         if (busy) return;
@@ -245,12 +261,13 @@ export default function TicketKiosk() {
     return (
         <div className="min-h-screen bg-slate-900 text-white flex flex-col select-none">
             <style>{`
-                @media screen { .kiosk-print { display: none; } }
+                .kiosk-print { width: 72mm; padding: 4mm; color: #000; background: #fff; }
+                @media screen { .kiosk-print { position: fixed; left: -10000px; top: 0; } }
                 @media print {
-                    @page { size: 80mm auto; margin: 0; }
-                    body * { visibility: hidden; }
-                    .kiosk-print, .kiosk-print * { visibility: visible; }
-                    .kiosk-print { position: absolute; left: 0; top: 0; width: 72mm; padding: 4mm; color: #000; background: #fff; }
+                    @page { size: 80mm ${pageMm}mm; margin: 0; }
+                    html, body { margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; background: #fff !important; }
+                    body > *:not(.kiosk-print) { display: none !important; }
+                    .kiosk-print { position: static; break-inside: avoid; }
                 }
             `}</style>
 
@@ -261,9 +278,11 @@ export default function TicketKiosk() {
 
             {body}
 
-            {/* What goes on paper: both languages, so it reads for anyone */}
-            {screen.kind === 'TICKET' && (
-                <div className="kiosk-print" aria-hidden="true" style={{ fontFamily: 'sans-serif', textAlign: 'center' }}>
+            {/* What goes on paper: both languages, so it reads for anyone.
+                Rendered straight into <body> so printing can hide everything else
+                and the page is only as tall as the ticket. */}
+            {screen.kind === 'TICKET' && createPortal(
+                <div ref={printRef} className="kiosk-print" aria-hidden="true" style={{ fontFamily: 'sans-serif', textAlign: 'center' }}>
                     <div style={{ fontSize: 16, fontWeight: 700 }}>{screen.ticket.businessName || businessName}</div>
                     <div style={{ fontSize: 14 }}>{screen.ticket.service.name}</div>
                     <div style={{ fontSize: 12, marginTop: 6 }}>{amT('kiosk.yourNumber')} / {enT('kiosk.yourNumber')}</div>
@@ -280,7 +299,8 @@ export default function TicketKiosk() {
                     <div style={{ fontSize: 10, marginTop: 6 }}>
                         {formatEthiopianDateOnly(screen.ticket.issuedAt, 'am')} · {timeLabel(new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Addis_Ababa', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(screen.ticket.issuedAt)), 'am')}
                     </div>
-                </div>
+                </div>,
+                document.body,
             )}
         </div>
     );
