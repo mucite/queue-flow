@@ -1,15 +1,14 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useCanonical } from '../../hooks/useCanonical';
 import axiosInstance from '../../api/axios';
 import Layout from '../../components/layout/Layout';
 import { useTranslation } from 'react-i18next';
 import Select from '../../components/ui/Select';
-import { Field, FieldShell, Fieldset, TextAreaField } from '../../components/ui/Field';
+import { Field, FieldShell, TextAreaField } from '../../components/ui/Field';
 import { getSubCityOptions } from '../../data/subcities';
 import { SERVICE_CATEGORIES } from '../../data/categories';
 import { formatPhoneInput } from '../../utils/phoneValidation';
-import { validateBusinessRegistration } from '../../utils/validation';
 import { TIERS, type TierKey } from '../../config/pricing';
 import { Check, Rocket, Sparkles } from 'lucide-react';
 
@@ -41,6 +40,9 @@ export default function ProviderRegister() {
     });
 
     const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+    // Fields the person has left at least once. Until then a field says
+    // nothing: a rule shown before anyone has typed reads as a mistake.
+    const [touched, setTouched] = useState<Record<string, boolean>>({});
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
     const [loading, setLoading] = useState(false);
@@ -49,28 +51,62 @@ export default function ProviderRegister() {
     const currentLanguage = i18n.language as 'en' | 'am';
     const subcityOptions = getSubCityOptions(currentLanguage);
 
-    // Clearing the field's own error as soon as it is touched means a correction
-    // stops looking like a mistake straight away, instead of on the next submit.
-    const clearFieldError = (key: string) => {
-        setFieldErrors(prev => (prev[key] ? { ...prev, [key]: '' } : prev));
+    type FormKey = keyof typeof form;
+
+    // What is wrong with one field, in the person's language; '' when fine.
+    // The server checks the same rules.
+    const check = (key: FormKey, f: typeof form = form): string => {
+        const v = f[key].trim();
+        switch (key) {
+            case 'businessName':
+                return v ? '' : t('providerRegister.errBusinessName', 'Enter the business name');
+            case 'licenseNumber':
+                if (!v) return t('providerRegister.errTinRequired', 'Enter the TIN');
+                return /^\d{10}$/.test(v) ? '' : t('providerRegister.errTinLength', 'TIN is 10 digits');
+            case 'category':
+                return v ? '' : t('providerRegister.selectCategoryError', 'Please select a service category');
+            case 'contactFirstName':
+            case 'contactFatherName':
+                return v.length >= 2 ? '' : t('providerRegister.errName', 'Enter at least 2 letters');
+            case 'phone':
+                return /^0[79]\d{8}$/.test(v) ? '' : t('providerRegister.errPhone', 'Enter a 10-digit number starting with 09 or 07');
+            case 'password':
+                if (f.password.length < 6) return t('providerRegister.errPasswordShort', 'Use at least 6 characters');
+                if (!/[A-Za-z]/.test(f.password)) return t('providerRegister.errPasswordLetter', 'Add at least one letter');
+                if (!/\d/.test(f.password)) return t('providerRegister.errPasswordNumber', 'Add at least one number');
+                return '';
+            case 'subCity':
+                return v ? '' : t('providerRegister.selectSubCityError', 'Please select a sub-city');
+            default:
+                return '';
+        }
     };
 
-    const handleChange = (key: string, value: string) => {
-        const normalized = key === 'businessName' ? value.toUpperCase() : value;
-        setForm(prev => ({ ...prev, [key]: normalized }));
-        clearFieldError(key);
+    const setValue = (key: FormKey, value: string) => {
+        const next = { ...form, [key]: value };
+        setForm(next);
+        // Once a field has been left, it re-checks as they type, so the message
+        // updates the moment it is fixed (or changes to what is still missing).
+        // Choices (category, sub-city) are settled the moment they are made.
+        if (touched[key] || key === 'category' || key === 'subCity') {
+            setFieldErrors(prev => ({ ...prev, [key]: check(key, next) }));
+        } else if (fieldErrors[key]) {
+            setFieldErrors(prev => ({ ...prev, [key]: '' }));
+        }
     };
 
-    const handlePhoneChange = (value: string) => {
-        setForm(prev => ({ ...prev, phone: formatPhoneInput(value) }));
-        clearFieldError('phone');
+    // Leaving a field checks it, but an empty one stays quiet until submit:
+    // tabbing past a box is not a mistake.
+    const leave = (key: FormKey) => {
+        if (!form[key]) return;
+        setTouched(prev => ({ ...prev, [key]: true }));
+        setFieldErrors(prev => ({ ...prev, [key]: check(key) }));
     };
 
-    const handleLicenseChange = (value: string) => {
-        const digitsOnly = value.replace(/\D/g, '').slice(0, 10);
-        setForm(prev => ({ ...prev, licenseNumber: digitsOnly }));
-        clearFieldError('licenseNumber');
-    };
+    const handleChange = (key: FormKey, value: string) =>
+        setValue(key, key === 'businessName' ? value.toUpperCase() : value);
+    const handlePhoneChange = (value: string) => setValue('phone', formatPhoneInput(value));
+    const handleLicenseChange = (value: string) => setValue('licenseNumber', value.replace(/\D/g, '').slice(0, 10));
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -81,34 +117,13 @@ export default function ProviderRegister() {
         // Every problem is reported against the field that owns it, in one pass,
         // so a single submit tells the whole story instead of surfacing one
         // error at the top of the page at a time.
+        const order: FormKey[] = ['businessName', 'licenseNumber', 'category', 'contactFirstName', 'contactFatherName', 'phone', 'password', 'subCity'];
         const nextErrors: Record<string, string> = {};
-
-        if (!form.category) {
-            nextErrors.category = t('providerRegister.selectCategoryError', 'Please select a service category');
+        for (const key of order) {
+            const message = check(key);
+            if (message) nextErrors[key] = message;
         }
-        if (!form.subCity) {
-            nextErrors.subCity = t('providerRegister.selectSubCityError', 'Please select a sub-city');
-        }
-
-        // Validate password using business schema (6+ chars, letter + number)
-        const validationResult = validateBusinessRegistration({
-            firstName: form.contactFirstName,
-            fatherName: form.contactFatherName,
-            phone: form.phone,
-            password: form.password,
-        });
-
-        if (validationResult) {
-            const fieldBySchemaKey: Record<string, string> = {
-                firstName: 'contactFirstName',
-                fatherName: 'contactFatherName',
-                phone: 'phone',
-                password: 'password',
-            };
-            Object.entries(validationResult.errors).forEach(([key, message]) => {
-                nextErrors[fieldBySchemaKey[key] ?? key] = message;
-            });
-        }
+        setTouched(Object.fromEntries(order.map(k => [k, true])));
 
         if (Object.keys(nextErrors).length > 0) {
             setFieldErrors(nextErrors);
@@ -143,10 +158,19 @@ export default function ProviderRegister() {
             setSuccess(t('providerRegister.successMessage'));
         } catch (err: unknown) {
             console.error('Registration error:', err);
-            const message = err instanceof Error && 'response' in err
-                ? ((err as { response?: { data?: { message?: string } } }).response?.data?.message || t('providerRegister.error'))
-                : t('providerRegister.error');
-            setError(message);
+            const data = err instanceof Error && 'response' in err
+                ? (err as { response?: { data?: { message?: string; fields?: string[] } } }).response?.data
+                : undefined;
+            // Phone or TIN already registered: say so under the box as well
+            if (data?.fields?.length) {
+                setFieldErrors(prev => ({
+                    ...prev,
+                    ...Object.fromEntries(data.fields!.map(f => [f, f === 'phone'
+                        ? t('providerRegister.errPhoneTaken', 'This phone number is already registered')
+                        : t('providerRegister.errTinTaken', 'This TIN is already registered')])),
+                }));
+            }
+            setError(data?.message || t('providerRegister.error'));
             window.scrollTo({ top: 0, behavior: 'smooth' });
         } finally {
             setLoading(false);
@@ -155,9 +179,9 @@ export default function ProviderRegister() {
 
     return (
         <Layout>
-            <div className="max-w-2xl mx-auto bg-white p-8 rounded-2xl shadow-xs border border-gray-100 mt-6">
-                <h1 className="text-2xl font-bold text-gray-900 mb-2">{t('providerRegister.title')}</h1>
-                <p className="text-sm text-gray-500 mb-4">{t('providerRegister.subtitle')}</p>
+            <div className="max-w-2xl mx-auto bg-white p-5 sm:p-8 rounded-2xl shadow-xs border border-gray-100 mt-6">
+                <h1 className="text-2xl font-bold text-gray-900">{t('providerRegister.title')}</h1>
+                <p className="text-sm text-gray-500 mt-1 mb-2">{t('providerRegister.subtitle')}</p>
 
                 {selectedTier && (
                     <div className="rounded-xl p-4 mb-6 bg-blue-50 border-2 border-blue-200">
@@ -219,170 +243,157 @@ export default function ProviderRegister() {
                     </div>
                 )}
                 {!success && (
-                <form onSubmit={handleSubmit} className="space-y-8">
-                    {/* Business Information */}
-                    <Fieldset legend={t('providerRegister.businessInfo', 'Business Information')}>
-                        <div className="grid sm:grid-cols-2 gap-4">
+                <form onSubmit={handleSubmit} noValidate className="divide-y divide-gray-100">
+                    <Section
+                        title={t('providerRegister.businessInfo', 'Business')}
+                        hint={t('providerRegister.businessInfoHint', 'As it appears on your trade license.')}
+                    >
+                        <div className="grid sm:grid-cols-2 gap-x-4 gap-y-5">
                             <Field
                                 label={t('providerRegister.businessName')}
                                 value={form.businessName}
-                                onChange={e=>handleChange('businessName', e.target.value)}
+                                onChange={e => handleChange('businessName', e.target.value)}
+                                onBlur={() => leave('businessName')}
                                 autoComplete="organization"
                                 data-field="businessName"
                                 error={fieldErrors.businessName}
-                                required
                             />
                             <Field
                                 label={t('providerRegister.licenseNumber')}
                                 value={form.licenseNumber}
-                                onChange={e=>handleLicenseChange(e.target.value)}
+                                onChange={e => handleLicenseChange(e.target.value)}
+                                onBlur={() => leave('licenseNumber')}
                                 inputMode="numeric"
                                 maxLength={10}
+                                placeholder="0012345678"
                                 data-field="licenseNumber"
                                 error={fieldErrors.licenseNumber}
-                                required
                             />
                         </div>
-                    </Fieldset>
 
-                    {/* Service Category */}
-                    <div className="space-y-3" data-field="category">
-                        <h3 className="text-sm font-semibold text-gray-900">
-                            {t('providerRegister.serviceCategory', 'Service Category')}
-                        </h3>
-                        <p className="text-xs text-gray-500">
-                            {t('providerRegister.serviceCategoryDesc', 'Select the primary category that best describes your service')}
-                        </p>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                            {SERVICE_CATEGORIES.map(category => {
-                                const label = i18n.language === 'am' ? category.labelAm : category.label;
-                                return (
-                                    <button
-                                        key={category.value}
-                                        type="button"
-                                        onClick={() => handleChange('category', category.value)}
-                                        className={`p-3 rounded-xl text-sm font-semibold border-2 transition text-left ${
-                                            form.category === category.value
-                                                ? 'bg-emerald-600 text-white border-emerald-600 shadow-md'
-                                                : 'bg-white text-gray-700 border-gray-200 hover:border-emerald-300 hover:bg-emerald-50'
-                                        }`}
-                                    >
-                                        <div className="flex items-start gap-2">
-                                            <category.icon className="w-5 h-5 shrink-0" aria-hidden="true" />
-                                            <span className="text-xs leading-tight">{label}</span>
-                                        </div>
-                                    </button>
-                                );
-                            })}
+                        <div data-field="category">
+                            <FieldShell label={t('providerRegister.serviceCategory', 'Service category')} error={fieldErrors.category}>
+                                <div role="radiogroup" aria-label={t('providerRegister.serviceCategory', 'Service category')} className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                    {SERVICE_CATEGORIES.map(category => {
+                                        const label = i18n.language === 'am' ? category.labelAm : category.label;
+                                        const on = form.category === category.value;
+                                        return (
+                                            <button
+                                                key={category.value}
+                                                type="button"
+                                                role="radio"
+                                                aria-checked={on}
+                                                onClick={() => handleChange('category', category.value)}
+                                                className={`min-h-[46px] px-3 py-2 rounded-xl border text-left flex items-center gap-2 text-sm font-medium transition-colors ${
+                                                    on
+                                                        ? 'bg-emerald-50 border-emerald-600 text-emerald-800 ring-1 ring-emerald-600'
+                                                        : 'bg-white border-gray-300 text-gray-700 hover:border-gray-500'
+                                                }`}
+                                            >
+                                                <category.icon className={`w-5 h-5 shrink-0 ${on ? 'text-emerald-700' : 'text-gray-500'}`} aria-hidden="true" />
+                                                <span className="leading-tight">{label}</span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </FieldShell>
                         </div>
-                        {fieldErrors.category && <p role="alert" className="text-sm text-red-600">{fieldErrors.category}</p>}
-                    </div>
+                    </Section>
 
-                    {/* Authorized Representative */}
-                    <Fieldset legend={t('providerRegister.contactPerson', 'Authorized Representative')}>
-                        <div className="grid sm:grid-cols-2 gap-4">
+                    <Section
+                        title={t('providerRegister.contactPerson', 'Authorized representative')}
+                        hint={t('providerRegister.contactPersonHint', 'This person signs in with this phone and password to manage the business.')}
+                    >
+                        <div className="grid sm:grid-cols-2 gap-x-4 gap-y-5">
                             <Field
-                                label={t('providerRegister.contactFirstName', 'First Name')}
+                                label={t('providerRegister.contactFirstName', 'First name')}
                                 value={form.contactFirstName}
-                                onChange={e=>handleChange('contactFirstName', e.target.value)}
+                                onChange={e => handleChange('contactFirstName', e.target.value)}
+                                onBlur={() => leave('contactFirstName')}
                                 autoComplete="given-name"
                                 data-field="contactFirstName"
                                 error={fieldErrors.contactFirstName}
-                                required
                             />
                             <Field
-                                label={t('providerRegister.contactFatherName', 'Father Name')}
+                                label={t('providerRegister.contactFatherName', 'Father name')}
                                 value={form.contactFatherName}
-                                onChange={e=>handleChange('contactFatherName', e.target.value)}
+                                onChange={e => handleChange('contactFatherName', e.target.value)}
+                                onBlur={() => leave('contactFatherName')}
                                 autoComplete="family-name"
                                 data-field="contactFatherName"
                                 error={fieldErrors.contactFatherName}
-                                required
                             />
-                        </div>
-                    </Fieldset>
-
-                    {/* Contact Details */}
-                    <Fieldset legend={t('providerRegister.contactDetails', 'Contact Details')}>
-                        <div className="grid sm:grid-cols-2 gap-4">
                             <Field
                                 label={t('providerRegister.phone')}
+                                type="tel"
                                 value={form.phone}
-                                onChange={e=>handlePhoneChange(e.target.value)}
+                                onChange={e => handlePhoneChange(e.target.value)}
+                                onBlur={() => leave('phone')}
                                 inputMode="tel"
                                 autoComplete="tel-national"
                                 maxLength={10}
+                                placeholder="09XXXXXXXX"
                                 data-field="phone"
                                 error={fieldErrors.phone}
-                                required
                             />
                             <Field
                                 label={t('providerRegister.password')}
                                 type="password"
-                                hint={t('providerRegister.passwordRequirements', 'Min 6 characters with at least one letter and one number')}
                                 value={form.password}
-                                onChange={e=>handleChange('password', e.target.value)}
+                                onChange={e => handleChange('password', e.target.value)}
+                                onBlur={() => leave('password')}
                                 autoCapitalize="off"
                                 autoCorrect="off"
                                 spellCheck={false}
                                 autoComplete="new-password"
-                                minLength={6}
                                 data-field="password"
                                 error={fieldErrors.password}
-                                required
                             />
                         </div>
-                    </Fieldset>
+                    </Section>
 
-                    {/* Location */}
-                    <Fieldset legend={t('providerRegister.location', 'Location')}>
-                        <div data-field="subCity">
-                            <FieldShell
-                                label={t('providerRegister.subCityLabel', 'Sub-city')}
-                                error={fieldErrors.subCity}
-                            >
-                                <Select
-                                    value={form.subCity}
-                                    onChange={(value) => handleChange('subCity', value)}
-                                    options={subcityOptions}
-                                    placeholder={t('providerRegister.subCity')}
-                                />
-                            </FieldShell>
+                    <Section title={t('providerRegister.location', 'Location and services')}>
+                        <div className="grid sm:grid-cols-2 gap-x-4 gap-y-5">
+                            <div data-field="subCity">
+                                <FieldShell label={t('providerRegister.subCityLabel', 'Sub-city')} error={fieldErrors.subCity}>
+                                    <Select
+                                        value={form.subCity}
+                                        onChange={value => handleChange('subCity', value)}
+                                        options={subcityOptions}
+                                        placeholder={t('providerRegister.subCity')}
+                                    />
+                                </FieldShell>
+                            </div>
                         </div>
-                    </Fieldset>
+                        <TextAreaField
+                            label={t('providerRegister.serviceListLabel')}
+                            placeholder={t('providerRegister.serviceListPlaceholder')}
+                            value={form.serviceList}
+                            onChange={e => handleChange('serviceList', e.target.value)}
+                            data-field="serviceList"
+                            optional
+                        />
+                    </Section>
 
-                    {/* Service List */}
-                    <TextAreaField
-                        label={t('providerRegister.serviceListLabel')}
-                        placeholder={t('providerRegister.serviceListPlaceholder')}
-                        value={form.serviceList}
-                        onChange={e=>handleChange('serviceList', e.target.value)}
-                        data-field="serviceList"
-                        error={fieldErrors.serviceList}
-                        optional
-                    />
-
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        className={`w-full p-3.5 rounded-xl font-bold transition-all shadow-md ${
-                            loading
-                                ? 'bg-gray-400 cursor-not-allowed'
-                                : 'bg-linear-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-700 hover:to-emerald-600 hover:shadow-lg'
-                        }`}
-                    >
-                        {loading ? (
-                            <span className="flex items-center justify-center gap-2">
-                                <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
-                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                                </svg>
-                                {t('common.loading', 'Loading...')}
-                            </span>
-                        ) : (
-                            t('providerRegister.submit')
-                        )}
-                    </button>
+                    <div className="pt-6">
+                        <button
+                            type="submit"
+                            disabled={loading}
+                            className="w-full min-h-[50px] rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
+                        >
+                            {loading ? (
+                                <span className="flex items-center justify-center gap-2">
+                                    <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
+                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                                    </svg>
+                                    {t('common.loading', 'Loading...')}
+                                </span>
+                            ) : (
+                                t('providerRegister.submit')
+                            )}
+                        </button>
+                    </div>
                 </form>
                 )}
 
@@ -393,5 +404,22 @@ export default function ProviderRegister() {
                 )}
             </div>
         </Layout>
+    );
+}
+
+// One section of the form: a heading, an optional line on what it is for, and
+// its fields. Every section looks the same, so the form reads as one flow.
+// A plain heading rather than <legend>, which browsers pin to the top edge of
+// its fieldset and so ignores the section's spacing.
+function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+    const headingId = useId();
+    return (
+        <section role="group" aria-labelledby={headingId} className="py-6 space-y-5">
+            <div>
+                <h2 id={headingId} className="text-base font-semibold text-gray-900">{title}</h2>
+                {hint && <p className="text-sm text-gray-500 mt-0.5">{hint}</p>}
+            </div>
+            {children}
+        </section>
     );
 }
