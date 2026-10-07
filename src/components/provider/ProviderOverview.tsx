@@ -17,6 +17,7 @@ interface TodayAppointment {
     queueNumber: number;
     status: 'SCHEDULED' | 'WAITING' | 'SERVING' | 'COMPLETED' | 'MISSED' | 'MISSED_TIMEOUT' | 'MISSED_EXPIRED' | 'CANCELLED';
     assistedByStaff?: string;
+    bookingType?: 'WALK_IN' | 'APPOINTMENT';
 }
 
 // The overview is about today in Addis Ababa, whatever the device clock says
@@ -49,7 +50,7 @@ const ProviderOverview = memo(function ProviderOverview() {
             waiting: list.filter(a => a.status === 'WAITING' || a.status === 'SCHEDULED').length,
             serving: list.filter(a => a.status === 'SERVING').length,
             done: list.filter(a => a.status === 'COMPLETED').length,
-            walkIns: list.filter(a => !!a.assistedByStaff).length,
+            walkIns: list.filter(a => a.bookingType === 'WALK_IN').length,
         };
     }, [today]);
 
@@ -88,7 +89,7 @@ const ProviderOverview = memo(function ProviderOverview() {
         { key: 'waiting', label: t('providerDashboard.statusWaiting'), value: counts.waiting, tone: 'text-amber-700' },
         { key: 'serving', label: t('providerDashboard.statusServing'), value: counts.serving, tone: 'text-blue-700' },
         { key: 'done', label: t('providerDashboard.statusCompleted'), value: counts.done, tone: 'text-emerald-700' },
-        { key: 'walk', label: t('providerDashboard.walkIns', 'Walk-ins'), value: counts.walkIns, tone: 'text-gray-800' },
+        { key: 'walk', label: t('providerDashboard.walkIns', 'Kiosk tickets'), value: counts.walkIns, tone: 'text-gray-800' },
     ];
 
     return (

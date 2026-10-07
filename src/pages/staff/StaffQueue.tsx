@@ -49,6 +49,7 @@ interface Appointment {
     arrivedAt?: string | BackendDateResponse;   // only presence matters
     onHoldSince?: string | BackendDateResponse; // stepped away, coming back
     paymentMethod?: string;
+    bookingType?: 'WALK_IN' | 'APPOINTMENT';
 }
 
 interface StaffProfile {
@@ -313,10 +314,16 @@ export default function StaffQueue() {
         const tick = window.setInterval(() => setNow(Date.now()), 15_000);
         return () => window.clearInterval(tick);
     }, []);
-    const isDue = (a: Appointment, at = now) => !(Date.parse(a.appointmentDate) > at);
+    // A kiosk ticket's holder is already here and its time only an estimate,
+    // so it can be called as soon as a desk is free
+    const isDue = (a: Appointment, at = now) => a.bookingType === 'WALK_IN' || !(Date.parse(a.appointmentDate) > at);
     // A no-show can only be recorded once the grace period after the booked
-    // time is over (the server enforces the same NO_SHOW_GRACE_MINUTES)
-    const noShowAllowed = (a: Appointment) => !(Date.parse(a.appointmentDate) + NO_SHOW_GRACE_MS > now);
+    // time is over (the server enforces the same NO_SHOW_GRACE_MINUTES); for a
+    // kiosk ticket it runs from the call
+    const noShowAllowed = (a: Appointment) => {
+        const from = (a.bookingType === 'WALK_IN' && toDateObject(a.calledAt)?.getTime()) || Date.parse(a.appointmentDate);
+        return !(from + NO_SHOW_GRACE_MS > now);
+    };
     const nextDue = waitingList.find(a => isDue(a));
     const timeOf = (a: Appointment) => formatEthiopianTimeOnly(a.appointmentDate, i18n.language as 'en' | 'am');
     const awayList = useMemo(() => {
@@ -363,6 +370,12 @@ export default function StaffQueue() {
         completed: activeAppointments.filter(a => a.status === 'COMPLETED').length,
         missed: activeAppointments.filter(a => ['MISSED', 'MISSED_TIMEOUT', 'MISSED_EXPIRED'].includes(a.status)).length
     }), [activeAppointments, waitingList]);
+
+    // A kiosk ticket has no name or phone behind it, only the number
+    const isTicket = (a: Appointment) => a.bookingType === 'WALK_IN';
+    const personName = (a: Appointment, withGrandfather = false) => isTicket(a)
+        ? t('staffQueue.kioskTicket')
+        : [a.userId?.firstName, a.userId?.fatherName, withGrandfather ? a.userId?.grandfatherName : ''].filter(Boolean).join(' ');
 
     const canStaffCancel = (appointment: Appointment) => {
         return appointment.paymentMethod === 'WALK_IN_ASSISTED';
@@ -729,10 +742,10 @@ export default function StaffQueue() {
                                                 </div>
                                             )}
                                             <div className="mt-4 text-xl font-bold wrap-break-word">
-                                                {serving.userId?.firstName} {serving.userId?.fatherName} {serving.userId?.grandfatherName}
+                                                {personName(serving, true)}
                                             </div>
                                             <div className="mt-1 text-sm text-slate-300">
-                                                {[serving.serviceId?.name, serving.userId?.phone, canStaffCancel(serving) ? t('staffQueue.walkIn') : t('staffQueue.online')].filter(Boolean).join(' · ')}
+                                                {[serving.serviceId?.name, serving.userId?.phone, isTicket(serving) ? '' : t('staffQueue.online')].filter(Boolean).join(' · ')}
                                             </div>
                                         </div>
                                         <QueueRowActions
@@ -811,10 +824,12 @@ export default function StaffQueue() {
                                                     <span className="w-14 shrink-0 text-center text-xl font-extrabold tabular-nums text-sky-700">{formatTicket(a.queueNumber)}</span>
                                                     <div className="min-w-0 flex-1">
                                                         <div className="font-semibold text-gray-900 truncate">
-                                                            {a.userId?.firstName} {a.userId?.fatherName}
-                                                            <span className={`ml-2 align-middle text-[11px] px-1.5 py-0.5 rounded-full font-semibold ${canStaffCancel(a) ? 'bg-green-50 text-green-700' : 'bg-blue-50 text-blue-700'}`}>
-                                                                {canStaffCancel(a) ? t('staffQueue.walkIn') : t('staffQueue.online')}
-                                                            </span>
+                                                            {personName(a)}
+                                                            {!isTicket(a) && (
+                                                                <span className="ml-2 align-middle text-[11px] px-1.5 py-0.5 rounded-full font-semibold bg-blue-50 text-blue-700">
+                                                                    {t('staffQueue.online')}
+                                                                </span>
+                                                            )}
                                                         </div>
                                                         <div className="text-xs text-gray-500 truncate">
                                                             {[a.serviceId?.name, timeOf(a), a.userId?.phone].filter(Boolean).join(' · ')}
@@ -851,7 +866,7 @@ export default function StaffQueue() {
                                             {awayList.map(a => (
                                                 <li key={a._id} className="flex items-center gap-3 py-2">
                                                     <span className="w-14 shrink-0 text-center text-xl font-extrabold tabular-nums text-amber-800">{formatTicket(a.queueNumber)}</span>
-                                                    <div className="min-w-0 flex-1 font-semibold text-gray-900 truncate">{a.userId?.firstName} {a.userId?.fatherName}</div>
+                                                    <div className="min-w-0 flex-1 font-semibold text-gray-900 truncate">{personName(a)}</div>
                                                     <QueueRowActions
                                                         appointment={a}
                                                         isViewingToday={isViewingToday}
@@ -897,7 +912,7 @@ export default function StaffQueue() {
                                             <li key={a._id} className="flex items-center gap-3 px-5 py-2.5">
                                                 <span className={`w-14 shrink-0 text-center font-extrabold tabular-nums ${key === 'done' ? 'text-emerald-700' : 'text-red-600'}`}>{formatTicket(a.queueNumber)}</span>
                                                 <div className="min-w-0 flex-1">
-                                                    <div className="text-sm font-semibold text-gray-900 truncate">{a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}</div>
+                                                    <div className="text-sm font-semibold text-gray-900 truncate">{personName(a, true)}</div>
                                                     <div className="text-xs text-gray-500 truncate">{[a.serviceId?.name, a.userId?.phone].filter(Boolean).join(' · ')}</div>
                                                 </div>
                                                 {key === 'missed' && (

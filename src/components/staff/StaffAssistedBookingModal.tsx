@@ -34,13 +34,11 @@ interface Service {
     availableDays?: number[]; // 0=Sunday, 1=Monday, ..., 6=Saturday
     requireIdVerification?: boolean;
     acceptedIdTypes?: IdType[];
-    walkInBookingEnabled?: boolean;
 }
 
 interface StaffBookingErrorBody {
     error?: string;
     message?: string;
-    limit?: number;
     existing?: { date: string; time: string; queueNumber: number; status: string };
 }
 
@@ -103,13 +101,9 @@ export default function StaffAssistedBookingModal({
 
                 setServices(filteredServices);
 
-                // Auto-select first service if only one, and default to today
+                // Auto-select the service if there is only one
                 if (filteredServices.length === 1) {
-                    setFormData(prev => ({
-                        ...prev,
-                        serviceId: filteredServices[0]._id,
-                        appointmentDate: prev.appointmentDate || getTodayGregorian()
-                    }));
+                    setFormData(prev => ({ ...prev, serviceId: filteredServices[0]._id }));
                 }
             } catch (err) {
                 console.error('Failed to fetch services:', err);
@@ -319,10 +313,10 @@ export default function StaffAssistedBookingModal({
         return `${now.year}-${String(now.month).padStart(2, '0')}-${String(now.day).padStart(2, '0')}`;
     };
 
-    // Function to check if a date should be disabled
+    // Today is the kiosk's: someone here now takes a ticket. Only later days
+    // are booked by hand.
     const shouldDisableDate = (gregorianDateStr: string): boolean => {
-        // Always disable past dates
-        if (gregorianDateStr < getTodayGregorian()) return true;
+        if (gregorianDateStr <= getTodayGregorian()) return true;
 
         if (!selectedService || !selectedService.availableDays || selectedService.availableDays.length === 0) {
             return false;
@@ -422,12 +416,8 @@ export default function StaffAssistedBookingModal({
             }
         } catch (err) {
             const data = axios.isAxiosError<StaffBookingErrorBody>(err) ? err.response?.data : undefined;
-            if (data?.error === 'WALK_IN_CAP_REACHED') {
-                setError(t('staffBooking.walkInCapReached', { limit: data.limit }));
-                return;
-            }
-            if (data?.error === 'WALK_IN_DISABLED') {
-                setError(t('staffBooking.walkInDisabled'));
+            if (data?.error === 'TODAY_USE_TICKET') {
+                setError(t('staffBooking.todayUseKiosk'));
                 return;
             }
             // Check for duplicate booking error
@@ -475,7 +465,6 @@ export default function StaffAssistedBookingModal({
             setFormData(prev => ({
                 ...prev,
                 serviceId: value,
-                appointmentDate: prev.appointmentDate || getTodayGregorian(),
                 appointmentTime: '',
                 idType: autoIdType,
                 idNumber: '',
@@ -633,13 +622,6 @@ export default function StaffAssistedBookingModal({
                     </div>
                 )}
 
-                {/* Walk-in disabled warning */}
-                {selectedService?.walkInBookingEnabled === false && (
-                    <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-800">
-                        {t('staffBooking.walkInDisabled')}
-                    </div>
-                )}
-
                 {/* Date & Time */}
                 <div className="grid grid-cols-2 gap-3">
                     <FieldShell label={t('staffBooking.fields.date')}>
@@ -752,7 +734,7 @@ export default function StaffAssistedBookingModal({
                     </button>
                     <button
                         type="submit"
-                        disabled={loading || !!success || !formData.citizenPhone || !formData.serviceId || !formData.appointmentDate || !formData.appointmentTime || selectedService?.walkInBookingEnabled === false}
+                        disabled={loading || !!success || !formData.citizenPhone || !formData.serviceId || !formData.appointmentDate || !formData.appointmentTime}
                         className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         {loading ? t('staffBooking.booking') : t('staffBooking.bookButton')}
