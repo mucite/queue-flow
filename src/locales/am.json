@@ -217,7 +217,7 @@
     "attentionPending": "{{count}} አገልግሎት(ቶች) የአስተዳዳሪ ፈቃድ በመጠበቅ ላይ",
     "attentionNoStaff": "እስካሁን ሰራተኛ የለም። ሰራተኞች በራሳቸው መሳሪያ ወረፋውን እንዲያስተዳድሩ ያክሏቸው።",
     "open": "ክፈት",
-    "walkIns": "የኪዮስክ ትኬቶች",
+    "walkIns": "በአካል የመጡ",
     "nobodyWaiting": "አሁን የሚጠብቅ የለም።",
     "nextUp": "ቀጣይ",
     "moreWaiting": "+{{count}} ተጨማሪ በወረፋ ውስጥ",
@@ -260,12 +260,12 @@
     "mapUrlPlaceholder": "የጉግል ካርታ አድራሻ (አማራጭ)",
     "openInMaps": "ካርታ ይክፈቱ",
     "selectSlotInterval": "የጊዜ ክፍተት ይምረጡ",
-    "walkInEnabledLabel": "ለዚህ አገልግሎት የኪዮስክ ትኬት ስጥ",
-    "walkInEnabledHelp": "በአካል የሚመጡ ደንበኞች በኪዮስኩ ለዛሬ ቁጥር ያለው ትኬት ይወስዳሉ። ሲጠፋ ይህ አገልግሎት በኪዮስኩ ላይ አይታይም።",
-    "walkInCapLabel": "በቀን የኪዮስክ ትኬቶች",
-    "walkInCapHint": "(ባዶ ወይም 0 = የዛሬ ሰዓቶች እስኪሞሉ)",
-    "walkInCapTag": "ኪዮስክ፦ በቀን {{cap}} ትኬት",
-    "walkInDisabledTag": "የኪዮስክ ትኬት የለም",
+    "walkInEnabledLabel": "ለዚህ አገልግሎት በአካል ቀጠሮ ማስያዝ ፍቀድ",
+    "walkInEnabledHelp": "ሲዘጋ ሰራተኞች በአካል ቀጠሮ መያዝ አይችሉም፣ ዜጎች በመስመር ላይ እንዲያዙ መምራት አለባቸው።",
+    "walkInCapLabel": "በአንድ ሰራተኛ የዕለት በአካል ቀጠሮ ገደብ",
+    "walkInCapHint": "(ባዶ = ነባር 20 · 0 = ያልተገደበ)",
+    "walkInCapTag": "የበአካል ገደብ: {{cap}}/ቀን በሰራተኛ",
+    "walkInDisabledTag": "በአካል ቀጠሮ ተዘግቷል",
     "availableDays": "ዝግጁ ቀናት",
     "monday": "ሰኞ",
     "tuesday": "ማክሰኞ",
@@ -445,9 +445,9 @@
     "botCheckFailed": "የደህንነት ማረጋገጫው አልተሳካም። እባክዎ እንደገና ያጠናቅቁ እና ያረጋግጡ።"
   },
   "staffBooking": {
-    "title": "ለሌላ ቀን ቀጠሮ ስጥ",
-    "subtitle": "በሌላ ቀን ቀጠሮ ለሚፈልግ ደንበኛ",
-    "freeBanner": "ለዛሬ የመጡ ደንበኞች በኪዮስኩ ቁጥር ይወስዳሉ። ይህን ለሌላ ቀን ቀጠሮ ለመስጠት ብቻ ይጠቀሙ።",
+    "title": "በአካል ቀጠሮ",
+    "subtitle": "መተግበሪያውን መጠቀም ለማይችሉ ዜጎች በቦታው ላይ የሚሰጥ ቀጠሮ",
+    "freeBanner": "በመስመር ላይ መያዝ ለማይችሉ ዜጎች። ሲቻል መተግበሪያውን እንዲጠቀሙ ይርዷቸው።",
     "needsAssistanceLabel": "ዜጋው ስማርት ስልክ የለውም / እገዛ ያስፈልገዋል",
     "needsAssistanceHelp": "የበአካል ቀጠሮ መጠቀምን ለመከታተል ይረዳናል።",
     "duplicateBooking": "የድግግሞሽ ቀጠሮ",
@@ -478,8 +478,10 @@
       "notes": "ማስታወሻዎች (አማራጭ)",
       "notesPlaceholder": "የእግረኛ ዜጋ፣ በሰራተኛ የተረዳ..."
     },
+    "walkInCapReached": "የዕለቱ የበአካል ቀጠሮ ገደብ {{limit}} ደርሷል። ዜጋው በመስመር ላይ እንዲያዝ ይጠይቁ።",
+    "walkInDisabled": "ይህ አገልግሎት በአካል ቀጠሮ አይቀበልም። ዜጋው በመስመር ላይ እንዲያዝ ይጠይቁ።",
     "writeOnPaper": "እነዚህን ዝርዝሮች ለዜጋው በወረቀት ይጻፉ፡",
-    "noSms": "ኤስኤምኤስ አይላክም። የወረፋ ቁጥሩን፣ ቀኑን፣ ሰዓቱን እና አገልግሎቱን በወረቀት ጽፈው ለደንበኛው ይስጡ።",
+    "noSms": "ምንም ኤስኤምኤስ አልተላከም (ወጪን ለመቀነስ)። የወረፋ ቁጥር፣ ቀን፣ ሰዓት፣ አገልግሎትን በወረቀት ይጻፉ።",
     "idRequiredBanner": "ይህ አገልግሎት የዜጋውን መታወቂያ መመዝገብ ይጠይቃል።",
     "idTypeLabel": "የመታወቂያ አይነት",
     "idTypePlaceholder": "የመታወቂያ አይነት ይምረጡ",
@@ -494,7 +496,6 @@
       "DRIVER_LICENSE": "የመንጃ ፈቃድ"
     },
     "selectServicePlaceholder": "አገልግሎት ይምረጡ...",
-    "todayUseKiosk": "ዛሬ ለኪዮስክ ትኬት ብቻ ነው። ሌላ ቀን ይምረጡ ወይም ደንበኛውን ወደ ኪዮስኩ ይላኩ።",
     "nameRequired": "የደንበኛውን ስም እና የአባት ስም ያስገቡ።"
   },
   "queueStatus": {
@@ -586,7 +587,7 @@
     "offlineDataWarning": "⚠️ ከመስመር ውጭ ውሂብ በመጠቀም ላይ (ለንባብ ብቻ)። ለድርጊቶች ኢንተርኔት ያስፈልጋል።",
     "quickSearch": "🔍 ፈጣን ፍለጋ (ከመስመር ውጭ ይሰራል)",
     "searchPlaceholder": "በወረፋ ቁጥር፣ ስም ወይም ስልክ ይፈልጉ...",
-    "bookForCitizen": "ለሌላ ቀን ቀጠሮ ስጥ",
+    "bookForCitizen": "በአካል ቀጠሮ",
     "noMatchingAppointments": "ከ \"{{query}}\" ጋር የሚዛመዱ ንቁ ቀጠሮዎች የሉም",
     "completedSection": "✓ ተጠናቅቋል",
     "missedSection": "✗ አመልጧል",
@@ -615,9 +616,9 @@
     "noPublicUrl": "የይፋዊ ማሳያ ኮድ ገና አልተቀናበረም። አገልግሎት ሰጪው አገልግሎቱን እንዲከፍት እና ይፋዊውን አድራሻ እንዲገለበጥ ይጠይቁ።",
     "autoNext": "ራስ-ሰር ቀጣይ",
     "autoNextDesc": "ከተጠናቀቀ በኋላ ቀጣይውን ደንበኛ በራስ-ሰር አገልግል።",
-    "onSiteBooking": "የሌላ ቀን ቀጠሮዎች",
-    "onSiteBookingDesc": "ሰራተኞች ለደንበኛ በሌላ ቀን ቀጠሮ እንዲሰጡ ይፍቀዱ። ለዛሬ የመጡ ደንበኞች በኪዮስኩ ቁጥር ይወስዳሉ።",
-    "onSiteBookingDisabled": "የሌላ ቀን ቀጠሮ መስጠት ጠፍቷል",
+    "onSiteBooking": "በህንፃ ውስጥ ቀጠሮ",
+    "onSiteBookingDesc": "ሰራተኞች በህንፃ ውስጥ ለእግረኛ ደንበኞች ቀጠሮዎች እንዲያዙ ይፈቅዳሉ።",
+    "onSiteBookingDisabled": "በህንፃ ውስጥ ቀጠሮ እስርት ተወስዷል",
     "enabled": "ነቅቷል",
     "service": "አገልግሎት",
     "buttons": {
@@ -676,10 +677,9 @@
     "nextAt": "ቀጣይ በ{{time}}",
     "dueAt": "በ{{time}}",
     "pickPlace": {
-      "title": "{{ticket}} ወደ የትኛው {{place}} ይላክ?",
-      "busy": "ተይዟል · {{ticket}}"
-    },
-    "kioskTicket": "የኪዮስክ ትኬት"
+        "title": "{{ticket}} ወደ የትኛው {{place}} ይላክ?",
+        "busy": "ተይዟል · {{ticket}}"
+    }
   },
   "queueDisplay": {
     "loadError": "ወረፋ መጫን አልተሳካም።"
@@ -1494,47 +1494,6 @@
     "linksHint": "ለፌስቡክ፣ ኢንስታግራም፣ ቴሌግራም፣ ዋትስአፕ ወይም በራሪ ወረቀት።",
     "openScreen": "ማሳያውን ክፈት",
     "copyKiosk": "የሙሉ ስክሪን (ኪዮስክ) ሊንክ ቅዳ",
-    "tvHow": "ሊንኩን በቲቪው ወይም በታብሌቱ ብራውዘር ይክፈቱ እና ይተዉት፤ በራሱ ይዘምናል።",
-    "ticketsTitle": "በበሩ ላይ የትኬት ኪዮስክ",
-    "ticketsHint": "በአካል የሚመጡ ደንበኞች ቀኑ እስኪሞላ ድረስ ለዛሬ የታተመ ቁጥር ይወስዳሉ።",
-    "ticketsOpen": "ኪዮስኩን ክፈት",
-    "ticketsRotate": "አዲስ ሊንክ ፍጠር",
-    "ticketsRotateConfirm": "አዲስ ሊንክ ይፈጠር? በአሮጌው ሊንክ ያለው ኪዮስክ አዲሱን እስኪከፍቱበት ድረስ ማተም ያቆማል።",
-    "ticketsError": "የኪዮስክ ሊንኩን መጫን አልተቻለም። እንደገና ይሞክሩ።",
-    "ticketsHowPrinter": "Chrome ያለው የWindows ኮምፒውተር እና መቁረጫ ያለው 80 ሚ.ሜ የኢተርኔት ወይም የUSB ደረሰኝ ፕሪንተር ይጠቀሙ።",
-    "ticketsHowSilent": "በኪዮስኩ ኮምፒውተር ላይ የወረደውን ማስጀመሪያ ያስኪዱ፤ ይህን ሊንክ በChrome ሙሉ ስክሪን (--kiosk --kiosk-printing) ይከፍታል፣ ፕሪንተሩም ያለ ማረጋገጫ መስኮት እያንዳንዱን ትኬት አትሞ ይቆርጣል። ከኮምፒውተሩ ጋር አብሮ እንዲጀምር አቋራጩን በshell:startup ውስጥ ያስቀምጡ።",
-    "ticketsHowQuota": "እያንዳንዱ ትኬት ከኦንላይን ቀጠሮዎች ጋር የሚጋራ የዛሬ ነፃ ሰዓት ይይዛል። ከመዝጊያ በፊት ሰዓት ሲያልቅ ወይም በአገልግሎቱ ላይ የተቀመጠው የዕለት የትኬት ገደብ ሲሞላ ኪዮስኩ አያትምም፤ ይህንንም ይገልጻል።",
-    "ticketsHowSecret": "ይህ ሊንክ ያለው ማንኛውም ሰው ትኬት ማተም ይችላል፤ በኪዮስኩ ላይ ብቻ ያስቀምጡት። ከወጣ አዲስ ሊንክ ይፍጠሩ።",
-    "ticketsLauncher": "የኪዮስክ ማስጀመሪያ አውርድ (Windows)",
-    "ticketsHowCut": "Chrome መጀመሪያ ላይ በኔትወርክዎ ያሉ መሣሪያዎችን ለመድረስ ፈቃድ ከጠየቀ ይፍቀዱ፤ ትኬቱ ወደ ፕሪንተሩ የሚደርሰው በዚህ ነው።",
-    "ticketsPrinter": "የደረሰኝ ፕሪንተር",
-    "ticketsPrinterPlaceholder": "እንደ 192.168.1.50 ያለ IP፣ ወይም የUSB ፕሪንተሩ የWindows ስም",
-    "ticketsPrinterHint": "የኢተርኔት ፕሪንተር፦ IP አድራሻው። የUSB ፕሪንተር፦ በWindows Printers ያለው ስሙ፣ ወይም ዋና (default) ፕሪንተር ከሆነ ባዶ ይተዉት።"
-  },
-  "kiosk": {
-    "chooseService": "ቁጥር ለመውሰድ አገልግሎትዎን ይጫኑ",
-    "nextAround": "{{count}} ሰው እየጠበቀ ነው · በግምት {{time}} ይጠራሉ",
-    "printing": "በማተም ላይ…",
-    "yourNumber": "የእርስዎ ቁጥር",
-    "calledAround": "በግምት {{time}} ይጠራሉ",
-    "ahead_one": "ከእርስዎ በፊት {{count}} ሰው አለ",
-    "ahead_other": "ከእርስዎ በፊት {{count}} ሰዎች አሉ",
-    "noneAhead": "ቀጣዩ እርስዎ ነዎት",
-    "takeTicket": "ትኬትዎን ይውሰዱ፤ ቁጥርዎን በስክሪኑ ላይ ይከታተሉ።",
-    "done": "ጨርሻለሁ",
-    "back": "ተመለስ",
-    "full": "የዛሬ ቁጥሮች አልቀዋል። እባክዎ ለሌላ ቀን በኦንላይን ቀጠሮ ይያዙ።",
-    "closedToday": "ዛሬ ዝግ ነው።",
-    "askReception": "እባክዎ እንግዳ መቀበያውን ይጠይቁ።",
-    "unavailable": "አሁን አይገኝም። እባክዎ እንግዳ መቀበያውን ይጠይቁ።",
-    "error": "ችግር ተፈጥሯል። እንደገና ይሞክሩ ወይም እንግዳ መቀበያውን ይጠይቁ።",
-    "noTickets": "አሁን ትኬት የለም",
-    "invalidTitle": "ይህ የኪዮስክ ሊንክ አይሰራም",
-    "invalidText": "ድርጅቱ አዲሱን የኪዮስክ ሊንክ እንዲከፍት ይጠይቁ።",
-    "offline": "ኢንተርኔት የለም። እባክዎ እንግዳ መቀበያውን ይጠይቁ።",
-    "paperNote": "ይህን ትኬት ይያዙ፤ ስክሪኑን ይከታተሉ። ጥሪዎ ካለፈዎ እንግዳ መቀበያውን ይጠይቁ።",
-    "busy": "በአንድ ጊዜ ብዙ ትኬቶች ተጠይቀዋል። እባክዎ ትንሽ ቆይተው እንደገና ይሞክሩ።",
-    "comeBackAt": "ለአሁን ቁጥር አልቋል። {{time}} ላይ ይመለሱ።",
-    "comeBackLater": "ለአሁን ቁጥር አልቋል። እባክዎ ቆይተው ይመለሱ።"
+    "tvHow": "ሊንኩን በቲቪው ወይም በታብሌቱ ብራውዘር ይክፈቱ እና ይተዉት፤ በራሱ ይዘምናል።"
   }
 }

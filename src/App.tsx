@@ -53,7 +53,6 @@ const StaffQueue = lazy(() => import('./pages/staff/StaffQueue'));
 
 // Display pages
 const QueueDisplay = lazy(() => import('./pages/display/QueueDisplay'));
-const TicketKiosk = lazy(() => import('./pages/kiosk/TicketKiosk'));
 
 // Payment pages
 const PaymentSuccess = lazy(() => import('./pages/payment/PaymentSuccess'));
@@ -135,7 +134,6 @@ function App() {
                 <Routes>
                     {/* Always public routes */}
                     <Route path="/display/:serviceId" element={<QueueDisplay />} />
-                    <Route path="/ticket/:token" element={<TicketKiosk />} />
                     <Route path="/payment-success" element={<PaymentSuccess />} />
                     <Route path="/provider/register" element={<ProviderRegister />} />
                     <Route path="/business/status" element={<ProviderApplicationStatus />} />

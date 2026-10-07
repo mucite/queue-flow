@@ -217,7 +217,7 @@
     "attentionPending": "{{count}} service(s) waiting for admin approval",
     "attentionNoStaff": "No staff yet. Add staff so they can run the queue on their own device.",
     "open": "Open",
-    "walkIns": "Kiosk tickets",
+    "walkIns": "Walk-ins",
     "nobodyWaiting": "Nobody is waiting right now.",
     "nextUp": "Next up",
     "moreWaiting": "+{{count}} more in the queue",
@@ -260,12 +260,12 @@
     "mapUrlPlaceholder": "Google Maps link (optional)",
     "openInMaps": "Open in Maps",
     "selectSlotInterval": "Select slot interval",
-    "walkInEnabledLabel": "Give kiosk tickets for this service",
-    "walkInEnabledHelp": "Walk-in customers take a numbered ticket for today at the kiosk. When off, this service is not shown on the kiosk.",
-    "walkInCapLabel": "Kiosk tickets per day",
-    "walkInCapHint": "(empty or 0 = until today's times are full)",
-    "walkInCapTag": "Kiosk: {{cap}} tickets/day",
-    "walkInDisabledTag": "No kiosk tickets",
+    "walkInEnabledLabel": "Allow walk-in booking for this service",
+    "walkInEnabledHelp": "When off, staff cannot create walk-in bookings and must direct citizens to book online.",
+    "walkInCapLabel": "Daily walk-in limit per staff",
+    "walkInCapHint": "(empty = default 20 · 0 = unlimited)",
+    "walkInCapTag": "Walk-in cap: {{cap}}/day per staff",
+    "walkInDisabledTag": "Walk-in disabled",
     "availableDays": "Available Days",
     "monday": "Monday",
     "tuesday": "Tuesday",
@@ -445,9 +445,9 @@
     "botCheckFailed": "The security check did not go through. Please complete it again and confirm."
   },
   "staffBooking": {
-    "title": "Book a later appointment",
-    "subtitle": "For a customer who needs an appointment on another day",
-    "freeBanner": "Customers here for today take a number at the kiosk. Use this only to give an appointment on a later day.",
+    "title": "Walk-in Booking",
+    "subtitle": "On-site booking for citizens without access to the app",
+    "freeBanner": "For citizens who cannot book online. Please use the app whenever possible.",
     "needsAssistanceLabel": "Citizen has no smartphone / needs assistance",
     "needsAssistanceHelp": "Helps us audit when the walk-in path is used.",
     "duplicateBooking": "Duplicate Booking",
@@ -478,8 +478,10 @@
       "notes": "Notes (optional)",
       "notesPlaceholder": "Walk-in citizen, assisted by staff..."
     },
+    "walkInCapReached": "Daily walk-in limit of {{limit}} reached. Please ask the citizen to book online.",
+    "walkInDisabled": "This service does not accept walk-in bookings. Please ask the citizen to book online.",
     "writeOnPaper": "Write these details on paper for citizen:",
-    "noSms": "No SMS is sent. Write the queue number, date, time and service on paper for the customer.",
+    "noSms": "No SMS sent (cost saving). Write the queue number, date, time and service on paper.",
     "idRequiredBanner": "This service requires the citizen's ID to be recorded.",
     "idTypeLabel": "ID Type",
     "idTypePlaceholder": "Select ID type",
@@ -494,7 +496,6 @@
       "DRIVER_LICENSE": "Driver's License"
     },
     "selectServicePlaceholder": "Select service...",
-    "todayUseKiosk": "Today is for kiosk tickets. Pick a later day, or send the customer to the kiosk.",
     "nameRequired": "Enter the customer's first name and father name."
   },
   "queueStatus": {
@@ -586,7 +587,7 @@
     "offlineDataWarning": "⚠️ Using offline data (READ-ONLY). Network required for operations.",
     "quickSearch": "🔍 Quick Search (works offline)",
     "searchPlaceholder": "Search by queue number, name, or phone...",
-    "bookForCitizen": "Book later appointment",
+    "bookForCitizen": "Walk-in Booking",
     "noMatchingAppointments": "No active appointments match \"{{query}}\"",
     "completedSection": "✓ Completed",
     "missedSection": "✗ Missed",
@@ -615,9 +616,9 @@
     "noPublicUrl": "Public display code not set yet. Ask the provider to open the service and copy the public URL.",
     "autoNext": "Auto-next",
     "autoNextDesc": "Automatically serve the next customer after completion.",
-    "onSiteBooking": "Later-day appointments",
-    "onSiteBookingDesc": "Let staff book an appointment on a later day for a customer. Customers here for today take a number at the kiosk.",
-    "onSiteBookingDisabled": "Booking later appointments is turned off",
+    "onSiteBooking": "On-Site Booking",
+    "onSiteBookingDesc": "Allow staff to book appointments for walk-in customers on-site.",
+    "onSiteBookingDisabled": "On-site booking is disabled",
     "enabled": "Enabled",
     "service": "Service",
     "buttons": {
@@ -676,10 +677,9 @@
     "nextAt": "Next at {{time}}",
     "dueAt": "At {{time}}",
     "pickPlace": {
-      "title": "Send {{ticket}} to which {{place}}?",
-      "busy": "Busy · {{ticket}}"
-    },
-    "kioskTicket": "Kiosk ticket"
+        "title": "Send {{ticket}} to which {{place}}?",
+        "busy": "Busy · {{ticket}}"
+    }
   },
   "queueDisplay": {
     "loadError": "Failed to load queue."
@@ -1494,47 +1494,6 @@
     "linksHint": "For Facebook, Instagram, Telegram, WhatsApp or a flyer.",
     "openScreen": "Open the screen",
     "copyKiosk": "Copy full-screen (kiosk) link",
-    "tvHow": "Open the link on the TV or tablet browser and leave it running; it updates by itself.",
-    "ticketsTitle": "Ticket kiosk at the door",
-    "ticketsHint": "Walk-in customers take a printed number for today, until the day is full.",
-    "ticketsOpen": "Open the kiosk",
-    "ticketsRotate": "Make a new link",
-    "ticketsRotateConfirm": "Make a new link? The kiosk on the old link stops printing until you open the new one on it.",
-    "ticketsError": "Could not load the kiosk link. Try again.",
-    "ticketsHowPrinter": "Use a Windows PC with Chrome and an 80 mm Ethernet or USB receipt printer with a cutter.",
-    "ticketsHowSilent": "On the kiosk PC, run the downloaded launcher: it opens this link full screen in Chrome (--kiosk --kiosk-printing), and the printer prints and cuts each ticket with no dialog. To start it with the PC, put a shortcut to it in shell:startup.",
-    "ticketsHowQuota": "A ticket takes a free time today, shared with online bookings. When no time is left before closing, or the daily ticket limit set on the service is reached, the kiosk prints nothing and says so.",
-    "ticketsHowSecret": "Anyone with this link can print tickets: keep it on the kiosk only. Make a new link if it leaks.",
-    "ticketsLauncher": "Download kiosk launcher (Windows)",
-    "ticketsHowCut": "If Chrome asks to allow access to devices on your network the first time, allow it: that is how the ticket reaches the printer.",
-    "ticketsPrinter": "Receipt printer",
-    "ticketsPrinterPlaceholder": "IP like 192.168.1.50, or the USB printer's Windows name",
-    "ticketsPrinterHint": "Ethernet printer: its IP address. USB printer: its name in Windows Printers, or leave empty if it is the default printer."
-  },
-  "kiosk": {
-    "chooseService": "Tap your service to take a number",
-    "nextAround": "{{count}} waiting · called around {{time}}",
-    "printing": "Printing…",
-    "yourNumber": "Your number",
-    "calledAround": "Called around {{time}}",
-    "ahead_one": "{{count}} person ahead of you",
-    "ahead_other": "{{count}} people ahead of you",
-    "noneAhead": "You are next",
-    "takeTicket": "Take your ticket and watch the screen for your number.",
-    "done": "Done",
-    "back": "Back",
-    "full": "Today's numbers are finished. Please book online for another day.",
-    "closedToday": "Closed today.",
-    "askReception": "Please ask at reception.",
-    "unavailable": "Not available right now. Please ask at reception.",
-    "error": "Something went wrong. Please try again or ask at reception.",
-    "noTickets": "No tickets right now",
-    "invalidTitle": "This kiosk link no longer works",
-    "invalidText": "Ask the business to open the new kiosk link.",
-    "offline": "No connection. Please ask at reception.",
-    "paperNote": "Keep this ticket and watch the screen. If you miss your call, ask at reception.",
-    "busy": "Too many tickets at once. Please wait a moment and try again.",
-    "comeBackAt": "No more numbers for now. Come back at {{time}}.",
-    "comeBackLater": "No more numbers for now. Please come back later."
+    "tvHow": "Open the link on the TV or tablet browser and leave it running; it updates by itself."
   }
 }
