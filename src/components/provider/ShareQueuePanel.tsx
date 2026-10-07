@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, Globe, Link2, Monitor, Printer } from 'lucide-react';
+import { Check, Download, Globe, Link2, Monitor, Printer } from 'lucide-react';
 import axiosInstance from '../../api/axios';
 import EmbedWidgetPanel from './EmbedWidgetPanel';
 import { copyText } from '../../utils/clipboard';
+import { buildKioskLauncher } from '../../utils/kiosk/launcher';
 
 interface ShareService {
     _id: string;
@@ -38,6 +39,8 @@ export default function ShareQueuePanel({
     const [kioskToken, setKioskToken] = useState('');
     const [kioskError, setKioskError] = useState(false);
     const [copied, setCopied] = useState('');
+    // Remembered on this browser so the next download has it already
+    const [kioskPrinter, setKioskPrinter] = useState(() => localStorage.getItem('kioskPrinter') ?? '');
 
     if (shareable.length === 0) {
         return (
@@ -72,6 +75,16 @@ export default function ShareQueuePanel({
         } catch {
             setKioskError(true);
         }
+    };
+    const downloadLauncher = () => {
+        localStorage.setItem('kioskPrinter', kioskPrinter.trim());
+        const bat = buildKioskLauncher({ url: ticketLink, origin, printer: kioskPrinter });
+        const url = URL.createObjectURL(new Blob([bat], { type: 'application/octet-stream' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'teraye-kiosk.bat';
+        a.click();
+        URL.revokeObjectURL(url);
     };
     const label = (sv: ShareService) => (sv.branch ? `${sv.name} · ${sv.branch}` : sv.name);
 
@@ -182,7 +195,22 @@ export default function ShareQueuePanel({
                                             <code className="flex-1 min-w-0 truncate bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-xs text-gray-800">{ticketLink}</code>
                                             {copyButton('tickets', ticketLink, t('embed.copyLink', 'Copy link'))}
                                         </div>
+                                        <label className="block text-sm">
+                                            <span className="block font-semibold text-gray-800">{t('share.ticketsPrinter', 'Receipt printer')}</span>
+                                            <input
+                                                type="text"
+                                                value={kioskPrinter}
+                                                onChange={e => setKioskPrinter(e.target.value)}
+                                                placeholder={t('share.ticketsPrinterPlaceholder', 'IP like 192.168.1.50, or the USB printer\'s Windows name')}
+                                                className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                                            />
+                                            <span className="block text-xs text-gray-500 mt-1">{t('share.ticketsPrinterHint', 'Ethernet printer: its IP address. USB printer: its name in Windows Printers, or leave empty if it is the default printer.')}</span>
+                                        </label>
                                         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                                            <button type="button" onClick={downloadLauncher} className="inline-flex items-center gap-1 font-semibold text-blue-600 hover:text-blue-800">
+                                                <Download className="w-4 h-4" aria-hidden="true" />
+                                                {t('share.ticketsLauncher', 'Download kiosk launcher (Windows)')}
+                                            </button>
                                             <a href={ticketLink} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-600 hover:text-blue-800">
                                                 {t('share.ticketsOpen', 'Open the kiosk')}
                                             </a>
@@ -193,8 +221,9 @@ export default function ShareQueuePanel({
                                     </>
                                 )}
                                 <ul className="text-xs text-gray-500 list-disc pl-4 space-y-1">
-                                    <li>{t('share.ticketsHowPrinter', 'Use a tablet or small PC with an 80 mm receipt printer set as the default printer.')}</li>
-                                    <li>{t('share.ticketsHowSilent', 'To print without a dialog, start Chrome with: --kiosk --kiosk-printing followed by the link.')}</li>
+                                    <li>{t('share.ticketsHowPrinter', 'Use a Windows PC with Chrome and an 80 mm Ethernet or USB receipt printer with a cutter.')}</li>
+                                    <li>{t('share.ticketsHowSilent', 'On the kiosk PC, run the downloaded launcher: it opens this link full screen in Chrome (--kiosk --kiosk-printing), and the printer prints and cuts each ticket with no dialog. To start it with the PC, put a shortcut to it in shell:startup.')}</li>
+                                    <li>{t('share.ticketsHowCut', 'If Chrome asks to allow access to devices on your network the first time, allow it: that is how the ticket reaches the printer.')}</li>
                                     <li>{t('share.ticketsHowQuota', 'A ticket takes a free time today, shared with online bookings. When no time is left before closing, or the daily ticket limit set on the service is reached, the kiosk prints nothing and says so.')}</li>
                                     <li>{t('share.ticketsHowSecret', 'Anyone with this link can print tickets: keep it on the kiosk only. Make a new link if it leaks.')}</li>
                                 </ul>

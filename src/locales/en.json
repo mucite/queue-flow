@@ -1501,10 +1501,15 @@
     "ticketsRotate": "Make a new link",
     "ticketsRotateConfirm": "Make a new link? The kiosk on the old link stops printing until you open the new one on it.",
     "ticketsError": "Could not load the kiosk link. Try again.",
-    "ticketsHowPrinter": "Use a tablet or small PC with an 80 mm receipt printer set as the default printer.",
-    "ticketsHowSilent": "To print without a dialog, start Chrome with: --kiosk --kiosk-printing followed by the link.",
+    "ticketsHowPrinter": "Use a Windows PC with Chrome and an 80 mm Ethernet or USB receipt printer with a cutter.",
+    "ticketsHowSilent": "On the kiosk PC, run the downloaded launcher: it opens this link full screen in Chrome (--kiosk --kiosk-printing), and the printer prints and cuts each ticket with no dialog. To start it with the PC, put a shortcut to it in shell:startup.",
     "ticketsHowQuota": "A ticket takes a free time today, shared with online bookings. When no time is left before closing, or the daily ticket limit set on the service is reached, the kiosk prints nothing and says so.",
-    "ticketsHowSecret": "Anyone with this link can print tickets: keep it on the kiosk only. Make a new link if it leaks."
+    "ticketsHowSecret": "Anyone with this link can print tickets: keep it on the kiosk only. Make a new link if it leaks.",
+    "ticketsLauncher": "Download kiosk launcher (Windows)",
+    "ticketsHowCut": "If Chrome asks to allow access to devices on your network the first time, allow it: that is how the ticket reaches the printer.",
+    "ticketsPrinter": "Receipt printer",
+    "ticketsPrinterPlaceholder": "IP like 192.168.1.50, or the USB printer's Windows name",
+    "ticketsPrinterHint": "Ethernet printer: its IP address. USB printer: its name in Windows Printers, or leave empty if it is the default printer."
   },
   "kiosk": {
     "chooseService": "Tap your service to take a number",
@@ -1528,6 +1533,8 @@
     "invalidText": "Ask the business to open the new kiosk link.",
     "offline": "No connection. Please ask at reception.",
     "paperNote": "Keep this ticket and watch the screen. If you miss your call, ask at reception.",
-    "busy": "Too many tickets at once. Please wait a moment and try again."
+    "busy": "Too many tickets at once. Please wait a moment and try again.",
+    "comeBackAt": "No more numbers for now. Come back at {{time}}.",
+    "comeBackLater": "No more numbers for now. Please come back later."
   }
 }

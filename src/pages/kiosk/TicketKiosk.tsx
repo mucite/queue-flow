@@ -6,6 +6,7 @@ import axios from 'axios';
 import axiosInstance from '../../api/axios';
 import { standardToEthiopianTime, formatEthiopianTimeWithPeriod, formatEthiopianDateOnly } from '../../utils/ethiopian';
 import { formatTicket } from '../../utils/ticket';
+import { canvasToEscPos, drawReceipt, hasPrintBridge, sendToPrinter, type ReceiptLine } from '../../utils/escpos';
 
 /*
  * The ticket machine at the door. Someone taps their service and gets a
@@ -13,14 +14,15 @@ import { formatTicket } from '../../utils/ticket';
  * SMS. They wait and watch the TV. When the day is full nothing is printed
  * and the screen says so, so nobody waits for a number that won't be served.
  *
- * Printing: run Chrome with --kiosk --kiosk-printing and a default 80 mm
- * receipt printer, and window.print() goes straight to paper with no dialog.
- * The page is sized to the ticket itself, so a printer whose driver has
- * "cut at end of page/document" turned on cuts right under each ticket
- * instead of feeding a full page of blank paper first.
+ * Printing: the kiosk launcher (Share > Ticket kiosk) opens this page in
+ * Chrome with --kiosk --kiosk-printing and starts a print helper on the PC.
+ * The ticket goes through the helper to the Ethernet or USB receipt printer
+ * as ESC/POS, and the printer cuts it. If the helper isn't running, the page
+ * below prints through the default printer with no dialog; it's sized to the
+ * ticket, so a driver with "cut at end of page" on still cuts right under it.
  */
 
-type Refusal = 'KIOSK_DISABLED' | 'UNAVAILABLE' | 'CLOSED_TODAY' | 'DAY_FULL' | 'QUOTA_REACHED';
+type Refusal = 'KIOSK_DISABLED' | 'UNAVAILABLE' | 'CLOSED_TODAY' | 'DAY_FULL' | 'QUOTA_REACHED' | 'COME_BACK_LATER';
 
 interface KioskService {
     _id: string;
@@ -28,6 +30,8 @@ interface KioskService {
     branch?: string;
     available: boolean;
     reason?: Refusal;
+    // With COME_BACK_LATER: when numbers start again (HH:MM)
+    retryAt?: string;
     nextTime?: string;
     waiting?: number;
 }
@@ -44,7 +48,7 @@ interface Ticket {
 type Screen =
     | { kind: 'HOME' }
     | { kind: 'TICKET'; ticket: Ticket }
-    | { kind: 'REFUSED'; reason: Refusal | 'BUSY' | 'ERROR'; serviceName?: string };
+    | { kind: 'REFUSED'; reason: Refusal | 'BUSY' | 'ERROR'; serviceName?: string; retryAt?: string };
 
 const REFRESH_MS = 30_000;
 const TICKET_SCREEN_MS = 12_000;
@@ -132,6 +136,38 @@ export default function TicketKiosk() {
         if (el) setPageMm(Math.ceil(el.getBoundingClientRect().height * PX_TO_MM) + CUT_FEED_MM);
     }, [printedTicket, businessName]);
 
+    const amT = i18n.getFixedT('am');
+    const enT = i18n.getFixedT('en');
+
+    const issuedLabel = (tk: Ticket) =>
+        `${formatEthiopianDateOnly(tk.issuedAt, 'am')} · ${timeLabel(new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Addis_Ababa', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(tk.issuedAt)), 'am')}`;
+    const aheadLabel = (tk: Ticket, tr: typeof t) => (tk.ahead > 0 ? tr('kiosk.ahead', { count: tk.ahead }) : tr('kiosk.noneAhead'));
+
+    // Same content as the paper fallback below, drawn for the printer
+    const receiptLines = (tk: Ticket): ReceiptLine[] => [
+        { text: tk.businessName || businessName, size: 32, bold: true },
+        { text: tk.service.name, size: 28 },
+        { text: `${amT('kiosk.yourNumber')} / ${enT('kiosk.yourNumber')}`, size: 24, gapBefore: 10 },
+        { text: formatTicket(tk.queueNumber), size: 170, bold: true },
+        { text: amT('kiosk.calledAround', { time: timeLabel(tk.time, 'am') }), size: 28, bold: true, gapBefore: 6 },
+        { text: enT('kiosk.calledAround', { time: timeLabel(tk.time, 'en') }), size: 26 },
+        { text: `${aheadLabel(tk, amT)} / ${aheadLabel(tk, enT)}`, size: 24, gapBefore: 8 },
+        { text: amT('kiosk.paperNote'), size: 22, gapBefore: 12 },
+        { text: enT('kiosk.paperNote'), size: 22 },
+        { text: issuedLabel(tk), size: 20, gapBefore: 10 },
+    ];
+
+    const printTicket = async (tk: Ticket) => {
+        if (await hasPrintBridge()) {
+            try {
+                await sendToPrinter(canvasToEscPos(await drawReceipt(receiptLines(tk))));
+                return;
+            } catch { /* printer off or out of paper: fall back to the browser */ }
+        }
+        // Let the ticket render before the print snapshot is taken
+        window.setTimeout(() => window.print(), 300);
+    };
+
     const take = async (sv: KioskService) => {
         if (busy) return;
         if (!document.fullscreenElement) void document.documentElement.requestFullscreen?.().catch(() => undefined);
@@ -139,14 +175,14 @@ export default function TicketKiosk() {
         try {
             const res = await axiosInstance.post(`/kiosk/${encodeURIComponent(token)}/tickets`, { serviceId: sv._id }, { silent: true });
             setScreen({ kind: 'TICKET', ticket: res.data });
-            // Let the ticket render before the print snapshot is taken
-            window.setTimeout(() => window.print(), 300);
+            void printTicket(res.data);
             backHome(TICKET_SCREEN_MS);
         } catch (err) {
             const status = axios.isAxiosError(err) ? err.response?.status : undefined;
-            const code = status === 429 ? 'BUSY' : axios.isAxiosError<{ error?: string }>(err) ? err.response?.data?.error : undefined;
-            const known: (Refusal | 'BUSY')[] = ['KIOSK_DISABLED', 'UNAVAILABLE', 'CLOSED_TODAY', 'DAY_FULL', 'QUOTA_REACHED', 'BUSY'];
-            setScreen({ kind: 'REFUSED', reason: known.includes(code as Refusal) ? (code as Refusal | 'BUSY') : 'ERROR', serviceName: sv.name });
+            const data = axios.isAxiosError<{ error?: string; retryAt?: string }>(err) ? err.response?.data : undefined;
+            const code = status === 429 ? 'BUSY' : data?.error;
+            const known: (Refusal | 'BUSY')[] = ['KIOSK_DISABLED', 'UNAVAILABLE', 'CLOSED_TODAY', 'DAY_FULL', 'QUOTA_REACHED', 'COME_BACK_LATER', 'BUSY'];
+            setScreen({ kind: 'REFUSED', reason: known.includes(code as Refusal) ? (code as Refusal | 'BUSY') : 'ERROR', serviceName: sv.name, retryAt: data?.retryAt });
             backHome(MESSAGE_SCREEN_MS);
         } finally {
             setBusy(null);
@@ -154,8 +190,10 @@ export default function TicketKiosk() {
         }
     };
 
-    const refusalText = (reason: Refusal | 'BUSY' | 'ERROR') => {
+    const refusalText = (reason: Refusal | 'BUSY' | 'ERROR', retryAt?: string) => {
         switch (reason) {
+            case 'COME_BACK_LATER':
+                return retryAt ? t('kiosk.comeBackAt', { time: timeLabel(retryAt, lang) }) : t('kiosk.comeBackLater');
             case 'BUSY':
                 return t('kiosk.busy');
             case 'DAY_FULL':
@@ -213,7 +251,7 @@ export default function TicketKiosk() {
         body = (
             <Message
                 title={screen.serviceName}
-                text={refusalText(screen.reason)}
+                text={refusalText(screen.reason, screen.retryAt)}
                 action={<button type="button" onClick={goHome} className="mt-6 px-10 py-4 rounded-2xl bg-white/10 text-2xl font-bold">{t('kiosk.back')}</button>}
             />
         );
@@ -223,7 +261,10 @@ export default function TicketKiosk() {
             ? t('kiosk.closedToday')
             : services.length > 0 && reasons.every(r => r === 'DAY_FULL' || r === 'QUOTA_REACHED')
                 ? t('kiosk.full')
-                : t('kiosk.askReception');
+                : services.length > 0 && reasons.every(r => r === 'COME_BACK_LATER')
+                    // The soonest any service hands out numbers again
+                    ? refusalText('COME_BACK_LATER', services.map(sv => sv.retryAt ?? '').filter(Boolean).sort()[0])
+                    : t('kiosk.askReception');
         body = <Message title={t('kiosk.noTickets')} text={text} />;
     } else {
         body = (
@@ -245,7 +286,7 @@ export default function TicketKiosk() {
                                     ? t('kiosk.printing')
                                     : sv.available && sv.nextTime
                                         ? t('kiosk.nextAround', { time: timeLabel(sv.nextTime, lang), count: sv.waiting ?? 0 })
-                                        : refusalText(sv.reason ?? 'UNAVAILABLE')}
+                                        : refusalText(sv.reason ?? 'UNAVAILABLE', sv.retryAt)}
                             </div>
                         </button>
                     ))}
@@ -254,9 +295,6 @@ export default function TicketKiosk() {
             </div>
         );
     }
-
-    const amT = i18n.getFixedT('am');
-    const enT = i18n.getFixedT('en');
 
     return (
         <div className="min-h-screen bg-slate-900 text-white flex flex-col select-none">
@@ -289,16 +327,10 @@ export default function TicketKiosk() {
                     <div style={{ fontSize: 72, fontWeight: 900, lineHeight: 1 }}>{formatTicket(screen.ticket.queueNumber)}</div>
                     <div style={{ fontSize: 14, fontWeight: 700, marginTop: 6 }}>{amT('kiosk.calledAround', { time: timeLabel(screen.ticket.time, 'am') })}</div>
                     <div style={{ fontSize: 13 }}>{enT('kiosk.calledAround', { time: timeLabel(screen.ticket.time, 'en') })}</div>
-                    <div style={{ fontSize: 12, marginTop: 6 }}>
-                        {screen.ticket.ahead > 0 ? amT('kiosk.ahead', { count: screen.ticket.ahead }) : amT('kiosk.noneAhead')}
-                        {' / '}
-                        {screen.ticket.ahead > 0 ? enT('kiosk.ahead', { count: screen.ticket.ahead }) : enT('kiosk.noneAhead')}
-                    </div>
+                    <div style={{ fontSize: 12, marginTop: 6 }}>{aheadLabel(screen.ticket, amT)} / {aheadLabel(screen.ticket, enT)}</div>
                     <div style={{ fontSize: 11, marginTop: 8 }}>{amT('kiosk.paperNote')}</div>
                     <div style={{ fontSize: 11 }}>{enT('kiosk.paperNote')}</div>
-                    <div style={{ fontSize: 10, marginTop: 6 }}>
-                        {formatEthiopianDateOnly(screen.ticket.issuedAt, 'am')} · {timeLabel(new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Addis_Ababa', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(screen.ticket.issuedAt)), 'am')}
-                    </div>
+                    <div style={{ fontSize: 10, marginTop: 6 }}>{issuedLabel(screen.ticket)}</div>
                 </div>,
                 document.body,
             )}
