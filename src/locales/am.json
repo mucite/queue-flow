@@ -484,7 +484,8 @@
       "DRIVER_LICENSE": "የመንጃ ፈቃድ"
     },
     "selectServicePlaceholder": "አገልግሎት ይምረጡ...",
-    "todayUseKiosk": "ዛሬ ለኪዮስክ ትኬት ብቻ ነው። ሌላ ቀን ይምረጡ ወይም ደንበኛውን ወደ ኪዮስኩ ይላኩ።"
+    "todayUseKiosk": "ዛሬ ለኪዮስክ ትኬት ብቻ ነው። ሌላ ቀን ይምረጡ ወይም ደንበኛውን ወደ ኪዮስኩ ይላኩ።",
+    "nameRequired": "የደንበኛውን ስም እና የአባት ስም ያስገቡ።"
   },
   "queueStatus": {
     "upcomingTab": "የሚመጡ",

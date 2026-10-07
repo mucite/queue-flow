@@ -344,6 +344,12 @@ export default function StaffAssistedBookingModal({
             return;
         }
 
+        // A new customer's account needs their name; a found one has it already
+        if (!existingUser && (!formData.citizenFirstName.trim() || !formData.citizenFatherName.trim())) {
+            setError(t('staffBooking.nameRequired'));
+            return;
+        }
+
         if (selectedService?.requireIdVerification) {
             if (!formData.idType) {
                 setError(t('staffBooking.idTypeLabel') + ': ' + t('staffBooking.idTypePlaceholder'));
@@ -416,6 +422,10 @@ export default function StaffAssistedBookingModal({
             }
         } catch (err) {
             const data = axios.isAxiosError<StaffBookingErrorBody>(err) ? err.response?.data : undefined;
+            if (data?.error === 'NAME_REQUIRED') {
+                setError(t('staffBooking.nameRequired'));
+                return;
+            }
             if (data?.error === 'TODAY_USE_TICKET') {
                 setError(t('staffBooking.todayUseKiosk'));
                 return;
@@ -545,6 +555,7 @@ export default function StaffAssistedBookingModal({
                         hint={existingUser ? t('staffBooking.autoFilled') : undefined}
                         value={formData.citizenFirstName}
                         onChange={(e) => handleInputChange('citizenFirstName', e.target.value)}
+                        required={!existingUser}
                         placeholder={t('staffBooking.fields.firstNamePlaceholder')}
                         autoComplete="off"
                         disabled={!!existingUser}
@@ -554,6 +565,7 @@ export default function StaffAssistedBookingModal({
                         hint={existingUser ? t('staffBooking.autoFilled') : undefined}
                         value={formData.citizenFatherName}
                         onChange={(e) => handleInputChange('citizenFatherName', e.target.value)}
+                        required={!existingUser}
                         placeholder={t('staffBooking.fields.fatherNamePlaceholder')}
                         autoComplete="off"
                         disabled={!!existingUser}

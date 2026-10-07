@@ -484,7 +484,8 @@
       "DRIVER_LICENSE": "Driver's License"
     },
     "selectServicePlaceholder": "Select service...",
-    "todayUseKiosk": "Today is for kiosk tickets. Pick a later day, or send the customer to the kiosk."
+    "todayUseKiosk": "Today is for kiosk tickets. Pick a later day, or send the customer to the kiosk.",
+    "nameRequired": "Enter the customer's first name and father name."
   },
   "queueStatus": {
     "upcomingTab": "Upcoming",
