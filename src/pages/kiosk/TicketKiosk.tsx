@@ -54,7 +54,11 @@ const timeLabel = (hhmm: string, lang: 'am' | 'en') => {
 
 export default function TicketKiosk() {
     const { token = '' } = useParams();
-    const { t, i18n } = useTranslation();
+    const { i18n } = useTranslation();
+    // Amharic first, for everyone who walks up. Kept apart from the site's
+    // saved language, and back to Amharic after each customer.
+    const [lang, setLang] = useState<'am' | 'en'>('am');
+    const t = i18n.getFixedT(lang);
     const [businessName, setBusinessName] = useState('');
     const [services, setServices] = useState<KioskService[] | null>(null);
     const [invalid, setInvalid] = useState(false);
@@ -62,7 +66,6 @@ export default function TicketKiosk() {
     const [busy, setBusy] = useState<string | null>(null);
     const [screen, setScreen] = useState<Screen>({ kind: 'HOME' });
     const backTimer = useRef<number | undefined>(undefined);
-    const lang: 'am' | 'en' = i18n.language?.startsWith('am') ? 'am' : 'en';
 
     const load = useCallback(async () => {
         try {
@@ -101,10 +104,16 @@ export default function TicketKiosk() {
         };
     }, []);
 
+    const goHome = useCallback(() => {
+        window.clearTimeout(backTimer.current);
+        setScreen({ kind: 'HOME' });
+        setLang('am');
+    }, []);
+
     const backHome = useCallback((afterMs: number) => {
         window.clearTimeout(backTimer.current);
-        backTimer.current = window.setTimeout(() => setScreen({ kind: 'HOME' }), afterMs);
-    }, []);
+        backTimer.current = window.setTimeout(goHome, afterMs);
+    }, [goHome]);
     useEffect(() => () => window.clearTimeout(backTimer.current), []);
 
     const take = async (sv: KioskService) => {
@@ -153,7 +162,7 @@ export default function TicketKiosk() {
                 <button
                     key={l}
                     type="button"
-                    onClick={() => void i18n.changeLanguage(l)}
+                    onClick={() => setLang(l)}
                     className={`px-4 py-2 rounded-xl text-lg font-bold border-2 ${lang === l ? 'bg-white text-slate-900 border-white' : 'border-white/30 text-white'}`}
                 >
                     {l === 'am' ? 'አማርኛ' : 'English'}
@@ -179,7 +188,7 @@ export default function TicketKiosk() {
                     {tk.ahead > 0 ? t('kiosk.ahead', { count: tk.ahead }) : t('kiosk.noneAhead')}
                 </div>
                 <div className="text-xl text-emerald-300 max-w-2xl">{t('kiosk.takeTicket')}</div>
-                <button type="button" onClick={() => setScreen({ kind: 'HOME' })} className="mt-4 px-10 py-4 rounded-2xl bg-white/10 text-2xl font-bold">
+                <button type="button" onClick={goHome} className="mt-4 px-10 py-4 rounded-2xl bg-white/10 text-2xl font-bold">
                     {t('kiosk.done')}
                 </button>
             </div>
@@ -189,7 +198,7 @@ export default function TicketKiosk() {
             <Message
                 title={screen.serviceName}
                 text={refusalText(screen.reason)}
-                action={<button type="button" onClick={() => setScreen({ kind: 'HOME' })} className="mt-6 px-10 py-4 rounded-2xl bg-white/10 text-2xl font-bold">{t('kiosk.back')}</button>}
+                action={<button type="button" onClick={goHome} className="mt-6 px-10 py-4 rounded-2xl bg-white/10 text-2xl font-bold">{t('kiosk.back')}</button>}
             />
         );
     } else if (services.length === 0 || services.every(sv => !sv.available)) {
