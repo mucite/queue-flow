@@ -488,8 +488,18 @@ export default function QueueDisplay() {
         const wraps = oneLine < Math.round(ROW.place * 0.75);
         // Two wrapped lines must fit in the row's height as well as its width
         const twoLinesMax = Math.floor((row.height - 12) / (2 * 1.1));
-        const placeSize = wraps ? Math.max(24, Math.min(Math.round(row.place * 0.77), twoLinesMax, Math.floor((2 * placeRoom) / (textEm(main) * 1.15)))) : oneLine;
-        const subFits = Boolean(sub) && !wraps && textEm(sub) * row.sub <= placeRoom;
+        // A word can't break, so a wrapped place is also sized for its longest
+        // word: otherwise "Window" ran into the "Waiting for you" badge
+        const longestWord = Math.max(...main.split(' ').map(textEm));
+        const placeSize = wraps ? Math.max(24, Math.min(Math.round(row.place * 0.77), twoLinesMax, Math.floor((2 * placeRoom) / (textEm(main) * 1.15)), Math.floor(placeRoom / longestWord))) : oneLine;
+        // The English / service line shrinks to fit the width rather than
+        // vanishing (a phone held upright), down to a size still readable
+        const subSize = sub && !wraps ? Math.min(row.sub, Math.floor(placeRoom / textEm(sub))) : 0;
+        const subFits = subSize >= 16;
+        // Both lines must fit in the row's height: sized for the place alone,
+        // the second line overflowed it, pushing the place up past the number
+        // and clipping the service name off the bottom of the board
+        const placeFinal = subFits ? Math.min(placeSize, Math.floor((row.height - 16 - subSize * 1.25) / 1.15)) : placeSize;
         return (
             <div
                 key={person._id}
@@ -503,8 +513,8 @@ export default function QueueDisplay() {
                     {formatTicket(person.queueNumber)}
                 </div>
                 <div className="min-w-0">
-                    <div className={`font-black ${wraps ? '' : 'whitespace-nowrap'} ${overdue ? 'text-red-50' : 'text-emerald-300'}`} style={{ fontSize: placeSize, lineHeight: wraps ? 1.1 : 1.15 }}>{main}</div>
-                    {subFits && <div className="font-semibold text-slate-400 whitespace-nowrap" style={{ fontSize: row.sub, lineHeight: 1.25 }}>{sub}</div>}
+                    <div className={`font-black ${wraps ? '' : 'whitespace-nowrap'} ${overdue ? 'text-red-50' : 'text-emerald-300'}`} style={{ fontSize: placeFinal, lineHeight: wraps ? 1.1 : 1.15 }}>{main}</div>
+                    {subFits && <div className="font-semibold text-slate-400 whitespace-nowrap" style={{ fontSize: subSize, lineHeight: 1.25 }}>{sub}</div>}
                 </div>
                 {overdue ? (
                     <div className="rounded-full bg-red-600 text-white font-bold text-center whitespace-nowrap" style={{ fontSize: row.badge, lineHeight: 1.2, padding: '8px 22px' }}>
