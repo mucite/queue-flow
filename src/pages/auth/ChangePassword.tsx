@@ -35,6 +35,8 @@ export default function ChangePassword() {
         setBusy(true);
         try {
             await axiosInstance.post('/auth/change-password', { currentPassword, password });
+            localStorage.removeItem('must_change_password');
+            window.dispatchEvent(new Event('auth-change'));
             navigate(getDefaultRoute(localStorage.getItem('role')), { replace: true });
         } catch (err) {
             setError(getErrorMessage(err, t('changePassword.failed', 'Could not change the password.')));

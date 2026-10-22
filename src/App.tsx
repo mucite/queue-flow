@@ -102,10 +102,12 @@ function App() {
         return Boolean(localStorage.getItem('role'));
     });
     const [role, setRole] = useState<string | null>(localStorage.getItem('role'));
+    const [mustChangePassword, setMustChangePassword] = useState(() => Boolean(localStorage.getItem('must_change_password')));
 
     useEffect(() => {
         const handleStorageChange = () => {
             const storedRole = localStorage.getItem('role');
+            setMustChangePassword(Boolean(localStorage.getItem('must_change_password')));
 
             if (storedRole) {
                 setIsAuthenticated(true);
@@ -161,7 +163,13 @@ function App() {
                     <Route path="/tg/book" element={<TelegramBook />} />
                     <Route path="/tg/status" element={<TelegramStatus />} />
 
-                    {!isAuthenticated ? (
+                    {isAuthenticated && mustChangePassword ? (
+                        <>
+                            {/* An issued password must be replaced before anything else */}
+                            <Route path="/change-password" element={<ChangePassword />} />
+                            <Route path="*" element={<Navigate to="/change-password" replace />} />
+                        </>
+                    ) : !isAuthenticated ? (
                         <>
                             {/* Public routes - only accessible when NOT logged in */}
                             <Route path="/" element={<Landing />} />

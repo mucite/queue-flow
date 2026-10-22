@@ -72,6 +72,7 @@ const Navbar = memo(function Navbar() {
             // Ignore logout errors.
         }
         localStorage.removeItem('role');
+        localStorage.removeItem('must_change_password');
         localStorage.removeItem('token');
         localStorage.removeItem('userId');
         window.dispatchEvent(new Event('auth-change'));

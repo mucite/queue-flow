@@ -115,6 +115,7 @@ export default function Header() {
     const handleLogout = () => {
         localStorage.removeItem('token');
         localStorage.removeItem('role');
+        localStorage.removeItem('must_change_password');
         localStorage.removeItem('userId');
         window.dispatchEvent(new Event('auth-change'));
         setMobileMenuOpen(false);

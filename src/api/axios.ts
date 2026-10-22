@@ -59,7 +59,9 @@ instance.interceptors.response.use(response => {
     // Log errors for debugging
     if (error.code === 'ECONNABORTED') {
         console.error('Request timeout:', error.config?.url);
-    } else if (error.response?.status === 401) {
+    } else if (error.response?.status === 401 && error.response?.data?.error !== 'WRONG_PASSWORD') {
+        // (A mistyped current password on the change-password form is a 401
+        // too, but the session is fine: let the form show it.)
         console.warn('401 Unauthorized - Session expired:', error.config?.url);
         if (typeof window !== 'undefined') {
             const currentPath = window.location.pathname;
@@ -85,6 +87,7 @@ instance.interceptors.response.use(response => {
                 localStorage.removeItem('token');
                 localStorage.removeItem('user');
                 localStorage.removeItem('role');
+                localStorage.removeItem('must_change_password');
 
                 // Dispatch auth change event to update app state
                 window.dispatchEvent(new Event('auth-change'));
@@ -96,6 +99,14 @@ instance.interceptors.response.use(response => {
         }
     } else if (!error.response) {
         console.error('Network error:', error.message);
+    }
+
+    // Signed in with an issued password (also a session from before this
+    // was enforced): the app shows only the change-password page until done
+    if (error.response?.status === 403 && error.response?.data?.code === 'PASSWORD_CHANGE_REQUIRED'
+        && typeof window !== 'undefined' && !localStorage.getItem('must_change_password')) {
+        localStorage.setItem('must_change_password', '1');
+        window.dispatchEvent(new Event('auth-change'));
     }
 
     // Handle maintenance mode

@@ -130,11 +130,14 @@ export default function AdminLogin() {
                 return;
             }
 
+            // Staff sign in with a password their provider was given to hand
+            // over, so the first thing they do is replace it with their own.
+            // Set before auth-change: the app then shows nothing else.
+            if (res.data.mustChangePassword) localStorage.setItem('must_change_password', '1');
+            else localStorage.removeItem('must_change_password');
             localStorage.setItem('role', userRole);
             window.dispatchEvent(new Event('auth-change'));
 
-            // Staff sign in with a password their provider was given to hand
-            // over, so the first thing they do is replace it with their own.
             if (res.data.mustChangePassword) {
                 navigate('/change-password', { replace: true });
                 return;
