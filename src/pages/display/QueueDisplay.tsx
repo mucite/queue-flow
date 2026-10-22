@@ -56,8 +56,8 @@ const MAX_REMINDERS = 2;          // per number, so a slow service doesn't nag
 
 const EMPTY_QUEUE: QueuePayload = { serving: [], waiting: [] };
 const isKiosk = new URLSearchParams(window.location.search).get('kiosk') === '1';
-// Spoken calls ride on the kiosk's sound; ?voice=0 keeps just the chime
-const speaks = isKiosk && new URLSearchParams(window.location.search).get('voice') !== '0'
+// Spoken calls ride on the board's sound; ?voice=0 keeps just the chime
+const speaks = new URLSearchParams(window.location.search).get('voice') !== '0'
     && typeof window !== 'undefined' && 'speechSynthesis' in window;
 const SPEAK_AFTER_MS = 1800;      // after the call sound, not over it
 // Chrome fills the voice list in the background; asking early has it ready
@@ -233,7 +233,7 @@ export default function QueueDisplay() {
     // queued sound would ring on that key press, long after the call.
     const play = useCallback((notes: number[], volume: number) => {
         const ctx = audioRef.current;
-        if (!isKiosk || !ctx || ctx.state !== 'running') return;
+        if (!ctx || ctx.state !== 'running') return;
         chime(ctx, notes, volume);
     }, []);
 
@@ -242,7 +242,7 @@ export default function QueueDisplay() {
     // (briefly) rather than chime; the chime is for when it can't load at all.
     const playCall = useCallback(() => {
         const ctx = audioRef.current;
-        if (!isKiosk || !ctx || ctx.state !== 'running') return;
+        if (!ctx || ctx.state !== 'running') return;
         const giveUp = new Promise<null>(resolve => window.setTimeout(() => resolve(null), CALL_SOUND_WAIT_MS));
         void Promise.race([callSoundRef.current, giveUp]).then(buffer => {
             if (ctx.state !== 'running') return;
@@ -435,7 +435,9 @@ export default function QueueDisplay() {
     const portrait = stage.width < stage.height;
     // The "press OK for sound" card floats at the bottom; keep a row clear
     // for it until sound is on
-    const soundHint = isKiosk && !soundOn;
+    // Any board, not only the kiosk link: the plain TV link stayed silent
+    // and never said why
+    const soundHint = !soundOn;
     // How many rows fit in a board, worked out on the fixed canvas so every
     // TV shows the same; landscape splits into two boards when there are more
     const tableH = stage.height - HEADER_H - MAIN_PAD_Y * 2 - TABLE_HEAD_H - MORE_LINE_H - (soundHint ? SOUND_CARD_H : 0);
@@ -628,7 +630,7 @@ export default function QueueDisplay() {
                         <Volume2 className="w-8 h-8 shrink-0 text-emerald-400" aria-hidden="true" />
                         <div className="min-w-0">
                             <div className="font-bold whitespace-nowrap" style={{ fontSize: 22 }}>
-                                ድምፅ ለማብራት OK ይጫኑ <span className="text-slate-400">· Press OK to turn on sound</span>
+                                ድምፅ ለማብራት ማያውን ይንኩ ወይም OK ይጫኑ <span className="text-slate-400">· Tap the screen or press OK to turn on sound</span>
                             </div>
                             <div className="text-slate-400 truncate" style={{ fontSize: 17 }}>
                                 <span className="font-bold text-slate-300">ራስ-ሰር ድምፅ · Automatic sound:</span> {AUTOPLAY_STEPS}
