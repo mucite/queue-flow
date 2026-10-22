@@ -57,8 +57,13 @@ const MAX_REMINDERS = 2;          // per number, so a slow service doesn't nag
 
 const EMPTY_QUEUE: QueuePayload = { serving: [], waiting: [] };
 const isKiosk = new URLSearchParams(window.location.search).get('kiosk') === '1';
-// Spoken calls ride on the board's sound; ?voice=0 keeps just the chime
-const speaks = new URLSearchParams(window.location.search).get('voice') !== '0';
+// Spoken calls ride on the board's sound. Amharic by default; ?voice=both
+// adds English after it (a clinic with foreign patients), ?voice=en is
+// English only, and ?voice=0 keeps just the chime
+const voiceMode = new URLSearchParams(window.location.search).get('voice') ?? 'am';
+const speaks = voiceMode !== '0';
+const speakAmharic = voiceMode !== 'en';
+const speakEnglish = voiceMode === 'both' || voiceMode === 'en';
 const hasSynth = typeof window !== 'undefined' && 'speechSynthesis' in window;
 const SPEAK_AFTER_MS = 1800;      // after the call sound, not over it
 // Chrome fills the voice list in the background; asking early has it ready
@@ -70,7 +75,17 @@ if (speaks && hasSynth) window.speechSynthesis.getVoices();
  * many browsers don't) and in English after it. A waiting room where people
  * aren't watching the screen, or can't read it, still hears its number.
  */
-const speakCalls = (people: QueuePerson[], services: QueuePayload['services'], ctx: AudioContext | null, clipsReady: Promise<Clips>) => {
+// Every announcement goes through one queue, so two windows calling at once
+// are said one after the other instead of over each other
+let speechQueue: Promise<void> = Promise.resolve();
+
+const speakCalls = (
+    people: QueuePerson[],
+    services: QueuePayload['services'],
+    ctx: AudioContext | null,
+    clipsRef: { current: Promise<Clips> },
+    delayMs = SPEAK_AFTER_MS,
+) => {
     if (!speaks || people.length === 0) return;
     const synth = hasSynth ? window.speechSynthesis : null;
     const voices = synth?.getVoices() ?? [];
@@ -89,8 +104,14 @@ const speakCalls = (people: QueuePerson[], services: QueuePayload['services'], c
         window.setTimeout(done, 8000); // a browser that never reports the end
         synth.speak(u);
     });
-    window.setTimeout(async () => {
-        const clips = await clipsReady.catch(() => new Map() as Clips);
+    speechQueue = speechQueue.then(() => new Promise<void>(resolve => window.setTimeout(resolve, delayMs))).then(async () => {
+        let clips = await clipsRef.current.catch(() => new Map() as Clips);
+        // The clips didn't all arrive (a bad connection when the board
+        // opened): fetch them again rather than fall silent for the day
+        if (ctx && speakAmharic && clips.size < 30) {
+            clipsRef.current = loadAmharicClips(ctx);
+            clips = await clipsRef.current.catch(() => new Map() as Clips);
+        }
         for (const p of people) {
             const service = services?.find(sv => sv._id === String(p.serviceId));
             const point = callPoint(service?.category);
@@ -101,7 +122,7 @@ const speakCalls = (people: QueuePerson[], services: QueuePayload['services'], c
             const n = formatTicket(p.queueNumber);
             // Amharic from the recorded clips when they cover this call, else
             // the device's own Amharic voice if it has one
-            const seq = ctx && ctx.state === 'running'
+            const seq = speakAmharic && ctx && ctx.state === 'running'
                 ? callClips(
                     clips,
                     p.queueNumber,
@@ -109,15 +130,26 @@ const speakCalls = (people: QueuePerson[], services: QueuePayload['services'], c
                     point.en,
                 )
                 : null;
+            let saidAmharic = false;
             if (seq && ctx) {
                 await playClips(ctx, clips, seq);
-            } else if (amVoice) {
+                saidAmharic = true;
+            } else if (speakAmharic && amVoice) {
                 await say(!desk ? `ቁጥር ${n}። ወደ ${point.amThe} ${point.amVerb}።` : `ቁጥር ${n}። ወደ ${named ? desk : `${point.am} ${desk}`} ${point.amVerb}።`, 'am-ET', amVoice);
+                saidAmharic = true;
             }
-            await say(!desk ? `Number ${n}. Please come in.` : `Number ${n}. Please go to ${named ? desk : `${point.en} ${desk}`}.`, 'en-US', enVoice);
+            // English when asked for, or as the last resort so a call is never
+            // silent (a number past the recordings on a device with no
+            // Amharic voice)
+            if (speakEnglish || !saidAmharic) {
+                await say(!desk ? `Number ${n}. Please come in.` : `Number ${n}. Please go to ${named ? desk : `${point.en} ${desk}`}.`, 'en-US', enVoice);
+            }
         }
-    }, SPEAK_AFTER_MS);
+    }).catch(() => {});
 };
+
+// After the reminder's single note, not on top of it
+const REPEAT_AFTER_MS = 800;
 
 
 /**
@@ -297,7 +329,7 @@ export default function QueueDisplay() {
         const called = prev ? next.serving.filter(p => !prev.serving.some(q => q._id === p._id)) : [];
         if (called.length > 0) {
             playCall();
-            speakCalls(called, next.services, audioRef.current, amClipsRef.current);
+            speakCalls(called, next.services, audioRef.current, amClipsRef);
         }
     }, [playCall]);
 
@@ -437,8 +469,8 @@ export default function QueueDisplay() {
     const isOverdue = (p: QueuePerson) => !p.arrivedAt && now - (calledAt.get(p._id) ?? now) >= NO_SHOW_MS;
     const overdueKey = called.filter(isOverdue).map(p => p._id).join();
 
-    // Nudge the room about numbers that haven't come up: one soft note, at
-    // most once a minute, a couple of times per number.
+    // Nudge the room about numbers that haven't come up: one soft note and
+    // the call said again, at most once a minute, a couple of times per number.
     useEffect(() => {
         if (!overdueKey || now - lastReminderRef.current < REMIND_EVERY_MS) return;
         const reminders = remindersRef.current;
@@ -447,7 +479,11 @@ export default function QueueDisplay() {
         due.forEach(id => reminders.set(id, (reminders.get(id) ?? 0) + 1));
         lastReminderRef.current = now;
         play(REMIND_CHIME, 0.12);
-    }, [overdueKey, now, play]);
+        const ctx = audioRef.current;
+        if (ctx && ctx.state === 'running') {
+            speakCalls(queue.serving.filter(p => due.includes(p._id)), queue.services, ctx, amClipsRef, REPEAT_AFTER_MS);
+        }
+    }, [overdueKey, now, play, queue.serving, queue.services]);
 
     const clock = addisClock(now);
     const services = queue.services ?? [];
