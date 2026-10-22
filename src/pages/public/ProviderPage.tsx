@@ -78,7 +78,11 @@ export default function ProviderPage() {
     const state = !settled ? 'loading' : provider ? 'ready' : 'missing';
 
     const displayName = provider
-        ? [provider.providerName, provider.name].filter(Boolean).join(', ')
+        ? // A solo business often has the same provider and service name.
+          [provider.providerName, provider.name]
+              .filter((n, i, all): n is string =>
+                  !!n && all.findIndex(m => m?.trim().toLowerCase() === n.trim().toLowerCase()) === i)
+              .join(', ')
         : '';
     const category = provider?.category ? CATEGORY_INFO[provider.category]?.short ?? 'Service' : '';
     const where = provider ? locationLine(provider) : '';

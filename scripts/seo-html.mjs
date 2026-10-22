@@ -64,6 +64,9 @@ const ROUTES = [
         // page, so only the canonical needs adding here.
         heading: 'Your time is too valuable',
         intro: 'Reserve your turn from home. Free online appointment booking for clinics, hospitals, banks, salons and government offices across Ethiopia.',
+        // The shell's hand-written FAQ had drifted (it still quoted the old
+        // Starter/Pro prices), so the landing page takes it from en.json too.
+        schemas: [faqSchema('en')],
     },
     {
         route: '/register',
@@ -112,10 +115,14 @@ const ROUTES = [
     },
     {
         route: '/book/clinics',
-        title: 'ቀጠሮ ክሊኒክ · Clinic & Hospital Booking in Ethiopia — ተራዬ Teraye',
-        description: 'Book clinic and hospital appointments online in Ethiopia. Skip the queue at clinics, hospitals and dental offices in Addis Ababa. Free for patients · SMS reminders · ቀጠሮ ማስያዝ።',
-        heading: 'Book a clinic appointment online in Ethiopia',
-        intro: 'Reserve your turn at clinics, hospitals and dental offices across Addis Ababa and Ethiopia. See how many people are ahead of you before you leave home.',
+        // Search Console and Bing show patients searching "online hospital
+        // ticket", "opd appointment", "appointment health card", "nearest clinic
+        // near me" and lab or medical-exam bookings, so the snippet uses their
+        // words. Keep in sync with usePageMeta in ClinicBooking.tsx.
+        title: 'Online Hospital, Clinic & OPD Appointment in Ethiopia — ተራዬ Teraye',
+        description: 'Book your hospital OPD card, clinic visit, lab test or medical exam online and skip the queue. Find a clinic near you in Addis Ababa and see how many patients are ahead of you. Free for patients · SMS reminders.',
+        heading: 'Book a hospital or clinic appointment online in Ethiopia',
+        intro: 'Get your OPD card or appointment at hospitals, clinics, labs and dental offices across Addis Ababa and Ethiopia, including lab tests and medical examinations. See how many people are ahead of you before you leave home.',
     },
     {
         route: '/provider/register',
@@ -150,10 +157,10 @@ const AM_ROUTES = [
     },
     {
         route: '/am/book/clinics',
-        title: 'ቀጠሮ ክሊኒክ · በኢትዮጵያ የሕክምና ቀጠሮ — ተራዬ',
-        description: 'በአዲስ አበባ እና በመላው ኢትዮጵያ በክሊኒኮች፣ በሆስፒታሎች እና በጥርስ ሕክምና ቀጠሮ ያስይዙ። ለታካሚዎች ነጻ · በኤስኤምኤስ ማስታወሻ።',
-        heading: 'በኢትዮጵያ የክሊኒክ ቀጠሮ በኦንላይን ያስይዙ',
-        intro: 'በአዲስ አበባ እና በመላው ኢትዮጵያ በሚገኙ ክሊኒኮች፣ ሆስፒታሎች እና የጥርስ ሕክምና ቤቶች ተራዎን ያስይዙ። ስንት ሰው እንደቀደመዎት ከቤትዎ ሆነው ያዩ።',
+        title: 'ቀጠሮ ክሊኒክ · የሆስፒታል ካርድ እና የኦፒዲ ቀጠሮ በኦንላይን — ተራዬ',
+        description: 'የሆስፒታል ካርድ፣ የኦፒዲ ቀጠሮ፣ የላብራቶሪ ምርመራ እና የሕክምና ምርመራ በኦንላይን ያስይዙ። በአዲስ አበባ እና በመላው ኢትዮጵያ በክሊኒኮች እና በሆስፒታሎች ሰልፍ አይጠብቁ። ለታካሚዎች ነጻ · በኤስኤምኤስ ማስታወሻ።',
+        heading: 'በኢትዮጵያ የሆስፒታል እና የክሊኒክ ቀጠሮ በኦንላይን ያስይዙ',
+        intro: 'በአዲስ አበባ እና በመላው ኢትዮጵያ በሚገኙ ሆስፒታሎች፣ ክሊኒኮች፣ ላብራቶሪዎች እና የጥርስ ሕክምና ቤቶች ካርድ ያውጡ ወይም ቀጠሮ ያስይዙ። ስንት ሰው እንደቀደመዎት ከቤትዎ ሆነው ያዩ።',
     },
     {
         route: '/am/pricing',
@@ -195,11 +202,35 @@ const setDescription = (html, description) =>
         () => `<meta name="description" content="${escapeAttr(description)}" />`
     );
 
-const setOgUrl = (html, url) =>
+const setMeta = (html, attr, key, value) =>
     html.replace(
-        /<meta\s+property="og:url"\s+content="[\s\S]*?"\s*\/?>/i,
-        () => `<meta property="og:url" content="${escapeAttr(url)}" />`
+        new RegExp(`<meta\\s+${attr}="${key}"\\s+content="[\\s\\S]*?"\\s*\\/?>`, 'i'),
+        () => `<meta ${attr}="${key}" content="${escapeAttr(value)}" />`
     );
+
+const setOgUrl = (html, url) => setMeta(html, 'property', 'og:url', url);
+
+/**
+ * Links are shared on Telegram and Facebook far more than they are searched, and
+ * both preview from og:/twitter: tags, not <title>. Left alone, every page —
+ * a provider's own booking page included — previewed as the landing page.
+ */
+const setSocial = (html, title, description, lang) => {
+    let out = html;
+    if (title) {
+        out = setMeta(out, 'property', 'og:title', title);
+        out = setMeta(out, 'name', 'twitter:title', title);
+    }
+    if (description) {
+        out = setMeta(out, 'property', 'og:description', description);
+        out = setMeta(out, 'name', 'twitter:description', description);
+    }
+    if (lang === 'am') {
+        out = setMeta(out, 'property', 'og:locale', 'am_ET');
+        out = setMeta(out, 'property', 'og:locale:alternate', 'en_US');
+    }
+    return out;
+};
 
 /**
  * JSON-LD is merged into what the shell already carries, not swapped for it.
@@ -216,11 +247,11 @@ const setOgUrl = (html, url) =>
  * match the text on the page, so the Amharic page swaps that one block and keeps
  * the rest.
  */
-const setSchema = (html, schemas) => {
+const setSchema = (html, schemas, drop = []) => {
     const incoming = schemas.filter(Boolean);
-    if (!incoming.length) return html;
+    if (!incoming.length && !drop.length) return html;
 
-    const replacedTypes = new Set(incoming.map(s => s['@type']).filter(Boolean));
+    const replacedTypes = new Set([...incoming.map(s => s['@type']).filter(Boolean), ...drop]);
 
     const stripped = html.replace(
         /\s*<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi,
@@ -235,6 +266,8 @@ const setSchema = (html, schemas) => {
             return replacedTypes.has(type) ? '' : match;
         }
     );
+
+    if (!incoming.length) return stripped;
 
     const blocks = incoming
         .map(schema => `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>`)
@@ -325,13 +358,24 @@ const canonicalFor = route => (route === '/' ? `${ORIGIN}/` : `${ORIGIN}${route}
  * The id is what index.html hides on (html[data-js] #seo-stub) so a visitor with
  * JavaScript never sees it flash before React takes over; keep the two in sync.
  */
-const setRootStub = (html, heading, intro) => {
+const setRootStub = (html, heading, intro, links = []) => {
     if (!heading) return html;
+
+    // Provider pages are otherwise reachable only through the sitemap and the
+    // SPA; a plain link from the directory pages passes them crawlable weight.
+    const list = links.length
+        ? `<ul style="font-size:17px;line-height:1.8;margin:24px 0 0;padding-left:20px">` +
+          links
+              .map(l => `<li><a href="${escapeAttr(l.href)}">${escapeText(l.label)}</a></li>`)
+              .join('') +
+          `</ul>`
+        : '';
 
     const stub =
         `<div id="seo-stub" style="max-width:680px;margin:0 auto;padding:48px 24px;font-family:Manrope,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">` +
         `<h1 style="font-size:32px;font-weight:800;color:#111;margin:0 0 16px">${escapeText(heading)}</h1>` +
         `<p style="font-size:17px;line-height:1.6;color:#555;margin:0">${escapeText(intro)}</p>` +
+        list +
         `</div>`;
 
     return html.replace(/<div id="root">\s*<\/div>/i, () => `<div id="root">${stub}</div>`);
@@ -385,14 +429,66 @@ const fetchProviders = async () => {
     return { items: [], failed: true };
 };
 
+// schema.org types for each directory category; anything unlisted is a plain
+// LocalBusiness.
+const SCHEMA_TYPE = {
+    HEALTH: 'MedicalClinic',
+    GOVERNMENT: 'GovernmentOffice',
+    BANKING: 'BankOrCreditUnion',
+    BEAUTY: 'BeautySalon',
+    EDUCATION: 'EducationalOrganization',
+    LEGAL: 'LegalService',
+    EMBASSY: 'GovernmentOffice',
+};
+
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+const displayNameOf = provider => {
+    // A solo business is usually registered with the same name for provider and
+    // service, which rendered as "ABUDI CUTZ — ABUDI CUTZ".
+    const names = [provider.providerName, provider.name].filter(Boolean);
+    const unique = names.filter(
+        (n, i) => names.findIndex(m => m.trim().toLowerCase() === n.trim().toLowerCase()) === i
+    );
+    return unique.join(' — ');
+};
+
+const providerSchema = (provider, displayName, url) => {
+    const schema = {
+        '@context': 'https://schema.org',
+        '@type': SCHEMA_TYPE[provider.category] ?? 'LocalBusiness',
+        name: displayName,
+        url,
+        address: {
+            '@type': 'PostalAddress',
+            ...(provider.address && { streetAddress: provider.address }),
+            ...(provider.subCity && { addressLocality: provider.subCity }),
+            addressCountry: 'ET',
+        },
+    };
+    if (provider.availableDays?.length && provider.startTime && provider.endTime) {
+        schema.openingHoursSpecification = {
+            '@type': 'OpeningHoursSpecification',
+            dayOfWeek: provider.availableDays.map(d => DAY_NAMES[d]).filter(Boolean),
+            opens: provider.startTime,
+            closes: provider.endTime,
+        };
+    }
+    return schema;
+};
+
 const providerRoute = provider => {
-    const displayName = [provider.providerName, provider.name].filter(Boolean).join(' — ');
+    const displayName = displayNameOf(provider);
     const where = [provider.buildingName, provider.address, provider.area, provider.subCity]
         .filter(Boolean)
         .join(' · ');
+    const route = `/p/${provider.publicSlug}`;
 
     return {
-        route: `/p/${provider.publicSlug}`,
+        route,
+        // The shell's SoftwareApplication and FAQ describe Teraye, not this venue.
+        schemas: [providerSchema(provider, displayName, canonicalFor(route))],
+        drop: ['SoftwareApplication'],
         title: `${displayName} — Book Online · ተራዬ Teraye`.slice(0, 70),
         description: `Book an appointment at ${displayName}${where ? `, ${where}` : ''}. Free for customers, with SMS reminders and live queue position on Teraye.`,
         heading: displayName,
@@ -447,21 +543,34 @@ const main = async () => {
 
     const indexable = [];
 
-    for (const { route, title, description, heading, intro, noindex, lang, schemas } of [
+    const providerLink = p => ({ href: `/p/${p.publicSlug}`, label: displayNameOf(p) });
+    const linksFor = route => {
+        const en = enPathOf(route);
+        if (en === '/book') return providers.map(providerLink);
+        if (en === '/book/clinics') return providers.filter(p => p.category === 'HEALTH').map(providerLink);
+        return [];
+    };
+
+    for (const { route, title, description, heading, intro, noindex, lang, schemas = [], drop = [] } of [
         ...ROUTES,
         ...AM_ROUTES,
         ...providers.map(providerRoute),
     ]) {
         const canonical = canonicalFor(route);
 
+        // FAQPage markup must match questions shown on the page, and only the
+        // landing pages render the FAQ; everywhere else the shell's copy goes.
+        const dropTypes = schemas.some(s => s?.['@type'] === 'FAQPage') ? drop : [...drop, 'FAQPage'];
+
         let html = shell;
         if (title) html = setTitle(html, title);
         if (description) html = setDescription(html, description);
+        html = setSocial(html, title, description, lang);
         html = setOgUrl(html, canonical);
         html = setCanonical(html, canonical);
-        html = setRootStub(html, heading, intro);
+        html = setRootStub(html, heading, intro, linksFor(route));
         html = setRobots(html, noindex);
-        if (schemas?.length) html = setSchema(html, schemas);
+        html = setSchema(html, schemas, dropTypes);
         if (lang) html = setHtmlLang(html, lang);
 
         // Only the marketing pages have a translation; sign-in screens do not,

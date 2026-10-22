@@ -93,15 +93,19 @@ const FOR_CLINICS = [
 ];
 
 export default function ClinicBooking() {
-    usePageMeta({
-        title: 'ቀጠሮ ክሊኒክ · Clinic & Hospital Booking in Ethiopia, ተራዬ Teraye',
-        description:
-            'Book clinic and hospital appointments online in Ethiopia. Skip the queue at clinics, hospitals and dental offices in Addis Ababa. Free for patients · SMS reminders · ቀጠሮ ማስያዝ።',
-        structuredData: [PAGE_SCHEMA, FAQ_SCHEMA],
-    });
-
     const { t, i18n } = useTranslation();
     const isAmharic = i18n.language === 'am';
+
+    // Same copy as the static head in scripts/seo-html.mjs; keep the two in sync.
+    usePageMeta({
+        title: isAmharic
+            ? 'ቀጠሮ ክሊኒክ · የሆስፒታል ካርድ እና የኦፒዲ ቀጠሮ በኦንላይን — ተራዬ'
+            : 'Online Hospital, Clinic & OPD Appointment in Ethiopia — ተራዬ Teraye',
+        description: isAmharic
+            ? 'የሆስፒታል ካርድ፣ የኦፒዲ ቀጠሮ፣ የላብራቶሪ ምርመራ እና የሕክምና ምርመራ በኦንላይን ያስይዙ። በአዲስ አበባ እና በመላው ኢትዮጵያ በክሊኒኮች እና በሆስፒታሎች ሰልፍ አይጠብቁ። ለታካሚዎች ነጻ · በኤስኤምኤስ ማስታወሻ።'
+            : 'Book your hospital OPD card, clinic visit, lab test or medical exam online and skip the queue. Find a clinic near you in Addis Ababa and see how many patients are ahead of you. Free for patients · SMS reminders.',
+        structuredData: [PAGE_SCHEMA, FAQ_SCHEMA],
+    });
     const faq = isAmharic ? FAQ.am : FAQ.en;
 
     return (
