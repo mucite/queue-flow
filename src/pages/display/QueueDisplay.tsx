@@ -57,22 +57,17 @@ const MAX_REMINDERS = 2;          // per number, so a slow service doesn't nag
 
 const EMPTY_QUEUE: QueuePayload = { serving: [], waiting: [] };
 const isKiosk = new URLSearchParams(window.location.search).get('kiosk') === '1';
-// Spoken calls ride on the board's sound. Amharic by default; ?voice=both
-// adds English after it (a clinic with foreign patients), ?voice=en is
-// English only, and ?voice=0 keeps just the chime
-const voiceMode = new URLSearchParams(window.location.search).get('voice') ?? 'am';
-const speaks = voiceMode !== '0';
-const speakAmharic = voiceMode !== 'en';
-const speakEnglish = voiceMode === 'both' || voiceMode === 'en';
+// Calls are spoken in Amharic only; ?voice=0 keeps just the chime
+const speaks = new URLSearchParams(window.location.search).get('voice') !== '0';
 const hasSynth = typeof window !== 'undefined' && 'speechSynthesis' in window;
 const SPEAK_AFTER_MS = 1800;      // after the call sound, not over it
 // Chrome fills the voice list in the background; asking early has it ready
 if (speaks && hasSynth) window.speechSynthesis.getVoices();
 
 /**
- * Say each new call out loud: the number and where to go, in Amharic when
- * the device has an Amharic voice (Android TV with Google's speech does;
- * many browsers don't) and in English after it. A waiting room where people
+ * Say each new call out loud, in Amharic only: the number and where to go,
+ * joined from the recorded clips (see utils/amharicVoice), or the device's own
+ * Amharic voice for anything they can't say. A waiting room where people
  * aren't watching the screen, or can't read it, still hears its number.
  */
 // Every announcement goes through one queue, so two windows calling at once
@@ -90,7 +85,6 @@ const speakCalls = (
     const synth = hasSynth ? window.speechSynthesis : null;
     const voices = synth?.getVoices() ?? [];
     const amVoice = voices.find(v => v.lang.toLowerCase().startsWith('am'));
-    const enVoice = voices.find(v => v.lang.toLowerCase().startsWith('en'));
     // Resolves when the sentence is over, so the next call never talks over it
     const say = (text: string, lang: string, voice?: SpeechSynthesisVoice) => new Promise<void>(resolve => {
         if (!synth) return resolve();
@@ -108,7 +102,7 @@ const speakCalls = (
         let clips = await clipsRef.current.catch(() => new Map() as Clips);
         // The clips didn't all arrive (a bad connection when the board
         // opened): fetch them again rather than fall silent for the day
-        if (ctx && speakAmharic && clips.size < 30) {
+        if (ctx && clips.size < 30) {
             clipsRef.current = loadAmharicClips(ctx);
             clips = await clipsRef.current.catch(() => new Map() as Clips);
         }
@@ -122,7 +116,7 @@ const speakCalls = (
             const n = formatTicket(p.queueNumber);
             // Amharic from the recorded clips when they cover this call, else
             // the device's own Amharic voice if it has one
-            const seq = speakAmharic && ctx && ctx.state === 'running'
+            const seq = ctx && ctx.state === 'running'
                 ? callClips(
                     clips,
                     p.queueNumber,
@@ -130,19 +124,12 @@ const speakCalls = (
                     point.en,
                 )
                 : null;
-            let saidAmharic = false;
+            // The recorded clips, or for anything they can't say (a ticket past
+            // 999) the device's own Amharic voice if it has one
             if (seq && ctx) {
                 await playClips(ctx, clips, seq);
-                saidAmharic = true;
-            } else if (speakAmharic && amVoice) {
+            } else if (amVoice) {
                 await say(!desk ? `ቁጥር ${n}። ወደ ${point.amThe} ${point.amVerb}።` : `ቁጥር ${n}። ወደ ${named ? desk : `${point.am} ${desk}`} ${point.amVerb}።`, 'am-ET', amVoice);
-                saidAmharic = true;
-            }
-            // English when asked for, or as the last resort so a call is never
-            // silent (a number past the recordings on a device with no
-            // Amharic voice)
-            if (speakEnglish || !saidAmharic) {
-                await say(!desk ? `Number ${n}. Please come in.` : `Number ${n}. Please go to ${named ? desk : `${point.en} ${desk}`}.`, 'en-US', enVoice);
             }
         }
     }).catch(() => {});
