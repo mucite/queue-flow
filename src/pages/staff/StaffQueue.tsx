@@ -6,6 +6,8 @@ import SearchInput from '../../components/ui/SearchInput';
 import Select from '../../components/ui/Select';
 import { FieldShell } from '../../components/ui/Field';
 import QueueRowActions from '../../components/staff/QueueRowActions';
+import ClinicTools from '../../components/staff/ClinicTools';
+import type { Priority } from '../../data/priorities';
 import axiosInstance from '../../api/axios';
 import axios from 'axios';
 import Layout from '../../components/layout/Layout';
@@ -49,7 +51,15 @@ interface Appointment {
     arrivedAt?: string | BackendDateResponse;   // only presence matters
     onHoldSince?: string | BackendDateResponse; // stepped away, coming back
     paymentMethod?: string;
+    patientName?: string;   // booked on a relative's phone
+    cardNumber?: string;
+    priority?: Priority;
 }
+
+// Emergencies, then other priority patients, then the rest, by number within
+// each. The server counts "ahead of you" and orders the TV the same way.
+const priorityRank = (a: Appointment) => (a.priority === 'EMERGENCY' ? 0 : a.priority ? 1 : 2);
+const lineOrder = (a: Appointment, b: Appointment) => priorityRank(a) - priorityRank(b) || a.queueNumber - b.queueNumber;
 
 interface StaffProfile {
     firstName: string;
@@ -294,6 +304,8 @@ export default function StaffQueue() {
             // Search by customer name
             const fullName = `${appointment.userId?.firstName || ''} ${appointment.userId?.fatherName || ''} ${appointment.userId?.grandfatherName || ''}`.toLowerCase();
             if (fullName.includes(searchTerm)) return true;
+            if (appointment.patientName?.toLowerCase().includes(searchTerm)) return true;
+            if (appointment.cardNumber?.toLowerCase().includes(searchTerm)) return true;
 
             // Search by phone
             return !!appointment.userId?.phone?.includes(searchTerm);
@@ -303,7 +315,7 @@ export default function StaffQueue() {
     // The counter and Call next ignore the search; only the Up next list follows it.
     // Someone who stepped away (sent for a test) is out of the line until called back.
     const waitingList = useMemo(() => {
-        return activeAppointments.filter(a => ['SCHEDULED', 'WAITING'].includes(a.status) && !a.onHoldSince).sort((a, b) => a.queueNumber - b.queueNumber);
+        return activeAppointments.filter(a => ['SCHEDULED', 'WAITING'].includes(a.status) && !a.onHoldSince).sort(lineOrder);
     }, [activeAppointments]);
     // Nobody is called before their booked time (walk-ins are always due), so
     // Call next and auto-next take the first in line whose time has come.
@@ -409,7 +421,7 @@ export default function StaffQueue() {
         if (!autoNext) return;
         const next = latest
             .filter(a => ['SCHEDULED', 'WAITING'].includes(a.status) && !a.onHoldSince && isDue(a, Date.now()))
-            .sort((a, b) => a.queueNumber - b.queueNumber)[0];
+            .sort(lineOrder)[0];
         const sameService = freed?.serviceId && next?.serviceId?._id === freed.serviceId;
         if (next) await serve(next._id, !fixedDesk && sameService ? freed.desk : undefined);
     };
@@ -729,10 +741,17 @@ export default function StaffQueue() {
                                                 </div>
                                             )}
                                             <div className="mt-4 text-xl font-bold wrap-break-word">
-                                                {serving.userId?.firstName} {serving.userId?.fatherName} {serving.userId?.grandfatherName}
+                                                {serving.patientName ?? `${serving.userId?.firstName ?? ''} ${serving.userId?.fatherName ?? ''} ${serving.userId?.grandfatherName ?? ''}`}
+                                                {serving.priority && <PriorityBadge priority={serving.priority} />}
                                             </div>
                                             <div className="mt-1 text-sm text-slate-300">
-                                                {[serving.serviceId?.name, serving.userId?.phone, canStaffCancel(serving) ? t('staffQueue.walkIn') : t('staffQueue.online')].filter(Boolean).join(' · ')}
+                                                {[
+                                                    serving.serviceId?.name,
+                                                    serving.cardNumber && t('staffQueue.clinic.cardShort', { number: serving.cardNumber, defaultValue: 'Card {{number}}' }),
+                                                    serving.patientName && t('staffQueue.clinic.bookedBy', { name: `${serving.userId?.firstName ?? ''} ${serving.userId?.fatherName ?? ''}`.trim(), defaultValue: 'via {{name}}' }),
+                                                    serving.userId?.phone,
+                                                    canStaffCancel(serving) ? t('staffQueue.walkIn') : t('staffQueue.online'),
+                                                ].filter(Boolean).join(' · ')}
                                             </div>
                                         </div>
                                         <QueueRowActions
@@ -753,6 +772,7 @@ export default function StaffQueue() {
                                             nextNumber={autoNext && nextDue ? formatTicket(nextDue.queueNumber) : undefined}
                                             onCancel={openCancelModal}
                                         />
+                                        {isViewingToday && <ClinicTools appointment={serving} tone="dark" onChanged={() => fetchAppointments(true)} />}
                                     </>
                                 ) : (
                                     <div className="flex-1 flex flex-col items-center justify-center text-center gap-5">
@@ -807,17 +827,18 @@ export default function StaffQueue() {
                                     return (
                                         <ul className="divide-y divide-gray-100 -mx-1">
                                             {rows.map(a => (
-                                                <li key={a._id} className={`flex items-center gap-3 px-1 py-3 ${offlineSearch ? 'bg-yellow-50/60' : ''}`}>
+                                                <li key={a._id} className={`flex flex-wrap items-center gap-x-3 gap-y-1 px-1 py-3 ${offlineSearch ? 'bg-yellow-50/60' : ''}`}>
                                                     <span className="w-14 shrink-0 text-center text-xl font-extrabold tabular-nums text-sky-700">{formatTicket(a.queueNumber)}</span>
                                                     <div className="min-w-0 flex-1">
                                                         <div className="font-semibold text-gray-900 truncate">
-                                                            {a.userId?.firstName} {a.userId?.fatherName}
+                                                            {a.patientName ?? `${a.userId?.firstName ?? ''} ${a.userId?.fatherName ?? ''}`}
+                                                            {a.priority && <PriorityBadge priority={a.priority} />}
                                                             <span className={`ml-2 align-middle text-[11px] px-1.5 py-0.5 rounded-full font-semibold ${canStaffCancel(a) ? 'bg-green-50 text-green-700' : 'bg-blue-50 text-blue-700'}`}>
                                                                 {canStaffCancel(a) ? t('staffQueue.walkIn') : t('staffQueue.online')}
                                                             </span>
                                                         </div>
                                                         <div className="text-xs text-gray-500 truncate">
-                                                            {[a.serviceId?.name, timeOf(a), a.userId?.phone].filter(Boolean).join(' · ')}
+                                                            {[a.serviceId?.name, timeOf(a), a.cardNumber && t('staffQueue.clinic.cardShort', { number: a.cardNumber, defaultValue: 'Card {{number}}' }), a.userId?.phone].filter(Boolean).join(' · ')}
                                                         </div>
                                                     </div>
                                                     <QueueRowActions
@@ -836,6 +857,11 @@ export default function StaffQueue() {
                                                         dueLabel={isDue(a) ? undefined : timeOf(a)}
                                                         noShowAllowed={noShowAllowed(a)}
                                                     />
+                                                    {isViewingToday && (
+                                                        <div className="basis-full pl-17">
+                                                            <ClinicTools appointment={a} onChanged={() => fetchAppointments(true)} />
+                                                        </div>
+                                                    )}
                                                 </li>
                                             ))}
                                         </ul>
@@ -1054,5 +1080,14 @@ export default function StaffQueue() {
                 </div>
             )}
         </Layout>
+    );
+}
+
+function PriorityBadge({ priority }: { priority: Priority }) {
+    const { t } = useTranslation();
+    return (
+        <span className={`ml-2 align-middle text-[11px] px-1.5 py-0.5 rounded-full font-bold ${priority === 'EMERGENCY' ? 'bg-red-600 text-white' : 'bg-amber-400 text-slate-950'}`}>
+            {t(`staffQueue.clinic.priorities.${priority}`)}
+        </span>
     );
 }

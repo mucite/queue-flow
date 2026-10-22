@@ -184,34 +184,31 @@ export function getEthiopianMonthName(month: number, language: 'en' | 'am' = 'en
  * Convert standard time (24-hour) to Ethiopian time
  */
 export function standardToEthiopianTime(standardHour: number, minute: number = 0): EthiopianTime {
-  let ethHour = standardHour - ETHIOPIAN_TIME_OFFSET_HOURS;
+  const hour = ((standardHour % 24) + 24) % 24;
 
-  if (ethHour < 0) {
-    ethHour += 24;
-  } else if (ethHour >= 24) {
-    ethHour -= 24;
-  }
-
-  const period: 'day' | 'night' = ethHour < 12 ? 'day' : 'night';
-  const displayHour = ethHour % 12 || 12;
+  // Day hours 1-12 run 07:00-18:59 and night hours 19:00-06:59, so 18:00 is
+  // the twelfth hour of the day ("12 ከቀኑ") and 06:00 of the night. Splitting
+  // at the Ethiopian 12 had those two hours the wrong way round.
+  const period: 'day' | 'night' = hour >= 7 && hour < 19 ? 'day' : 'night';
+  const displayHour = (hour + 12 - ETHIOPIAN_TIME_OFFSET_HOURS) % 12 || 12;
   const formatted = `${displayHour}:${String(minute).padStart(2, '0')}`;
 
   return { hour: displayHour, minute, period, formatted };
 }
 
 /**
- * Convert Ethiopian time to standard time (24-hour)
+ * Convert Ethiopian time to standard time (24-hour); the inverse of
+ * standardToEthiopianTime.
  */
 function ethiopianToStandardTime(
   ethHour: number,
   minute: number = 0,
   period: 'day' | 'night' = 'day'
 ): { hour: number; minute: number; formatted: string } {
-  let eth24Hour = ethHour === 12 ? 0 : ethHour;
-  if (period === 'night') eth24Hour += 12;
-
-  let standardHour = eth24Hour + ETHIOPIAN_TIME_OFFSET_HOURS;
-  if (standardHour >= 24) standardHour -= 24;
+  // Day 1..12 -> 07..18, night 1..12 -> 19..23, 00..06
+  const standardHour = period === 'day'
+    ? ethHour + ETHIOPIAN_TIME_OFFSET_HOURS
+    : (ethHour + ETHIOPIAN_TIME_OFFSET_HOURS + 12) % 24;
 
   const formatted = `${String(standardHour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
   return { hour: standardHour, minute, formatted };

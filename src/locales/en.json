@@ -442,7 +442,9 @@
     "idNumberInvalid": "ID number must be 4–20 letters or numbers.",
     "noAreasYet": "No businesses are taking online bookings yet. Please check back soon.",
     "searchServicesLabel": "Search services",
-    "botCheckFailed": "The security check did not go through. Please complete it again and confirm."
+    "botCheckFailed": "The security check did not go through. Please complete it again and confirm.",
+    "forSomeoneElse": "I am booking for someone else (child, parent…)",
+    "patientNameLabel": "Patient's full name"
   },
   "staffBooking": {
     "title": "Walk-in Booking",
@@ -476,7 +478,10 @@
       "date": "Date",
       "time": "Time",
       "notes": "Notes (optional)",
-      "notesPlaceholder": "Walk-in citizen, assisted by staff..."
+      "notesPlaceholder": "Walk-in citizen, assisted by staff...",
+      "patientName": "Patient (if not the phone owner)",
+      "patientNamePlaceholder": "e.g. child or parent",
+      "cardPlaceholder": "Filled from last visit if blank"
     },
     "walkInCapReached": "Daily walk-in limit of {{limit}} reached. Please ask the citizen to book online.",
     "walkInDisabled": "This service does not accept walk-in bookings. Please ask the citizen to book online.",
@@ -574,7 +579,8 @@
       "nowServing": "Now serving {{numbers}}",
       "notStarted": "Not started yet",
       "updatesItself": "Updates by itself"
-    }
+    },
+    "forPatient": "For {{name}}"
   },
   "staffQueue": {
     "providerTitle": "Queue",
@@ -677,8 +683,27 @@
     "nextAt": "Next at {{time}}",
     "dueAt": "At {{time}}",
     "pickPlace": {
-        "title": "Send {{ticket}} to which {{place}}?",
-        "busy": "Busy · {{ticket}}"
+      "title": "Send {{ticket}} to which {{place}}?",
+      "busy": "Busy · {{ticket}}"
+    },
+    "clinic": {
+      "toggle": "Send on · Priority · Card no.",
+      "sendTo": "Send to (keeps the same number)",
+      "choose": "Lab, pharmacy, doctor…",
+      "send": "Send",
+      "priority": "Priority (seen first)",
+      "priorityNone": "None",
+      "cardNumber": "Card / record no.",
+      "cardPlaceholder": "e.g. 12345",
+      "cardShort": "Card {{number}}",
+      "bookedBy": "via {{name}}",
+      "failed": "Could not save. Try again.",
+      "priorities": {
+        "ELDERLY": "Elderly",
+        "PREGNANT": "Pregnant",
+        "DISABILITY": "Disability",
+        "EMERGENCY": "Emergency"
+      }
     }
   },
   "queueDisplay": {

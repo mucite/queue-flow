@@ -10,6 +10,7 @@ import { formatPhoneInput, isValidEthiopianPhone } from '../../utils/phoneValida
 import { useTranslation } from 'react-i18next';
 import { CircleX, IdCard, TriangleAlert } from 'lucide-react';
 import { formatTicket } from '../../utils/ticket';
+import { PRIORITIES, type Priority } from '../../data/priorities';
 
 type IdType = 'FAYDA' | 'KEBELE' | 'PASSPORT' | 'DRIVER_LICENSE';
 
@@ -84,6 +85,9 @@ export default function StaffAssistedBookingModal({
         appointmentTime: '',
         notes: '',
         needsAssistance: false,
+        patientName: '',
+        cardNumber: '',
+        priority: '' as '' | Priority,
         idType: '' as '' | IdType,
         idNumber: '',
         idHolderName: ''
@@ -233,6 +237,9 @@ export default function StaffAssistedBookingModal({
                 appointmentTime: '',
                 notes: '',
                 needsAssistance: false,
+                patientName: '',
+                cardNumber: '',
+                priority: '',
                 idType: '',
                 idNumber: '',
                 idHolderName: ''
@@ -386,6 +393,9 @@ export default function StaffAssistedBookingModal({
                 appointmentTime: formData.appointmentTime,
                 notes: formData.notes || undefined,
                 needsAssistance: formData.needsAssistance,
+                patientName: formData.patientName.trim() || undefined,
+                cardNumber: formData.cardNumber.trim() || undefined,
+                priority: formData.priority || undefined,
                 ...(selectedService?.requireIdVerification && {
                     idType: formData.idType,
                     idNumber: formData.idNumber.trim(),
@@ -582,6 +592,37 @@ export default function StaffAssistedBookingModal({
                         disabled={!!existingUser}
                     />
                 </div>
+
+                {/* Clinic details: who is being seen, their card, priority */}
+                <div className="grid grid-cols-2 gap-3">
+                    <Field
+                        label={t('staffBooking.fields.patientName', 'Patient (if not the phone owner)')}
+                        value={formData.patientName}
+                        onChange={(e) => setFormData(prev => ({ ...prev, patientName: e.target.value }))}
+                        placeholder={t('staffBooking.fields.patientNamePlaceholder', 'e.g. child or parent')}
+                        maxLength={80}
+                        autoComplete="off"
+                    />
+                    <Field
+                        label={t('staffQueue.clinic.cardNumber', 'Card / record no.')}
+                        value={formData.cardNumber}
+                        onChange={(e) => setFormData(prev => ({ ...prev, cardNumber: e.target.value }))}
+                        placeholder={t('staffBooking.fields.cardPlaceholder', 'Filled from last visit if blank')}
+                        maxLength={40}
+                        autoComplete="off"
+                    />
+                </div>
+                <FieldShell label={t('staffQueue.clinic.priority', 'Priority (seen first)')}>
+                    <Select
+                        value={formData.priority}
+                        onChange={(value) => setFormData(prev => ({ ...prev, priority: value as '' | Priority }))}
+                        options={[
+                            { value: '', label: t('staffQueue.clinic.priorityNone', 'None') },
+                            ...PRIORITIES.map(p => ({ value: p, label: t(`staffQueue.clinic.priorities.${p}`) })),
+                        ]}
+                        placeholder={t('staffQueue.clinic.priorityNone', 'None')}
+                    />
+                </FieldShell>
 
                 {/* Service Selection */}
                 <FieldShell label={t('staffBooking.fields.service')}>

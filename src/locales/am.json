@@ -442,7 +442,9 @@
     "idNumberInvalid": "የመታወቂያ ቁጥር ከ4 እስከ 20 ፊደሎች ወይም ቁጥሮች መሆን አለበት።",
     "noAreasYet": "እስካሁን በኦንላይን ቀጠሮ የሚቀበል ንግድ የለም። እባክዎ በቅርቡ ይመልከቱ።",
     "searchServicesLabel": "አገልግሎቶችን ፈልግ",
-    "botCheckFailed": "የደህንነት ማረጋገጫው አልተሳካም። እባክዎ እንደገና ያጠናቅቁ እና ያረጋግጡ።"
+    "botCheckFailed": "የደህንነት ማረጋገጫው አልተሳካም። እባክዎ እንደገና ያጠናቅቁ እና ያረጋግጡ።",
+    "forSomeoneElse": "ለሌላ ሰው ነው የማስይዘው (ልጅ፣ ወላጅ…)",
+    "patientNameLabel": "የታካሚው ሙሉ ስም"
   },
   "staffBooking": {
     "title": "በአካል ቀጠሮ",
@@ -476,7 +478,10 @@
       "date": "ቀን",
       "time": "ሰዓት",
       "notes": "ማስታወሻዎች (አማራጭ)",
-      "notesPlaceholder": "የእግረኛ ዜጋ፣ በሰራተኛ የተረዳ..."
+      "notesPlaceholder": "የእግረኛ ዜጋ፣ በሰራተኛ የተረዳ...",
+      "patientName": "ታካሚ (የስልኩ ባለቤት ካልሆኑ)",
+      "patientNamePlaceholder": "ለምሳሌ ልጅ ወይም ወላጅ",
+      "cardPlaceholder": "ባዶ ከሆነ ካለፈው ጉብኝት ይሞላል"
     },
     "walkInCapReached": "የዕለቱ የበአካል ቀጠሮ ገደብ {{limit}} ደርሷል። ዜጋው በመስመር ላይ እንዲያዝ ይጠይቁ።",
     "walkInDisabled": "ይህ አገልግሎት በአካል ቀጠሮ አይቀበልም። ዜጋው በመስመር ላይ እንዲያዝ ይጠይቁ።",
@@ -574,7 +579,8 @@
       "nowServing": "አሁን የሚስተናገደው፦ {{numbers}}",
       "notStarted": "ገና አልተጀመረም",
       "updatesItself": "በራሱ ይታደሳል"
-    }
+    },
+    "forPatient": "ለ{{name}}"
   },
   "staffQueue": {
     "providerTitle": "የወረፋ አስተዳደር",
@@ -677,8 +683,27 @@
     "nextAt": "ቀጣይ በ{{time}}",
     "dueAt": "በ{{time}}",
     "pickPlace": {
-        "title": "{{ticket}} ወደ የትኛው {{place}} ይላክ?",
-        "busy": "ተይዟል · {{ticket}}"
+      "title": "{{ticket}} ወደ የትኛው {{place}} ይላክ?",
+      "busy": "ተይዟል · {{ticket}}"
+    },
+    "clinic": {
+      "toggle": "ማስተላለፍ · ቅድሚያ · የካርድ ቁጥር",
+      "sendTo": "ወደ … ያስተላልፉ (ቁጥሩ አይቀየርም)",
+      "choose": "ላብራቶሪ፣ ፋርማሲ፣ ሐኪም…",
+      "send": "አስተላልፍ",
+      "priority": "ቅድሚያ (መጀመሪያ ይታያሉ)",
+      "priorityNone": "የለም",
+      "cardNumber": "የካርድ ቁጥር",
+      "cardPlaceholder": "ለምሳሌ 12345",
+      "cardShort": "ካርድ {{number}}",
+      "bookedBy": "በ{{name}} በኩል",
+      "failed": "ማስቀመጥ አልተቻለም። እንደገና ይሞክሩ።",
+      "priorities": {
+        "ELDERLY": "አረጋዊ",
+        "PREGNANT": "ነፍሰ ጡር",
+        "DISABILITY": "አካል ጉዳተኛ",
+        "EMERGENCY": "ድንገተኛ"
+      }
     }
   },
   "queueDisplay": {

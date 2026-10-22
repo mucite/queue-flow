@@ -142,6 +142,9 @@ export default function BookAppointment() {
     const [idType, setIdType] = useState<IdType | ''>('');
     const [idNumber, setIdNumber] = useState('');
     const [idHolderName, setIdHolderName] = useState('');
+    // Booking for a parent or child on this account
+    const [forSomeoneElse, setForSomeoneElse] = useState(false);
+    const [patientName, setPatientName] = useState('');
     // Set once a booking succeeds; drives the confirmation screen. Holding the
     // details here avoids re-fetching what we already know at the exact moment
     // the customer most wants to see it.
@@ -706,6 +709,7 @@ export default function BookAppointment() {
                 appointmentDate,
                 estimatedTravelMinutes: travelTime,
                 turnstileToken,
+                ...(forSomeoneElse && patientName.trim() ? { patientName: patientName.trim() } : {}),
                 ...(selectedService?.requireIdVerification ? {
                     idType,
                     idNumber: idNumber.trim(),
@@ -1486,6 +1490,29 @@ export default function BookAppointment() {
                                 )}
                             </div>
                         )}
+
+                        <div>
+                            <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
+                                <input
+                                    type="checkbox"
+                                    checked={forSomeoneElse}
+                                    onChange={(e) => setForSomeoneElse(e.target.checked)}
+                                    className="h-4 w-4 rounded-sm border-gray-300 text-emerald-600"
+                                />
+                                {t('bookAppointment.forSomeoneElse', 'I am booking for someone else (child, parent…)')}
+                            </label>
+                            {forSomeoneElse && (
+                                <div className="mt-2">
+                                    <Field
+                                        label={t('bookAppointment.patientNameLabel', "Patient's full name")}
+                                        value={patientName}
+                                        onChange={(e) => setPatientName(e.target.value)}
+                                        maxLength={80}
+                                        autoComplete="off"
+                                    />
+                                </div>
+                            )}
+                        </div>
 
                         <div className={`flex items-center gap-2 text-xs font-semibold px-3 py-2 rounded-lg w-fit ${phoneVerified ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : 'bg-amber-50 text-amber-700 border border-amber-100'}`}>
                             {phoneVerified ? (

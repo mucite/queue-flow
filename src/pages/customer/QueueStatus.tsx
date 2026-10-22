@@ -35,6 +35,7 @@ interface Appointment {
     };
     appointmentDate: string;
     queueNumber: number;
+    patientName?: string;   // booked for a relative
     status: 'SCHEDULED' | 'WAITING' | 'SERVING' | 'COMPLETED' | 'MISSED' | 'CANCELLED' | 'MISSED_TIMEOUT' | 'MISSED_EXPIRED';
     providerName: string;
     subCity: string;
@@ -401,6 +402,11 @@ export default function QueueStatus() {
                                 {statusLabel(a.status)}
                             </span>
                         </div>
+                        {a.patientName && (
+                            <div className="mt-0.5 text-sm font-semibold text-emerald-700">
+                                {t('queueStatus.forPatient', { name: a.patientName, defaultValue: 'For {{name}}' })}
+                            </div>
+                        )}
                         {a.providerName && (
                             <div className="mt-0.5 flex items-center gap-1.5 text-sm font-semibold text-gray-800">
                                 <Store className="w-3.5 h-3.5 text-gray-500 shrink-0" aria-hidden="true" />
