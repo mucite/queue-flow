@@ -712,7 +712,9 @@
         "EMERGENCY": "ድንገተኛ"
       }
     },
-    "noPhone": "ስልክ የለም"
+    "noPhone": "ስልክ የለም",
+    "walkInShort": "በአካል የመጣ",
+    "backToToday": "ወደ ዛሬ ይመለሱ"
   },
   "queueDisplay": {
     "loadError": "ወረፋ መጫን አልተሳካም።"

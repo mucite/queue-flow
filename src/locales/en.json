@@ -712,7 +712,9 @@
         "EMERGENCY": "Emergency"
       }
     },
-    "noPhone": "No phone"
+    "noPhone": "No phone",
+    "walkInShort": "Walk-in",
+    "backToToday": "Back to today"
   },
   "queueDisplay": {
     "loadError": "Failed to load queue."

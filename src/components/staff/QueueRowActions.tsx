@@ -49,6 +49,7 @@ export default function QueueRowActions({
     dueLabel,
     noShowAllowed = true,
     clockOffset = null,
+    onDetails,
 }: {
     appointment: QueueRowAppointment;
     isViewingToday: boolean;
@@ -73,6 +74,8 @@ export default function QueueRowActions({
     noShowAllowed?: boolean;
     /** Server clock minus this device's, from the last queue fetch */
     clockOffset?: number | null;
+    /** Opens the patient's details: send on, priority, card number */
+    onDetails?: () => void;
 }) {
     const { t } = useTranslation();
     const [menuOpen, setMenuOpen] = useState(false);
@@ -214,6 +217,9 @@ export default function QueueRowActions({
                 </button>
                 {menuOpen && (
                     <div className="absolute right-0 mt-1 w-64 bg-white border border-gray-200 rounded-xl shadow-lg z-20 py-1">
+                        {onDetails && (
+                            <button onClick={() => { setMenuOpen(false); onDetails(); }} className={`${menuItem} font-semibold text-gray-900`}>{t('staffQueue.clinic.toggle', 'Send on · Priority · Card no.')}</button>
+                        )}
                         {noShowAllowed && (
                             <button onClick={() => { setMenuOpen(false); onMiss(a._id); }} className={`${menuItem} text-gray-800`}>{t('staffQueue.buttons.miss')}</button>
                         )}

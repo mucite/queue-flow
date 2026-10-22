@@ -6,10 +6,12 @@ import Footer from './Footer';
 
 interface Props {
     children: ReactNode;
+    /** Work screens (the staff queue) leave out the site's marketing footer */
+    hideFooter?: boolean;
     disableLoadingOverlay?: boolean;
 }
 
-const Layout = memo(({ children, disableLoadingOverlay = false }: Props) => {
+const Layout = memo(({ children, disableLoadingOverlay = false, hideFooter = false }: Props) => {
     const { t } = useTranslation();
     const [loading, setLoading] = useState(false);
     const [showDismiss, setShowDismiss] = useState(false);
@@ -89,7 +91,7 @@ const Layout = memo(({ children, disableLoadingOverlay = false }: Props) => {
                 with a footer containing no links at all, while the shared
                 Footer component (with the site nav in it) reached only the home
                 page and the auth screens. */}
-            <Footer />
+            {!hideFooter && <Footer />}
         </div>
     );
 });

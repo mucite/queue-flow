@@ -40,13 +40,16 @@ export default function ClinicTools({
     appointment: a,
     tone = 'light',
     onChanged,
+    expanded = false,
 }: {
     appointment: ClinicAppointment;
     tone?: 'light' | 'dark';
     onChanged: () => void | Promise<unknown>;
+    /** Shown open with no toggle, e.g. inside a patient's details dialog */
+    expanded?: boolean;
 }) {
     const { t } = useTranslation();
-    const [open, setOpen] = useState(false);
+    const [open, setOpen] = useState(expanded);
     const [targets, setTargets] = useState<Target[]>([]);
     const [target, setTarget] = useState('');
     const [card, setCard] = useState(a.cardNumber ?? '');
@@ -100,17 +103,17 @@ export default function ClinicTools({
 
     return (
         <div className={`w-full text-left ${dark ? 'text-slate-200' : 'text-gray-700'}`}>
-            <button
+            {!expanded && <button
                 type="button"
                 onClick={() => setOpen(o => !o)}
                 aria-expanded={open}
                 className={`text-xs font-bold underline-offset-2 hover:underline ${dark ? 'text-slate-300' : 'text-gray-500'}`}
             >
                 {open ? '▾' : '▸'} {t('staffQueue.clinic.toggle', 'Send on · Priority · Card no.')}
-            </button>
+            </button>}
 
             {open && (
-                <div className={`mt-2 space-y-3 rounded-2xl p-3 ${dark ? 'bg-white/5' : 'bg-gray-50'}`}>
+                <div className={`${expanded ? '' : 'mt-2 rounded-2xl p-3'} space-y-3 ${expanded ? '' : dark ? 'bg-white/5' : 'bg-gray-50'}`}>
                     {others.length > 0 && (
                         <div>
                             <div className="text-xs font-bold mb-1">{t('staffQueue.clinic.sendTo', 'Send to (keeps the same number)')}</div>

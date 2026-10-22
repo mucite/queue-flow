@@ -69,6 +69,10 @@ export const placeLabel = (category: string | undefined, lang: Lang, number?: nu
     const point = callPoint(category);
     const word = lang === 'am' ? point.am : cap(point.en);
     if (number === undefined || number === null || number === '') return word;
+    // An own name already says where ("Window 1", "Dr. Hana"); only a bare
+    // number needs the sector's word in front ("Room 2", "Room 204")
+    const own = typeof number === 'number' ? labels?.[number - 1]?.trim() : '';
+    if (own && !/^\d+$/.test(own)) return own;
     return `${word} ${typeof number === 'number' ? deskName(labels, number) : number}`;
 };
 
