@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { NO_SHOW_MS, QueueCache, localCallTime, serverClockOffset, type QueuePayload, type QueuePerson } from '../../utils/queueCache';
 import { useNetworkStatus } from '../../hooks/useNetworkStatus';
 import { useWakeLock } from '../../hooks/useWakeLock';
+import { callClips, loadAmharicClips, placeOf, playClips, type Clips } from '../../utils/amharicVoice';
 import { gregorianToEthiopian, getEthiopianMonthName, standardToEthiopianTime } from '../../utils/ethiopian';
 import { Maximize, Minimize, Volume2 } from 'lucide-react';
 import { formatTicket } from '../../utils/ticket';
@@ -57,11 +58,11 @@ const MAX_REMINDERS = 2;          // per number, so a slow service doesn't nag
 const EMPTY_QUEUE: QueuePayload = { serving: [], waiting: [] };
 const isKiosk = new URLSearchParams(window.location.search).get('kiosk') === '1';
 // Spoken calls ride on the board's sound; ?voice=0 keeps just the chime
-const speaks = new URLSearchParams(window.location.search).get('voice') !== '0'
-    && typeof window !== 'undefined' && 'speechSynthesis' in window;
+const speaks = new URLSearchParams(window.location.search).get('voice') !== '0';
+const hasSynth = typeof window !== 'undefined' && 'speechSynthesis' in window;
 const SPEAK_AFTER_MS = 1800;      // after the call sound, not over it
 // Chrome fills the voice list in the background; asking early has it ready
-if (speaks) window.speechSynthesis.getVoices();
+if (speaks && hasSynth) window.speechSynthesis.getVoices();
 
 /**
  * Say each new call out loud: the number and where to go, in Amharic when
@@ -69,20 +70,27 @@ if (speaks) window.speechSynthesis.getVoices();
  * many browsers don't) and in English after it. A waiting room where people
  * aren't watching the screen, or can't read it, still hears its number.
  */
-const speakCalls = (people: QueuePerson[], services: QueuePayload['services']) => {
+const speakCalls = (people: QueuePerson[], services: QueuePayload['services'], ctx: AudioContext | null, clipsReady: Promise<Clips>) => {
     if (!speaks || people.length === 0) return;
-    const synth = window.speechSynthesis;
-    const voices = synth.getVoices();
+    const synth = hasSynth ? window.speechSynthesis : null;
+    const voices = synth?.getVoices() ?? [];
     const amVoice = voices.find(v => v.lang.toLowerCase().startsWith('am'));
     const enVoice = voices.find(v => v.lang.toLowerCase().startsWith('en'));
-    const say = (text: string, lang: string, voice?: SpeechSynthesisVoice) => {
+    // Resolves when the sentence is over, so the next call never talks over it
+    const say = (text: string, lang: string, voice?: SpeechSynthesisVoice) => new Promise<void>(resolve => {
+        if (!synth) return resolve();
         const u = new SpeechSynthesisUtterance(text);
         u.lang = lang;
         if (voice) u.voice = voice;
         u.rate = 0.9;
+        const done = () => resolve();
+        u.onend = done;
+        u.onerror = done;
+        window.setTimeout(done, 8000); // a browser that never reports the end
         synth.speak(u);
-    };
-    window.setTimeout(() => {
+    });
+    window.setTimeout(async () => {
+        const clips = await clipsReady.catch(() => new Map() as Clips);
         for (const p of people) {
             const service = services?.find(sv => sv._id === String(p.serviceId));
             const point = callPoint(service?.category);
@@ -91,13 +99,26 @@ const speakCalls = (people: QueuePerson[], services: QueuePayload['services']) =
             // number gets the sector's word, "room 2"
             const named = Boolean(p.assignedDeskNumber && service?.deskLabels?.[p.assignedDeskNumber - 1]?.trim());
             const n = formatTicket(p.queueNumber);
-            if (amVoice) {
-                say(!desk ? `ቁጥር ${n}። ወደ ${point.amThe} ${point.amVerb}።` : `ቁጥር ${n}። ወደ ${named ? desk : `${point.am} ${desk}`} ${point.amVerb}።`, 'am-ET', amVoice);
+            // Amharic from the recorded clips when they cover this call, else
+            // the device's own Amharic voice if it has one
+            const seq = ctx && ctx.state === 'running'
+                ? callClips(
+                    clips,
+                    p.queueNumber,
+                    p.assignedDeskNumber ? placeOf(point.en, service?.deskLabels?.[p.assignedDeskNumber - 1], p.assignedDeskNumber) : null,
+                    point.en,
+                )
+                : null;
+            if (seq && ctx) {
+                await playClips(ctx, clips, seq);
+            } else if (amVoice) {
+                await say(!desk ? `ቁጥር ${n}። ወደ ${point.amThe} ${point.amVerb}።` : `ቁጥር ${n}። ወደ ${named ? desk : `${point.am} ${desk}`} ${point.amVerb}።`, 'am-ET', amVoice);
             }
-            say(!desk ? `Number ${n}. Please come in.` : `Number ${n}. Please go to ${named ? desk : `${point.en} ${desk}`}.`, 'en-US', enVoice);
+            await say(!desk ? `Number ${n}. Please come in.` : `Number ${n}. Please go to ${named ? desk : `${point.en} ${desk}`}.`, 'en-US', enVoice);
         }
     }, SPEAK_AFTER_MS);
 };
+
 
 /**
  * The one-time setting that lets this browser play the call sound without a
@@ -221,6 +242,7 @@ export default function QueueDisplay() {
     const signatureRef = useRef('');
     const audioRef = useRef<AudioContext | null>(null);
     const callSoundRef = useRef<Promise<AudioBuffer | null>>(Promise.resolve(null));
+    const amClipsRef = useRef<Promise<Clips>>(Promise.resolve(new Map()));
     const remindersRef = useRef(new Map<string, number>());
     const lastReminderRef = useRef(0);
     const tRef = useRef(t);
@@ -275,7 +297,7 @@ export default function QueueDisplay() {
         const called = prev ? next.serving.filter(p => !prev.serving.some(q => q._id === p._id)) : [];
         if (called.length > 0) {
             playCall();
-            speakCalls(called, next.services);
+            speakCalls(called, next.services, audioRef.current, amClipsRef.current);
         }
     }, [playCall]);
 
@@ -379,6 +401,7 @@ export default function QueueDisplay() {
             .then(res => res.arrayBuffer())
             .then(data => ctx.decodeAudioData(data))
             .catch(() => null); // chime instead
+        amClipsRef.current = loadAmharicClips(ctx);
 
         const events = ['click', 'touchstart', 'keydown'] as const;
         const unlock = () => {
