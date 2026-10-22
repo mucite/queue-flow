@@ -4,7 +4,7 @@
  * Browsers rarely have an Amharic text-to-speech voice, so the board said the
  * English half only. Instead it joins short recordings in public/voice/am/:
  * "ቁጥር · አስራ · ሁለት · ወደ · ክፍል · ሁለት · ይግቡ". Thirty-odd words cover every
- * ticket and room number up to 999. A clip that was never recorded is simply
+ * ticket and room number up to 999,999 (ሺህ for the thousands). A clip that was never recorded is simply
  * not used (ይሂዱ "go" is missing, so a window or chair gets እባክዎ ይቅረቡ
  * "please come" instead). Re-recording a word means replacing its file.
  */
@@ -12,7 +12,7 @@
 const CLIP_NAMES = [
     'number', 'to',
     '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'asra',
-    '20', '30', '40', '50', '60', '70', '80', '90', '100',
+    '20', '30', '40', '50', '60', '70', '80', '90', '100', '1000',
     'room', 'window', 'chair', 'office',
     'room-the', 'window-the', 'chair-the', 'office-the',
     'enter', 'go', 'please-come',
@@ -35,9 +35,20 @@ export const loadAmharicClips = async (ctx: AudioContext): Promise<Clips> => {
     return clips;
 };
 
-/** 1–999 as clip names, the way Amharic says them; null outside that range. */
+/** 1–999,999 as clip names, the way Amharic says them; null outside that range. */
 export const numberClips = (n: number): string[] | null => {
-    if (!Number.isInteger(n) || n < 1 || n > 999) return null;
+    if (!Number.isInteger(n) || n < 1 || n > 999_999) return null;
+    const thousands = Math.floor(n / 1000);
+    if (thousands > 0) {
+        // አንድ ሺህ, ሁለት ሺህ ሶስት መቶ, አስራ ሁለት ሺህ ...
+        const rest = n % 1000;
+        return [...hundredsClips(thousands), '1000', ...(rest ? hundredsClips(rest) : [])];
+    }
+    return hundredsClips(n);
+};
+
+/** 1–999 */
+const hundredsClips = (n: number): string[] => {
     const out: string[] = [];
     const hundreds = Math.floor(n / 100);
     if (hundreds === 1) out.push('100');                     // መቶ
