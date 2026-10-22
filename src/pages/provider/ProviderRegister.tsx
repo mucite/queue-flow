@@ -11,6 +11,7 @@ import { SERVICE_CATEGORIES } from '../../data/categories';
 import { formatPhoneInput } from '../../utils/phoneValidation';
 import { TIERS, type TierKey } from '../../config/pricing';
 import { Check, Rocket, Sparkles } from 'lucide-react';
+import ConsentNote from '../../components/legal/ConsentNote';
 
 
 export default function ProviderRegister() {
@@ -393,6 +394,7 @@ export default function ProviderRegister() {
                                 t('providerRegister.submit')
                             )}
                         </button>
+                    <ConsentNote />
                     </div>
                 </form>
                 )}

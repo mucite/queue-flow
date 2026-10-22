@@ -82,6 +82,22 @@
       "destination": "/provider/register/index.html"
     },
     {
+      "source": "/privacy",
+      "destination": "/privacy/index.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms/index.html"
+    },
+    {
+      "source": "/am/privacy",
+      "destination": "/am/privacy/index.html"
+    },
+    {
+      "source": "/am/terms",
+      "destination": "/am/terms/index.html"
+    },
+    {
       "source": "/((?!api/|assets/|icons/|voice/|service-worker\\.js|manifest\\.json|favicon\\.svg|announce\\.mp3|robots\\.txt|sitemap\\.xml|a26d4cb34b3afe47143a5e104b4c51c1\\.txt).*)",
       "destination": "/index.html"
     }

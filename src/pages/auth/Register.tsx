@@ -9,6 +9,7 @@ import Footer from '../../components/layout/Footer';
 import { Field } from '../../components/ui/Field';
 import { formatPhoneInput } from '../../utils/phoneValidation';
 import { validateRegistration } from '../../utils/validation';
+import ConsentNote from '../../components/legal/ConsentNote';
 
 export default function Register() {
     const { t } = useTranslation();
@@ -167,6 +168,7 @@ export default function Register() {
                     >
                         {isSubmitting ? t('common.loading') || 'Creating account...' : t('register.registerButton')}
                     </button>
+                    <ConsentNote />
                 </form>
 
                 <div className="mt-8 text-center pt-6 border-t border-gray-50">

@@ -131,6 +131,20 @@ const ROUTES = [
         heading: 'Provider Registration',
         intro: 'List your clinic, salon, driving school or office on Teraye and start taking online appointments across Ethiopia.',
     },
+    {
+        route: '/privacy',
+        title: 'Privacy Policy — ተራዬ Teraye',
+        description: 'How Teraye collects, uses, shares and protects your personal information when you book appointments and join queues.',
+        heading: 'Privacy Policy',
+        intro: 'What personal information Teraye collects, why, who it is shared with, how long it is kept, and your rights.',
+    },
+    {
+        route: '/terms',
+        title: 'Terms of Use — ተራዬ Teraye',
+        description: 'The terms for using Teraye to book appointments and join queues, and for businesses that use Teraye.',
+        heading: 'Terms of Use',
+        intro: 'The terms for booking appointments and joining queues with Teraye, and for businesses that use it.',
+    },
 ];
 
 // Amharic gets its own URLs rather than a query parameter. Two independent
@@ -175,6 +189,20 @@ const AM_ROUTES = [
         description: 'ክሊኒክዎን፣ ሳሎንዎን፣ የመንጃ ፍቃድ ትምህርት ቤትዎን ወይም ጽሕፈት ቤትዎን በተራዬ ያስመዝግቡ እና በኦንላይን ቀጠሮ መቀበል ይጀምሩ።',
         heading: 'ንግድዎን ያስመዝግቡ',
         intro: 'ክሊኒክዎን፣ ሳሎንዎን ወይም ጽሕፈት ቤትዎን በተራዬ ያስመዝግቡ እና በመላው ኢትዮጵያ በኦንላይን ቀጠሮ መቀበል ይጀምሩ።',
+    },
+    {
+        route: '/am/privacy',
+        title: 'የግላዊነት ፖሊሲ — ተራዬ',
+        description: 'ቀጠሮ ሲያስይዙና ወረፋ ሲይዙ ተራዬ የግል መረጃዎን እንዴት እንደሚሰበስብ፣ እንደሚጠቀም፣ እንደሚያጋራና እንደሚጠብቅ።',
+        heading: 'የግላዊነት ፖሊሲ',
+        intro: 'ተራዬ ምን የግል መረጃ እንደሚሰበስብ፣ ለምን፣ ከማን ጋር እንደሚያጋራው፣ ለምን ያህል ጊዜ እንደሚያስቀምጠውና መብቶችዎ።',
+    },
+    {
+        route: '/am/terms',
+        title: 'የአጠቃቀም ደንቦች — ተራዬ',
+        description: 'ቀጠሮ ለማስያዝና ወረፋ ለመያዝ ተራዬን ለመጠቀም፣ እንዲሁም ተራዬን ለሚጠቀሙ ድርጅቶች የሚያገለግሉ ደንቦች።',
+        heading: 'የአጠቃቀም ደንቦች',
+        intro: 'በተራዬ ቀጠሮ ለማስያዝና ወረፋ ለመያዝ፣ እንዲሁም ተራዬን ለሚጠቀሙ ድርጅቶች የሚያገለግሉ ደንቦች።',
     },
 ].map(r => ({ ...r, lang: 'am' }));
 
@@ -526,7 +554,7 @@ ${urls}
     console.log(`\n   ✓ sitemap.xml (${routes.length} URLs)`);
 };
 
-const TRANSLATED = new Set(['/', '/book', '/book/clinics', '/pricing', '/provider/register']);
+const TRANSLATED = new Set(['/', '/book', '/book/clinics', '/pricing', '/provider/register', '/privacy', '/terms']);
 
 const main = async () => {
     const shellPath = path.join(distDir, 'index.html');

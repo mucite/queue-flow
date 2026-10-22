@@ -178,8 +178,10 @@ const Footer = memo(function Footer() {
                         )}
                     </div>
 
-                    <div className="text-sm">
-                        {t('layout.footer', { year: new Date().getFullYear() })}
+                    <div className="text-sm flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+                        <span>{t('layout.footer', { year: new Date().getFullYear() })}</span>
+                        <Link to={isAmharic ? '/am/privacy' : '/privacy'} className={linkClass}>{isAmharic ? 'ግላዊነት' : t('footer.privacy', 'Privacy')}</Link>
+                        <Link to={isAmharic ? '/am/terms' : '/terms'} className={linkClass}>{isAmharic ? 'ደንቦች' : t('footer.terms', 'Terms')}</Link>
                     </div>
                 </div>
             </div>
