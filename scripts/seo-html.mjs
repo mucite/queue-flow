@@ -381,7 +381,7 @@ const setRootStub = (html, heading, intro, links = []) => {
     return html.replace(/<div id="root">\s*<\/div>/i, () => `<div id="root">${stub}</div>`);
 };
 
-const API = process.env.PUBLIC_API_ORIGIN || 'https://queue-flow-api-production.up.railway.app';
+const API = process.env.PUBLIC_API_ORIGIN || 'https://teraye-api-vviqs.ondigitalocean.app';
 
 /**
  * One static page per approved service.
