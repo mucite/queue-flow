@@ -357,7 +357,9 @@
     "placeNamesHint": "Blank shows the number. A short label only, for example 204 or B2.",
     "onlineCapLabel": "Online bookings per day (max)",
     "onlineCapHint": "Leave empty for no limit. The rest of the day stays free for walk-ins.",
-    "tabReports": "Reports"
+    "tabReports": "Reports",
+    "onlineBookingLabel": "Patients can book this service online",
+    "onlineBookingHelp": "Turn off for a doctor, lab or pharmacy that patients reach through the card room: staff send them on, keeping their number."
   },
   "bookAppointment": {
     "slotsMorning": "Morning",

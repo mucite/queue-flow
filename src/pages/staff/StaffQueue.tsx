@@ -19,6 +19,7 @@ import { formatTicket } from '../../utils/ticket';
 import { toDateObject, type BackendDateResponse } from '../../utils/dateResponse';
 import { serverClockOffset } from '../../utils/queueCache';
 import { placeLabel, placeWord } from '../../data/categories';
+import { useWakeLock } from '../../hooks/useWakeLock';
 
 /** Server default NO_SHOW_GRACE_MINUTES: no no-show before 15 minutes past the booked time */
 const NO_SHOW_GRACE_MS = 15 * 60_000;
@@ -388,6 +389,8 @@ export default function StaffQueue() {
     const phoneOf = (a: Appointment) => (noPhone(a) ? t('staffQueue.noPhone', 'No phone') : a.userId?.phone);
 
     const isViewingToday = selectedDate === today;
+    // A reception screen that locks itself stops showing who to call next
+    useWakeLock(isViewingToday && activeSection === 'QUEUE');
 
     const updateStatusOptimistic = async (id: string, nextStatus: Appointment['status'], endpoint: string, body?: Record<string, unknown>) => {
         setError('');

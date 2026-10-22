@@ -181,8 +181,20 @@ export default function ServiceFormFields({ mode }: { mode: 'add' | 'edit' }) {
                 </div>
             )}
 
-            {/* Walk-ins */}
+            {/* Walk-ins and online booking */}
             <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-3">
+                <label className="flex items-start gap-2 cursor-pointer">
+                    <input
+                        type="checkbox"
+                        className="mt-1 h-4 w-4 rounded-sm border-gray-300 text-blue-600 focus:ring-blue-500"
+                        checked={form.onlineBookingEnabled}
+                        onChange={e => onChange('onlineBookingEnabled', e.target.checked)}
+                    />
+                    <span className="text-sm">
+                        <span className="font-medium text-gray-800">{t('providerDashboard.onlineBookingLabel', 'Patients can book this service online')}</span>
+                        <span className="block text-xs text-gray-500">{t('providerDashboard.onlineBookingHelp', 'Turn off for a doctor, lab or pharmacy that patients reach through the card room: staff send them on, keeping their number.')}</span>
+                    </span>
+                </label>
                 <label className="flex items-start gap-2 cursor-pointer">
                     <input
                         type="checkbox"

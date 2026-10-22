@@ -38,6 +38,7 @@ interface Service {
     endTime?: string;
     breakPeriods?: BreakPeriod[];
     walkInBookingEnabled?: boolean;
+    onlineBookingEnabled?: boolean;
     maxWalkInsPerDay?: number;
     maxOnlinePerDay?: number;
     requireIdVerification?: boolean;
@@ -115,6 +116,7 @@ interface ServiceForm {
     deskLabels: string[];
     slotInterval: string;
     walkInBookingEnabled: boolean;
+    onlineBookingEnabled: boolean;
     maxWalkInsPerDay: string;
     maxOnlinePerDay: string;
     address: string;
@@ -258,6 +260,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         deskLabels: [] as string[],
         slotInterval: '',
         walkInBookingEnabled: true,
+        onlineBookingEnabled: true,
         maxWalkInsPerDay: '',
         maxOnlinePerDay: '',
         address: '',
@@ -282,6 +285,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         deskLabels: [] as string[],
         slotInterval: '',
         walkInBookingEnabled: true,
+        onlineBookingEnabled: true,
         maxWalkInsPerDay: '',
         maxOnlinePerDay: '',
         address: '',
@@ -574,6 +578,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
                 deskLabels: addServiceForm.deskLabels.slice(0, Number(addServiceForm.deskCount) || 1),
                 slotInterval: Number(addServiceForm.slotInterval),
                 walkInBookingEnabled: addServiceForm.walkInBookingEnabled,
+                onlineBookingEnabled: addServiceForm.onlineBookingEnabled,
                 ...(addServiceForm.maxWalkInsPerDay !== '' && { maxWalkInsPerDay: Number(addServiceForm.maxWalkInsPerDay) }),
                 ...(addServiceForm.maxOnlinePerDay !== '' && { maxOnlinePerDay: Number(addServiceForm.maxOnlinePerDay) }),
                 address: addServiceForm.address,
@@ -599,6 +604,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
                 deskLabels: [],
                 slotInterval: '',
                 walkInBookingEnabled: true,
+                onlineBookingEnabled: true,
                 maxWalkInsPerDay: '',
                 maxOnlinePerDay: '',
                 address: '',
@@ -632,6 +638,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
             deskLabels: service.deskLabels || [],
             slotInterval: String(service.slotInterval || 30),
             walkInBookingEnabled: service.walkInBookingEnabled !== false,
+            onlineBookingEnabled: service.onlineBookingEnabled !== false,
             maxWalkInsPerDay: service.maxWalkInsPerDay != null ? String(service.maxWalkInsPerDay) : '',
             maxOnlinePerDay: service.maxOnlinePerDay != null ? String(service.maxOnlinePerDay) : '',
             address: service.address || '',
@@ -679,6 +686,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
             payload.deskLabels = editForm.deskLabels.slice(0, Number(editForm.deskCount) || 1);
             payload.slotInterval = Number(editForm.slotInterval);
             payload.walkInBookingEnabled = editForm.walkInBookingEnabled;
+            payload.onlineBookingEnabled = editForm.onlineBookingEnabled;
             if (editForm.maxWalkInsPerDay !== '') payload.maxWalkInsPerDay = Number(editForm.maxWalkInsPerDay);
             else payload.maxWalkInsPerDay = '';
             // Empty clears the cap

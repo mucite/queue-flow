@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { NO_SHOW_MS, QueueCache, localCallTime, serverClockOffset, type QueuePayload, type QueuePerson } from '../../utils/queueCache';
 import { useNetworkStatus } from '../../hooks/useNetworkStatus';
+import { useWakeLock } from '../../hooks/useWakeLock';
 import { gregorianToEthiopian, getEthiopianMonthName, standardToEthiopianTime } from '../../utils/ethiopian';
 import { Maximize, Minimize, Volume2 } from 'lucide-react';
 import { formatTicket } from '../../utils/ticket';
@@ -395,21 +396,8 @@ export default function QueueDisplay() {
         };
     }, []);
 
-    // Kiosk: the wake lock keeps the TV from sleeping
-    useEffect(() => {
-        if (!isKiosk) return;
-        let wakeLock: WakeLockSentinel | null = null;
-        const requestWakeLock = () => {
-            navigator.wakeLock?.request('screen').then(lock => { wakeLock = lock; }).catch(() => {});
-        };
-        const onVisible = () => { if (document.visibilityState === 'visible') requestWakeLock(); };
-        requestWakeLock();
-        document.addEventListener('visibilitychange', onVisible);
-        return () => {
-            document.removeEventListener('visibilitychange', onVisible);
-            wakeLock?.release().catch(() => {});
-        };
-    }, []);
+    // A TV board is never meant to sleep, kiosk mode or not
+    useWakeLock(true);
 
 
     const toggleFullScreen = () => {

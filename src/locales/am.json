@@ -357,7 +357,9 @@
     "placeNamesHint": "ባዶ ከሆነ ቁጥሩ ይታያል። አጭር መለያ ብቻ፣ ለምሳሌ 204 ወይም B2።",
     "onlineCapLabel": "በቀን የኦንላይን ቀጠሮ ብዛት (ከፍተኛ)",
     "onlineCapHint": "ገደብ ከሌለ ባዶ ይተዉት። የቀረው የቀኑ ቦታ በአካል ለሚመጡ ይቀራል።",
-    "tabReports": "ሪፖርቶች"
+    "tabReports": "ሪፖርቶች",
+    "onlineBookingLabel": "ታካሚዎች ይህን አገልግሎት በኦንላይን ማስያዝ ይችላሉ",
+    "onlineBookingHelp": "ታካሚዎች በካርድ ክፍል በኩል ለሚደርሱበት ሐኪም፣ ላብራቶሪ ወይም ፋርማሲ ያጥፉት፤ ሰራተኞች ቁጥራቸውን ሳይቀይሩ ያስተላልፏቸዋል።"
   },
   "bookAppointment": {
     "slotsMorning": "ጠዋት",
