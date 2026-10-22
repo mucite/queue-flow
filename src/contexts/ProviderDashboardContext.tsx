@@ -850,9 +850,9 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
             if (staffEditForm.password) {
                 payload.password = staffEditForm.password;
             }
-            if (staffEditForm.deskNumber) {
-                payload.deskNumber = Number(staffEditForm.deskNumber);
-            }
+            // Always sent on edit: an empty choice means "no fixed room, pick
+            // one per call", and leaving it out kept the old room forever
+            payload.deskNumber = staffEditForm.deskNumber ? Number(staffEditForm.deskNumber) : '';
             if (staffEditForm.serviceIds.length === 1) {
                 payload.serviceId = staffEditForm.serviceIds[0];
                 delete payload.serviceIds;
