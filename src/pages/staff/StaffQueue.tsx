@@ -52,6 +52,7 @@ interface Appointment {
     onHoldSince?: string | BackendDateResponse; // stepped away, coming back
     paymentMethod?: string;
     patientName?: string;   // booked on a relative's phone
+    assistedByStaff?: string; // set when staff booked it at the desk
     cardNumber?: string;
     priority?: Priority;
 }
@@ -376,9 +377,15 @@ export default function StaffQueue() {
         missed: activeAppointments.filter(a => ['MISSED', 'MISSED_TIMEOUT', 'MISSED_EXPIRED'].includes(a.status)).length
     }), [activeAppointments, waitingList]);
 
+    // Booked at the desk. paymentMethod was never set by the API, so every
+    // booking showed as Online; assistedByStaff is what the API records.
     const canStaffCancel = (appointment: Appointment) => {
-        return appointment.paymentMethod === 'WALK_IN_ASSISTED';
+        return Boolean(appointment.assistedByStaff) || appointment.paymentMethod === 'WALK_IN_ASSISTED';
     };
+    // A walk-in with no phone is stored against a placeholder account
+    // ("walkin-<business>"); show that as such, never the placeholder itself
+    const noPhone = (a: Appointment) => Boolean(a.userId?.phone?.startsWith('walkin-'));
+    const phoneOf = (a: Appointment) => (noPhone(a) ? t('staffQueue.noPhone', 'No phone') : a.userId?.phone);
 
     const isViewingToday = selectedDate === today;
 
@@ -748,8 +755,8 @@ export default function StaffQueue() {
                                                 {[
                                                     serving.serviceId?.name,
                                                     serving.cardNumber && t('staffQueue.clinic.cardShort', { number: serving.cardNumber, defaultValue: 'Card {{number}}' }),
-                                                    serving.patientName && t('staffQueue.clinic.bookedBy', { name: `${serving.userId?.firstName ?? ''} ${serving.userId?.fatherName ?? ''}`.trim(), defaultValue: 'via {{name}}' }),
-                                                    serving.userId?.phone,
+                                                    serving.patientName && !noPhone(serving) && t('staffQueue.clinic.bookedBy', { name: `${serving.userId?.firstName ?? ''} ${serving.userId?.fatherName ?? ''}`.trim(), defaultValue: 'via {{name}}' }),
+                                                    phoneOf(serving),
                                                     canStaffCancel(serving) ? t('staffQueue.walkIn') : t('staffQueue.online'),
                                                 ].filter(Boolean).join(' · ')}
                                             </div>
@@ -838,7 +845,7 @@ export default function StaffQueue() {
                                                             </span>
                                                         </div>
                                                         <div className="text-xs text-gray-500 truncate">
-                                                            {[a.serviceId?.name, timeOf(a), a.cardNumber && t('staffQueue.clinic.cardShort', { number: a.cardNumber, defaultValue: 'Card {{number}}' }), a.userId?.phone].filter(Boolean).join(' · ')}
+                                                            {[a.serviceId?.name, timeOf(a), a.cardNumber && t('staffQueue.clinic.cardShort', { number: a.cardNumber, defaultValue: 'Card {{number}}' }), phoneOf(a)].filter(Boolean).join(' · ')}
                                                         </div>
                                                     </div>
                                                     <QueueRowActions
@@ -877,7 +884,7 @@ export default function StaffQueue() {
                                             {awayList.map(a => (
                                                 <li key={a._id} className="flex items-center gap-3 py-2">
                                                     <span className="w-14 shrink-0 text-center text-xl font-extrabold tabular-nums text-amber-800">{formatTicket(a.queueNumber)}</span>
-                                                    <div className="min-w-0 flex-1 font-semibold text-gray-900 truncate">{a.userId?.firstName} {a.userId?.fatherName}</div>
+                                                    <div className="min-w-0 flex-1 font-semibold text-gray-900 truncate">{a.patientName ?? `${a.userId?.firstName ?? ''} ${a.userId?.fatherName ?? ''}`}</div>
                                                     <QueueRowActions
                                                         appointment={a}
                                                         isViewingToday={isViewingToday}
@@ -923,8 +930,8 @@ export default function StaffQueue() {
                                             <li key={a._id} className="flex items-center gap-3 px-5 py-2.5">
                                                 <span className={`w-14 shrink-0 text-center font-extrabold tabular-nums ${key === 'done' ? 'text-emerald-700' : 'text-red-600'}`}>{formatTicket(a.queueNumber)}</span>
                                                 <div className="min-w-0 flex-1">
-                                                    <div className="text-sm font-semibold text-gray-900 truncate">{a.userId?.firstName} {a.userId?.fatherName} {a.userId?.grandfatherName}</div>
-                                                    <div className="text-xs text-gray-500 truncate">{[a.serviceId?.name, a.userId?.phone].filter(Boolean).join(' · ')}</div>
+                                                    <div className="text-sm font-semibold text-gray-900 truncate">{a.patientName ?? `${a.userId?.firstName ?? ''} ${a.userId?.fatherName ?? ''} ${a.userId?.grandfatherName ?? ''}`}</div>
+                                                    <div className="text-xs text-gray-500 truncate">{[a.serviceId?.name, phoneOf(a)].filter(Boolean).join(' · ')}</div>
                                                 </div>
                                                 {key === 'missed' && (
                                                     <button onClick={() => reactivate(a._id)} className="shrink-0 px-3 py-1.5 rounded-lg border border-gray-200 text-sm font-semibold text-blue-700 hover:bg-blue-50">

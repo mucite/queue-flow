@@ -709,7 +709,8 @@
         "DISABILITY": "አካል ጉዳተኛ",
         "EMERGENCY": "ድንገተኛ"
       }
-    }
+    },
+    "noPhone": "ስልክ የለም"
   },
   "queueDisplay": {
     "loadError": "ወረፋ መጫን አልተሳካም።"

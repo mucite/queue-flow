@@ -709,7 +709,8 @@
         "DISABILITY": "Disability",
         "EMERGENCY": "Emergency"
       }
-    }
+    },
+    "noPhone": "No phone"
   },
   "queueDisplay": {
     "loadError": "Failed to load queue."
