@@ -438,7 +438,10 @@ const fetchProviders = async () => {
     const attempts = 3;
     for (let attempt = 1; attempt <= attempts; attempt += 1) {
         try {
-            const res = await fetch(`${API}/api/public/providers`, { signal: AbortSignal.timeout(15000) });
+            // A unique query skips the CDN in front of the API, which may serve
+            // a copy up to an hour old (stale-while-revalidate): a build must
+            // never bake removed businesses back into the sitemap
+            const res = await fetch(`${API}/api/public/providers?build=${Date.now()}`, { signal: AbortSignal.timeout(15000) });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
             const items = Array.isArray(data?.items) ? data.items : [];
