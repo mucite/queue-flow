@@ -5,6 +5,7 @@ import Layout from '../../components/layout/Layout';
 import SubscriptionGate from '../../components/provider/SubscriptionGate';
 import Modal from '../../components/ui/Modal';
 import ProviderOverview from '../../components/provider/ProviderOverview';
+import ProviderReports from '../../components/provider/ProviderReports';
 import ProviderServices from '../../components/provider/ProviderServices';
 import ProviderAppointments from '../../components/provider/ProviderAppointments';
 import ProviderStaff from '../../components/provider/ProviderStaff';
@@ -15,7 +16,7 @@ import ProviderNoShowRecords from '../../components/provider/ProviderNoShowRecor
 import ProviderProfile from '../../components/shared/ProviderProfile';
 import { ProviderDashboardProvider } from '../../contexts/ProviderDashboardContext';
 import { useProviderDashboard } from '../../contexts/providerDashboardShared';
-import { Ban, Building2, Calendar, ChartBar, CreditCard, FileText, ListOrdered, Settings, Users } from 'lucide-react';
+import { Ban, Building2, Calendar, ChartBar, ChartLine, CreditCard, FileText, ListOrdered, Settings, Users } from 'lucide-react';
 
 type ProviderTab = ReturnType<typeof useProviderDashboard>['activeTab'];
 
@@ -38,7 +39,7 @@ function ProviderDashboardContent() {
         if (tabParam) {
             // Policy and records share one tab now; old links to either still land on it
             const upperTab = tabParam.toUpperCase() === 'NO_SHOW_RECORDS' ? 'NO_SHOW_POLICY' : tabParam.toUpperCase();
-            if (['OVERVIEW', 'SERVICES', 'APPOINTMENTS', 'STAFF', 'SUBSCRIPTION', 'NO_SHOW_POLICY', 'PROFILE'].includes(upperTab)) {
+            if (['OVERVIEW', 'SERVICES', 'APPOINTMENTS', 'STAFF', 'SUBSCRIPTION', 'NO_SHOW_POLICY', 'PROFILE', 'REPORTS'].includes(upperTab)) {
                 setActiveTab(upperTab as ProviderTab);
             }
         }
@@ -72,6 +73,7 @@ function ProviderDashboardContent() {
                             {([
                                 { key: 'OVERVIEW', label: t('providerDashboard.tabOverview'), icon: ChartBar },
                                 { key: 'APPOINTMENTS', label: t('providerDashboard.tabAppointments'), icon: Calendar },
+                                { key: 'REPORTS', label: t('providerDashboard.tabReports', 'Reports'), icon: ChartLine },
                                 { key: 'STAFF', label: t('providerDashboard.tabStaff'), icon: Users },
                                 { key: 'SERVICES', label: t('providerDashboard.tabServices'), icon: Building2 },
                                 { key: 'NO_SHOW_POLICY', label: t('providerDashboard.tabNoShows', 'No-shows'), icon: Ban },
@@ -108,6 +110,7 @@ function ProviderDashboardContent() {
                     )}
 
                     {activeTab === 'OVERVIEW' && <ProviderOverview />}
+                    {activeTab === 'REPORTS' && <ProviderReports />}
                     {activeTab === 'PROFILE' && <ProviderProfile />}
                     {activeTab === 'SERVICES' && <ProviderServices />}
                     {activeTab === 'APPOINTMENTS' && <ProviderAppointments />}

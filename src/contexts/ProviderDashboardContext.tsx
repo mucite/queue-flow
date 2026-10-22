@@ -39,6 +39,7 @@ interface Service {
     breakPeriods?: BreakPeriod[];
     walkInBookingEnabled?: boolean;
     maxWalkInsPerDay?: number;
+    maxOnlinePerDay?: number;
     requireIdVerification?: boolean;
     acceptedIdTypes?: IdType[];
 }
@@ -115,6 +116,7 @@ interface ServiceForm {
     slotInterval: string;
     walkInBookingEnabled: boolean;
     maxWalkInsPerDay: string;
+    maxOnlinePerDay: string;
     address: string;
     area: string;
     landmark: string;
@@ -152,7 +154,7 @@ export interface ProviderDashboardContextType {
     staff: StaffMember[];
     appointments: Appointment[];
     profile: ProviderProfile | null;
-    activeTab: 'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'SUBSCRIPTION' | 'NO_SHOW_POLICY' | 'NO_SHOW_RECORDS' | 'PROFILE';
+    activeTab: 'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'SUBSCRIPTION' | 'NO_SHOW_POLICY' | 'NO_SHOW_RECORDS' | 'PROFILE' | 'REPORTS';
 
     // Forms
     profileForm: ProfileForm;
@@ -185,7 +187,7 @@ export interface ProviderDashboardContextType {
     confirmState: ConfirmState;
 
     // Handlers
-    setActiveTab: (tab: 'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'SUBSCRIPTION' | 'NO_SHOW_POLICY' | 'NO_SHOW_RECORDS' | 'PROFILE') => void;
+    setActiveTab: (tab: 'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'SUBSCRIPTION' | 'NO_SHOW_POLICY' | 'NO_SHOW_RECORDS' | 'PROFILE' | 'REPORTS') => void;
     handleProfileChange: (key: string, value: string) => void;
     handleSaveProfile: (e: React.FormEvent) => Promise<void>;
     handleAddService: (e: React.FormEvent) => Promise<void>;
@@ -229,7 +231,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
     const [staff, setStaff] = useState<StaffMember[]>([]);
     const [appointments, setAppointments] = useState<Appointment[]>([]);
     const [profile, setProfile] = useState<ProviderProfile | null>(null);
-    const [activeTab, setActiveTab] = useState<'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'SUBSCRIPTION' | 'NO_SHOW_POLICY' | 'NO_SHOW_RECORDS' | 'PROFILE'>('OVERVIEW');
+    const [activeTab, setActiveTab] = useState<'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'SUBSCRIPTION' | 'NO_SHOW_POLICY' | 'NO_SHOW_RECORDS' | 'PROFILE' | 'REPORTS'>('OVERVIEW');
 
     const [appointmentFilter, setAppointmentFilter] = useState({
         date: '',
@@ -257,6 +259,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         slotInterval: '',
         walkInBookingEnabled: true,
         maxWalkInsPerDay: '',
+        maxOnlinePerDay: '',
         address: '',
         area: '',
         landmark: '',
@@ -280,6 +283,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         slotInterval: '',
         walkInBookingEnabled: true,
         maxWalkInsPerDay: '',
+        maxOnlinePerDay: '',
         address: '',
         area: '',
         landmark: '',
@@ -571,6 +575,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
                 slotInterval: Number(addServiceForm.slotInterval),
                 walkInBookingEnabled: addServiceForm.walkInBookingEnabled,
                 ...(addServiceForm.maxWalkInsPerDay !== '' && { maxWalkInsPerDay: Number(addServiceForm.maxWalkInsPerDay) }),
+                ...(addServiceForm.maxOnlinePerDay !== '' && { maxOnlinePerDay: Number(addServiceForm.maxOnlinePerDay) }),
                 address: addServiceForm.address,
                 area: addServiceForm.area,
                 landmark: addServiceForm.landmark,
@@ -595,6 +600,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
                 slotInterval: '',
                 walkInBookingEnabled: true,
                 maxWalkInsPerDay: '',
+                maxOnlinePerDay: '',
                 address: '',
                 area: '',
                 landmark: '',
@@ -627,6 +633,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
             slotInterval: String(service.slotInterval || 30),
             walkInBookingEnabled: service.walkInBookingEnabled !== false,
             maxWalkInsPerDay: service.maxWalkInsPerDay != null ? String(service.maxWalkInsPerDay) : '',
+            maxOnlinePerDay: service.maxOnlinePerDay != null ? String(service.maxOnlinePerDay) : '',
             address: service.address || '',
             area: service.area || '',
             landmark: service.landmark || '',
@@ -674,6 +681,8 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
             payload.walkInBookingEnabled = editForm.walkInBookingEnabled;
             if (editForm.maxWalkInsPerDay !== '') payload.maxWalkInsPerDay = Number(editForm.maxWalkInsPerDay);
             else payload.maxWalkInsPerDay = '';
+            // Empty clears the cap
+            payload.maxOnlinePerDay = editForm.maxOnlinePerDay === '' ? '' : Number(editForm.maxOnlinePerDay);
             payload.availableDays = editForm.availableDays;
             payload.startTime = editForm.startTime;
             payload.endTime = editForm.endTime;

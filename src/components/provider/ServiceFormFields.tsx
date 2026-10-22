@@ -207,6 +207,16 @@ export default function ServiceFormFields({ mode }: { mode: 'add' | 'edit' }) {
                         onChange={e => onChange('maxWalkInsPerDay', e.target.value)}
                     />
                 )}
+                <Field
+                    label={t('providerDashboard.onlineCapLabel', 'Online bookings per day (max)')}
+                    hint={t('providerDashboard.onlineCapHint', 'Leave empty for no limit. The rest of the day stays free for walk-ins.')}
+                    type="number"
+                    min="0"
+                    inputMode="numeric"
+                    placeholder="—"
+                    value={form.maxOnlinePerDay}
+                    onChange={e => onChange('maxOnlinePerDay', e.target.value)}
+                />
             </div>
 
             {/* Opening days */}

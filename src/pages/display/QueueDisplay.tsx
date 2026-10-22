@@ -55,6 +55,48 @@ const MAX_REMINDERS = 2;          // per number, so a slow service doesn't nag
 
 const EMPTY_QUEUE: QueuePayload = { serving: [], waiting: [] };
 const isKiosk = new URLSearchParams(window.location.search).get('kiosk') === '1';
+// Spoken calls ride on the kiosk's sound; ?voice=0 keeps just the chime
+const speaks = isKiosk && new URLSearchParams(window.location.search).get('voice') !== '0'
+    && typeof window !== 'undefined' && 'speechSynthesis' in window;
+const SPEAK_AFTER_MS = 1800;      // after the call sound, not over it
+// Chrome fills the voice list in the background; asking early has it ready
+if (speaks) window.speechSynthesis.getVoices();
+
+/**
+ * Say each new call out loud: the number and where to go, in Amharic when
+ * the device has an Amharic voice (Android TV with Google's speech does;
+ * many browsers don't) and in English after it. A waiting room where people
+ * aren't watching the screen, or can't read it, still hears its number.
+ */
+const speakCalls = (people: QueuePerson[], services: QueuePayload['services']) => {
+    if (!speaks || people.length === 0) return;
+    const synth = window.speechSynthesis;
+    const voices = synth.getVoices();
+    const amVoice = voices.find(v => v.lang.toLowerCase().startsWith('am'));
+    const enVoice = voices.find(v => v.lang.toLowerCase().startsWith('en'));
+    const say = (text: string, lang: string, voice?: SpeechSynthesisVoice) => {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = lang;
+        if (voice) u.voice = voice;
+        u.rate = 0.9;
+        synth.speak(u);
+    };
+    window.setTimeout(() => {
+        for (const p of people) {
+            const service = services?.find(sv => sv._id === String(p.serviceId));
+            const point = callPoint(service?.category);
+            const desk = p.assignedDeskNumber ? deskName(service?.deskLabels, p.assignedDeskNumber) : '';
+            // An own name ("Window 2", "Dr. Hana") is said as it is; a bare
+            // number gets the sector's word, "room 2"
+            const named = Boolean(p.assignedDeskNumber && service?.deskLabels?.[p.assignedDeskNumber - 1]?.trim());
+            const n = formatTicket(p.queueNumber);
+            if (amVoice) {
+                say(!desk ? `ቁጥር ${n}። ወደ ${point.amThe} ${point.amVerb}።` : `ቁጥር ${n}። ወደ ${named ? desk : `${point.am} ${desk}`} ${point.amVerb}።`, 'am-ET', amVoice);
+            }
+            say(!desk ? `Number ${n}. Please come in.` : `Number ${n}. Please go to ${named ? desk : `${point.en} ${desk}`}.`, 'en-US', enVoice);
+        }
+    }, SPEAK_AFTER_MS);
+};
 
 /**
  * The one-time setting that lets this browser play the call sound without a
@@ -229,7 +271,11 @@ export default function QueueDisplay() {
         setCalledAt(old => new Map(next.serving.map(p => [p._id, localCallTime(p.calledAt, offset, old.get(p._id) ?? stamp)])));
         const reminders = remindersRef.current;
         reminders.forEach((_, id) => { if (!next.serving.some(p => p._id === id)) reminders.delete(id); });
-        if (prev && next.serving.some(p => !prev.serving.some(q => q._id === p._id))) playCall();
+        const called = prev ? next.serving.filter(p => !prev.serving.some(q => q._id === p._id)) : [];
+        if (called.length > 0) {
+            playCall();
+            speakCalls(called, next.services);
+        }
     }, [playCall]);
 
     const loadQueue = useCallback(async () => {

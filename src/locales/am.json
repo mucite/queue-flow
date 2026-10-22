@@ -354,7 +354,10 @@
     "selectPlace": "{{place}} ይምረጡ",
     "placeCount": "የ{{places}} ብዛት",
     "placeNames": "የ{{places}} ስሞች (አማራጭ)",
-    "placeNamesHint": "ባዶ ከሆነ ቁጥሩ ይታያል። አጭር መለያ ብቻ፣ ለምሳሌ 204 ወይም B2።"
+    "placeNamesHint": "ባዶ ከሆነ ቁጥሩ ይታያል። አጭር መለያ ብቻ፣ ለምሳሌ 204 ወይም B2።",
+    "onlineCapLabel": "በቀን የኦንላይን ቀጠሮ ብዛት (ከፍተኛ)",
+    "onlineCapHint": "ገደብ ከሌለ ባዶ ይተዉት። የቀረው የቀኑ ቦታ በአካል ለሚመጡ ይቀራል።",
+    "tabReports": "ሪፖርቶች"
   },
   "bookAppointment": {
     "slotsMorning": "ጠዋት",
@@ -501,7 +504,9 @@
       "DRIVER_LICENSE": "የመንጃ ፈቃድ"
     },
     "selectServicePlaceholder": "አገልግሎት ይምረጡ...",
-    "nameRequired": "የደንበኛውን ስም እና የአባት ስም ያስገቡ።"
+    "nameRequired": "የደንበኛውን ስም እና የአባት ስም ያስገቡ።",
+    "noPhone": "ታካሚው ስልክ የለውም (በስም ይመዝገቡ፣ የወረቀት ቲኬት ይስጡ)",
+    "noPhoneNameRequired": "የታካሚውን ሙሉ ስም ያስገቡ።"
   },
   "queueStatus": {
     "upcomingTab": "የሚመጡ",
@@ -1520,5 +1525,20 @@
     "openScreen": "ማሳያውን ክፈት",
     "copyKiosk": "የሙሉ ስክሪን (ኪዮስክ) ሊንክ ቅዳ",
     "tvHow": "ሊንኩን በቲቪው ወይም በታብሌቱ ብራውዘር ይክፈቱ እና ይተዉት፤ በራሱ ይዘምናል።"
+  },
+  "providerReports": {
+    "lastDays": "ያለፉት {{count}} ቀናት",
+    "csv": "CSV አውርድ",
+    "failed": "ሪፖርቱን መጫን አልተቻለም።",
+    "booked": "የተያዙ",
+    "seen": "የታዩ",
+    "missed": "ያልመጡ",
+    "cancelled": "የተሰረዙ",
+    "walkIns": "በአካል የመጡ",
+    "avgWait": "አማካይ ጥበቃ",
+    "minutes": "{{count}} ደቂቃ",
+    "empty": "በዚህ ጊዜ ውስጥ ቀጠሮ የለም።",
+    "byService": "በአገልግሎት",
+    "byDay": "በቀን"
   }
 }

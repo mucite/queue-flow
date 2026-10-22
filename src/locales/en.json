@@ -354,7 +354,10 @@
     "selectPlace": "Select {{place}}",
     "placeCount": "Number of {{places}}",
     "placeNames": "{{places}} names (optional)",
-    "placeNamesHint": "Blank shows the number. A short label only, for example 204 or B2."
+    "placeNamesHint": "Blank shows the number. A short label only, for example 204 or B2.",
+    "onlineCapLabel": "Online bookings per day (max)",
+    "onlineCapHint": "Leave empty for no limit. The rest of the day stays free for walk-ins.",
+    "tabReports": "Reports"
   },
   "bookAppointment": {
     "slotsMorning": "Morning",
@@ -501,7 +504,9 @@
       "DRIVER_LICENSE": "Driver's License"
     },
     "selectServicePlaceholder": "Select service...",
-    "nameRequired": "Enter the customer's first name and father name."
+    "nameRequired": "Enter the customer's first name and father name.",
+    "noPhone": "Patient has no phone (book by name, give the paper ticket)",
+    "noPhoneNameRequired": "Enter the patient's full name."
   },
   "queueStatus": {
     "upcomingTab": "Upcoming",
@@ -1520,5 +1525,20 @@
     "openScreen": "Open the screen",
     "copyKiosk": "Copy full-screen (kiosk) link",
     "tvHow": "Open the link on the TV or tablet browser and leave it running; it updates by itself."
+  },
+  "providerReports": {
+    "lastDays": "Last {{count}} days",
+    "csv": "Download CSV",
+    "failed": "Could not load the report.",
+    "booked": "Booked",
+    "seen": "Seen",
+    "missed": "No-show",
+    "cancelled": "Cancelled",
+    "walkIns": "Walk-ins",
+    "avgWait": "Avg wait",
+    "minutes": "{{count}} min",
+    "empty": "No appointments in this period yet.",
+    "byService": "By service",
+    "byDay": "By day"
   }
 }

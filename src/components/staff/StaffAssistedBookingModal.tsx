@@ -88,6 +88,7 @@ export default function StaffAssistedBookingModal({
         patientName: '',
         cardNumber: '',
         priority: '' as '' | Priority,
+        noPhone: false,
         idType: '' as '' | IdType,
         idNumber: '',
         idHolderName: ''
@@ -240,6 +241,7 @@ export default function StaffAssistedBookingModal({
                 patientName: '',
                 cardNumber: '',
                 priority: '',
+                noPhone: false,
                 idType: '',
                 idNumber: '',
                 idHolderName: ''
@@ -351,14 +353,20 @@ export default function StaffAssistedBookingModal({
         setSuccess('');
         setDuplicateBooking(null);
 
+        // No phone: the patient is known by name alone
+        if (formData.noPhone && formData.patientName.trim().length < 2) {
+            setError(t('staffBooking.noPhoneNameRequired', "Enter the patient's full name."));
+            return;
+        }
+
         // Validate phone number
-        if (!isValidEthiopianPhone(formData.citizenPhone)) {
+        if (!formData.noPhone && !isValidEthiopianPhone(formData.citizenPhone)) {
             setError('Invalid phone number. Must be 10 digits starting with 09 or 07 (e.g., 0912345678)');
             return;
         }
 
         // A new customer's account needs their name; a found one has it already
-        if (!existingUser && (!formData.citizenFirstName.trim() || !formData.citizenFatherName.trim())) {
+        if (!formData.noPhone && !existingUser && (!formData.citizenFirstName.trim() || !formData.citizenFatherName.trim())) {
             setError(t('staffBooking.nameRequired'));
             return;
         }
@@ -375,7 +383,7 @@ export default function StaffAssistedBookingModal({
                 return /^[A-Z0-9]{4,20}$/.test(cleanId) ? null : 'ID number must be 4–20 letters or numbers.';
             })();
             if (idFormatError) { setError(idFormatError); return; }
-            if (!formData.idHolderName.trim() && !formData.citizenFirstName.trim()) {
+            if (!formData.idHolderName.trim() && !formData.citizenFirstName.trim() && !(formData.noPhone && formData.patientName.trim())) {
                 setError(t('staffBooking.idHolderLabel') + ': ' + t('staffBooking.idHolderPlaceholder'));
                 return;
             }
@@ -385,7 +393,7 @@ export default function StaffAssistedBookingModal({
 
         try {
             const response = await axiosInstance.post('/appointments/staff-assisted', {
-                citizenPhone: formData.citizenPhone,
+                ...(formData.noPhone ? { noPhone: true } : { citizenPhone: formData.citizenPhone }),
                 citizenFirstName: formData.citizenFirstName || undefined,
                 citizenFatherName: formData.citizenFatherName || undefined,
                 serviceId: formData.serviceId,
@@ -399,7 +407,7 @@ export default function StaffAssistedBookingModal({
                 ...(selectedService?.requireIdVerification && {
                     idType: formData.idType,
                     idNumber: formData.idNumber.trim(),
-                    idHolderName: formData.idHolderName.trim() || undefined
+                    idHolderName: formData.idHolderName.trim() || (formData.noPhone ? formData.patientName.trim() : undefined)
                 })
             });
 
@@ -541,6 +549,17 @@ export default function StaffAssistedBookingModal({
                 {/* Phone Number — the whole form hangs off this one answer, so it
                     is asked first and on its own. A match fills the name in and
                     the two name boxes stop being questions at all. */}
+                <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
+                    <input
+                        type="checkbox"
+                        checked={formData.noPhone}
+                        onChange={(e) => setFormData(prev => ({ ...prev, noPhone: e.target.checked }))}
+                        className="h-4 w-4 rounded-sm border-gray-300 text-blue-600"
+                    />
+                    {t('staffBooking.noPhone', 'Patient has no phone (book by name, give the paper ticket)')}
+                </label>
+
+                {!formData.noPhone && (<>
                 <div>
                     <Field
                         label={t('staffBooking.fields.phone')}
@@ -592,11 +611,15 @@ export default function StaffAssistedBookingModal({
                         disabled={!!existingUser}
                     />
                 </div>
+                </>)}
 
                 {/* Clinic details: who is being seen, their card, priority */}
                 <div className="grid grid-cols-2 gap-3">
                     <Field
-                        label={t('staffBooking.fields.patientName', 'Patient (if not the phone owner)')}
+                        label={formData.noPhone
+                            ? t('bookAppointment.patientNameLabel', "Patient's full name")
+                            : t('staffBooking.fields.patientName', 'Patient (if not the phone owner)')}
+                        required={formData.noPhone}
                         value={formData.patientName}
                         onChange={(e) => setFormData(prev => ({ ...prev, patientName: e.target.value }))}
                         placeholder={t('staffBooking.fields.patientNamePlaceholder', 'e.g. child or parent')}
@@ -805,7 +828,7 @@ export default function StaffAssistedBookingModal({
                     </button>
                     <button
                         type="submit"
-                        disabled={loading || !!success || !formData.citizenPhone || !formData.serviceId || !formData.appointmentDate || !formData.appointmentTime || selectedService?.walkInBookingEnabled === false}
+                        disabled={loading || !!success || (!formData.noPhone && !formData.citizenPhone) || !formData.serviceId || !formData.appointmentDate || !formData.appointmentTime || selectedService?.walkInBookingEnabled === false}
                         className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         {loading ? t('staffBooking.booking') : t('staffBooking.bookButton')}
