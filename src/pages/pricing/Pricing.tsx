@@ -90,7 +90,7 @@ const FAQ_SCHEMA = {
         {
             '@type': 'Question',
             name: 'Do I need special hardware?',
-            acceptedAnswer: { '@type': 'Answer', text: "No. The queue board runs in the browser of the clinic's own TV, or any tablet or computer, and staff use their phones or computers. If the TV is not on the wall yet, you may need a wall mount and fitting from any electronics shop, paid to your own installer, not to Teraye." },
+            acceptedAnswer: { '@type': 'Answer', text: "A smart TV with a web browser works as it is; any other TV or monitor works with an Android TV stick in its HDMI port. Staff use their phones or computers. The TV and reception need internet: Wi-Fi or a mobile data hotspot is enough. If the TV is not on the wall yet, you may need a wall mount and fitting from any electronics shop, paid to your own installer, not to Teraye." },
         },
     ],
 };

@@ -371,7 +371,10 @@ export default function QueueStatus() {
         return (
             <div className="mt-4 rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3">
                 <div className="text-base font-semibold text-ink">
-                    {info.ahead === 0 ? t('queueStatus.live.youreNext') : t('queueStatus.live.ahead', { count: info.ahead })}
+                    {/* Before the clinic starts calling, first in line is not "next" yet */}
+                    {info.ahead > 0
+                        ? t('queueStatus.live.ahead', { count: info.ahead })
+                        : info.nowServing.length > 0 ? t('queueStatus.live.youreNext') : t('queueStatus.live.firstInLine')}
                 </div>
                 <div className="mt-0.5 flex items-center justify-between gap-3 text-xs text-body">
                     <span>{info.nowServing.length > 0 ? t('queueStatus.live.nowServing', { numbers: info.nowServing.map(formatTicket).join(', ') }) : t('queueStatus.live.notStarted')}</span>

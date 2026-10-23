@@ -584,8 +584,9 @@
       "ahead_one": "{{count}} person ahead of you",
       "ahead_other": "{{count}} people ahead of you",
       "nowServing": "Now serving {{numbers}}",
-      "notStarted": "Not started yet",
-      "updatesItself": "Updates by itself"
+      "notStarted": "The clinic hasn't started calling yet",
+      "updatesItself": "Updates by itself",
+      "firstInLine": "You're first in line"
     },
     "forPatient": "For {{name}}"
   },
@@ -1151,7 +1152,7 @@
     "faq5Q": "Does Teraye work for clinics in Addis Ababa?",
     "faq5A": "Yes. Teraye is built for the health sector: private clinics, dental and eye clinics, diagnostic centres and labs, and hospital outpatient departments. Numbers are called on the clinic's own TV in Amharic, and patients see their place in the queue on their phone.",
     "faq6Q": "Do I need special hardware?",
-    "faq6A": "No. The queue board runs in the browser of the clinic's own TV, or any tablet or computer, and staff use their phones or computers. If the TV is not on the wall yet, you may need a wall mount and fitting from any electronics shop, paid to your own installer, not to Teraye.",
+    "faq6A": "A smart TV with a web browser works as it is; any other TV or monitor works with an Android TV stick in its HDMI port. Staff use their phones or computers. The TV and reception need internet: Wi-Fi or a mobile data hotspot is enough. If the TV is not on the wall yet, you may need a wall mount and fitting from any electronics shop, paid to your own installer, not to Teraye.",
     "confirmationSms": "SMS booking confirmation",
     "reminderSmsValue": "Up to {{n}}/mo",
     "perMonthShort": "a month",
