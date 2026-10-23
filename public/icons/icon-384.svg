@@ -1,11 +1,1 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg width="384" height="384" viewBox="0 0 384 384" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-        <linearGradient id="grad384" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" style="stop-color:#0B4F9F;stop-opacity:1" />
-            <stop offset="100%" style="stop-color:#0B4F9F;stop-opacity:1" />
-        </linearGradient>
-    </defs>
-    <rect width="384" height="384" fill="url(#grad384)" rx="89"/>
-    <text x="50%" y="52%" font-family="'Noto Sans Ethiopic', 'Nyala', sans-serif" font-size="250" font-weight="bold" fill="white" text-anchor="middle" dominant-baseline="central">ተ</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 384 384"><rect width="384" height="384" rx="84.48" fill="#0B4F9F"/><path fill="#fff" d="M179.9 266.5V129.41H204.29V266.5ZM135.94 194.5 143.04 162.24H240.96L248.26 194.5H243.46Q237.7 194.5 232.8 191.14Q227.9 187.78 224.83 179.71H159.36Q156.29 187.78 151.3 191.14Q146.3 194.5 140.74 194.5Z"/></svg>
