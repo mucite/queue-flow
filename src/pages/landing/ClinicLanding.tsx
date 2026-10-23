@@ -12,9 +12,8 @@ import { CLINIC_COPY } from './clinicContent';
 /**
  * The home page, for the person who buys Teraye: a clinic manager.
  *
- * Opens on the thing that changes in their waiting room — the TV calling a
- * number — and lets them hear it in the recorded Amharic voice the board
- * itself uses. Everything else stays quiet: a calm, clinical page in blue and
+ * Opens on what changes in their waiting room, and lets them hear a call in
+ * the recorded Amharic voice the board itself uses. Everything else stays quiet: a calm, clinical page in blue and
  * white, with the amber of a call display used only on the board.
  */
 
@@ -34,7 +33,7 @@ const palette = {
 
 const fmt = (n: number) => n.toLocaleString('en-US');
 
-function CallBoard({ copy }: { copy: (typeof CLINIC_COPY)['en'] }) {
+function HearCall({ copy }: { copy: (typeof CLINIC_COPY)['en'] }) {
     const [calling, setCalling] = useState(false);
     const [unavailable, setUnavailable] = useState(false);
     const ctxRef = useRef<AudioContext | null>(null);
@@ -59,58 +58,16 @@ function CallBoard({ copy }: { copy: (typeof CLINIC_COPY)['en'] }) {
     };
 
     return (
-        <figure className="m-0">
-            {/* The waiting-room TV, as the clinic will see it: who is being
-                called now, where each room is up to, and who is next */}
-            <div className="mx-auto max-w-5xl rounded-[22px] bg-[#1B1F24] p-2.5 sm:p-3.5 shadow-[0_40px_80px_-40px_rgba(8,40,90,0.55)]">
-                <div className="rounded-[14px] bg-[#0A1A30] text-white overflow-hidden">
-                    <div className="flex items-center justify-between px-5 sm:px-8 py-3 text-[13px] sm:text-[14px] text-white/55 border-b border-white/10">
-                        <span>{copy.boardClinic}</span>
-                        <span className="tabular-nums">09:41</span>
-                    </div>
-                    <div className="grid md:grid-cols-[1.25fr_1fr]">
-                        <div className="px-5 sm:px-8 py-7 sm:py-10 md:border-r border-white/10">
-                            <div className="text-[14px] text-white/55">{copy.boardNow}</div>
-                            <div className="mt-2 flex items-end gap-5 sm:gap-8">
-                                <span
-                                    className={`font-semibold leading-[0.85] tabular-nums text-[var(--amber)] text-[104px] sm:text-[150px] tracking-[-0.05em] ${calling ? 'motion-safe:animate-pulse' : ''}`}
-                                >
-                                    12
-                                </span>
-                                <div className="pb-2 sm:pb-4">
-                                    <div className="text-[30px] sm:text-[40px] font-semibold leading-tight">ክፍል 2</div>
-                                    <div className="text-[15px] sm:text-[17px] text-white/60">{copy.boardRoom}</div>
-                                </div>
-                            </div>
-                        </div>
-                        <ul className="list-none m-0 p-0 divide-y divide-white/10 border-t md:border-t-0 border-white/10">
-                            {copy.boardRooms.map(r => (
-                                <li key={r.name} className="flex items-center justify-between px-5 sm:px-8 py-4 sm:py-5">
-                                    <span className="text-[16px] sm:text-[18px] text-white/80">{r.name}</span>
-                                    <span className="text-[24px] sm:text-[28px] font-semibold tabular-nums">{r.n}</span>
-                                </li>
-                            ))}
-                            <li className="flex items-center justify-between px-5 sm:px-8 py-4 sm:py-5 text-white/55">
-                                <span className="text-[15px]">{copy.boardNext}</span>
-                                <span className="text-[18px] tabular-nums tracking-wide">13 &nbsp;15 &nbsp;16</span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-            <figcaption className="mt-6 flex flex-col items-center gap-3 text-center">
-                <button
-                    type="button"
-                    onClick={hear}
-                    disabled={calling || unavailable}
-                    className="inline-flex items-center gap-2 rounded-full border border-[var(--ink)] text-[var(--ink)] px-5 py-2.5 text-[15px] font-medium hover:bg-[var(--ink)] hover:text-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
-                >
-                    <Volume2 className="w-4 h-4" aria-hidden="true" />
-                    {calling ? copy.hearing : copy.hear}
-                </button>
-                <span className="text-[14px] text-[var(--soft)]">{copy.hearNote}</span>
-            </figcaption>
-        </figure>
+        <button
+            type="button"
+            onClick={hear}
+            disabled={calling || unavailable}
+            title={copy.hearNote}
+            className="inline-flex items-center gap-2 text-[15px] font-medium text-[var(--ink)] underline underline-offset-4 decoration-[var(--rule)] hover:decoration-[var(--ink)] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--brand)]"
+        >
+            <Volume2 className="w-4 h-4" aria-hidden="true" />
+            {calling ? copy.hearing : copy.hear}
+        </button>
     );
 }
 
@@ -163,6 +120,9 @@ export default function ClinicLanding() {
                                     {copy.registerCta}
                                 </Link>
                             </div>
+                            <div className="mt-6">
+                                <HearCall copy={copy} />
+                            </div>
                             <ul className="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-2 list-none p-0 text-[15px] text-[var(--soft)]">
                                 {copy.proof.map(p => (
                                     <li key={p} className="flex items-center gap-2">
@@ -171,9 +131,6 @@ export default function ClinicLanding() {
                                     </li>
                                 ))}
                             </ul>
-                        </div>
-                        <div className="mt-14 sm:mt-20">
-                            <CallBoard copy={copy} />
                         </div>
                         {/* For the patient who landed here looking to book */}
                         <div className="mt-14 mx-auto max-w-5xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-lg border border-[var(--rule)] px-6 py-5">

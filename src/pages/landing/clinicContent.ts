@@ -15,11 +15,6 @@ export interface ClinicCopy {
     patientBody: string;
     talkLink: string;
     proof: string[];
-    boardClinic: string;
-    boardRooms: { name: string; n: string }[];
-    boardNow: string;
-    boardRoom: string;
-    boardNext: string;
     hear: string;
     hearing: string;
     hearNote: string;
@@ -54,11 +49,6 @@ export const CLINIC_COPY: Record<'en' | 'am', ClinicCopy> = {
         patientBody: 'Book your appointment and follow your turn from your phone. Always free.',
         talkLink: 'Or talk to us on Telegram',
         proof: ['Set up in one visit', 'Runs on the TV you have', 'From 2,500 birr a month'],
-        boardClinic: 'Waiting room',
-        boardRooms: [{ name: 'Card room', n: '14' }, { name: 'Room 1', n: '09' }, { name: 'Laboratory', n: '07' }],
-        boardNow: 'Now',
-        boardRoom: 'Room 2',
-        boardNext: 'Next',
         hear: 'Hear the call',
         hearing: 'Calling…',
         hearNote: 'A recorded Amharic voice, the same one patients hear in the waiting room.',
@@ -112,11 +102,6 @@ export const CLINIC_COPY: Record<'en' | 'am', ClinicCopy> = {
         patientBody: 'ቀጠሮ ይያዙ፣ ተራዎንም በስልክዎ ይከታተሉ። ሁሌም ነጻ ነው።',
         talkLink: 'ወይም በቴሌግራም ያነጋግሩን',
         proof: ['በአንድ ጉብኝት ይጀምራል', 'ባለዎት ቴሌቪዥን ይሰራል', 'ከ2,500 ብር በወር'],
-        boardClinic: 'የመጠበቂያ ክፍል',
-        boardRooms: [{ name: 'የካርድ ክፍል', n: '14' }, { name: 'ክፍል 1', n: '09' }, { name: 'ላቦራቶሪ', n: '07' }],
-        boardNow: 'አሁን',
-        boardRoom: 'ክፍል 2',
-        boardNext: 'ቀጣይ',
         hear: 'ጥሪውን ያዳምጡ',
         hearing: 'እየጠራ ነው…',
         hearNote: 'ታካሚዎች በመጠበቂያው ክፍል የሚሰሙት የተቀዳ የአማርኛ ድምፅ።',
