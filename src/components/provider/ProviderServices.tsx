@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Building2, Plus } from 'lucide-react';
@@ -161,7 +162,14 @@ const ProviderServices = memo(function ProviderServices() {
                 )}
                 {multiBranch && !isUnlimited(branchCap) && branchesUsedCount >= branchCap && (
                     <p className="text-sm text-amber-800">
-                        {t('providerDashboard.branchCapHit', 'You have reached your branch limit. Upgrade your plan to add more.')}
+                        {tier.extraBranchPriceEtb > 0
+                            ? <>
+                                {t('providerDashboard.branchCapPaid', { n: branchCap, defaultValue: 'All {{n}} branches you pay for are in use.' })}{' '}
+                                <Link to="/provider/subscribe?tier=PRO" className="font-semibold text-brand underline">
+                                    {t('providerDashboard.addBranch', { price: tier.extraBranchPriceEtb.toLocaleString(), defaultValue: 'Add a branch: {{price}} birr a month' })}
+                                </Link>
+                            </>
+                            : t('providerDashboard.branchCapHit', 'You have reached your branch limit. Upgrade your plan to add more.')}
                     </p>
                 )}
             </div>

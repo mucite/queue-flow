@@ -257,7 +257,7 @@
     "branchPlaceholder": "የቅርንጫፍ ስም (አማራጭ፣ ለምሳሌ፡ ቦሌ፣ ፒያሳ)",
     "branchHelper": "ለአንድ ቦታ ባዶ ይተዉ። አገልግሎቶችን በአንድ ቅርንጫፍ ለመሰብሰብ ይጠቀሙ።",
     "branchesUsed": "ቅርንጫፎች",
-    "branchCapHit": "የቅርንጫፍ ገደቡ ደርሷል። ተጨማሪ ለመጨመር ዕቅዶን ያሳድጉ።",
+    "branchCapHit": "ይህ ጥቅል አንድ ቅርንጫፍ ይሸፍናል። ሁለተኛ ቅርንጫፍ ብዙ ቅርንጫፍ ጥቅል ያስፈልገዋል።",
     "mapUrlPlaceholder": "የጉግል ካርታ አድራሻ (አማራጭ)",
     "openInMaps": "ካርታ ይክፈቱ",
     "selectSlotInterval": "የጊዜ ክፍተት ይምረጡ",
@@ -368,7 +368,9 @@
     "takesAppointmentsLabel": "ታካሚዎች ለዚህ ክፍል ሰዓት መያዝ ይችላሉ",
     "takesAppointmentsHelp": "ብዙውን ጊዜ ለሐኪሞች ይበራል፤ ታካሚዎች ቁጥር ብቻ ለሚወስዱበት የካርድ ክፍል፣ ላቦራቶሪ እና ፋርማሲ ይጠፋል።",
     "booksTimes": "ሰዓት ይያዛል፣ {{minutes}} ደቂቃ",
-    "numbersOnly": "ቁጥር ብቻ"
+    "numbersOnly": "ቁጥር ብቻ",
+    "branchCapPaid": "የሚከፍሉባቸው {{n}} ቅርንጫፎች በሙሉ ጥቅም ላይ ናቸው።",
+    "addBranch": "ቅርንጫፍ ይጨምሩ፦ በወር {{price}} ብር"
   },
   "bookAppointment": {
     "slotsMorning": "ጠዋት",

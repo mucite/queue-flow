@@ -257,7 +257,7 @@
     "branchPlaceholder": "Branch name (optional, e.g. Bole, Piassa)",
     "branchHelper": "Leave blank for single-location. Use to group services under one branch.",
     "branchesUsed": "Branches",
-    "branchCapHit": "You have reached your branch limit. Upgrade your plan to add more.",
+    "branchCapHit": "This plan covers one branch. A second branch needs Multi-Branch.",
     "mapUrlPlaceholder": "Google Maps link (optional)",
     "openInMaps": "Open in Maps",
     "selectSlotInterval": "Select slot interval",
@@ -368,7 +368,9 @@
     "takesAppointmentsLabel": "Patients can book a time for this room",
     "takesAppointmentsHelp": "Usually on for doctors, off for the card room, lab and pharmacy, where patients just get a number.",
     "booksTimes": "Books times, {{minutes}} min",
-    "numbersOnly": "Numbers only"
+    "numbersOnly": "Numbers only",
+    "branchCapPaid": "All {{n}} branches you pay for are in use.",
+    "addBranch": "Add a branch: {{price}} birr a month"
   },
   "bookAppointment": {
     "slotsMorning": "Morning",
