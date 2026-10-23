@@ -11,7 +11,7 @@ import { PRIORITIES, type Priority } from '../../data/priorities';
  * pharmacy) keeping their number, mark them as priority, and note the
  * clinic's own card number so the next visit finds the file.
  *
- * Folded away by default so a bank or salon queue looks as it did.
+ * Folded away by default so a simple single-room queue looks as it did.
  */
 
 export interface ClinicAppointment {

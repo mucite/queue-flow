@@ -10,11 +10,9 @@ import { usePageMeta } from '../../hooks/usePageMeta';
  * Bing's keyword report has the site already placing 3rd to 9th on
  * "ethiopia clinic queue appointment problem 2026", "ethiopia healthcare
  * appointment queue app 2026", "mkrez hospital addis ababa online booking" and
- * "clinicbooking" — with nothing written for any of them. The landing page
- * pitches clinics, banks, salons, driving schools and offices in one breath,
- * which is why it ranks for the theme but not strongly.
- *
- * This page is about clinics and hospitals and nothing else.
+ * "clinicbooking" — with nothing written for any of them. Teraye is now for
+ * the health sector only, and this page targets the patient searches: hospital
+ * OPD cards, clinic visits, labs and medical exams.
  */
 
 const FAQ = {
@@ -177,7 +175,7 @@ export default function ClinicBooking() {
                         })}
                     </ul>
                     <p className="text-center mt-8 text-gray-600">
-                        {t('clinics.pricingPrompt', 'Plans start at 1,500 ETB per month with no commissions.')}{' '}
+                        {t('clinics.pricingPrompt', 'Plans start at 2,500 ETB per month with no commissions.')}{' '}
                         <Link to="/pricing" className="text-emerald-700 font-semibold hover:underline">
                             {t('clinics.pricingLink', 'See pricing')}
                         </Link>

@@ -24,7 +24,7 @@ import { callPoint, deskName } from '../../data/categories';
  * Amharic leads every label, English sits under it smaller. Works for a
  * business with numbered counters and for one that just calls numbers in
  * order ("please come forward"). Counters are named the sector's way: a
- * clinic sends you to room 3, a salon to chair 3, a bank to window 3.
+ * clinic sends you to room 3; a desk the clinic named itself keeps its name.
  */
 
 const LANDSCAPE = { width: 1920, height: 1080 };

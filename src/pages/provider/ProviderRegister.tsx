@@ -31,7 +31,8 @@ export default function ProviderRegister() {
     const [form, setForm] = useState({
         businessName: '',
         licenseNumber: '',
-        category: '',
+        // Health is the only sector; the picker shows only if another is added
+        category: SERVICE_CATEGORIES.length === 1 ? SERVICE_CATEGORIES[0].value : '',
         serviceList: '',
         contactFirstName: '',
         contactFatherName: '',
@@ -272,7 +273,7 @@ export default function ProviderRegister() {
                             />
                         </div>
 
-                        <div data-field="category">
+                        {SERVICE_CATEGORIES.length > 1 && <div data-field="category">
                             <FieldShell label={t('providerRegister.serviceCategory', 'Service category')} error={fieldErrors.category}>
                                 <div role="radiogroup" aria-label={t('providerRegister.serviceCategory', 'Service category')} className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                                     {SERVICE_CATEGORIES.map(category => {
@@ -298,7 +299,7 @@ export default function ProviderRegister() {
                                     })}
                                 </div>
                             </FieldShell>
-                        </div>
+                        </div>}
                     </Section>
 
                     <Section

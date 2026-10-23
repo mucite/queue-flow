@@ -20,7 +20,6 @@ const ProviderServices = memo(function ProviderServices() {
         handleAddService,
         openEditService,
         handleUpdateService,
-        setServiceEmbedOrigins,
         openConfirm,
         setEditingServiceId,
     } = useProviderDashboard();
@@ -86,7 +85,7 @@ const ProviderServices = memo(function ProviderServices() {
             )}
 
             {services.length > 0 && (
-                <ShareQueuePanel services={services} onOriginsSaved={setServiceEmbedOrigins} />
+                <ShareQueuePanel services={services} />
             )}
 
             <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">

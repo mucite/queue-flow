@@ -225,7 +225,7 @@ export const LEGAL: Record<LegalKind, Record<'en' | 'am', LegalDoc>> = {
                 {
                     heading: '1. The service',
                     paragraphs: [
-                        'Teraye lets you book appointments and take a place in the queue at businesses in Ethiopia, such as clinics, banks, salons and offices, and lets those businesses run their queues.',
+                        'Teraye lets you book appointments and take a place in the queue at health facilities in Ethiopia, such as clinics, dental and eye clinics, labs and hospital outpatient departments, and lets those facilities run their queues.',
                         'Booking is free for customers. Businesses pay a subscription as shown on our pricing page.',
                     ],
                 },
@@ -292,7 +292,7 @@ export const LEGAL: Record<LegalKind, Record<'en' | 'am', LegalDoc>> = {
                 {
                     heading: '1. አገልግሎቱ',
                     paragraphs: [
-                        'ተራዬ በኢትዮጵያ ውስጥ እንደ ክሊኒክ፣ ባንክ፣ ሳሎንና ጽሕፈት ቤት ባሉ ድርጅቶች ቀጠሮ እንዲያስይዙና በወረፋው ቦታ እንዲይዙ፣ ድርጅቶቹም ወረፋቸውን እንዲያስተዳድሩ ያስችላል።',
+                        'ተራዬ በኢትዮጵያ ውስጥ እንደ ክሊኒክ፣ የጥርስና የዓይን ክሊኒክ፣ ላብራቶሪና የሆስፒታል ተመላላሽ ሕክምና ክፍል ባሉ የጤና ተቋማት ቀጠሮ እንዲያስይዙና በወረፋው ቦታ እንዲይዙ፣ ተቋማቱም ወረፋቸውን እንዲያስተዳድሩ ያስችላል።',
                         'ለደንበኞች ቀጠሮ ማስያዝ ነጻ ነው። ድርጅቶች በዋጋ ገጻችን ላይ እንደተገለጸው የምዝገባ ክፍያ ይከፍላሉ።',
                     ],
                 },

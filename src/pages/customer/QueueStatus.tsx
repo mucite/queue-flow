@@ -342,7 +342,7 @@ export default function QueueStatus() {
         </div>
     );
 
-    // The sector's word for where to go: a clinic's room, a salon's chair, a bank's window
+    // The sector's word for where to go: a clinic's room, or a desk's own name
     const placeOf = (a: Appointment) => (a.assignedDeskNumber ? placeLabel(a.serviceId?.category, lang, a.assignedDeskNumber, a.serviceId?.deskLabels) : '');
 
     // Where they stand today: your turn (and where to go), stepped away, or

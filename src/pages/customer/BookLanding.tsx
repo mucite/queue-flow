@@ -1,18 +1,15 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-    Banknote,
     BookOpen,
-    Building,
-    Car,
     CheckCircle2,
     ClipboardList,
+    Eye,
+    HeartPulse,
     Hospital,
-    IdCard,
-    Landmark,
-    Scale,
-    Scissors,
-    Sparkles,
+    Microscope,
+    Smile,
+    Stethoscope,
     type LucideIcon,
 } from 'lucide-react';
 import Layout from '../../components/layout/Layout';
@@ -36,23 +33,22 @@ interface Category {
     am: string;
 }
 
+// Teraye is for the health sector only, so these are the kinds of place a
+// patient books at rather than sectors.
 const CATEGORIES: Category[] = [
-    { icon: Hospital, en: 'Clinics & hospitals', am: 'ክሊኒኮች እና ሆስፒታሎች' },
-    { icon: Banknote, en: 'Banks', am: 'ባንኮች' },
-    { icon: Landmark, en: 'Government offices', am: 'የመንግስት ጽሕፈት ቤቶች' },
-    { icon: IdCard, en: 'Fayda, Kebele & passport', am: 'ፋይዳ፣ ቀበሌ እና ፓስፖርት' },
-    { icon: Scissors, en: 'Salons & barbershops', am: 'ሳሎኖች እና ፀጉር ቤቶች' },
-    { icon: Sparkles, en: 'Spas & beauty', am: 'ስፓ እና ውበት' },
-    { icon: Car, en: 'Driving schools', am: 'የመንጃ ፍቃድ ትምህርት ቤቶች' },
-    { icon: Scale, en: 'Legal & notary', am: 'ሕግ እና ኖታሪ' },
-    { icon: Building, en: 'Property & land', am: 'ንብረት እና መሬት' },
+    { icon: Stethoscope, en: 'General clinics', am: 'አጠቃላይ ክሊኒኮች' },
+    { icon: Smile, en: 'Dental clinics', am: 'የጥርስ ክሊኒኮች' },
+    { icon: Eye, en: 'Eye clinics', am: 'የዓይን ክሊኒኮች' },
+    { icon: Microscope, en: 'Labs & diagnostics', am: 'ላብራቶሪና የምርመራ ማዕከላት' },
+    { icon: HeartPulse, en: 'Specialist clinics', am: 'የስፔሻሊስት ክሊኒኮች' },
+    { icon: Hospital, en: 'Hospital OPD', am: 'የሆስፒታል ተመላላሽ ሕክምና (OPD)' },
 ];
 
 const STEPS = [
     {
         icon: ClipboardList,
-        en: { title: 'Pick a service', body: 'Choose the clinic, bank, salon or office you need, anywhere in Addis Ababa and beyond.' },
-        am: { title: 'አገልግሎት ይምረጡ', body: 'የሚፈልጉትን ክሊኒክ፣ ባንክ፣ ሳሎን ወይም ጽሕፈት ቤት ይምረጡ።' },
+        en: { title: 'Pick your clinic', body: 'Choose the clinic, hospital, dental or eye clinic or lab you need, anywhere in Addis Ababa and beyond.' },
+        am: { title: 'ክሊኒክ ይምረጡ', body: 'የሚፈልጉትን ክሊኒክ፣ ሆስፒታል፣ የጥርስ ወይም የዓይን ክሊኒክ ወይም ላብራቶሪ ይምረጡ።' },
     },
     {
         icon: BookOpen,
@@ -61,27 +57,27 @@ const STEPS = [
     },
     {
         icon: CheckCircle2,
-        en: { title: 'Turn up at your slot', body: 'We send an SMS reminder before your turn, so you skip the queue entirely.' },
-        am: { title: 'በሰዓትዎ ይምጡ', body: 'ከተራዎ በፊት በኤስኤምኤስ እናስታውስዎታለን, ሰልፍ አይጠብቁም።' },
+        en: { title: 'Turn up at your slot', body: 'We send an SMS reminder before your turn, so you wait at home instead of in the corridor.' },
+        am: { title: 'በሰዓትዎ ይምጡ', body: 'ከተራዎ በፊት በኤስኤምኤስ እናስታውስዎታለን፤ ኮሪደር ላይ ሳይሆን ቤትዎ ሆነው ይጠብቃሉ።' },
     },
 ];
 
 const BOOK_SCHEMA = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    name: 'Book an appointment in Ethiopia, ተራዬ Teraye',
+    name: 'Book a clinic appointment in Ethiopia, ተራዬ Teraye',
     url: 'https://teraye.com/book',
     description:
-        'Book appointments at clinics, hospitals, banks, salons, driving schools and government offices across Ethiopia. Free for customers, with SMS reminders before your turn.',
+        'Book appointments at clinics, hospital OPDs, dental and eye clinics and labs across Ethiopia. Free for patients, with SMS reminders before your turn.',
     inLanguage: ['en', 'am'],
     isPartOf: { '@type': 'WebSite', name: 'ተራዬ Teraye', url: 'https://teraye.com/' },
 };
 
 export default function BookLanding() {
     usePageMeta({
-        title: 'ቀጠሮ ማስያዝ · Book an Appointment in Ethiopia, ተራዬ Teraye',
+        title: 'ቀጠሮ ማስያዝ · Book a Clinic Appointment in Ethiopia, ተራዬ Teraye',
         description:
-            'Book appointments at clinics, banks, salons, driving schools and government offices across Ethiopia. Free for customers · SMS reminders · ቀጠሮ ማስያዝ በአንድ ክሊክ።',
+            'Book appointments at clinics, hospital OPDs, dental and eye clinics and labs across Ethiopia. Free for patients · SMS reminders · የክሊኒክ ቀጠሮ በአንድ ክሊክ።',
         structuredData: [BOOK_SCHEMA],
     });
 
@@ -94,17 +90,17 @@ export default function BookLanding() {
                 <header className="text-center max-w-3xl mx-auto pt-6 pb-12">
                     <span className="inline-flex items-center gap-2 bg-emerald-50 text-emerald-700 px-4 py-2 rounded-full mb-6 border border-emerald-100 text-sm font-semibold">
                         <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                        {t('book.free', 'Always free for customers')}
+                        {t('book.free', 'Always free for patients')}
                     </span>
 
                     <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-gray-900 leading-tight">
-                        {t('book.heading', 'Book your appointment and skip the queue')}
+                        {t('book.heading', 'Book your clinic appointment and skip the queue')}
                     </h1>
 
                     <p className="mt-5 text-lg text-gray-600 leading-relaxed">
                         {t(
                             'book.subheading',
-                            'Reserve your turn at clinics, hospitals, banks, salons and government offices across Ethiopia, from home, in about 30 seconds.'
+                            'Reserve your turn at clinics, hospitals, dental and eye clinics and labs across Ethiopia, from home, in about 30 seconds.'
                         )}
                     </p>
 
@@ -158,12 +154,12 @@ export default function BookLanding() {
 
                 <section className="py-10" aria-labelledby="what-you-can-book">
                     <h2 id="what-you-can-book" className="text-2xl font-black text-gray-900 text-center mb-3">
-                        {t('book.whatHeading', 'What you can book')}
+                        {t('book.whatHeading', 'Where you can book')}
                     </h2>
                     <p className="text-center text-gray-600 mb-10 max-w-2xl mx-auto">
                         {t(
                             'book.whatSubheading',
-                            'Businesses and offices across Ethiopia take appointments through Teraye.'
+                            'Clinics, hospital outpatient departments and labs across Ethiopia take appointments through Teraye.'
                         )}
                     </p>
 
@@ -204,7 +200,7 @@ export default function BookLanding() {
                     </div>
 
                     <p className="mt-8 text-sm text-gray-600">
-                        {t('book.providerPrompt', 'Run a business that takes appointments?')}{' '}
+                        {t('book.providerPrompt', 'Run a clinic that takes appointments?')}{' '}
                         <Link to="/business/login" className="text-emerald-700 font-semibold hover:underline">
                             {t('book.providerLink', 'List it on Teraye')}
                         </Link>

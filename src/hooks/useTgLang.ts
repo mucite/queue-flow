@@ -77,7 +77,7 @@ const T = {
         // Telegram re-link / unlink
         // Share-contact sign in
         welcomeTitle: 'Skip the queue',
-        welcomeBody: 'Book an appointment at clinics, banks, salons and government offices — free, in about 30 seconds.',
+        welcomeBody: 'Book your turn at clinics, hospitals, dental and eye clinics and labs — free, in about 30 seconds.',
         shareBtn: 'Share my phone number',
         sharing: 'Connecting…',
         shareWhy: 'Telegram shares your number so you never type a code. Nothing is posted, and only you see your bookings.',
@@ -211,7 +211,7 @@ const T = {
         // Telegram re-link / unlink
         // Share-contact sign in
         welcomeTitle: 'ሰልፍ አይጠብቁ',
-        welcomeBody: 'በክሊኒክ፣ በባንክ፣ በሳሎን እና በመንግስት ጽሕፈት ቤቶች ተራዎን ያስይዙ — ነጻ፣ በ30 ሰከንድ።',
+        welcomeBody: 'በክሊኒክ፣ በሆስፒታል፣ በጥርስና በዓይን ክሊኒክ እና በላብራቶሪ ተራዎን ያስይዙ — ነጻ፣ በ30 ሰከንድ።',
         shareBtn: 'ስልክ ቁጥሬን አጋራ',
         sharing: 'በመገናኘት ላይ…',
         shareWhy: 'ቴሌግራም ቁጥርዎን ስለሚያጋራ ኮድ መጻፍ አያስፈልግም። ምንም አይለጠፍም፤ ቀጠሮዎችዎን የሚያዩት እርስዎ ብቻ ነዎት።',

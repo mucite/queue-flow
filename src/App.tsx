@@ -7,11 +7,12 @@ import AmharicRoute from './components/system/AmharicRoute';
 
 // Lazy load route components for code splitting
 // Customer pages
-const Landing = lazy(() => import('./pages/customer/Landing'));
+const Landing = lazy(() => import('./pages/landing/ClinicLanding'));
 const BookAppointment = lazy(() => import('./pages/customer/BookAppointment'));
 const BookLanding = lazy(() => import('./pages/customer/BookLanding'));
 const ClinicBooking = lazy(() => import('./pages/customer/ClinicBooking'));
 const ProviderPage = lazy(() => import('./pages/public/ProviderPage'));
+const ClinicPoster = lazy(() => import('./pages/public/ClinicPoster'));
 const QueueStatus = lazy(() => import('./pages/customer/QueueStatus'));
 
 // Marketing / subscription pages
@@ -145,6 +146,7 @@ function App() {
                     <Route path="/terms" element={<Legal kind="terms" />} />
                     <Route path="/book/clinics" element={<ClinicBooking />} />
                     <Route path="/p/:slug" element={<ProviderPage />} />
+                    <Route path="/poster/:slug" element={<ClinicPoster />} />
 
                     {/* Amharic mirrors of the marketing pages. Separate URLs so
                         they can rank for Amharic queries on their own; the app

@@ -63,7 +63,7 @@ const ROUTES = [
         // Title and description already come from index.html for the landing
         // page, so only the canonical needs adding here.
         heading: 'Your time is too valuable',
-        intro: 'Reserve your turn from home. Free online appointment booking for clinics, hospitals, banks, salons and government offices across Ethiopia.',
+        intro: 'Reserve your turn at the clinic from home. Free online appointment booking for clinics, hospital outpatient departments, dental and eye clinics and labs across Ethiopia, with numbers called on the clinic\'s own TV in Amharic.',
         // The shell's hand-written FAQ had drifted (it still quoted the old
         // Starter/Pro prices), so the landing page takes it from en.json too.
         schemas: [faqSchema('en')],
@@ -71,9 +71,9 @@ const ROUTES = [
     {
         route: '/register',
         title: 'ይመዝገቡ · Create Your Free Account — ተራዬ Teraye',
-        description: 'Create a free Teraye account with your phone number and start booking appointments at clinics, banks, salons and government offices across Ethiopia.',
+        description: 'Create a free Teraye account with your phone number and start booking appointments at clinics, hospitals, dental and eye clinics and labs across Ethiopia.',
         heading: 'Create your free account',
-        intro: 'Sign up with your phone number and book appointments across Ethiopia. Booking is always free for customers.',
+        intro: 'Sign up with your phone number and book clinic appointments across Ethiopia. Booking is always free for patients.',
     },
     {
         route: '/login',
@@ -85,10 +85,10 @@ const ROUTES = [
     },
     {
         route: '/business/login',
-        title: 'የንግድ መግቢያ · Business Sign In — ተራዬ Teraye',
-        description: 'Sign in to your Teraye business account to manage appointments, queues and staff.',
-        heading: 'Business sign in',
-        intro: 'Sign in to manage your appointments, queues and staff on Teraye.',
+        title: 'የክሊኒክ መግቢያ · Clinic Sign In — ተራዬ Teraye',
+        description: 'Sign in to your Teraye clinic account to manage appointments, queues, rooms and staff.',
+        heading: 'Clinic sign in',
+        intro: 'Sign in to manage your appointments, queues, rooms and staff on Teraye.',
         noindex: true,
     },
     {
@@ -101,17 +101,19 @@ const ROUTES = [
     },
     {
         route: '/book',
-        title: 'ቀጠሮ ማስያዝ · Book an Appointment in Ethiopia — ተራዬ Teraye',
-        description: 'Book appointments at clinics, banks, salons, driving schools and government offices across Ethiopia. Free for customers · SMS reminders · ቀጠሮ ማስያዝ በአንድ ክሊክ።',
-        heading: 'Book your appointment and skip the queue',
-        intro: 'Reserve your turn at clinics, hospitals, banks, salons and government offices across Ethiopia — from home, in about 30 seconds.',
+        // Keep in sync with usePageMeta in BookLanding.tsx.
+        title: 'ቀጠሮ ማስያዝ · Book a Clinic Appointment in Ethiopia — ተራዬ Teraye',
+        description: 'Book appointments at clinics, hospital OPDs, dental and eye clinics and labs across Ethiopia. Free for patients · SMS reminders · የክሊኒክ ቀጠሮ በአንድ ክሊክ።',
+        heading: 'Book your clinic appointment and skip the queue',
+        intro: 'Reserve your turn at clinics, hospitals, dental and eye clinics and labs across Ethiopia — from home, in about 30 seconds.',
     },
     {
         route: '/pricing',
-        title: 'ዋጋ · Pricing — ተራዬ Teraye | Booking for Ethiopian businesses',
-        description: 'Teraye plans start at 1,500 ETB/month for clinics and driving schools in Ethiopia. Prepay 3–12 months and save up to 20%. No commissions. SMS & Telegram reminders. Free for customers.',
-        heading: 'Simple, predictable pricing for Ethiopian businesses',
-        intro: 'Plans start at 1,500 ETB per month. No commissions and no per-booking fees. Booking is always free for your customers.',
+        // Keep in sync with usePageMeta in Pricing.tsx and src/config/pricing.ts.
+        title: 'ዋጋ · Pricing — ተራዬ Teraye | Queue and appointments for clinics',
+        description: 'Teraye plans for clinics in Ethiopia start at 2,500 ETB/month. Prepay 6 or 12 months and save up to 15%. TV queue board with Amharic voice calls, SMS reminders. No commissions. Free for patients.',
+        heading: 'Simple, predictable pricing for clinics',
+        intro: 'Clinic 2,500 ETB, Clinic Plus 4,500 ETB and Multi-Branch 9,500 ETB per month, at least 3 months upfront. No commissions and no per-booking fees. Booking is always free for your patients.',
     },
     {
         route: '/book/clinics',
@@ -126,10 +128,10 @@ const ROUTES = [
     },
     {
         route: '/provider/register',
-        title: 'ንግድዎን ያስመዝግቡ · List Your Business on ተራዬ Teraye | Ethiopia',
-        description: 'Register your clinic, salon, driving school or office on Teraye and start taking online appointments in Ethiopia. Flat monthly pricing, no commissions, SMS and Telegram reminders included.',
-        heading: 'Provider Registration',
-        intro: 'List your clinic, salon, driving school or office on Teraye and start taking online appointments across Ethiopia.',
+        title: 'ክሊኒክዎን ያስመዝግቡ · List Your Clinic on ተራዬ Teraye | Ethiopia',
+        description: 'Register your clinic, dental or eye clinic, lab or hospital OPD on Teraye: online appointments, queues from the card room to every room, and numbers called on your TV in Amharic. Flat monthly pricing, no commissions.',
+        heading: 'Register your clinic',
+        intro: 'List your clinic, dental or eye clinic, lab or hospital outpatient department on Teraye and start taking online appointments across Ethiopia.',
     },
     {
         route: '/privacy',
@@ -141,33 +143,33 @@ const ROUTES = [
     {
         route: '/terms',
         title: 'Terms of Use — ተራዬ Teraye',
-        description: 'The terms for using Teraye to book appointments and join queues, and for businesses that use Teraye.',
+        description: 'The terms for using Teraye to book appointments and join queues, and for clinics that use Teraye.',
         heading: 'Terms of Use',
-        intro: 'The terms for booking appointments and joining queues with Teraye, and for businesses that use it.',
+        intro: 'The terms for booking appointments and joining queues with Teraye, and for clinics that use it.',
     },
 ];
 
 // Amharic gets its own URLs rather than a query parameter. Two independent
-// sources say the demand is real: ቀጠሮ ranks 8th and a Amharic salon-booking
-// query 4th on Bing, and /?lang=am had the best CTR of any page on Google.
+// sources say the demand is real: ቀጠሮ ranks 8th and an Amharic booking query
+// 4th on Bing, and /?lang=am had the best CTR of any page on Google.
 // Each mirrors an English page, carries lang="am" and self-canonicalises, so
 // the two are alternates rather than duplicates.
 const AM_ROUTES = [
     {
         route: '/am',
-        title: 'ተራዬ · ቀጠሮ ማስያዝ በኢትዮጵያ | ሰልፍ አይጠብቁ',
-        description: 'በክሊኒክ፣ በሆስፒታል፣ በባንክ፣ በሳሎን እና በመንግስት ጽሕፈት ቤቶች ቀጠሮ ከቤትዎ ሆነው ያስይዙ። ለደንበኞች ነጻ ነው። ቀጠሮ ማስያዝ በአንድ ክሊክ።',
+        title: 'ተራዬ · የክሊኒክ ቀጠሮ በኢትዮጵያ | ሰልፍ አይጠብቁ',
+        description: 'በክሊኒክ፣ በሆስፒታል፣ በጥርስና በዓይን ክሊኒክ እንዲሁም በላብራቶሪ ቀጠሮ ከቤትዎ ሆነው ያስይዙ። ቁጥሮች በክሊኒኩ ቲቪ ላይ በአማርኛ ይጠራሉ። ለታካሚዎች ነጻ ነው።',
         heading: 'ጊዜዎ ክቡር ነው',
-        intro: 'ተራዎን ከቤትዎ ያዙ። በክሊኒክ፣ በሆስፒታል፣ በባንክ፣ በሳሎን እና በመንግስት ጽሕፈት ቤቶች ነጻ የቀጠሮ አገልግሎት።',
+        intro: 'የክሊኒክ ተራዎን ከቤትዎ ያዙ። ለክሊኒኮች፣ ለሆስፒታል ተመላላሽ ሕክምና ክፍሎች፣ ለጥርስና ለዓይን ክሊኒኮች እና ለላብራቶሪዎች ነጻ የቀጠሮ አገልግሎት።',
         // Only the FAQ differs: the shell's copy is in English.
         schemas: [faqSchema('am')],
     },
     {
         route: '/am/book',
-        title: 'ቀጠሮ ማስያዝ · ተራዬ | በኢትዮጵያ ቀጠሮ ይያዙ',
-        description: 'በክሊኒክ፣ በባንክ፣ በሳሎን፣ በመንጃ ፍቃድ ትምህርት ቤቶች እና በመንግስት ጽሕፈት ቤቶች ቀጠሮ ያስይዙ። ለደንበኞች ነጻ · በኤስኤምኤስ ማስታወሻ።',
-        heading: 'ቀጠሮዎን ያስይዙ፣ ሰልፍ አይጠብቁ',
-        intro: 'በኢትዮጵያ በሚገኙ ክሊኒኮች፣ ሆስፒታሎች፣ ባንኮች፣ ሳሎኖች እና ጽሕፈት ቤቶች ተራዎን ከቤትዎ ሆነው በ30 ሰከንድ ያስይዙ።',
+        title: 'ቀጠሮ ማስያዝ · ተራዬ | በኢትዮጵያ የክሊኒክ ቀጠሮ ይያዙ',
+        description: 'በክሊኒክ፣ በሆስፒታል ተመላላሽ ሕክምና ክፍል፣ በጥርስና በዓይን ክሊኒክ እና በላብራቶሪ ቀጠሮ ያስይዙ። ለታካሚዎች ነጻ · በኤስኤምኤስ ማስታወሻ።',
+        heading: 'የክሊኒክ ቀጠሮዎን ያስይዙ፣ ሰልፍ አይጠብቁ',
+        intro: 'በኢትዮጵያ በሚገኙ ክሊኒኮች፣ ሆስፒታሎች፣ የጥርስና የዓይን ክሊኒኮች እና ላብራቶሪዎች ተራዎን ከቤትዎ ሆነው በ30 ሰከንድ ያስይዙ።',
     },
     {
         route: '/am/book/clinics',
@@ -178,17 +180,17 @@ const AM_ROUTES = [
     },
     {
         route: '/am/pricing',
-        title: 'ዋጋ · ተራዬ | ለኢትዮጵያ ንግዶች የቀጠሮ ስርዓት',
-        description: 'የተራዬ ዋጋ በወር ከ1,500 ብር ይጀምራል። ኮሚሽን የለም። ለደንበኞች ነጻ። በኤስኤምኤስ እና በቴሌግራም ማስታወሻ።',
-        heading: 'ለኢትዮጵያ ንግዶች ቀላል እና ግልጽ ዋጋ',
-        intro: 'በወር ከ1,500 ብር ይጀምራል። ኮሚሽን የለም፣ በእያንዳንዱ ቀጠሮ ክፍያ የለም። ለደንበኞችዎ ሁሌም ነጻ ነው።',
+        title: 'ዋጋ · ተራዬ | ለክሊኒኮች የወረፋና የቀጠሮ ስርዓት',
+        description: 'የተራዬ ዋጋ ለክሊኒኮች በወር ከ2,500 ብር ይጀምራል። ለ6 ወይም ለ12 ወር አስቀድመው ሲከፍሉ እስከ 15% ይቆጥባሉ። ኮሚሽን የለም። ለታካሚዎች ነጻ።',
+        heading: 'ለክሊኒኮች ቀላል እና ግልጽ ዋጋ',
+        intro: 'ክሊኒክ 2,500 ብር፣ ክሊኒክ ፕላስ 4,500 ብር፣ ባለብዙ ቅርንጫፍ 9,500 ብር በወር፤ ቢያንስ ለ3 ወር አስቀድሞ ይከፈላል። ኮሚሽን የለም፣ በእያንዳንዱ ቀጠሮ ክፍያ የለም። ለታካሚዎችዎ ሁሌም ነጻ ነው።',
     },
     {
         route: '/am/provider/register',
-        title: 'ንግድዎን ያስመዝግቡ · ተራዬ | በኢትዮጵያ የቀጠሮ ስርዓት',
-        description: 'ክሊኒክዎን፣ ሳሎንዎን፣ የመንጃ ፍቃድ ትምህርት ቤትዎን ወይም ጽሕፈት ቤትዎን በተራዬ ያስመዝግቡ እና በኦንላይን ቀጠሮ መቀበል ይጀምሩ።',
-        heading: 'ንግድዎን ያስመዝግቡ',
-        intro: 'ክሊኒክዎን፣ ሳሎንዎን ወይም ጽሕፈት ቤትዎን በተራዬ ያስመዝግቡ እና በመላው ኢትዮጵያ በኦንላይን ቀጠሮ መቀበል ይጀምሩ።',
+        title: 'ክሊኒክዎን ያስመዝግቡ · ተራዬ | ለክሊኒኮች የወረፋና የቀጠሮ ስርዓት',
+        description: 'ክሊኒክዎን፣ የጥርስ ወይም የዓይን ክሊኒክዎን፣ ላብራቶሪዎን ወይም የሆስፒታል OPDዎን በተራዬ ያስመዝግቡ፤ በኦንላይን ቀጠሮ ይቀበሉ፣ ቁጥሮችንም በቲቪዎ ላይ በአማርኛ ይጥሩ።',
+        heading: 'ክሊኒክዎን ያስመዝግቡ',
+        intro: 'ክሊኒክዎን፣ የጥርስ ወይም የዓይን ክሊኒክዎን፣ ላብራቶሪዎን ወይም የሆስፒታል ተመላላሽ ሕክምና ክፍልዎን በተራዬ ያስመዝግቡ እና በመላው ኢትዮጵያ በኦንላይን ቀጠሮ መቀበል ይጀምሩ።',
     },
     {
         route: '/am/privacy',
@@ -200,9 +202,9 @@ const AM_ROUTES = [
     {
         route: '/am/terms',
         title: 'የአጠቃቀም ደንቦች — ተራዬ',
-        description: 'ቀጠሮ ለማስያዝና ወረፋ ለመያዝ ተራዬን ለመጠቀም፣ እንዲሁም ተራዬን ለሚጠቀሙ ድርጅቶች የሚያገለግሉ ደንቦች።',
+        description: 'ቀጠሮ ለማስያዝና ወረፋ ለመያዝ ተራዬን ለመጠቀም፣ እንዲሁም ተራዬን ለሚጠቀሙ ክሊኒኮች የሚያገለግሉ ደንቦች።',
         heading: 'የአጠቃቀም ደንቦች',
-        intro: 'በተራዬ ቀጠሮ ለማስያዝና ወረፋ ለመያዝ፣ እንዲሁም ተራዬን ለሚጠቀሙ ድርጅቶች የሚያገለግሉ ደንቦች።',
+        intro: 'በተራዬ ቀጠሮ ለማስያዝና ወረፋ ለመያዝ፣ እንዲሁም ተራዬን ለሚጠቀሙ ክሊኒኮች የሚያገለግሉ ደንቦች።',
     },
 ].map(r => ({ ...r, lang: 'am' }));
 
@@ -460,23 +462,17 @@ const fetchProviders = async () => {
     return { items: [], failed: true };
 };
 
-// schema.org types for each directory category; anything unlisted is a plain
-// LocalBusiness.
+// schema.org type for each directory category; Teraye is health only, so
+// anything unlisted is a plain LocalBusiness.
 const SCHEMA_TYPE = {
     HEALTH: 'MedicalClinic',
-    GOVERNMENT: 'GovernmentOffice',
-    BANKING: 'BankOrCreditUnion',
-    BEAUTY: 'BeautySalon',
-    EDUCATION: 'EducationalOrganization',
-    LEGAL: 'LegalService',
-    EMBASSY: 'GovernmentOffice',
 };
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 const displayNameOf = provider => {
-    // A solo business is usually registered with the same name for provider and
-    // service, which rendered as "ABUDI CUTZ — ABUDI CUTZ".
+    // A solo clinic is often registered with the same name for provider and
+    // service, which rendered as "X CLINIC — X CLINIC".
     const names = [provider.providerName, provider.name].filter(Boolean);
     const unique = names.filter(
         (n, i) => names.findIndex(m => m.trim().toLowerCase() === n.trim().toLowerCase()) === i
@@ -521,7 +517,7 @@ const providerRoute = provider => {
         schemas: [providerSchema(provider, displayName, canonicalFor(route))],
         drop: ['SoftwareApplication'],
         title: `${displayName} — Book Online · ተራዬ Teraye`.slice(0, 70),
-        description: `Book an appointment at ${displayName}${where ? `, ${where}` : ''}. Free for customers, with SMS reminders and live queue position on Teraye.`,
+        description: `Book an appointment at ${displayName}${where ? `, ${where}` : ''}. Free for patients, with SMS reminders and live queue position on Teraye.`,
         heading: displayName,
         intro: where
             ? `Book your turn at ${displayName} in ${where}. Free, with an SMS reminder before your turn.`

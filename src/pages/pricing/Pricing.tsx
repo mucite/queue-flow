@@ -5,16 +5,18 @@ import { usePageMeta } from '../../hooks/usePageMeta';
 import Layout from '../../components/layout/Layout';
 import { Check as CheckIcon } from 'lucide-react';
 import {
-    listTiers, formatLimit, effectiveMonthlyPrice,
+    listTiers, formatLimit, effectiveMonthlyPrice, isUnlimited,
     BILLING_OPTIONS, type Tier, type BillingPeriod,
 } from '../../config/pricing';
 
+// Keep the descriptions and FAQ in step with src/config/pricing.ts and the
+// pricing.* strings in the locale files.
 const PRICING_SCHEMA = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    name: 'Pricing, ተራዬ Teraye | Appointment booking for Ethiopian businesses',
+    name: 'Pricing, ተራዬ Teraye | Queue and appointment system for clinics',
     url: 'https://teraye.com/pricing',
-    description: 'Teraye plans start at 1,500 ETB/month for clinics and driving schools in Ethiopia. No commissions. SMS & Telegram reminders. Free for customers.',
+    description: 'Teraye plans for clinics in Ethiopia start at 2,500 ETB/month. Prepay 6 or 12 months and save up to 15%. TV queue board with Amharic voice calls, SMS reminders. No commissions. Free for patients.',
     mainEntity: {
         '@type': 'ItemList',
         name: 'Teraye pricing plans',
@@ -23,10 +25,10 @@ const PRICING_SCHEMA = {
                 '@type': 'ListItem', position: 1,
                 item: {
                     '@type': 'Offer',
-                    name: 'Single Location',
-                    description: 'Up to 2 staff, 1,000 monthly appointments. Ideal for solo clinics and single-instructor driving schools in Ethiopia.',
-                    price: '1500', priceCurrency: 'ETB',
-                    priceSpecification: { '@type': 'UnitPriceSpecification', price: '1500', priceCurrency: 'ETB', unitText: 'MONTH' },
+                    name: 'Clinic',
+                    description: 'One clinic, up to about 80 patients a day: 5 staff, 4 services (rooms), 2,500 patients a month. TV board with Amharic voice calls and SMS booking confirmations.',
+                    price: '2500', priceCurrency: 'ETB',
+                    priceSpecification: { '@type': 'UnitPriceSpecification', price: '2500', priceCurrency: 'ETB', unitText: 'MONTH' },
                     seller: { '@type': 'Organization', name: 'Teraye by Easymaz', url: 'https://teraye.com/' },
                 },
             },
@@ -34,10 +36,10 @@ const PRICING_SCHEMA = {
                 '@type': 'ListItem', position: 2,
                 item: {
                     '@type': 'Offer',
-                    name: 'Multi-Staff',
-                    description: 'Up to 10 staff and 3 branches, 2,000 appointments/month. Telegram Mini App included. For mid-size clinics, salons, spas and driving schools.',
-                    price: '5500', priceCurrency: 'ETB',
-                    priceSpecification: { '@type': 'UnitPriceSpecification', price: '5500', priceCurrency: 'ETB', unitText: 'MONTH' },
+                    name: 'Clinic Plus',
+                    description: 'Busy clinic with several rooms: 15 staff, 12 services, 3 branches, 6,000 patients a month. Telegram Mini App and up to 1,500 "your turn is near" SMS a month.',
+                    price: '4500', priceCurrency: 'ETB',
+                    priceSpecification: { '@type': 'UnitPriceSpecification', price: '4500', priceCurrency: 'ETB', unitText: 'MONTH' },
                     seller: { '@type': 'Organization', name: 'Teraye by Easymaz', url: 'https://teraye.com/' },
                 },
             },
@@ -46,9 +48,9 @@ const PRICING_SCHEMA = {
                 item: {
                     '@type': 'Offer',
                     name: 'Multi-Branch',
-                    description: 'Unlimited staff, appointments, and branches. For multi-branch private clinics and driving school chains in Ethiopia.',
-                    price: '12000', priceCurrency: 'ETB',
-                    priceSpecification: { '@type': 'UnitPriceSpecification', price: '12000', priceCurrency: 'ETB', unitText: 'MONTH' },
+                    description: 'Clinic groups and hospital outpatient departments: unlimited staff, services, branches and patients, up to 5,000 reminder SMS a month, advanced reports and dedicated support.',
+                    price: '9500', priceCurrency: 'ETB',
+                    priceSpecification: { '@type': 'UnitPriceSpecification', price: '9500', priceCurrency: 'ETB', unitText: 'MONTH' },
                     seller: { '@type': 'Organization', name: 'Teraye by Easymaz', url: 'https://teraye.com/' },
                 },
             },
@@ -62,13 +64,13 @@ const FAQ_SCHEMA = {
     mainEntity: [
         {
             '@type': 'Question',
-            name: 'How much does appointment booking software cost in Ethiopia?',
-            acceptedAnswer: { '@type': 'Answer', text: 'Teraye starts at 1,500 ETB per month (Single Location, up to 2 staff, 1,000 appointments/month). Multi-Staff is 5,500 ETB/month for up to 10 staff across 3 branches. Multi-Branch is 12,000 ETB/month with unlimited staff and branches. Minimum 3-month commitment; pay 6 or 12 months upfront to save 15–20%. Booking is always free for customers.' },
+            name: 'How much does clinic queue and appointment software cost in Ethiopia?',
+            acceptedAnswer: { '@type': 'Answer', text: "The Clinic plan is 2,500 ETB/month for one clinic seeing up to about 80 patients a day: 5 staff, 4 services (rooms) and 2,500 patients a month, with the TV board, numbers called aloud in Amharic and SMS booking confirmations. Clinic Plus is 4,500 ETB/month for a busy clinic with several rooms: 15 staff, 12 services, up to 3 branches and 6,000 patients a month, plus the Telegram Mini App and up to 1,500 \"your turn is near\" SMS reminders a month. Multi-Branch is 9,500 ETB/month for clinic groups and hospital OPDs, with no limits on staff, services, branches or patients and up to 5,000 reminder SMS a month. All plans are paid at least 3 months upfront; pay 6 months to save 10% or 12 months to save 15%. Booking is always free for patients." },
         },
         {
             '@type': 'Question',
-            name: 'Is booking free for customers?',
-            acceptedAnswer: { '@type': 'Answer', text: 'Yes, customers never pay to book. Businesses pay one flat monthly fee with no per-booking charges or commissions.' },
+            name: 'Is booking free for patients?',
+            acceptedAnswer: { '@type': 'Answer', text: 'Yes, patients never pay to book. Clinics pay one flat monthly fee with no per-booking charges or commissions.' },
         },
         {
             '@type': 'Question',
@@ -83,7 +85,12 @@ const FAQ_SCHEMA = {
         {
             '@type': 'Question',
             name: 'Does Teraye work for clinics in Addis Ababa?',
-            acceptedAnswer: { '@type': 'Answer', text: 'Yes. Teraye is built for clinics, spas, salons, barbershops, driving schools, and government offices across Ethiopia, with full Amharic support and Telegram Mini App integration.' },
+            acceptedAnswer: { '@type': 'Answer', text: "Yes. Teraye is built for the health sector: private clinics, dental and eye clinics, diagnostic centres and labs, and hospital outpatient departments. Numbers are called on the clinic's own TV in Amharic, and patients see their place in the queue on their phone." },
+        },
+        {
+            '@type': 'Question',
+            name: 'Do I need special hardware?',
+            acceptedAnswer: { '@type': 'Answer', text: "No. The queue board runs in the browser of the clinic's own TV, or any tablet or computer, and staff use their phones or computers. If the TV is not on the wall yet, you may need a wall mount and fitting from any electronics shop, paid to your own installer, not to Teraye." },
         },
     ],
 };
@@ -186,6 +193,12 @@ function PlanCard({ tier, billingPeriod }: { tier: Tier; billingPeriod: BillingP
     const monthlyPrice = effectiveMonthlyPrice(tier.priceEtb, period.discount);
     const totalBilled = monthlyPrice * period.months;
     const savingsPct = Math.round(period.discount * 100);
+    // The "turn is near" SMS is capped per month on every plan that has it
+    const reminderValue = !tier.priorityReminders
+        ? <Dash />
+        : isUnlimited(tier.reminderSmsPerMonth)
+            ? <Check />
+            : t('pricing.reminderSmsValue', { n: tier.reminderSmsPerMonth.toLocaleString(), defaultValue: 'Up to {{n}}/mo' });
 
     return (
         <article
@@ -215,12 +228,12 @@ function PlanCard({ tier, billingPeriod }: { tier: Tier; billingPeriod: BillingP
             </div>
             <ul className="mt-6 flex-1" aria-label={`${tierLabel} ${t('pricing.planFeatures', 'plan features')}`}>
                 <FeatureRow label={t('pricing.staff', 'Staff')} value={formatLimit(tier.maxStaff, unlimitedLabel)} />
-                <FeatureRow label={t('pricing.services', 'Services')} value={formatLimit(tier.maxServices, unlimitedLabel)} />
+                <FeatureRow label={t('pricing.services', 'Services (rooms)')} value={formatLimit(tier.maxServices, unlimitedLabel)} />
                 <FeatureRow label={t('pricing.branches', 'Branches')} value={formatLimit(tier.maxBranches, unlimitedLabel)} />
-                <FeatureRow label={t('pricing.monthlyAppts', 'Monthly appointments')} value={formatLimit(tier.monthlyAppointments, unlimitedLabel)} />
+                <FeatureRow label={t('pricing.monthlyAppts', 'Patients a month')} value={formatLimit(tier.monthlyAppointments, unlimitedLabel)} />
                 <FeatureRow label={t('pricing.telegram', 'Telegram Mini App')} value={tier.telegramMiniApp ? <Check /> : <Dash />} />
                 <FeatureRow label={t('pricing.confirmationSms', 'SMS booking confirmation')} value={tier.confirmationSms ? <Check /> : <Dash />} />
-                <FeatureRow label={t('pricing.priorityReminders', 'Priority SMS reminders')} value={tier.priorityReminders ? <Check /> : <Dash />} />
+                <FeatureRow label={t('pricing.priorityReminders', '"Your turn is near" SMS')} value={reminderValue} />
                 <FeatureRow label={t('pricing.analytics', 'Analytics')} value={analyticsLabel} />
                 <FeatureRow label={t('pricing.support', 'Support')} value={supportLabel} />
             </ul>
@@ -262,10 +275,10 @@ function EnterpriseCard() {
             aria-label={`${tierLabel}, ${t('pricing.custom', 'Custom')} pricing`}
         >
             <span aria-hidden="true" className="absolute -top-3 left-6 px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-gray-900">
-                {t('pricing.badgeEnterprise', 'Hospitals & Banks')}
+                {t('pricing.badgeEnterprise', 'Hospitals & networks')}
             </span>
             <h3 className="text-2xl font-black">{tierLabel}</h3>
-            <p className="text-sm text-gray-300 mt-1">{t('pricing.tier_ENTERPRISE_target', 'Hospitals · Banks · Enterprise chains')}</p>
+            <p className="text-sm text-gray-300 mt-1">{t('pricing.tier_ENTERPRISE_target', 'Hospitals and national health networks')}</p>
             <div className="mt-6">
                 <span className="text-4xl font-black">{t('pricing.custom', 'Custom')}</span>
                 <div className="text-gray-300 font-medium mt-1 text-sm">{t('pricing.enterpriseContactNote', 'Priced by size and needs, contact us')}</div>
@@ -293,8 +306,8 @@ function EnterpriseCard() {
 
 export default function Pricing() {
     usePageMeta({
-        title: 'ዋጋ · Pricing, ተራዬ Teraye | Booking for Ethiopian businesses',
-        description: 'Teraye plans start at 1,500 ETB/month for clinics and driving schools in Ethiopia. Prepay 3–12 months and save up to 20%. No commissions. SMS & Telegram reminders. Free for customers.',
+        title: 'ዋጋ · Pricing, ተራዬ Teraye | Queue and appointments for clinics',
+        description: 'Teraye plans for clinics in Ethiopia start at 2,500 ETB/month. Prepay 6 or 12 months and save up to 15%. TV queue board with Amharic voice calls, SMS reminders. No commissions. Free for patients.',
         structuredData: [PRICING_SCHEMA, FAQ_SCHEMA],
     });
     const { t } = useTranslation();
@@ -303,12 +316,12 @@ export default function Pricing() {
 
     const faqs = [
         {
-            q: t('pricing.faq1Q', 'How much does appointment booking software cost in Ethiopia?'),
-            a: t('pricing.faq1A', 'Teraye starts at 1,500 ETB/month (Single Location, up to 2 staff, 1,000 appointments/month). Multi-Staff is 5,500 ETB/month for up to 10 staff across 3 branches. Multi-Branch is 12,000 ETB/month with unlimited staff and branches. All plans require a minimum 3-month commitment; pay 6 or 12 months upfront to save 15–20%. Booking is always free for customers.'),
+            q: t('pricing.faq1Q', 'How much does clinic queue and appointment software cost in Ethiopia?'),
+            a: t('pricing.faq1A', FAQ_SCHEMA.mainEntity[0].acceptedAnswer.text),
         },
         {
-            q: t('pricing.faq2Q', 'Is booking free for customers?'),
-            a: t('pricing.faq2A', 'Yes, customers never pay to book. Businesses pay one flat monthly fee with no per-booking charges or commissions.'),
+            q: t('pricing.faq2Q', 'Is booking free for patients?'),
+            a: t('pricing.faq2A', 'Yes, patients never pay to book. Clinics pay one flat monthly fee with no per-booking charges or commissions.'),
         },
         {
             q: t('pricing.faq3Q', 'Can I pay with Telebirr, CBE Birr, or a bank card?'),
@@ -320,7 +333,11 @@ export default function Pricing() {
         },
         {
             q: t('pricing.faq5Q', 'Does Teraye work for clinics in Addis Ababa?'),
-            a: t('pricing.faq5A', 'Yes. Teraye is built for clinics, spas, salons, barbershops, driving schools, and government offices across Ethiopia, with full Amharic support and Telegram Mini App integration.'),
+            a: t('pricing.faq5A', FAQ_SCHEMA.mainEntity[4].acceptedAnswer.text),
+        },
+        {
+            q: t('pricing.faq6Q', 'Do I need special hardware?'),
+            a: t('pricing.faq6A', FAQ_SCHEMA.mainEntity[5].acceptedAnswer.text),
         },
     ];
 
@@ -330,10 +347,10 @@ export default function Pricing() {
                 <div className="max-w-7xl mx-auto px-4 py-12">
                     <header className="text-center mb-10">
                         <h1 className="text-4xl md:text-5xl font-black text-gray-900">
-                            {t('pricing.title', 'Simple, predictable pricing for Ethiopian businesses')}
+                            {t('pricing.title', 'Simple, predictable pricing for clinics')}
                         </h1>
                         <p className="mt-4 text-lg text-gray-600 max-w-2xl mx-auto">
-                            {t('pricing.subtitle', 'Booking is free for your customers. You pay one flat monthly fee, no per-booking fees, no commissions.')}
+                            {t('pricing.subtitle', 'Booking is free for your patients. You pay one flat monthly fee, no per-booking fees, no commissions.')}
                         </p>
                     </header>
 

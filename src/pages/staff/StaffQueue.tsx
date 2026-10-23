@@ -190,11 +190,11 @@ export default function StaffQueue() {
         }
     };
     const isProvider = staffProfile?.role === 'PROVIDER';
-    // The business's sector names its places: room, chair, office or window
+    // The business's sector names its places: a room for a clinic, else a window
     const sector = staffProfile?.assignedServiceIds?.find(sv => sv.category)?.category ?? appointments.find(a => a.serviceId?.category)?.serviceId.category;
-    // Where a call goes: staff with a window of their own (a bank teller, a
-    // doctor calling their own patients) call to it. Anyone without one, the
-    // provider or a receptionist, picks the room or chair per call when the
+    // Where a call goes: staff with a room of their own (a doctor calling
+    // their own patients) call to it. Anyone without one, the
+    // provider or a receptionist, picks the room per call when the
     // service has several: a clinic's reception sends each patient to a doctor.
     const fixedDesk = isProvider ? null : (staffProfile?.assignedDeskNumber ?? null);
     const [pickFor, setPickFor] = useState<Appointment | null>(null);

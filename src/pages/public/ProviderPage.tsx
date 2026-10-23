@@ -128,7 +128,7 @@ export default function ProviderPage() {
             : 'Book Online · ተራዬ Teraye',
         description: provider
             ? `Book an appointment at ${displayName}${where ? `, ${where}` : ''}. Free for customers, with SMS reminders and live queue position on Teraye.`
-            : 'Book appointments at clinics, banks, salons and government offices across Ethiopia.',
+            : 'Book appointments at clinics, hospitals, dental and eye clinics and labs across Ethiopia.',
         structuredData: schema,
         // A listing that is gone still answers 200 with "this listing is not
         // available", which Google counts as a soft 404 and keeps indexed as a

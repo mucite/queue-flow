@@ -32,7 +32,6 @@ interface Service {
     category?: string;
     status: 'PENDING' | 'ACTIVE';
     publicSlug?: string;
-    embedAllowedOrigins?: string[];
     availableDays?: number[];
     startTime?: string;
     endTime?: string;
@@ -199,7 +198,6 @@ export interface ProviderDashboardContextType {
     handleEditChange: (key: string, value: string | number[] | string[] | boolean | IdType[]) => void;
     toggleAcceptedIdType: (current: IdType[], value: IdType) => IdType[];
     allIdTypes: IdType[];
-    setServiceEmbedOrigins: (serviceId: string, origins: string[]) => void;
     handleCreateStaff: (e: React.FormEvent) => Promise<void>;
     resetStaffPassword: (member: StaffMember) => Promise<void>;
     issuedCredential: { name: string; password: string } | null;
@@ -726,15 +724,6 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         }
     };
 
-    // The embed panel has already persisted the change, so this only keeps the
-    // loaded list in step. Refetching every service to learn one field would
-    // cost three requests for something already known.
-    const setServiceEmbedOrigins = (serviceId: string, origins: string[]) => {
-        setServices(current => current.map(s =>
-            s._id === serviceId ? { ...s, embedAllowedOrigins: origins } : s
-        ));
-    };
-
     const handleStaffChange = (key: string, value: string | string[]) => {
         const normalized = ['firstName', 'fatherName', 'grandfatherName'].includes(key) && typeof value === 'string'
             ? value.toUpperCase()
@@ -1037,7 +1026,6 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         openEditService,
         handleUpdateService,
         handleEditChange,
-        setServiceEmbedOrigins,
         handleCreateStaff,
         resetStaffPassword,
         issuedCredential,

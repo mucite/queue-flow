@@ -1,9 +1,10 @@
-import { Banknote, Car, Globe, GraduationCap, Landmark, Package, Scale, Scissors, Smartphone, Stethoscope, type LucideIcon } from 'lucide-react';
+import { Stethoscope, type LucideIcon } from 'lucide-react';
 
 /**
- * Service sectors, in the order the booking page and the sign-up form show
- * them: roughly how much queueing each sees in Addis. Values must match the
- * backend's list (queue-flow-api src/config/categories.ts).
+ * Service sectors. Teraye is for the health sector only (clinics, dental and
+ * eye clinics, diagnostic centres and labs, hospital outpatient departments),
+ * so there is one. Values must match the backend's list (queue-flow-api
+ * src/config/categories.ts); opening another sector is adding it to both.
  */
 export interface CategoryInfo {
     value: string;
@@ -27,30 +28,19 @@ export interface CallPoint {
     amThe: string;
 }
 
-// Each sector's own word, so a patient is sent to room 3, a salon client to
-// chair 3, a student to office 3 and a bank customer to window 3.
+// Where a called number goes. A patient is sent to room 3; a desk the clinic
+// named itself ("Window 2") keeps its own word.
 const WINDOW: CallPoint = { am: 'መስኮት', en: 'window', amPlural: 'መስኮቶች', enPlural: 'windows', amVerb: 'ይሂዱ', amThe: 'መስኮቱ' };
 const ROOM: CallPoint = { am: 'ክፍል', en: 'room', amPlural: 'ክፍሎች', enPlural: 'rooms', amVerb: 'ይግቡ', amThe: 'ክፍሉ' };
-const CHAIR: CallPoint = { am: 'ወንበር', en: 'chair', amPlural: 'ወንበሮች', enPlural: 'chairs', amVerb: 'ይሂዱ', amThe: 'ወንበሩ' };
-const OFFICE: CallPoint = { am: 'ቢሮ', en: 'office', amPlural: 'ቢሮዎች', enPlural: 'offices', amVerb: 'ይግቡ', amThe: 'ቢሮው' };
 
 export const SERVICE_CATEGORIES: CategoryInfo[] = [
     { value: 'HEALTH', icon: Stethoscope, label: 'Health & Clinics', labelAm: 'ጤና እና ክሊኒኮች', short: 'Health', point: ROOM },
-    { value: 'GOVERNMENT', icon: Landmark, label: 'Government Offices', labelAm: 'የመንግስት ተቋማት', short: 'Government office', point: WINDOW },
-    { value: 'BANKING', icon: Banknote, label: 'Banking & Finance', labelAm: 'ባንክ እና ፋይናንስ', short: 'Bank', point: WINDOW },
-    { value: 'TELECOM_UTILITIES', icon: Smartphone, label: 'Telecom & Utilities', labelAm: 'ቴሌኮም እና መሠረተ ልማት', short: 'Telecom & Utilities', point: WINDOW },
-    { value: 'TRANSPORT', icon: Car, label: 'Transport & Vehicles', labelAm: 'ትራንስፖርት እና ተሽከርካሪ', short: 'Transport', point: WINDOW },
-    { value: 'BEAUTY', icon: Scissors, label: 'Beauty & Personal Care', labelAm: 'ውበት እና የግል እንክብካቤ', short: 'Salon & Beauty', point: CHAIR },
-    { value: 'EDUCATION', icon: GraduationCap, label: 'Education', labelAm: 'ትምህርት', short: 'Education', point: OFFICE },
-    { value: 'LEGAL', icon: Scale, label: 'Legal & Notary', labelAm: 'ሕግ እና ሰነድ ማረጋገጫ', short: 'Legal & Notary', point: OFFICE },
-    { value: 'EMBASSY', icon: Globe, label: 'Embassies & Visas', labelAm: 'ኤምባሲ እና ቪዛ', short: 'Embassy', point: WINDOW },
-    { value: 'OTHER', icon: Package, label: 'Other Services', labelAm: 'ሌሎች አገልግሎቶች', short: 'Service', point: WINDOW },
 ];
 
 export const CATEGORY_INFO: Record<string, CategoryInfo> =
     Object.fromEntries(SERVICE_CATEGORIES.map(c => [c.value, c]));
 
-/** What a sector calls the place a number is sent to: room, chair, office or window. */
+/** What a sector calls the place a number is sent to: a room for health, else a window. */
 export const callPoint = (category?: string): CallPoint =>
     (category && CATEGORY_INFO[category]?.point) || WINDOW;
 

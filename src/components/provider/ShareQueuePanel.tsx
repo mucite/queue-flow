@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, Globe, Link2, Monitor } from 'lucide-react';
-import EmbedWidgetPanel from './EmbedWidgetPanel';
+import { Check, Link2, Monitor, QrCode } from 'lucide-react';
 import { copyText } from '../../utils/clipboard';
 
 interface ShareService {
@@ -10,36 +9,29 @@ interface ShareService {
     branch?: string;
     publicSlug?: string;
     status?: string;
-    embedAllowedOrigins?: string[];
 }
 
 /*
- * Everything a business shares, in one place: the TV screen, the website box
- * and the booking links. It used to be repeated on every service card, so a
- * salon with three services had three of each and no obvious way to show
+ * Everything a clinic shares, in one place: the TV screen, the reception
+ * poster and the booking links. It used to be repeated on every service card, so a
+ * clinic with three services had three of each and no obvious way to show
  * them together.
  *
  * Only approved services can be shared; the rest are not bookable yet.
  */
-export default function ShareQueuePanel({
-    services,
-    onOriginsSaved,
-}: {
-    services: ShareService[];
-    onOriginsSaved: (serviceId: string, origins: string[]) => void;
-}) {
+export default function ShareQueuePanel({ services }: { services: ShareService[] }) {
     const { t } = useTranslation();
     const shareable = services.filter(sv => sv.status === 'ACTIVE' && sv.publicSlug);
     // Everything shown together by default; unticking narrows it
     const [excluded, setExcluded] = useState<string[]>([]);
     const chosen = shareable.filter(sv => !excluded.includes(sv._id));
-    const [open, setOpen] = useState<'TV' | 'WEB' | 'LINKS' | null>(null);
+    const [open, setOpen] = useState<'TV' | 'POSTER' | 'LINKS' | null>(null);
     const [copied, setCopied] = useState('');
 
     if (shareable.length === 0) {
         return (
             <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-xs text-sm text-gray-500">
-                {t('share.noneApproved', 'Once a service is approved you can show its queue on a TV, add it to your website and share a booking link here.')}
+                {t('share.noneApproved', 'Once a service is approved you can show its queue on a TV, print a QR poster for reception and share a booking link here.')}
             </div>
         );
     }
@@ -71,7 +63,7 @@ export default function ShareQueuePanel({
 
     const sections = [
         { key: 'TV' as const, icon: Monitor, title: t('share.tvTitle', 'TV screen at your place'), hint: t('share.tvHint', 'Shows who is being called, for a TV or tablet in your waiting area.') },
-        { key: 'WEB' as const, icon: Globe, title: t('share.webTitle', 'Box on your website'), hint: t('share.webHint', 'Live queue and a Book button on your own site.') },
+        { key: 'POSTER' as const, icon: QrCode, title: t('share.posterTitle', 'QR poster for reception'), hint: t('share.posterHint', 'Patients scan it to book or follow their turn. Print on A4.') },
         { key: 'LINKS' as const, icon: Link2, title: t('share.linksTitle', 'Booking links'), hint: t('share.linksHint', 'For Facebook, Instagram, Telegram, WhatsApp or a flyer.') },
     ];
 
@@ -81,7 +73,7 @@ export default function ShareQueuePanel({
                 <h3 className="text-lg font-bold text-gray-900">{t('share.title', 'Share your queue')}</h3>
                 {shareable.length > 1 && (
                     <p className="text-sm text-gray-500 mt-0.5">
-                        {t('share.chooseHint', 'Your TV screen and website box show the services ticked here.')}
+                        {t('share.chooseHint', 'Your TV screen shows the services ticked here.')}
                     </p>
                 )}
             </div>
@@ -144,19 +136,22 @@ export default function ShareQueuePanel({
                             </div>
                         )}
 
-                        {open === sec.key && sec.key === 'WEB' && (
-                            <div className="px-4 pb-4">
-                                <EmbedWidgetPanel
-                                    // Remount when the choice changes so the preview and code follow it
-                                    key={slugPath}
-                                    slugs={chosen.map(sv => sv.publicSlug as string)}
-                                    limitTo={chosen.length === 1 ? {
-                                        serviceId: chosen[0]._id,
-                                        allowedOrigins: chosen[0].embedAllowedOrigins ?? [],
-                                        onSaved: origins => onOriginsSaved(chosen[0]._id, origins),
-                                    } : undefined}
-                                />
-                            </div>
+                        {open === sec.key && sec.key === 'POSTER' && (
+                            <ul className="px-4 pb-4 space-y-2">
+                                {shareable.map(sv => (
+                                    <li key={sv._id} className="flex items-center gap-2">
+                                        <div className="min-w-0 flex-1 text-sm font-semibold text-gray-900 truncate">{label(sv)}</div>
+                                        <a
+                                            href={`/poster/${sv.publicSlug}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="shrink-0 inline-flex items-center px-3 py-2 rounded-lg text-xs font-semibold border bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
+                                        >
+                                            {t('share.openPoster', 'Open poster to print')}
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
                         )}
 
                         {open === sec.key && sec.key === 'LINKS' && (

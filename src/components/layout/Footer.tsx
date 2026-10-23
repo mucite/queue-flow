@@ -66,12 +66,12 @@ const Footer = memo(function Footer() {
 
     const businessLinks = isAmharic
         ? [
-            { to: '/business/login', label: 'የንግድ መግቢያ' },
+            { to: '/business/login', label: 'የክሊኒክ መግቢያ' },
             { to: '/am/pricing', label: 'ዋጋ' },
         ]
         : [
-            { to: '/business/login', label: t('footer.businessLogin', 'Business login') },
-            { to: '/pricing', label: t('footer.pricing', 'Pricing for businesses') },
+            { to: '/business/login', label: t('footer.businessLogin', 'Clinic login') },
+            { to: '/pricing', label: t('footer.pricing', 'Pricing for clinics') },
         ];
 
     const linkClass = 'text-sm text-gray-400 hover:text-white transition-colors';
@@ -86,7 +86,7 @@ const Footer = memo(function Footer() {
                     >
                         <div>
                             <h2 className="text-white font-semibold text-sm mb-3">
-                                {t('footer.forCustomers', 'For customers')}
+                                {t('footer.forCustomers', 'For patients')}
                             </h2>
                             <ul className="space-y-2 list-none p-0">
                                 {customerLinks.map(link => (
@@ -99,7 +99,7 @@ const Footer = memo(function Footer() {
 
                         <div>
                             <h2 className="text-white font-semibold text-sm mb-3">
-                                {t('footer.forBusiness', 'For businesses')}
+                                {t('footer.forBusiness', 'For clinics')}
                             </h2>
                             <ul className="space-y-2 list-none p-0">
                                 {businessLinks.map(link => (
