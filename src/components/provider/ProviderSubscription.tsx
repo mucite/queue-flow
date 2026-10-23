@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 import axiosInstance from '../../api/axios';
-import { TIERS, formatLimit, type TierKey } from '../../config/pricing';
+import { TIERS, formatLimit, isUnlimited, type TierKey } from '../../config/pricing';
 import { extractEthiopianDate, type BackendDateResponse } from '../../utils/dateResponse';
 import { escapeHtml } from '../../utils/sanitize';
 import { Printer } from 'lucide-react';
@@ -12,6 +12,7 @@ type DateLike = string | BackendDateResponse | null | undefined;
 
 interface Usage {
     appointmentsThisMonth: number;
+    smsThisMonth?: number;
     staffCount: number;
     serviceCount: number;
 }
@@ -225,9 +226,15 @@ export default function ProviderSubscription() {
                     <h4 className="text-base font-semibold text-ink mb-4">{t('subscription.usageThisMonth')}</h4>
                     <div className="space-y-4">
                         {usageRow(t('subscription.apptsThisMonth'), usage.appointmentsThisMonth, tier.monthlyAppointments)}
+                        {usageRow(t('subscription.smsThisMonth', 'SMS to patients'), usage.smsThisMonth ?? 0, tier.smsPerMonth)}
                         {usageRow(t('subscription.staffLabel'), usage.staffCount, tier.maxStaff)}
                         {usageRow(t('subscription.servicesLabel'), usage.serviceCount, tier.maxServices)}
                     </div>
+                    {/* The patient count is the plan's size, never a stop */}
+                    {!isUnlimited(tier.monthlyAppointments) && usage.appointmentsThisMonth >= tier.monthlyAppointments && (
+                        <p className="mt-4 text-sm text-amber-800">{t('subscription.overPlanSize', 'You have seen more patients this month than your plan is sized for. Nothing stops; it is time to move up a plan.')}</p>
+                    )}
+                    <p className="mt-3 text-xs text-muted">{t('subscription.smsNote', 'Messages to patients on Telegram are free and not counted. Once the SMS run out, messages go by Telegram only until next month.')}</p>
                 </div>
             )}
 

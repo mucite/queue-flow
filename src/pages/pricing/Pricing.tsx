@@ -5,7 +5,7 @@ import { usePageMeta } from '../../hooks/usePageMeta';
 import Layout from '../../components/layout/Layout';
 import { Check as CheckIcon } from 'lucide-react';
 import {
-    listTiers, formatLimit, effectiveMonthlyPrice, isUnlimited,
+    listTiers, formatLimit, effectiveMonthlyPrice,
     BILLING_OPTIONS, type Tier, type BillingPeriod,
 } from '../../config/pricing';
 
@@ -26,7 +26,7 @@ const PRICING_SCHEMA = {
                 item: {
                     '@type': 'Offer',
                     name: 'Clinic',
-                    description: 'One clinic, up to about 80 patients a day: 5 staff, 4 services (rooms), 2,500 patients a month. TV board with Amharic voice calls and SMS booking confirmations.',
+                    description: 'One clinic, up to about 80 patients a day: 5 staff, 4 rooms, 2,500 patients a month. TV board with Amharic voice calls, card numbers, room-to-room transfers, follow-up visits, and 500 SMS to patients a month.',
                     price: '2500', priceCurrency: 'ETB',
                     priceSpecification: { '@type': 'UnitPriceSpecification', price: '2500', priceCurrency: 'ETB', unitText: 'MONTH' },
                     seller: { '@type': 'Organization', name: 'Teraye by Easymaz', url: 'https://teraye.com/' },
@@ -37,7 +37,7 @@ const PRICING_SCHEMA = {
                 item: {
                     '@type': 'Offer',
                     name: 'Clinic Plus',
-                    description: 'Busy clinic with several rooms: 15 staff, 12 services, 3 branches, 6,000 patients a month. Telegram Mini App and up to 1,500 "your turn is near" SMS a month.',
+                    description: 'Busy clinic with several rooms: 15 staff, 12 rooms, 3 branches, 6,000 patients a month. Everything in Clinic, plus "your turn is near" SMS, the Telegram Mini App and 2,000 SMS to patients a month.',
                     price: '4500', priceCurrency: 'ETB',
                     priceSpecification: { '@type': 'UnitPriceSpecification', price: '4500', priceCurrency: 'ETB', unitText: 'MONTH' },
                     seller: { '@type': 'Organization', name: 'Teraye by Easymaz', url: 'https://teraye.com/' },
@@ -48,7 +48,7 @@ const PRICING_SCHEMA = {
                 item: {
                     '@type': 'Offer',
                     name: 'Multi-Branch',
-                    description: 'Clinic groups and hospital outpatient departments: unlimited staff, services, branches and patients, up to 5,000 reminder SMS a month, advanced reports and dedicated support.',
+                    description: 'Clinic groups and hospital outpatient departments: unlimited staff, rooms, branches and patients. Everything in Clinic Plus, with 6,000 SMS to patients a month.',
                     price: '9500', priceCurrency: 'ETB',
                     priceSpecification: { '@type': 'UnitPriceSpecification', price: '9500', priceCurrency: 'ETB', unitText: 'MONTH' },
                     seller: { '@type': 'Organization', name: 'Teraye by Easymaz', url: 'https://teraye.com/' },
@@ -65,7 +65,7 @@ const FAQ_SCHEMA = {
         {
             '@type': 'Question',
             name: 'How much does clinic queue and appointment software cost in Ethiopia?',
-            acceptedAnswer: { '@type': 'Answer', text: "The Clinic plan is 2,500 ETB/month for one clinic seeing up to about 80 patients a day: 5 staff, 4 services (rooms) and 2,500 patients a month, with the TV board, numbers called aloud in Amharic and SMS booking confirmations. Clinic Plus is 4,500 ETB/month for a busy clinic with several rooms: 15 staff, 12 services, up to 3 branches and 6,000 patients a month, plus the Telegram Mini App and up to 1,500 \"your turn is near\" SMS reminders a month. Multi-Branch is 9,500 ETB/month for clinic groups and hospital OPDs, with no limits on staff, services, branches or patients and up to 5,000 reminder SMS a month. All plans are paid at least 3 months upfront; pay 6 months to save 10% or 12 months to save 15%. Booking is always free for patients." },
+            acceptedAnswer: { '@type': 'Answer', text: "The Clinic plan is 2,500 ETB/month for one clinic seeing up to about 80 patients a day: 5 staff, 4 rooms and 2,500 patients a month, with the TV board, numbers called aloud in Amharic, card numbers, room-to-room transfers, follow-up visits and 500 SMS to patients a month. Clinic Plus is 4,500 ETB/month for a busy clinic with several rooms: 15 staff, 12 rooms, up to 3 branches and 6,000 patients a month, plus \"your turn is near\" SMS, the Telegram Mini App and 2,000 SMS a month. Multi-Branch is 9,500 ETB/month for clinic groups and hospital OPDs, with unlimited staff, rooms, branches and patients and 6,000 SMS a month. Messages to patients on Telegram are free and not counted. A busy month never stops a clinic taking patients. All plans are paid at least 3 months upfront; pay 6 months to save 10% or 12 months to save 15%. Booking is always free for patients." },
         },
         {
             '@type': 'Question',
@@ -185,22 +185,20 @@ function PlanCard({ tier, billingPeriod }: { tier: Tier; billingPeriod: BillingP
 function ComparisonTable({ tiers }: { tiers: Tier[] }) {
     const { t } = useTranslation();
     const unlimited = t('common.unlimited');
-    const reminder = (tier: Tier) => !tier.priorityReminders
-        ? <Dash />
-        : isUnlimited(tier.reminderSmsPerMonth)
-            ? <Check />
-            : t('pricing.reminderSmsValue', { n: tier.reminderSmsPerMonth.toLocaleString(), defaultValue: 'Up to {{n}}/mo' });
+    const yes = () => <Check />;
+    // Only what is built: every row here is something the clinic can use today
     const rows: [string, (tier: Tier) => ReactNode][] = [
         [t('pricing.staff', 'Staff'), tier => formatLimit(tier.maxStaff, unlimited)],
         [t('pricing.services', 'Services (rooms)'), tier => formatLimit(tier.maxServices, unlimited)],
         [t('pricing.branches', 'Branches'), tier => formatLimit(tier.maxBranches, unlimited)],
         [t('pricing.monthlyAppts', 'Patients a month'), tier => formatLimit(tier.monthlyAppointments, unlimited)],
-        [t('pricing.boardVoice', 'TV board with Amharic voice'), () => <Check />],
-        [t('pricing.confirmationSms', 'SMS booking confirmation'), tier => (tier.confirmationSms ? <Check /> : <Dash />)],
-        [t('pricing.priorityReminders', '"Your turn is near" SMS'), reminder],
+        [t('pricing.boardVoice', 'TV board with Amharic voice'), yes],
+        [t('pricing.cardsTransfers', 'Card numbers, room-to-room transfers'), yes],
+        [t('pricing.followUps', 'Follow-up visits with a reminder'), yes],
+        [t('pricing.reports', 'Reports'), yes],
+        [t('pricing.smsPerMonth', 'SMS to patients a month'), tier => formatLimit(tier.smsPerMonth, unlimited)],
+        [t('pricing.priorityReminders', '"Your turn is near" SMS'), tier => (tier.priorityReminders ? <Check /> : <Dash />)],
         [t('pricing.telegram', 'Telegram Mini App'), tier => (tier.telegramMiniApp ? <Check /> : <Dash />)],
-        [t('pricing.analytics', 'Analytics'), tier => t(`pricing.analytics_${tier.analyticsLevel}`, tier.analyticsLevel)],
-        [t('pricing.support', 'Support'), tier => t(`pricing.support_${tier.supportLevel}`, tier.supportLevel.replace('_', ' '))],
     ];
     return (
         <>

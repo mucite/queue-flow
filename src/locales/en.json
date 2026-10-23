@@ -1100,7 +1100,9 @@
     "remove_staff": "{{count}} staff",
     "remove_services": "{{count}} service(s)",
     "remove_branches": "{{count}} branch(es)",
-    "savePct": "Save {{pct}}%"
+    "savePct": "Save {{pct}}%",
+    "smsPerMonth": "SMS a month",
+    "turnNear": "\"Your turn is near\" SMS"
   },
   "pricing": {
     "title": "Pricing for clinics",
@@ -1114,8 +1116,6 @@
     "monthlyAppts": "Patients a month",
     "telegram": "Telegram Mini App",
     "priorityReminders": "\"Your turn is near\" SMS",
-    "analytics": "Analytics",
-    "support": "Support",
     "choosePlan": "Choose this plan",
     "getStarted": "Get started",
     "badgeMostPopular": "Most Popular",
@@ -1141,12 +1141,6 @@
     "entExport": "Data export and API access",
     "entContract": "Custom contract terms, annual invoicing",
     "talkToSales": "Talk to us",
-    "analytics_basic": "Basic",
-    "analytics_standard": "Standard",
-    "analytics_advanced": "Advanced",
-    "support_email": "Email",
-    "support_priority_email": "Priority email",
-    "support_dedicated_am": "Account manager (phone)",
     "perMonth": "per month",
     "planFeatures": "plan features",
     "plansLabel": "Pricing plans",
@@ -1167,15 +1161,17 @@
     "faq5A": "Yes. Teraye is built for the health sector: private clinics, dental and eye clinics, diagnostic centres and labs, and hospital outpatient departments. Numbers are called on the clinic's own TV in Amharic, and patients see their place in the queue on their phone.",
     "faq6Q": "Do I need special hardware?",
     "faq6A": "A smart TV with a web browser works as it is; any other TV or monitor works with an Android TV stick in its HDMI port. Staff use their phones or computers. The TV and reception need internet: Wi-Fi or a mobile data hotspot is enough. If the TV is not on the wall yet, you may need a wall mount and fitting from any electronics shop, paid to your own installer, not to Teraye.",
-    "confirmationSms": "SMS booking confirmation",
-    "reminderSmsValue": "Up to {{n}}/mo",
     "perMonthShort": "a month",
     "billedAs": "{{total}} ETB every {{months}} months",
     "enterpriseLine": "For hospitals and health networks: priced to your size, with on-site onboarding, a named account manager and a service-level agreement.",
     "compareHeading": "Compare plans",
     "compareFeature": "Included",
     "compareCaption": "What each plan includes",
-    "boardVoice": "TV board with Amharic voice"
+    "boardVoice": "TV board with Amharic voice",
+    "cardsTransfers": "Card numbers, room-to-room transfers",
+    "followUps": "Follow-up visits with a reminder",
+    "reports": "Reports",
+    "smsPerMonth": "SMS to patients a month"
   },
   "paymentSuccess": {
     "verifying": "Verifying Payment...",
@@ -1243,7 +1239,10 @@
     "receiptMonth": "1 month",
     "receiptPaid": "PAID",
     "receiptRefunded": "REFUNDED",
-    "receiptFooter": "Thank you for using Teraye. This is your official payment receipt."
+    "receiptFooter": "Thank you for using Teraye. This is your official payment receipt.",
+    "smsThisMonth": "SMS to patients",
+    "overPlanSize": "You have seen more patients this month than your plan is sized for. Nothing stops; it is time to move up a plan.",
+    "smsNote": "Messages to patients on Telegram are free and not counted. Once the SMS run out, messages go by Telegram only until next month."
   },
   "noShow": {
     "noneYet": "No no-shows yet. Missed appointments and blocked customers will appear here.",

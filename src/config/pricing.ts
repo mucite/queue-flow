@@ -9,16 +9,13 @@ export interface Tier {
     maxStaff: number;
     maxServices: number;
     maxBranches: number;
+    /** The plan's size. A soft limit: past it the owner is asked to move up, patients are never turned away. */
     monthlyAppointments: number;
     telegramMiniApp: boolean;
-    /** Proactive "your turn is near" SMS while the patient waits. High volume. */
+    /** Proactive "your turn is near" SMS while the patient waits. */
     priorityReminders: boolean;
-    /** "Your turn is near" SMS a month, for patients not on Telegram. -1 = no cap. */
-    reminderSmsPerMonth: number;
-    /** One SMS receipt per booking, when the customer is not on Telegram. */
-    confirmationSms: boolean;
-    analyticsLevel: 'basic' | 'standard' | 'advanced';
-    supportLevel: 'email' | 'priority_email' | 'dedicated_am';
+    /** Every SMS to the clinic's patients a month, of any kind. -1 = no cap. Past it: Telegram only. */
+    smsPerMonth: number;
 }
 
 interface BillingOption {
@@ -57,11 +54,8 @@ export const TIERS: Record<TierKey, Tier> = {
         maxBranches: 1,
         monthlyAppointments: 2500,
         telegramMiniApp: false,
+        smsPerMonth: 500,
         priorityReminders: false,
-        reminderSmsPerMonth: 0,
-        confirmationSms: true,
-        analyticsLevel: 'basic',
-        supportLevel: 'email',
     },
     GROWTH: {
         key: 'GROWTH',
@@ -73,11 +67,8 @@ export const TIERS: Record<TierKey, Tier> = {
         maxBranches: 3,
         monthlyAppointments: 6000,
         telegramMiniApp: true,
+        smsPerMonth: 2000,
         priorityReminders: true,
-        reminderSmsPerMonth: 1500,
-        confirmationSms: true,
-        analyticsLevel: 'standard',
-        supportLevel: 'priority_email',
     },
     PRO: {
         key: 'PRO',
@@ -89,11 +80,8 @@ export const TIERS: Record<TierKey, Tier> = {
         maxBranches: UNLIMITED,
         monthlyAppointments: UNLIMITED,
         telegramMiniApp: true,
+        smsPerMonth: 6000,
         priorityReminders: true,
-        reminderSmsPerMonth: 5000,
-        confirmationSms: true,
-        analyticsLevel: 'advanced',
-        supportLevel: 'dedicated_am',
     },
     ENTERPRISE: {
         key: 'ENTERPRISE',
@@ -105,11 +93,8 @@ export const TIERS: Record<TierKey, Tier> = {
         maxBranches: UNLIMITED,
         monthlyAppointments: UNLIMITED,
         telegramMiniApp: true,
+        smsPerMonth: UNLIMITED,
         priorityReminders: true,
-        reminderSmsPerMonth: UNLIMITED,
-        confirmationSms: true,
-        analyticsLevel: 'advanced',
-        supportLevel: 'dedicated_am',
     },
 };
 

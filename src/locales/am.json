@@ -1100,7 +1100,9 @@
     "remove_staff": "{{count}} ሰራተኛ",
     "remove_services": "{{count}} አገልግሎት",
     "remove_branches": "{{count}} ቅርንጫፍ",
-    "savePct": "{{pct}}% ይቆጥቡ"
+    "savePct": "{{pct}}% ይቆጥቡ",
+    "smsPerMonth": "SMS በወር",
+    "turnNear": "«ተራዎ ቀርቧል» SMS"
   },
   "pricing": {
     "title": "ለክሊኒኮች ዋጋ",
@@ -1114,8 +1116,6 @@
     "monthlyAppts": "በወር ታካሚዎች",
     "telegram": "ቴሌግራም ሚኒ መተግበሪያ",
     "priorityReminders": "\"ተራዎ ቀርቧል\" SMS",
-    "analytics": "ትንታኔ",
-    "support": "ድጋፍ",
     "choosePlan": "ይህን እቅድ ይምረጡ",
     "getStarted": "ይጀምሩ",
     "badgeMostPopular": "በጣም ተመራጭ",
@@ -1141,12 +1141,6 @@
     "entExport": "የውሂብ መላክ እና API ተደራሽነት",
     "entContract": "ልዩ ኮንትራት ውሎች፣ ዓመታዊ ክፍያ",
     "talkToSales": "ያነጋግሩን",
-    "analytics_basic": "መሠረታዊ",
-    "analytics_standard": "መደበኛ",
-    "analytics_advanced": "የላቀ",
-    "support_email": "ኢሜይል",
-    "support_priority_email": "ቅድሚያ የሚሰጠው ኢሜይል",
-    "support_dedicated_am": "የመለያ አስተዳዳሪ (በስልክ)",
     "perMonth": "በወር",
     "planFeatures": "የእቅድ ባህሪያት",
     "plansLabel": "የዋጋ እቅዶች",
@@ -1164,18 +1158,20 @@
     "faq5A": "አዎ። ተራዬ ለጤናው ዘርፍ የተሰራ ነው፦ የግል ክሊኒኮች፣ የጥርስና የዓይን ክሊኒኮች፣ የምርመራ ማዕከላትና ላብራቶሪዎች እንዲሁም የሆስፒታል ተመላላሽ ሕክምና ክፍሎች (OPD)። ቁጥሮች በክሊኒኩ የራሱ ቲቪ ላይ በአማርኛ ድምፅ ይጠራሉ፤ ታካሚዎችም በወረፋው ያሉበትን ቦታ ከስልካቸው ያያሉ።",
     "faq6Q": "ልዩ መሣሪያ ያስፈልገኛል?",
     "faq6A": "ብራውዘር ያለው ስማርት ቴሌቪዥን እንዳለ ይሰራል፤ ሌላ ማንኛውም ቴሌቪዥን ወይም ሞኒተር በHDMI በሚሰካ የAndroid ቲቪ ስቲክ ይሰራል። ሰራተኞች ስልካቸውን ወይም ኮምፒውተራቸውን ይጠቀማሉ። ቴሌቪዥኑና መቀበያው ኢንተርኔት ያስፈልጋቸዋል፤ Wi-Fi ወይም የሞባይል ዳታ ሆትስፖት ይበቃል። ቴሌቪዥኑ ግድግዳ ላይ ካልተሰቀለ፣ ከማንኛውም የኤሌክትሮኒክስ ሱቅ ማንጠልጠያና መግጠም ሊያስፈልግ ይችላል፤ ክፍያው ለራስዎ ገጣሚ እንጂ ለተራዬ አይደለም።",
-    "confirmationSms": "የቀጠሮ ማረጋገጫ SMS",
     "bookDemo": "ወይም ነጻ ማሳያ ይያዙ →",
     "bestValue": "የተሻለ ጥቅም",
     "enterprisePriceFloor": "ትግበራ ከ75,000 ብር/ወር ይጀምራል",
-    "reminderSmsValue": "በወር እስከ {{n}}",
     "perMonthShort": "በወር",
     "billedAs": "በየ{{months}} ወሩ {{total}} ብር",
     "enterpriseLine": "ለሆስፒታሎችና ለጤና ተቋማት መረቦች፦ በመጠናቸው የሚተመን ዋጋ፣ በቦታው ማስጀመር፣ የተመደበ የአካውንት ኃላፊ እና የአገልግሎት ስምምነት።",
     "compareHeading": "እቅዶቹን ያወዳድሩ",
     "compareFeature": "የሚካተተው",
     "compareCaption": "እያንዳንዱ እቅድ የሚያካትተው",
-    "boardVoice": "በአማርኛ ድምፅ የሚጠራ ቴሌቪዥን"
+    "boardVoice": "በአማርኛ ድምፅ የሚጠራ ቴሌቪዥን",
+    "cardsTransfers": "የካርድ ቁጥር፣ ከክፍል ወደ ክፍል መላክ",
+    "followUps": "የክትትል ቀጠሮ ከማስታወሻ ጋር",
+    "reports": "ሪፖርቶች",
+    "smsPerMonth": "በወር ለታካሚዎች SMS"
   },
   "paymentSuccess": {
     "verifying": "ክፍያ በማረጋገጥ ላይ...",
@@ -1243,7 +1239,10 @@
     "receiptMonth": "1 ወር",
     "receiptPaid": "ተከፍሏል",
     "receiptRefunded": "ተመላሽ ተደርጓል",
-    "receiptFooter": "ተራዬን ስለተጠቀሙ እናመሰግናለን። ይህ የክፍያዎ ይፋዊ ደረሰኝ ነው።"
+    "receiptFooter": "ተራዬን ስለተጠቀሙ እናመሰግናለን። ይህ የክፍያዎ ይፋዊ ደረሰኝ ነው።",
+    "smsThisMonth": "ለታካሚዎች SMS",
+    "overPlanSize": "በዚህ ወር ከጥቅልዎ በላይ ታካሚዎች አይተዋል። ምንም አይቆምም፤ ወደ ከፍተኛ ጥቅል የሚሸጋገሩበት ጊዜ ነው።",
+    "smsNote": "በቴሌግራም የሚላኩ መልዕክቶች ነጻ ናቸው፤ አይቆጠሩም። SMS ሲያልቅ እስከሚቀጥለው ወር መልዕክቶች በቴሌግራም ብቻ ይላካሉ።"
   },
   "noShow": {
     "noneYet": "እስካሁን ያልመጣ የለም። ያመለጡ ቀጠሮዎች እና የታገዱ ደንበኞች እዚህ ይታያሉ።",

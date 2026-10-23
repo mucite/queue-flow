@@ -69,9 +69,9 @@ export const CLINIC_COPY: Record<'en' | 'am', ClinicCopy> = {
         pricingFoot: 'Patients never pay to use Teraye.',
         pricingLink: 'Compare plans in full',
         plans: [
-            { key: 'STARTER', name: 'Clinic', fit: 'One clinic, up to about 80 patients a day', lines: ['5 staff, 4 rooms', 'TV board with Amharic voice', 'SMS when a patient books online'] },
-            { key: 'GROWTH', name: 'Clinic Plus', fit: 'A busy clinic with several rooms', lines: ['15 staff, 12 rooms, 3 branches', '“Your turn is near” SMS', 'Telegram booking'] },
-            { key: 'PRO', name: 'Multi-Branch', fit: 'Clinic groups and hospital OPDs', lines: ['No limits on staff, rooms or branches', 'Advanced reports', 'A named contact for support'] },
+            { key: 'STARTER', name: 'Clinic', fit: 'One clinic, up to about 80 patients a day', lines: ['5 staff, 4 rooms', 'TV board with Amharic voice', 'Follow-ups, 500 SMS a month'] },
+            { key: 'GROWTH', name: 'Clinic Plus', fit: 'A busy clinic with several rooms', lines: ['15 staff, 12 rooms, 3 branches', '“Your turn is near” SMS', 'Telegram booking, 2,000 SMS a month'] },
+            { key: 'PRO', name: 'Multi-Branch', fit: 'Clinic groups and hospital OPDs', lines: ['Unlimited staff, rooms and branches', 'Everything in Clinic Plus', '6,000 SMS a month'] },
         ],
         faqTitle: 'Questions clinics ask',
         faq: [
@@ -120,9 +120,9 @@ export const CLINIC_COPY: Record<'en' | 'am', ClinicCopy> = {
         pricingFoot: 'ታካሚዎች ተራዬን ለመጠቀም አይከፍሉም።',
         pricingLink: 'እቅዶቹን በዝርዝር ያወዳድሩ',
         plans: [
-            { key: 'STARTER', name: 'ክሊኒክ', fit: 'አንድ ክሊኒክ፣ በቀን እስከ 80 ታካሚዎች', lines: ['5 ሰራተኞች፣ 4 ክፍሎች', 'በአማርኛ ድምፅ የሚጠራ ቴሌቪዥን', 'ታካሚ በመስመር ላይ ቀጠሮ ሲይዝ SMS'] },
-            { key: 'GROWTH', name: 'ክሊኒክ ፕላስ', fit: 'ብዙ ክፍሎች ያሉት ሥራ የበዛበት ክሊኒክ', lines: ['15 ሰራተኞች፣ 12 ክፍሎች፣ 3 ቅርንጫፎች', '«ተራዎ ቀርቧል» SMS', 'በቴሌግራም ቀጠሮ'] },
-            { key: 'PRO', name: 'ብዙ ቅርንጫፍ', fit: 'የክሊኒክ ቡድኖች እና የሆስፒታል ተመላላሽ ክፍሎች', lines: ['በሰራተኛ፣ በክፍልና በቅርንጫፍ ገደብ የለም', 'ዝርዝር ሪፖርቶች', 'የተመደበ የድጋፍ ሰው'] },
+            { key: 'STARTER', name: 'ክሊኒክ', fit: 'አንድ ክሊኒክ፣ በቀን እስከ 80 ታካሚዎች', lines: ['5 ሰራተኞች፣ 4 ክፍሎች', 'በአማርኛ ድምፅ የሚጠራ ቴሌቪዥን', 'የክትትል ቀጠሮ፣ በወር 500 SMS'] },
+            { key: 'GROWTH', name: 'ክሊኒክ ፕላስ', fit: 'ብዙ ክፍሎች ያሉት ሥራ የበዛበት ክሊኒክ', lines: ['15 ሰራተኞች፣ 12 ክፍሎች፣ 3 ቅርንጫፎች', '«ተራዎ ቀርቧል» SMS', 'በቴሌግራም ቀጠሮ፣ በወር 2,000 SMS'] },
+            { key: 'PRO', name: 'ብዙ ቅርንጫፍ', fit: 'የክሊኒክ ቡድኖች እና የሆስፒታል ተመላላሽ ክፍሎች', lines: ['ያልተገደበ ሰራተኛ፣ ክፍልና ቅርንጫፍ', 'የክሊኒክ ፕላስ ሁሉም', 'በወር 6,000 SMS'] },
         ],
         faqTitle: 'ክሊኒኮች የሚጠይቁት',
         faq: [

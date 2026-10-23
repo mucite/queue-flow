@@ -212,6 +212,8 @@ export default function Subscribe() {
                                 <li>{formatLimit(tr.maxStaff, unlimitedLabel)} {t('subscribe.staff', 'staff')}</li>
                                 <li>{formatLimit(tr.maxServices, unlimitedLabel)} {t('subscribe.services', 'services')}</li>
                                 <li>{formatLimit(tr.monthlyAppointments, unlimitedLabel)} {t('subscribe.apptsPerMonth', 'appts / month')}</li>
+                                <li>{formatLimit(tr.smsPerMonth, unlimitedLabel)} {t('subscribe.smsPerMonth', 'SMS a month')}</li>
+                                {tr.priorityReminders && <li>{t('subscribe.turnNear', '"Your turn is near" SMS')}</li>}
                             </ul>
                         </button>
                         );
