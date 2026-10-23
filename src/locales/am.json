@@ -501,7 +501,8 @@
     "noPhone": "ታካሚው ስልክ የለውም (በስም ይመዝገቡ፣ የወረቀት ቲኬት ይስጡ)",
     "noPhoneNameRequired": "የታካሚውን ሙሉ ስም ያስገቡ።",
     "knownPatient": "ከዚህ በፊት መጥተዋል",
-    "cardFromLastVisit": "ካለፈው ጉብኝት"
+    "cardFromLastVisit": "ካለፈው ጉብኝት",
+    "bookedBefore": "በዚህ ስልክ ከዚህ በፊት የታዩ"
   },
   "queueStatus": {
     "upcomingTab": "የሚመጡ",

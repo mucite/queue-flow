@@ -54,6 +54,16 @@ const EMPTY_FORM = {
     idHolderName: ''
 };
 
+interface PastPatient { name: string; cardNumber?: string }
+
+// The card on file for whoever is being seen: the phone owner's when no
+// patient name is given, else that family member's from an earlier visit
+const cardFor = (patientName: string, ownerCard: string, patients: PastPatient[]) => {
+    const name = patientName.trim().toLowerCase();
+    if (!name) return ownerCard;
+    return patients.find(p => p.name.toLowerCase() === name)?.cardNumber ?? '';
+};
+
 interface StaffBookingErrorBody {
     error?: string;
     message?: string;
@@ -91,9 +101,10 @@ export default function StaffAssistedBookingModal({
     const [availabilityRefreshTick, setAvailabilityRefreshTick] = useState(0); // force-refresh after booking
     const [existingUser, setExistingUser] = useState<{ firstName: string; fatherName: string } | null>(null);
     const [checkingUser, setCheckingUser] = useState(false);
-    // The card number this clinic gave the phone owner last time, shown so
-    // reception can pull the file without asking
+    // What this clinic has on file for the phone: the owner's card and the
+    // family members booked on it, so reception picks instead of typing
     const [cardOnFile, setCardOnFile] = useState('');
+    const [pastPatients, setPastPatients] = useState<PastPatient[]>([]);
 
     const [formData, setFormData] = useState(EMPTY_FORM);
 
@@ -205,21 +216,24 @@ export default function StaffAssistedBookingModal({
                 });
                 if (res.data.exists) {
                     const { firstName, fatherName } = res.data.user;
-                    const card: string = res.data.cardNumber || '';
+                    const ownerCard: string = res.data.cardNumber || '';
+                    const patients: PastPatient[] = res.data.patients || [];
                     setExistingUser({ firstName, fatherName });
-                    setCardOnFile(card);
+                    setCardOnFile(ownerCard);
+                    setPastPatients(patients);
                     setFormData(prev => ({
                         ...prev,
                         citizenFirstName: firstName,
                         citizenFatherName: fatherName,
-                        // Never overwrite a typed card, and leave a family member's to the server
-                        cardNumber: prev.patientName.trim() || (prev.cardNumber && prev.cardNumber !== cardOnFile)
+                        // Never overwrite a card reception typed
+                        cardNumber: prev.cardNumber && prev.cardNumber !== cardFor(prev.patientName, cardOnFile, pastPatients)
                             ? prev.cardNumber
-                            : card,
+                            : cardFor(prev.patientName, ownerCard, patients),
                     }));
                 } else {
                     setExistingUser(null);
                     setCardOnFile('');
+                    setPastPatients([]);
                 }
             } catch (err) {
                 console.error('Error checking user:', err);
@@ -230,7 +244,7 @@ export default function StaffAssistedBookingModal({
         }, 500);
 
         return () => clearTimeout(timeoutId);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- cardOnFile is read only to tell a typed card from a filled one
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- cardOnFile and pastPatients are read only to tell a typed card from a filled one
     }, [formData.citizenPhone, formData.serviceId, formData.noPhone]);
 
     // Reset form when modal closes (and again if services arrive while closed)
@@ -244,6 +258,7 @@ export default function StaffAssistedBookingModal({
             setBookedSlotsByDate({});
             setExistingUser(null);
             setCardOnFile('');
+            setPastPatients([]);
             setAvailabilityRefreshTick(0);
         }
     }
@@ -472,6 +487,15 @@ export default function StaffAssistedBookingModal({
         }
     };
 
+    // Who is being seen: their card follows them, unless reception typed one
+    const pickPatient = (name: string) => setFormData(prev => ({
+        ...prev,
+        patientName: name,
+        cardNumber: prev.cardNumber && prev.cardNumber !== cardFor(prev.patientName, cardOnFile, pastPatients)
+            ? prev.cardNumber
+            : cardFor(name, cardOnFile, pastPatients),
+    }));
+
     const handleInputChange = (field: string, value: string) => {
         if (field === 'citizenPhone') {
             const formatted = formatPhoneInput(value);
@@ -479,12 +503,13 @@ export default function StaffAssistedBookingModal({
             if ((!formatted || formatted.length < 10) && existingUser) {
                 setExistingUser(null);
                 setCardOnFile('');
+                setPastPatients([]);
                 setFormData(prev => ({
                     ...prev,
                     [field]: formatted,
                     citizenFirstName: '',
                     citizenFatherName: '',
-                    cardNumber: prev.cardNumber === cardOnFile ? '' : prev.cardNumber,
+                    cardNumber: prev.cardNumber === cardFor(prev.patientName, cardOnFile, pastPatients) ? '' : prev.cardNumber,
                 }));
                 return;
             }
@@ -612,19 +637,16 @@ export default function StaffAssistedBookingModal({
                             : t('staffBooking.fields.patientName', 'Patient (if not the phone owner)')}
                         required={formData.noPhone}
                         value={formData.patientName}
-                        // The card on file is the phone owner's; another family member has their own
-                        onChange={(e) => setFormData(prev => ({
-                            ...prev,
-                            patientName: e.target.value,
-                            cardNumber: cardOnFile && prev.cardNumber === cardOnFile && e.target.value.trim() ? '' : prev.cardNumber,
-                        }))}
+                        onChange={(e) => pickPatient(e.target.value)}
                         placeholder={t('staffBooking.fields.patientNamePlaceholder', 'e.g. child or parent')}
                         maxLength={80}
                         autoComplete="off"
                     />
                     <Field
                         label={t('staffQueue.clinic.cardNumber', 'Card / record no.')}
-                        hint={cardOnFile && formData.cardNumber === cardOnFile ? t('staffBooking.cardFromLastVisit', 'from last visit') : undefined}
+                        hint={formData.cardNumber && formData.cardNumber === cardFor(formData.patientName, cardOnFile, pastPatients)
+                            ? t('staffBooking.cardFromLastVisit', 'from last visit')
+                            : undefined}
                         value={formData.cardNumber}
                         onChange={(e) => setFormData(prev => ({ ...prev, cardNumber: e.target.value }))}
                         placeholder={t('staffBooking.fields.cardPlaceholder', 'Filled from last visit if blank')}
@@ -632,6 +654,31 @@ export default function StaffAssistedBookingModal({
                         autoComplete="off"
                     />
                 </div>
+                {existingUser && pastPatients.length > 0 && (
+                    <div>
+                        <p className="text-sm font-medium text-body mb-2">{t('staffBooking.bookedBefore', 'Seen before on this phone')}</p>
+                        <div className="flex flex-wrap gap-2">
+                            {[{ name: '', label: `${existingUser.firstName} ${existingUser.fatherName}` },
+                              ...pastPatients.map(p => ({ name: p.name, label: p.name }))].map(p => {
+                                const active = formData.patientName.trim().toLowerCase() === p.name.toLowerCase();
+                                return (
+                                    <button
+                                        key={p.name || 'owner'}
+                                        type="button"
+                                        onClick={() => pickPatient(p.name)}
+                                        aria-pressed={active}
+                                        className={`min-h-[36px] rounded-full border px-3 text-sm transition-colors ${
+                                            active ? 'border-brand bg-brand text-white' : 'border-line bg-white text-ink hover:bg-subtle'
+                                        }`}
+                                    >
+                                        {p.label}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+                )}
+
                 <FieldShell label={t('staffQueue.clinic.priority', 'Priority (seen first)')}>
                     <Select
                         value={formData.priority}

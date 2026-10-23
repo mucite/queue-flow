@@ -501,7 +501,8 @@
     "noPhone": "Patient has no phone (book by name, give the paper ticket)",
     "noPhoneNameRequired": "Enter the patient's full name.",
     "knownPatient": "Been here before",
-    "cardFromLastVisit": "from last visit"
+    "cardFromLastVisit": "from last visit",
+    "bookedBefore": "Seen before on this phone"
   },
   "queueStatus": {
     "upcomingTab": "Upcoming",
