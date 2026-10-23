@@ -32,6 +32,8 @@ const sessionIsOver = (failedUrl?: string): Promise<boolean> => {
 };
 
 const endSession = () => {
+    // Tells the other tabs this was an expiry, not a sign-out by hand
+    localStorage.setItem('signOutReason', `expired:${Date.now()}`);
     // Clear ALL auth-related local storage
     localStorage.removeItem('token');
     localStorage.removeItem('user');

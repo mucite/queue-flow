@@ -1526,5 +1526,16 @@
     "title": "This page could not open",
     "body": "Reloading usually fixes it. Your queue and bookings are safe.",
     "reload": "Reload"
+  },
+  "otherTab": {
+    "switched": "You signed in as {{to}} in another tab, so the {{from}} sign-in ended. One browser keeps one sign-in; use a private window to stay signed in as both.",
+    "signedOut": "You signed out in another tab.",
+    "ok": "OK"
+  },
+  "roles": {
+    "ADMIN": "admin",
+    "PROVIDER": "clinic owner",
+    "STAFF": "staff",
+    "CUSTOMER": "patient"
   }
 }

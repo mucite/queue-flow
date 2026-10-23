@@ -4,6 +4,8 @@ import { getDefaultRoute } from './utils/auth';
 import NetworkStatus from './components/system/NetworkStatus';
 import MaintenanceMode from './components/system/MaintenanceMode';
 import AmharicRoute from './components/system/AmharicRoute';
+import OtherTabNotice from './components/system/OtherTabNotice';
+import { followOtherTab } from './utils/otherTab';
 
 // Lazy load route components for code splitting
 // Customer pages
@@ -120,11 +122,13 @@ function App() {
         };
 
         window.addEventListener('storage', handleStorageChange);
+        window.addEventListener('storage', followOtherTab);
         window.addEventListener('auth-change', handleStorageChange);
         handleStorageChange();
 
         return () => {
             window.removeEventListener('storage', handleStorageChange);
+            window.removeEventListener('storage', followOtherTab);
             window.removeEventListener('auth-change', handleStorageChange);
         };
     }, []);
@@ -134,6 +138,7 @@ function App() {
             <ScrollToTop />
             <NetworkStatus />
             <MaintenanceMode />
+            <OtherTabNotice />
             <Suspense fallback={<LoadingFallback />}>
                 <Routes>
                     {/* Always public routes */}
