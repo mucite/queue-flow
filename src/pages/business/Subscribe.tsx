@@ -4,7 +4,7 @@ import axios from 'axios';
 import axiosInstance from '../../api/axios';
 import Layout from '../../components/layout/Layout';
 import { useTranslation } from 'react-i18next';
-import { listTiers, formatLimit, TIERS, BILLING_OPTIONS, computeBillingAmount, type TierKey } from '../../config/pricing';
+import { listTiers, formatLimit, TIERS, BILLING_OPTIONS, computeBillingAmount, monthlyPriceFor, branchesFor, type TierKey } from '../../config/pricing';
 import { toDateObject, extractEthiopianDate, type BackendDateResponse } from '../../utils/dateResponse';
 
 // How close to the end of the period a plan can be renewed. Before this, the
@@ -18,12 +18,14 @@ interface ActiveSubscription {
     currentPeriodEnd?: BackendDateResponse | string | null;
     nextTier?: string | null;
     nextMonths?: number;
+    branches?: number;
 }
 
 interface SubscriptionUsage {
     appointmentsThisMonth?: number;
     staffCount?: number;
     serviceCount?: number;
+    branchCount?: number;
 }
 
 export default function Subscribe() {
@@ -34,7 +36,10 @@ export default function Subscribe() {
     const billingParam = searchParams.get('billing');
     const initialMonths = BILLING_OPTIONS.find(o => o.key === billingParam)?.months ?? 3;
 
-    const [selectedTier, setSelectedTier] = useState<TierKey>(preselected && TIERS[preselected] ? preselected : 'GROWTH');
+    // Most clinics start on Clinic and move up when the doorway is still full
+    const [selectedTier, setSelectedTier] = useState<TierKey>(preselected && TIERS[preselected] ? preselected : 'STARTER');
+    // Multi-Branch only: how many branches to pay for (three are included)
+    const [branches, setBranches] = useState(TIERS.PRO.maxBranches);
     const [months, setMonths] = useState(initialMonths);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
@@ -50,6 +55,9 @@ export default function Subscribe() {
             .then(res => {
                 setActiveSub(res.data?.subscription || null);
                 setUsage(res.data?.usage || null);
+                // Start from the branches already paid for, or in use, whichever is more
+                const known = Math.max(Number(res.data?.subscription?.branches) || 0, Number(res.data?.usage?.branchCount) || 0);
+                if (known > TIERS.PRO.maxBranches) setBranches(known);
                 if (!preselected) {
                     const pref = res.data?.preferredTier as TierKey | undefined;
                     if (pref && TIERS[pref]) setSelectedTier(pref);
@@ -60,7 +68,9 @@ export default function Subscribe() {
 
     const tier = TIERS[selectedTier];
     const billingOption = BILLING_OPTIONS.find(o => o.months === months) ?? BILLING_OPTIONS[0];
-    const total = computeBillingAmount(tier.priceEtb, months);
+    const sellsBranches = tier.extraBranchPriceEtb > 0;
+    const monthlyPrice = monthlyPriceFor(selectedTier, sellsBranches ? branches : undefined);
+    const total = computeBillingAmount(monthlyPrice, months);
     const savingsPct = Math.round(billingOption.discount * 100);
 
     const periodEndDateObj = toDateObject(activeSub?.currentPeriodEnd);
@@ -69,18 +79,19 @@ export default function Subscribe() {
         && !activeSub.refundedAt
         && !!periodEndDateObj
         && periodEndDateObj.getTime() > now;
-    const currentTierPrice = subActive ? (TIERS[activeSub.tier as TierKey]?.priceEtb ?? 0) : 0;
+    const currentTierPrice = subActive && TIERS[activeSub.tier as TierKey] ? monthlyPriceFor(activeSub.tier as TierKey, activeSub.branches) : 0;
     const isDowngrade = subActive
-        && tier.priceEtb > 0
+        && monthlyPrice > 0
         && currentTierPrice > 0
-        && tier.priceEtb < currentTierPrice;
+        && monthlyPrice < currentTierPrice;
     const periodEndDate = extractEthiopianDate(activeSub?.currentPeriodEnd, lang) ?? '';
     // What paying now would actually do. The API carries unused time forward —
     // same tier keeps it as-is, an upgrade converts its value at the new price —
     // so these are renewals and upgrades, not repeat purchases, and the button
     // should say which rather than always offering "Pay with Chapa".
-    const isCurrentTier = subActive && activeSub?.tier === selectedTier;
-    const isUpgrade = subActive && tier.priceEtb > currentTierPrice;
+    const isCurrentTier = subActive && activeSub?.tier === selectedTier
+        && branchesFor(selectedTier, branches) === branchesFor(selectedTier, activeSub?.branches);
+    const isUpgrade = subActive && monthlyPrice > currentTierPrice;
 
     // Renewing the plan you are already on only makes sense near the end of the
     // period. Offering it with months still to run gave a provider no reason to
@@ -104,6 +115,7 @@ export default function Subscribe() {
             const res = await axiosInstance.post('/subscriptions/initialize', {
                 tier: selectedTier,
                 months,
+                ...(sellsBranches ? { branches } : {}),
             });
             localStorage.setItem('pendingSubscriptionPaymentId', res.data.paymentId);
             window.location.href = res.data.chapaCheckoutUrl;
@@ -209,6 +221,9 @@ export default function Subscribe() {
                                 <span className="text-muted text-sm"> ETB/{t('subscribe.monthShort', 'mo')}</span>
                             </div>
                             <ul className="mt-3 text-sm text-body space-y-1">
+                                <li>{tr.extraBranchPriceEtb > 0
+                                    ? t('subscribe.branchesIncluded', { n: tr.maxBranches, price: tr.extraBranchPriceEtb.toLocaleString(), defaultValue: '{{n}} branches, {{price}} ETB a month for each more' })
+                                    : t('subscribe.oneBranch', 'One branch')}</li>
                                 <li>{formatLimit(tr.maxStaff, unlimitedLabel)} {t('subscribe.staff', 'staff')}</li>
                                 <li>{formatLimit(tr.maxServices, unlimitedLabel)} {t('subscribe.services', 'services')}</li>
                                 <li>{formatLimit(tr.monthlyAppointments, unlimitedLabel)} {t('subscribe.apptsPerMonth', 'appts / month')}</li>
@@ -221,6 +236,19 @@ export default function Subscribe() {
                 </div>
 
                 <div className="bg-white border border-line rounded-lg p-5 sm:p-6">
+                    {sellsBranches && (
+                        <div className="mb-6 pb-6 border-b border-line flex flex-wrap items-center justify-between gap-4">
+                            <div>
+                                <div className="text-sm font-medium text-muted">{t('subscribe.branchesLabel', 'Branches')}</div>
+                                <div className="text-sm text-body mt-1">{t('subscribe.branchesHelp', { n: tier.maxBranches, price: tier.extraBranchPriceEtb.toLocaleString(), defaultValue: '{{n}} included. Each more is {{price}} ETB a month.' })}</div>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <button type="button" aria-label="−" onClick={() => setBranches(b => Math.max(tier.maxBranches, b - 1))} disabled={branches <= tier.maxBranches} className="h-10 w-10 rounded-full border border-line text-lg font-semibold text-ink disabled:opacity-40">−</button>
+                                <span className="w-8 text-center text-xl font-semibold tabular-nums text-ink">{branches}</span>
+                                <button type="button" aria-label="+" onClick={() => setBranches(b => Math.min(100, b + 1))} className="h-10 w-10 rounded-full border border-line text-lg font-semibold text-ink">+</button>
+                            </div>
+                        </div>
+                    )}
                     <div className="flex flex-col md:flex-row gap-6 md:items-center md:justify-between">
                         <div>
                             <label className="text-sm font-medium text-muted">
@@ -258,7 +286,7 @@ export default function Subscribe() {
                                 )}
                             </div>
                             <div className="text-xs text-muted mt-1 tabular-nums">
-                                {tier.priceEtb.toLocaleString()} ETB × {months} {t('subscribe.months', 'months')}
+                                {monthlyPrice.toLocaleString()} ETB × {months} {t('subscribe.months', 'months')}
                                 {savingsPct > 0 && ` − ${savingsPct}%`}
                             </div>
                         </div>

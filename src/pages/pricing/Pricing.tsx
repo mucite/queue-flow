@@ -37,7 +37,7 @@ const PRICING_SCHEMA = {
                 item: {
                     '@type': 'Offer',
                     name: 'Clinic Plus',
-                    description: 'Busy clinic with several rooms: 15 staff, 12 rooms, 3 branches, 6,000 patients a month. Everything in Clinic, plus "your turn is near" SMS, the Telegram Mini App and 2,000 SMS to patients a month.',
+                    description: 'Busy clinic with several rooms: 15 staff, 12 rooms, 6,000 patients a month. Everything in Clinic, plus "your turn is near" SMS, the Telegram Mini App and 2,000 SMS to patients a month.',
                     price: '4500', priceCurrency: 'ETB',
                     priceSpecification: { '@type': 'UnitPriceSpecification', price: '4500', priceCurrency: 'ETB', unitText: 'MONTH' },
                     seller: { '@type': 'Organization', name: 'Teraye by Easymaz', url: 'https://teraye.com/' },
@@ -48,7 +48,7 @@ const PRICING_SCHEMA = {
                 item: {
                     '@type': 'Offer',
                     name: 'Multi-Branch',
-                    description: 'Clinic groups and hospital outpatient departments: unlimited staff, rooms, branches and patients. Everything in Clinic Plus, with 6,000 SMS to patients a month.',
+                    description: 'Clinic groups and hospital outpatient departments: 3 branches, then 3,000 ETB a month for each more, with unlimited staff, rooms and patients. Everything in Clinic Plus, with 6,000 SMS to patients a month for 3 branches.',
                     price: '9500', priceCurrency: 'ETB',
                     priceSpecification: { '@type': 'UnitPriceSpecification', price: '9500', priceCurrency: 'ETB', unitText: 'MONTH' },
                     seller: { '@type': 'Organization', name: 'Teraye by Easymaz', url: 'https://teraye.com/' },
@@ -65,7 +65,7 @@ const FAQ_SCHEMA = {
         {
             '@type': 'Question',
             name: 'How much does clinic queue and appointment software cost in Ethiopia?',
-            acceptedAnswer: { '@type': 'Answer', text: "The Clinic plan is 2,500 ETB/month for one clinic seeing up to about 80 patients a day: 5 staff, 4 rooms and 2,500 patients a month, with the TV board, numbers called aloud in Amharic, card numbers, room-to-room transfers, follow-up visits and 500 SMS to patients a month. Clinic Plus is 4,500 ETB/month for a busy clinic with several rooms: 15 staff, 12 rooms, up to 3 branches and 6,000 patients a month, plus \"your turn is near\" SMS, the Telegram Mini App and 2,000 SMS a month. Multi-Branch is 9,500 ETB/month for clinic groups and hospital OPDs, with unlimited staff, rooms, branches and patients and 6,000 SMS a month. Messages to patients on Telegram are free and not counted. A busy month never stops a clinic taking patients. All plans are paid at least 3 months upfront; pay 6 months to save 10% or 12 months to save 15%. Booking is always free for patients." },
+            acceptedAnswer: { '@type': 'Answer', text: "The Clinic plan is 2,500 ETB/month for one clinic seeing up to about 80 patients a day: 5 staff, 4 rooms and 2,500 patients a month, with the TV board, numbers called aloud in Amharic, card numbers, room-to-room transfers, follow-up visits and 500 SMS to patients a month. Clinic Plus is 4,500 ETB/month for a busy clinic with several rooms: 15 staff, 12 rooms and 6,000 patients a month, plus \"your turn is near\" SMS, the Telegram Mini App and 2,000 SMS a month. Multi-Branch is 9,500 ETB/month for clinic groups and hospital OPDs: 3 branches with unlimited staff, rooms and patients and 6,000 SMS a month; each more branch is 3,000 ETB a month with 2,000 more SMS. Messages to patients on Telegram are free and not counted. A busy month never stops a clinic taking patients. All plans are paid at least 3 months upfront; pay 6 months to save 10% or 12 months to save 15%. Booking is always free for patients." },
         },
         {
             '@type': 'Question',
@@ -190,7 +190,9 @@ function ComparisonTable({ tiers }: { tiers: Tier[] }) {
     const rows: [string, (tier: Tier) => ReactNode][] = [
         [t('pricing.staff', 'Staff'), tier => formatLimit(tier.maxStaff, unlimited)],
         [t('pricing.services', 'Services (rooms)'), tier => formatLimit(tier.maxServices, unlimited)],
-        [t('pricing.branches', 'Branches'), tier => formatLimit(tier.maxBranches, unlimited)],
+        [t('pricing.branches', 'Branches'), tier => tier.extraBranchPriceEtb > 0
+            ? t('pricing.branchesExtra', { n: tier.maxBranches, price: tier.extraBranchPriceEtb.toLocaleString(), defaultValue: '{{n}}, then {{price}} ETB each' })
+            : formatLimit(tier.maxBranches, unlimited)],
         [t('pricing.monthlyAppts', 'Patients a month'), tier => formatLimit(tier.monthlyAppointments, unlimited)],
         [t('pricing.boardVoice', 'TV board with Amharic voice'), yes],
         [t('pricing.cardsTransfers', 'Card numbers, room-to-room transfers'), yes],

@@ -35,21 +35,24 @@ const ProviderServices = memo(function ProviderServices() {
     const branchesUsedCount = existingBranches.length + (hasUnlabeledBranch ? 1 : 0);
 
     const [tierKey, setTierKey] = useState<TierKey>('STARTER');
+    const [paidBranches, setPaidBranches] = useState<number | undefined>(undefined);
     useEffect(() => {
         axiosInstance.get('/subscriptions/me')
             .then(res => {
                 const sub = res.data?.subscription;
                 const active = sub?.status === 'ACTIVE' && sub?.currentPeriodEnd && new Date(sub.currentPeriodEnd).getTime() > Date.now();
                 setTierKey(active ? (sub.tier as TierKey) : 'STARTER');
+                setPaidBranches(active ? res.data?.plan?.branches : undefined);
             })
             .catch(() => setTierKey('STARTER'));
     }, []);
     const tier = TIERS[tierKey];
-    // Branches only mean something on a plan with more than one
-    const multiBranch = isUnlimited(tier.maxBranches) || tier.maxBranches > 1;
-    const branchCapLabel = isUnlimited(tier.maxBranches)
+    // Branches paid for: one on Clinic and Clinic Plus, three or more on Multi-Branch
+    const branchCap = paidBranches ?? tier.maxBranches;
+    const multiBranch = isUnlimited(branchCap) || branchCap > 1;
+    const branchCapLabel = isUnlimited(branchCap)
         ? t('common.unlimited', 'Unlimited')
-        : String(tier.maxBranches);
+        : String(branchCap);
 
 
     // The add form opens on demand and closes itself once the new service
@@ -156,7 +159,7 @@ const ProviderServices = memo(function ProviderServices() {
                         </span>
                     </div>
                 )}
-                {multiBranch && !isUnlimited(tier.maxBranches) && branchesUsedCount >= tier.maxBranches && (
+                {multiBranch && !isUnlimited(branchCap) && branchesUsedCount >= branchCap && (
                     <p className="text-sm text-amber-800">
                         {t('providerDashboard.branchCapHit', 'You have reached your branch limit. Upgrade your plan to add more.')}
                     </p>

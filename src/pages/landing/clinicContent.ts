@@ -70,8 +70,8 @@ export const CLINIC_COPY: Record<'en' | 'am', ClinicCopy> = {
         pricingLink: 'Compare plans in full',
         plans: [
             { key: 'STARTER', name: 'Clinic', fit: 'One clinic, up to about 80 patients a day', lines: ['5 staff, 4 rooms', 'TV board with Amharic voice', 'Follow-ups, 500 SMS a month'] },
-            { key: 'GROWTH', name: 'Clinic Plus', fit: 'A busy clinic with several rooms', lines: ['15 staff, 12 rooms, 3 branches', '“Your turn is near” SMS', 'Telegram booking, 2,000 SMS a month'] },
-            { key: 'PRO', name: 'Multi-Branch', fit: 'Clinic groups and hospital OPDs', lines: ['Unlimited staff, rooms and branches', 'Everything in Clinic Plus', '6,000 SMS a month'] },
+            { key: 'GROWTH', name: 'Clinic Plus', fit: 'A busy clinic with several rooms', lines: ['15 staff, 12 rooms', '“Your turn is near” SMS', 'Telegram booking, 2,000 SMS a month'] },
+            { key: 'PRO', name: 'Multi-Branch', fit: 'Clinic groups and hospital OPDs', lines: ['3 branches, 3,000 birr for each more', 'Everything in Clinic Plus', 'Unlimited staff and rooms, 6,000 SMS a month'] },
         ],
         faqTitle: 'Questions clinics ask',
         faq: [
@@ -121,8 +121,8 @@ export const CLINIC_COPY: Record<'en' | 'am', ClinicCopy> = {
         pricingLink: 'እቅዶቹን በዝርዝር ያወዳድሩ',
         plans: [
             { key: 'STARTER', name: 'ክሊኒክ', fit: 'አንድ ክሊኒክ፣ በቀን እስከ 80 ታካሚዎች', lines: ['5 ሰራተኞች፣ 4 ክፍሎች', 'በአማርኛ ድምፅ የሚጠራ ቴሌቪዥን', 'የክትትል ቀጠሮ፣ በወር 500 SMS'] },
-            { key: 'GROWTH', name: 'ክሊኒክ ፕላስ', fit: 'ብዙ ክፍሎች ያሉት ሥራ የበዛበት ክሊኒክ', lines: ['15 ሰራተኞች፣ 12 ክፍሎች፣ 3 ቅርንጫፎች', '«ተራዎ ቀርቧል» SMS', 'በቴሌግራም ቀጠሮ፣ በወር 2,000 SMS'] },
-            { key: 'PRO', name: 'ብዙ ቅርንጫፍ', fit: 'የክሊኒክ ቡድኖች እና የሆስፒታል ተመላላሽ ክፍሎች', lines: ['ያልተገደበ ሰራተኛ፣ ክፍልና ቅርንጫፍ', 'የክሊኒክ ፕላስ ሁሉም', 'በወር 6,000 SMS'] },
+            { key: 'GROWTH', name: 'ክሊኒክ ፕላስ', fit: 'ብዙ ክፍሎች ያሉት ሥራ የበዛበት ክሊኒክ', lines: ['15 ሰራተኞች፣ 12 ክፍሎች', '«ተራዎ ቀርቧል» SMS', 'በቴሌግራም ቀጠሮ፣ በወር 2,000 SMS'] },
+            { key: 'PRO', name: 'ብዙ ቅርንጫፍ', fit: 'የክሊኒክ ቡድኖች እና የሆስፒታል ተመላላሽ ክፍሎች', lines: ['3 ቅርንጫፎች፣ ለእያንዳንዱ ተጨማሪ 3,000 ብር', 'የክሊኒክ ፕላስ ሁሉም', 'ያልተገደበ ሰራተኛና ክፍል፣ በወር 6,000 SMS'] },
         ],
         faqTitle: 'ክሊኒኮች የሚጠይቁት',
         faq: [

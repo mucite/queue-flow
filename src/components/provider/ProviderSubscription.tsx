@@ -108,6 +108,8 @@ export default function ProviderSubscription() {
     const [sub, setSub] = useState<Subscription | null>(null);
     const [active, setActive] = useState(false);
     const [usage, setUsage] = useState<Usage | null>(null);
+    // What the subscription covers and costs, branches included (from the API)
+    const [plan, setPlan] = useState<{ branches: number; smsPerMonth: number; monthlyPriceEtb: number } | null>(null);
     const [preferredTier, setPreferredTier] = useState<TierKey | null>(null);
     const [payments, setPayments] = useState<Payment[]>([]);
     const [loading, setLoading] = useState(true);
@@ -123,6 +125,7 @@ export default function ProviderSubscription() {
             setSub(subRes.data?.subscription || null);
             setActive(!!subRes.data?.active);
             setUsage(subRes.data?.usage || null);
+            setPlan(subRes.data?.plan || null);
             setPreferredTier(subRes.data?.preferredTier || null);
             setPayments(payRes.data?.payments || []);
         } catch (err) {
@@ -190,7 +193,8 @@ export default function ProviderSubscription() {
                         </div>
                         {tier && (
                             <div className="text-sm text-muted mt-1">
-                                {tier.priceEtb.toLocaleString()} ETB / {t('pricing.month', 'month')}
+                                {(plan?.monthlyPriceEtb ?? tier.priceEtb).toLocaleString()} ETB / {t('pricing.month', 'month')}
+                                {tier.extraBranchPriceEtb > 0 && plan && ` · ${t('subscription.branchesPaid', { n: plan.branches, defaultValue: '{{n}} branches' })}`}
                             </div>
                         )}
                         {sub && periodEnd && (sub.status === 'ACTIVE' || sub.status === 'CANCELLED' || sub.status === 'PAST_DUE') && (
@@ -226,7 +230,7 @@ export default function ProviderSubscription() {
                     <h4 className="text-base font-semibold text-ink mb-4">{t('subscription.usageThisMonth')}</h4>
                     <div className="space-y-4">
                         {usageRow(t('subscription.apptsThisMonth'), usage.appointmentsThisMonth, tier.monthlyAppointments)}
-                        {usageRow(t('subscription.smsThisMonth', 'SMS to patients'), usage.smsThisMonth ?? 0, tier.smsPerMonth)}
+                        {usageRow(t('subscription.smsThisMonth', 'SMS to patients'), usage.smsThisMonth ?? 0, plan?.smsPerMonth ?? tier.smsPerMonth)}
                         {usageRow(t('subscription.staffLabel'), usage.staffCount, tier.maxStaff)}
                         {usageRow(t('subscription.servicesLabel'), usage.serviceCount, tier.maxServices)}
                     </div>

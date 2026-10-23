@@ -3,7 +3,7 @@ import axios from 'axios';
 import Select from '../ui/Select';
 import { Field, FieldShell, TextAreaField } from '../ui/Field';
 import axiosInstance from '../../api/axios';
-import { TIERS, listAllTiers, computeBillingAmount, type TierKey } from '../../config/pricing';
+import { TIERS, listAllTiers, computeBillingAmount, monthlyPriceFor, type TierKey } from '../../config/pricing';
 import { extractEthiopianDate, type BackendDateResponse } from '../../utils/dateResponse';
 import { useTranslation } from 'react-i18next';
 
@@ -51,6 +51,7 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
     const [manualTier, setManualTier] = useState<TierKey>('GROWTH');
     // The same terms as online checkout: 3, 6 or 12 months
     const [manualMonths, setManualMonths] = useState(3);
+    const [manualBranches, setManualBranches] = useState(TIERS.PRO.maxBranches);
     const [manualAmount, setManualAmount] = useState<number | ''>('');
     const [manualNotes, setManualNotes] = useState('');
 
@@ -95,6 +96,7 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
                 providerId: providerId(manualFor.providerId),
                 tier: manualTier,
                 months: manualMonths,
+                ...(TIERS[manualTier].extraBranchPriceEtb > 0 ? { branches: manualBranches } : {}),
                 amount: manualAmount === '' ? undefined : Number(manualAmount),
                 notes: manualNotes,
             });
@@ -200,6 +202,18 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
                                 />
                             </FieldShell>
 
+                            {TIERS[manualTier].extraBranchPriceEtb > 0 && (
+                                <Field
+                                    label={t('adminDashboard.subscriptions.branches', 'Branches paid for')}
+                                    hint={t('adminDashboard.subscriptions.branchesHint', { n: TIERS[manualTier].maxBranches, price: TIERS[manualTier].extraBranchPriceEtb.toLocaleString(), defaultValue: '{{n}} included, {{price}} ETB a month for each more' })}
+                                    type="number"
+                                    inputMode="numeric"
+                                    min={TIERS[manualTier].maxBranches}
+                                    value={manualBranches}
+                                    onChange={e => setManualBranches(Math.max(TIERS[manualTier].maxBranches, Number(e.target.value) || TIERS[manualTier].maxBranches))}
+                                />
+                            )}
+
                             <Field
                                 label={t('adminDashboard.subscriptions.amountLabel')}
                                 hint={TIERS[manualTier].priceEtb > 0
@@ -211,7 +225,7 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
                                 value={manualAmount}
                                 onChange={e => setManualAmount(e.target.value === '' ? '' : Number(e.target.value))}
                                 placeholder={TIERS[manualTier].priceEtb > 0
-                                    ? `${computeBillingAmount(TIERS[manualTier].priceEtb, manualMonths)}`
+                                    ? `${computeBillingAmount(monthlyPriceFor(manualTier, manualBranches), manualMonths)}`
                                     : t('adminDashboard.subscriptions.amountPlaceholderCustom')}
                             />
 
