@@ -112,7 +112,7 @@ const ROUTES = [
         title: 'ዋጋ · Pricing | ተራዬ Teraye | Queue and appointments for clinics',
         description: 'Clinic plans from 2,500 ETB a month: a TV board that calls patients in Amharic, card numbers, follow-ups and SMS. No commission. Free for patients.',
         heading: 'Simple, predictable pricing for clinics',
-        intro: 'Clinic 2,500 ETB, Clinic Plus 4,500 ETB and Multi-Branch 9,500 ETB per month, at least 3 months upfront. No commissions and no per-booking fees. Booking is always free for your patients.',
+        intro: 'Clinic 2,500 ETB, Clinic Plus 4,500 ETB and Multi-Branch 6,500 ETB per month, at least 3 months upfront. No commissions and no per-booking fees. Booking is always free for your patients.',
     },
     {
         route: '/book/clinics',
@@ -182,7 +182,7 @@ const AM_ROUTES = [
         title: 'ዋጋ · ተራዬ | ለክሊኒኮች የወረፋና የቀጠሮ ስርዓት',
         description: 'የተራዬ ዋጋ ለክሊኒኮች በወር ከ2,500 ብር ይጀምራል። ለ6 ወይም ለ12 ወር አስቀድመው ሲከፍሉ እስከ 15% ይቆጥባሉ። ኮሚሽን የለም። ለታካሚዎች ነጻ።',
         heading: 'ለክሊኒኮች ቀላል እና ግልጽ ዋጋ',
-        intro: 'ክሊኒክ 2,500 ብር፣ ክሊኒክ ፕላስ 4,500 ብር፣ ባለብዙ ቅርንጫፍ 9,500 ብር በወር፤ ቢያንስ ለ3 ወር አስቀድሞ ይከፈላል። ኮሚሽን የለም፣ በእያንዳንዱ ቀጠሮ ክፍያ የለም። ለታካሚዎችዎ ሁሌም ነጻ ነው።',
+        intro: 'ክሊኒክ 2,500 ብር፣ ክሊኒክ ፕላስ 4,500 ብር፣ ባለብዙ ቅርንጫፍ 6,500 ብር በወር፤ ቢያንስ ለ3 ወር አስቀድሞ ይከፈላል። ኮሚሽን የለም፣ በእያንዳንዱ ቀጠሮ ክፍያ የለም። ለታካሚዎችዎ ሁሌም ነጻ ነው።',
     },
     {
         route: '/am/provider/register',

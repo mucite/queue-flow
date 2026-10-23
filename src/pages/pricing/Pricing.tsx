@@ -49,9 +49,9 @@ const PRICING_SCHEMA = {
                 item: {
                     '@type': 'Offer',
                     name: 'Multi-Branch',
-                    description: 'Clinic groups and hospital outpatient departments: includes 3 branches, with unlimited staff, rooms and patients. An extra branch is 3,000 ETB a month. Everything in Clinic Plus, with 7,500 SMS to patients a month. Each extra branch adds 2,500 SMS.',
-                    price: '9500', priceCurrency: 'ETB',
-                    priceSpecification: { '@type': 'UnitPriceSpecification', price: '9500', priceCurrency: 'ETB', unitText: 'MONTH' },
+                    description: 'Clinic groups and hospital outpatient departments: includes 2 branches, with unlimited staff, rooms and patients. An extra branch is 3,000 ETB a month. Everything in Clinic Plus, with 5,000 SMS to patients a month. Each extra branch adds 2,500 SMS.',
+                    price: '6500', priceCurrency: 'ETB',
+                    priceSpecification: { '@type': 'UnitPriceSpecification', price: '6500', priceCurrency: 'ETB', unitText: 'MONTH' },
                     seller: { '@type': 'Organization', name: 'Teraye by Easymaz', url: 'https://teraye.com/' },
                 },
             },
@@ -66,7 +66,7 @@ const FAQ_SCHEMA = {
         {
             '@type': 'Question',
             name: 'How much does clinic queue and appointment software cost in Ethiopia?',
-            acceptedAnswer: { '@type': 'Answer', text: "The Clinic plan is 2,500 ETB/month for one clinic seeing up to about 80 patients a day: 5 staff, 4 rooms and 2,500 patients a month, with the TV board, numbers called aloud in Amharic, card numbers, room-to-room transfers, follow-up visits and 600 SMS to patients a month. Clinic Plus is 4,500 ETB/month for a busy clinic seeing up to about 200 patients a day: 15 staff, 12 rooms and 6,000 patients a month, plus \"your turn is near\" SMS, the Telegram Mini App and 2,500 SMS a month. Multi-Branch is 9,500 ETB/month for clinic groups and hospital OPDs: 3 branches with unlimited staff, rooms and patients and 7,500 SMS a month. An extra branch is 3,000 ETB a month and adds 2,500 SMS. Messages to patients on Telegram are free and not counted. A busy month never stops a clinic taking patients. All plans are paid at least 3 months upfront; pay 6 months to save 10% or 12 months to save 15%. Booking is always free for patients." },
+            acceptedAnswer: { '@type': 'Answer', text: "The Clinic plan is 2,500 ETB/month for one clinic seeing up to about 80 patients a day: 5 staff, 4 rooms and 2,500 patients a month, with the TV board, numbers called aloud in Amharic, card numbers, room-to-room transfers, follow-up visits and 600 SMS to patients a month. Clinic Plus is 4,500 ETB/month for a busy clinic seeing up to about 200 patients a day: 15 staff, 12 rooms and 6,000 patients a month, plus \"your turn is near\" SMS, the Telegram Mini App and 2,500 SMS a month. Multi-Branch is 6,500 ETB/month for clinic groups and hospital OPDs: 2 branches with unlimited staff, rooms and patients and 5,000 SMS a month. An extra branch is 3,000 ETB a month and adds 2,500 SMS. Messages to patients on Telegram are free and not counted. A busy month never stops a clinic taking patients. All plans are paid at least 3 months upfront; pay 6 months to save 10% or 12 months to save 15%. Booking is always free for patients." },
         },
         {
             '@type': 'Question',

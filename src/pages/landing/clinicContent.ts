@@ -71,7 +71,7 @@ export const CLINIC_COPY: Record<'en' | 'am', ClinicCopy> = {
         plans: [
             { key: 'STARTER', name: 'Clinic', fit: 'One clinic, up to about 80 patients a day', lines: ['5 staff, 4 rooms', 'TV board with Amharic voice', 'Follow-ups, 600 SMS a month'] },
             { key: 'GROWTH', name: 'Clinic Plus', fit: 'A busy clinic with several rooms', lines: ['15 staff, 12 rooms', '“Your turn is near” SMS', 'Telegram booking, 2,500 SMS a month'] },
-            { key: 'PRO', name: 'Multi-Branch', fit: 'Clinic groups and hospital OPDs', lines: ['Includes 3 branches', 'Extra branch: 3,000 birr a month, chosen at checkout', 'Everything in Clinic Plus, 7,500 SMS a month'] },
+            { key: 'PRO', name: 'Multi-Branch', fit: 'Clinic groups and hospital OPDs', lines: ['Includes 2 branches', 'Extra branch: 3,000 birr a month, chosen at checkout', 'Everything in Clinic Plus, 5,000 SMS a month'] },
         ],
         faqTitle: 'Questions clinics ask',
         faq: [
@@ -122,7 +122,7 @@ export const CLINIC_COPY: Record<'en' | 'am', ClinicCopy> = {
         plans: [
             { key: 'STARTER', name: 'ክሊኒክ', fit: 'አንድ ክሊኒክ፣ በቀን እስከ 80 ታካሚዎች', lines: ['5 ሰራተኞች፣ 4 ክፍሎች', 'ቁጥር ጮክ ብሎ የሚጠራ ቴሌቪዥን', 'የክትትል ቀጠሮ፣ በወር 600 SMS'] },
             { key: 'GROWTH', name: 'ክሊኒክ ፕላስ', fit: 'ብዙ ክፍሎች ያሉት ሥራ የበዛበት ክሊኒክ', lines: ['15 ሰራተኞች፣ 12 ክፍሎች', '«ተራዎ ቀርቧል» SMS', 'በቴሌግራም ቀጠሮ፣ በወር 2,500 SMS'] },
-            { key: 'PRO', name: 'ብዙ ቅርንጫፍ', fit: 'የክሊኒክ ቡድኖች እና የሆስፒታል ተመላላሽ ክፍሎች', lines: ['3 ቅርንጫፎችን ያካትታል', 'ተጨማሪ ቅርንጫፍ፦ በወር 3,000 ብር፣ ሲከፍሉ ይመርጣሉ', 'የክሊኒክ ፕላስ ሁሉም፣ በወር 7,500 SMS'] },
+            { key: 'PRO', name: 'ብዙ ቅርንጫፍ', fit: 'የክሊኒክ ቡድኖች እና የሆስፒታል ተመላላሽ ክፍሎች', lines: ['2 ቅርንጫፎችን ያካትታል', 'ተጨማሪ ቅርንጫፍ፦ በወር 3,000 ብር፣ ሲከፍሉ ይመርጣሉ', 'የክሊኒክ ፕላስ ሁሉም፣ በወር 5,000 SMS'] },
         ],
         faqTitle: 'ክሊኒኮች የሚጠይቁት',
         faq: [

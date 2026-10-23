@@ -38,7 +38,7 @@ export default function Subscribe() {
 
     // Most clinics start on Clinic and move up when the doorway is still full
     const [selectedTier, setSelectedTier] = useState<TierKey>(preselected && TIERS[preselected] ? preselected : 'STARTER');
-    // Multi-Branch only: how many branches to pay for (three are included)
+    // Multi-Branch only: how many branches to pay for (two are included)
     const [branches, setBranches] = useState(TIERS.PRO.maxBranches);
     const [months, setMonths] = useState(initialMonths);
     const [loading, setLoading] = useState(false);
