@@ -1128,7 +1128,7 @@
     "tier_STARTER_label": "Clinic",
     "tier_STARTER_target": "One clinic, up to about 80 patients a day",
     "tier_GROWTH_label": "Clinic Plus",
-    "tier_GROWTH_target": "Busy clinic with several rooms",
+    "tier_GROWTH_target": "Busy clinic, up to about 200 patients a day",
     "tier_PRO_label": "Multi-Branch",
     "tier_PRO_target": "Clinic groups and hospital outpatient departments",
     "tier_ENTERPRISE_label": "Enterprise",
@@ -1156,7 +1156,7 @@
     "enterprisePriceFloor": "Implementations from 75,000 ETB/month",
     "faqHeading": "Questions about pricing",
     "faq1Q": "How much does clinic queue and appointment software cost in Ethiopia?",
-    "faq1A": "The Clinic plan is 2,500 ETB/month for one clinic seeing up to about 80 patients a day: 5 staff, 4 rooms and 2,500 patients a month, with the TV board and numbers called aloud in Amharic, card numbers, room-to-room transfers, follow-up visits and 500 SMS to patients a month. Clinic Plus is 4,500 ETB/month for a busy clinic with several rooms: 15 staff, 12 rooms and 6,000 patients a month, plus \"your turn is near\" SMS, the Telegram Mini App and 2,000 SMS a month. Multi-Branch is 9,500 ETB/month for clinic groups and hospital OPDs: 3 branches with unlimited staff, rooms and patients and 6,000 SMS a month; each more branch is 3,000 ETB a month. Messages on Telegram are free and not counted, and a busy month never stops a clinic taking patients. All plans are paid at least 3 months upfront; pay 6 months to save 10% or 12 months to save 15%. Booking is always free for patients.",
+    "faq1A": "The Clinic plan is 2,500 ETB/month for one clinic seeing up to about 80 patients a day: 5 staff, 4 rooms and 2,500 patients a month, with the TV board and numbers called aloud in Amharic, card numbers, room-to-room transfers, follow-up visits and 600 SMS to patients a month. Clinic Plus is 4,500 ETB/month for a busy clinic seeing up to about 200 patients a day: 15 staff, 12 rooms and 6,000 patients a month, plus \"your turn is near\" SMS, the Telegram Mini App and 2,500 SMS a month. Multi-Branch is 9,500 ETB/month for clinic groups and hospital OPDs: 3 branches with unlimited staff, rooms and patients and 7,500 SMS a month; each more branch is 3,000 ETB a month. Messages on Telegram are free and not counted, and a busy month never stops a clinic taking patients. All plans are paid at least 3 months upfront; pay 6 months to save 10% or 12 months to save 15%. Booking is always free for patients.",
     "faq2Q": "Is booking free for patients?",
     "faq2A": "Yes, patients never pay to book. Clinics pay one flat monthly fee with no per-booking charges or commissions.",
     "faq3Q": "Can I pay with Telebirr, CBE Birr, or a bank card?",
@@ -1178,7 +1178,8 @@
     "followUps": "Follow-up visits with a reminder",
     "reports": "Reports",
     "smsPerMonth": "SMS to patients a month",
-    "branchesExtra": "{{n}}, then {{price}} ETB each"
+    "branchesExtra": "{{n}} included · each more: {{price}} ETB a month",
+    "startHere": "Most clinics start here"
   },
   "paymentSuccess": {
     "verifying": "Verifying Payment...",
@@ -1399,7 +1400,7 @@
     "faq3Q": "Which clinics can use Teraye?",
     "faq3A": "Teraye is built for the health sector: private clinics, dental and eye clinics, specialist clinics, diagnostic centres and labs, and hospital outpatient departments.",
     "faq4Q": "How much does Teraye cost for a clinic?",
-    "faq4A": "Clinic is 2,500 ETB/month for one clinic with up to about 80 patients a day (5 staff, 4 rooms, 2,500 patients a month, 500 SMS). Clinic Plus is 4,500 ETB/month (15 staff, 12 rooms, 6,000 patients a month, 2,000 SMS) and adds the Telegram Mini App and \"your turn is near\" SMS. Multi-Branch is 9,500 ETB/month for 3 branches with unlimited staff, rooms and patients, and 3,000 ETB a month for each more branch. Enterprise, for hospitals and national networks, is priced to fit. At least 3 months are paid upfront; pay 6 months to save 10% or 12 months to save 15%. Every plan includes the TV board with numbers called in Amharic, card numbers, transfers and follow-up visits.",
+    "faq4A": "Clinic is 2,500 ETB/month for one clinic with up to about 80 patients a day (5 staff, 4 rooms, 2,500 patients a month, 600 SMS). Clinic Plus is 4,500 ETB/month (15 staff, 12 rooms, 6,000 patients a month, 2,500 SMS) and adds the Telegram Mini App and \"your turn is near\" SMS. Multi-Branch is 9,500 ETB/month for 3 branches with unlimited staff, rooms and patients, and 3,000 ETB a month for each more branch. Enterprise, for hospitals and national networks, is priced to fit. At least 3 months are paid upfront; pay 6 months to save 10% or 12 months to save 15%. Every plan includes the TV board with numbers called in Amharic, card numbers, transfers and follow-up visits.",
     "faq5Q": "Can patients book in Amharic?",
     "faq5A": "Yes. Teraye is fully bilingual: patients can book in Amharic or English, numbers are called aloud in Amharic, and SMS messages and the Telegram Mini App support both languages.",
     "ctaBusiness": "I run a clinic",

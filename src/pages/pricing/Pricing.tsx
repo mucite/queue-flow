@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import Layout from '../../components/layout/Layout';
+import { CLINIC_COPY } from '../landing/clinicContent';
 import { Check as CheckIcon } from 'lucide-react';
 import {
     listTiers, formatLimit, effectiveMonthlyPrice,
@@ -26,7 +27,7 @@ const PRICING_SCHEMA = {
                 item: {
                     '@type': 'Offer',
                     name: 'Clinic',
-                    description: 'One clinic, up to about 80 patients a day: 5 staff, 4 rooms, 2,500 patients a month. TV board with Amharic voice calls, card numbers, room-to-room transfers, follow-up visits, and 500 SMS to patients a month.',
+                    description: 'One clinic, up to about 80 patients a day: 5 staff, 4 rooms, 2,500 patients a month. TV board with Amharic voice calls, card numbers, room-to-room transfers, follow-up visits, and 600 SMS to patients a month.',
                     price: '2500', priceCurrency: 'ETB',
                     priceSpecification: { '@type': 'UnitPriceSpecification', price: '2500', priceCurrency: 'ETB', unitText: 'MONTH' },
                     seller: { '@type': 'Organization', name: 'Teraye by Easymaz', url: 'https://teraye.com/' },
@@ -37,7 +38,7 @@ const PRICING_SCHEMA = {
                 item: {
                     '@type': 'Offer',
                     name: 'Clinic Plus',
-                    description: 'Busy clinic with several rooms: 15 staff, 12 rooms, 6,000 patients a month. Everything in Clinic, plus "your turn is near" SMS, the Telegram Mini App and 2,000 SMS to patients a month.',
+                    description: 'Busy clinic, up to about 200 patients a day: 15 staff, 12 rooms, 6,000 patients a month. Everything in Clinic, plus "your turn is near" SMS, the Telegram Mini App and 2,500 SMS to patients a month.',
                     price: '4500', priceCurrency: 'ETB',
                     priceSpecification: { '@type': 'UnitPriceSpecification', price: '4500', priceCurrency: 'ETB', unitText: 'MONTH' },
                     seller: { '@type': 'Organization', name: 'Teraye by Easymaz', url: 'https://teraye.com/' },
@@ -48,7 +49,7 @@ const PRICING_SCHEMA = {
                 item: {
                     '@type': 'Offer',
                     name: 'Multi-Branch',
-                    description: 'Clinic groups and hospital outpatient departments: 3 branches, then 3,000 ETB a month for each more, with unlimited staff, rooms and patients. Everything in Clinic Plus, with 6,000 SMS to patients a month for 3 branches.',
+                    description: 'Clinic groups and hospital outpatient departments: 3 branches included and 3,000 ETB a month for each more, with unlimited staff, rooms and patients. Everything in Clinic Plus, with 7,500 SMS to patients a month for 3 branches and 2,500 more for each branch added.',
                     price: '9500', priceCurrency: 'ETB',
                     priceSpecification: { '@type': 'UnitPriceSpecification', price: '9500', priceCurrency: 'ETB', unitText: 'MONTH' },
                     seller: { '@type': 'Organization', name: 'Teraye by Easymaz', url: 'https://teraye.com/' },
@@ -65,7 +66,7 @@ const FAQ_SCHEMA = {
         {
             '@type': 'Question',
             name: 'How much does clinic queue and appointment software cost in Ethiopia?',
-            acceptedAnswer: { '@type': 'Answer', text: "The Clinic plan is 2,500 ETB/month for one clinic seeing up to about 80 patients a day: 5 staff, 4 rooms and 2,500 patients a month, with the TV board, numbers called aloud in Amharic, card numbers, room-to-room transfers, follow-up visits and 500 SMS to patients a month. Clinic Plus is 4,500 ETB/month for a busy clinic with several rooms: 15 staff, 12 rooms and 6,000 patients a month, plus \"your turn is near\" SMS, the Telegram Mini App and 2,000 SMS a month. Multi-Branch is 9,500 ETB/month for clinic groups and hospital OPDs: 3 branches with unlimited staff, rooms and patients and 6,000 SMS a month; each more branch is 3,000 ETB a month with 2,000 more SMS. Messages to patients on Telegram are free and not counted. A busy month never stops a clinic taking patients. All plans are paid at least 3 months upfront; pay 6 months to save 10% or 12 months to save 15%. Booking is always free for patients." },
+            acceptedAnswer: { '@type': 'Answer', text: "The Clinic plan is 2,500 ETB/month for one clinic seeing up to about 80 patients a day: 5 staff, 4 rooms and 2,500 patients a month, with the TV board, numbers called aloud in Amharic, card numbers, room-to-room transfers, follow-up visits and 600 SMS to patients a month. Clinic Plus is 4,500 ETB/month for a busy clinic seeing up to about 200 patients a day: 15 staff, 12 rooms and 6,000 patients a month, plus \"your turn is near\" SMS, the Telegram Mini App and 2,500 SMS a month. Multi-Branch is 9,500 ETB/month for clinic groups and hospital OPDs: 3 branches with unlimited staff, rooms and patients and 7,500 SMS a month; each more branch is 3,000 ETB a month with 2,500 more SMS. Messages to patients on Telegram are free and not counted. A busy month never stops a clinic taking patients. All plans are paid at least 3 months upfront; pay 6 months to save 10% or 12 months to save 15%. Booking is always free for patients." },
         },
         {
             '@type': 'Question',
@@ -135,7 +136,9 @@ function BillingToggle({ value, onChange }: { value: BillingPeriod; onChange: (v
 }
 
 function PlanCard({ tier, billingPeriod }: { tier: Tier; billingPeriod: BillingPeriod }) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    // The same three lines the clinic page shows, so both say what the plan holds
+    const lines = CLINIC_COPY[i18n.language === 'am' ? 'am' : 'en'].plans.find(pl => pl.key === tier.key)?.lines ?? [];
     const role = localStorage.getItem('role');
     const subscribeHref = `/provider/subscribe?tier=${tier.key}&billing=${billingPeriod}`;
     // Signed out, the plan goes through business login like every other way
@@ -152,14 +155,18 @@ function PlanCard({ tier, billingPeriod }: { tier: Tier; billingPeriod: BillingP
     const period = BILLING_OPTIONS.find(o => o.key === billingPeriod)!;
     const monthlyPrice = effectiveMonthlyPrice(tier.priceEtb, period.discount);
     const totalBilled = monthlyPrice * period.months;
-    const featured = tier.key === 'GROWTH';
+    // Most clinics start on Clinic and move up when the doorway is still full
+    const featured = tier.key === 'STARTER';
 
     return (
         <article
             className={`bg-white flex flex-col p-7 ${featured ? 'md:bg-subtle' : ''}`}
             aria-label={`${tierLabel}, ${monthlyPrice.toLocaleString()} ${currency} ${t('pricing.perMonth', 'per month')}`}
         >
-            <h3 className="text-[20px] font-semibold text-ink">{tierLabel}</h3>
+            <div className="flex items-center justify-between gap-2">
+                <h3 className="text-[20px] font-semibold text-ink">{tierLabel}</h3>
+                {featured && <span className="text-xs font-semibold text-brand bg-white border border-brand/30 px-2.5 py-0.5 rounded-full">{t('pricing.startHere', 'Most clinics start here')}</span>}
+            </div>
             <p className="mt-1 text-[15px] text-muted min-h-[3em]">{tierTarget}</p>
             <p className="mt-6 flex items-baseline gap-2">
                 <span className="text-[40px] leading-none font-semibold text-ink tabular-nums tracking-[-0.02em]">{monthlyPrice.toLocaleString()}</span>
@@ -168,6 +175,14 @@ function PlanCard({ tier, billingPeriod }: { tier: Tier; billingPeriod: BillingP
             <p className="mt-2 text-[14px] text-muted">
                 {t('pricing.billedAs', { total: totalBilled.toLocaleString(), months: period.months, defaultValue: '{{total}} ETB every {{months}} months' })}
             </p>
+            <ul className="mt-5 flex-1 space-y-2 text-[15px] text-body">
+                {lines.map(line => (
+                    <li key={line} className="flex gap-2">
+                        <CheckIcon className="w-4 h-4 mt-1 shrink-0 text-brand" aria-hidden="true" />
+                        <span>{line}</span>
+                    </li>
+                ))}
+            </ul>
             <Link
                 to={ctaHref}
                 aria-label={`${ctaLabel}, ${tierLabel}`}
@@ -191,7 +206,7 @@ function ComparisonTable({ tiers }: { tiers: Tier[] }) {
         [t('pricing.staff', 'Staff'), tier => formatLimit(tier.maxStaff, unlimited)],
         [t('pricing.services', 'Services (rooms)'), tier => formatLimit(tier.maxServices, unlimited)],
         [t('pricing.branches', 'Branches'), tier => tier.extraBranchPriceEtb > 0
-            ? t('pricing.branchesExtra', { n: tier.maxBranches, price: tier.extraBranchPriceEtb.toLocaleString(), defaultValue: '{{n}}, then {{price}} ETB each' })
+            ? t('pricing.branchesExtra', { n: tier.maxBranches, price: tier.extraBranchPriceEtb.toLocaleString(), defaultValue: '{{n}} included · each more: {{price}} ETB a month' })
             : formatLimit(tier.maxBranches, unlimited)],
         [t('pricing.monthlyAppts', 'Patients a month'), tier => formatLimit(tier.monthlyAppointments, unlimited)],
         [t('pricing.boardVoice', 'TV board with Amharic voice'), yes],
