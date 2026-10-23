@@ -100,9 +100,15 @@ export default function StaffQueue() {
     const [appointments, setAppointments] = useState<Appointment[]>([]);
     const [error, setError] = useState('');
     const [staffProfile, setStaffProfile] = useState<StaffProfile | null>(null);
-    const [autoNext, setAutoNext] = useState(true);
-    const [onSiteBookingEnabled, setOnSiteBookingEnabled] = useState(true);
-    const [activeSection, setActiveSection] = useState<'QUEUE' | 'DISPLAY' | 'SETTINGS'>('QUEUE');
+    // Remembered on this device: a doctor who prefers to call each patient by hand keeps it off
+    const [autoNext, setAutoNextState] = useState(() => {
+        try { return localStorage.getItem('staff_auto_next') !== '0'; } catch { return true; }
+    });
+    const setAutoNext = (on: boolean) => {
+        setAutoNextState(on);
+        try { localStorage.setItem('staff_auto_next', on ? '1' : '0'); } catch { /* still applies for this visit */ }
+    };
+    const [activeSection, setActiveSection] = useState<'QUEUE' | 'DISPLAY'>('QUEUE');
     const [offlineSearch, setOfflineSearch] = useState('');
     const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
     // The patient whose details (send on, priority, card) are open
@@ -605,14 +611,13 @@ export default function StaffQueue() {
                     <button
                         type="button"
                         onClick={() => setShowBookingModal(true)}
-                        disabled={!onSiteBookingEnabled || !isViewingToday}
-                        title={!onSiteBookingEnabled ? t('staffQueue.onSiteBookingDisabled') : ''}
+                        disabled={!isViewingToday}
                         className="shrink-0 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-5 rounded-full bg-brand hover:bg-brand-dark text-white text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                         <Plus className="w-4 h-4" aria-hidden="true" />
                         {t('staffQueue.walkInShort', 'Walk-in')}
                     </button>
-                    {/* Everything used now and then: another day, the TV links, settings */}
+                    {/* Used now and then: another day, the TV link, calling the next one automatically */}
                     <div className="relative shrink-0">
                         <button
                             type="button"
@@ -626,9 +631,11 @@ export default function StaffQueue() {
                         {menuOpen && (
                             <div className="absolute right-0 mt-1 w-56 bg-white border border-line rounded-lg shadow-xs z-30 py-1 text-sm">
                                 <button type="button" onClick={() => { setMenuOpen(false); setShowCalendar(true); }} className="block w-full text-left px-4 py-3 text-body hover:bg-subtle hover:text-ink transition-colors">{t('staffQueue.selectDate')}</button>
-                                <button type="button" onClick={() => { setMenuOpen(false); void fetchAppointments(); }} className="block w-full text-left px-4 py-3 text-body hover:bg-subtle hover:text-ink transition-colors">{t('staffQueue.refreshQueue')}</button>
                                 <button type="button" onClick={() => { setMenuOpen(false); setActiveSection('DISPLAY'); }} className="block w-full text-left px-4 py-3 text-body hover:bg-subtle hover:text-ink transition-colors">{t('staffQueue.tabs.display')}</button>
-                                <button type="button" onClick={() => { setMenuOpen(false); setActiveSection('SETTINGS'); }} className="block w-full text-left px-4 py-3 text-body hover:bg-subtle hover:text-ink transition-colors">{t('staffQueue.tabs.settings')}</button>
+                                <label className="flex items-center justify-between gap-3 px-4 py-3 text-body hover:bg-subtle cursor-pointer border-t border-line">
+                                    <span>{t('staffQueue.autoNextMenu', 'Call the next one after Complete')}</span>
+                                    <input type="checkbox" checked={autoNext} onChange={e => setAutoNext(e.target.checked)} className="w-5 h-5 shrink-0 accent-brand" />
+                                </label>
                             </div>
                         )}
                     </div>
@@ -659,15 +666,7 @@ export default function StaffQueue() {
                         {combinedSlug ? (
                             <div className="space-y-4 text-sm text-body">
                                 <CopyableUrl
-                                    label={t('staffQueue.publicUrl')}
-                                    url={queueDisplayUrl}
-                                    copied={copiedField === 'public'}
-                                    onCopy={() => copyToClipboard(queueDisplayUrl, 'public')}
-                                    copyLabel={t('staffQueue.copy')}
-                                    copiedLabel={t('staffQueue.copied', 'Copied!')}
-                                />
-                                <CopyableUrl
-                                    label={t('staffQueue.kioskUrl')}
+                                    label={t('staffQueue.tvLink', 'Open this on the waiting-room TV')}
                                     url={queueKioskUrl}
                                     copied={copiedField === 'kiosk'}
                                     onCopy={() => copyToClipboard(queueKioskUrl, 'kiosk')}
@@ -677,51 +676,12 @@ export default function StaffQueue() {
                                 {boardServices.length > 0 && (
                                     <div className="text-sm text-muted">{t('staffQueue.includes', { services: boardServices.map(sv => sv.name).filter(Boolean).join(', ') })}</div>
                                 )}
-                                <div className="text-sm text-muted">{t('staffQueue.kioskNote')}</div>
                             </div>
                         ) : (
                             <div className="text-sm text-muted">
                                 {t('staffQueue.noPublicUrl')}
                             </div>
                         )}
-                    </div>
-                )}
-
-                {activeSection === 'SETTINGS' && (
-                    <div className="space-y-4">
-                        {/* Auto Next Setting */}
-                        <div className="bg-white border border-line rounded-lg p-5 sm:p-6">
-                            <h3 className="text-base font-semibold text-ink mb-2">{t('staffQueue.autoNext')}</h3>
-                            <div className="text-sm text-muted mb-4">
-                                {t('staffQueue.autoNextDesc')}
-                            </div>
-                            <label className="inline-flex items-center gap-2 min-h-[44px] text-sm font-medium text-body cursor-pointer">
-                                <input
-                                    type="checkbox"
-                                    checked={autoNext}
-                                    onChange={e => setAutoNext(e.target.checked)}
-                                    className="w-5 h-5 accent-brand"
-                                />
-                                {t('staffQueue.enabled')}
-                            </label>
-                        </div>
-
-                        {/* On-Site Booking Setting */}
-                        <div className="bg-white border border-line rounded-lg p-5 sm:p-6">
-                            <h3 className="text-base font-semibold text-ink mb-2">{t('staffQueue.onSiteBooking')}</h3>
-                            <div className="text-sm text-muted mb-4">
-                                {t('staffQueue.onSiteBookingDesc')}
-                            </div>
-                            <label className="inline-flex items-center gap-2 min-h-[44px] text-sm font-medium text-body cursor-pointer">
-                                <input
-                                    type="checkbox"
-                                    checked={onSiteBookingEnabled}
-                                    onChange={e => setOnSiteBookingEnabled(e.target.checked)}
-                                    className="w-5 h-5 accent-brand"
-                                />
-                                {t('staffQueue.enabled')}
-                            </label>
-                        </div>
                     </div>
                 )}
 

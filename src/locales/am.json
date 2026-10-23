@@ -726,7 +726,9 @@
       "servingAt": "እየታዩ ነው · {{place}}",
       "done": "ተጠናቋል",
       "missed": "አልመጡም"
-    }
+    },
+    "autoNextMenu": "ከ«ጨርስ» በኋላ ቀጣዩን ጥራ",
+    "tvLink": "ይህን በመጠበቂያ ክፍሉ ቴሌቪዥን ላይ ይክፈቱ"
   },
   "queueDisplay": {
     "loadError": "ወረፋ መጫን አልተሳካም።"
@@ -909,12 +911,12 @@
     "title": "የአስተዳዳሪ ዳሽቦርድ",
     "menu": {
       "overview": "አጠቃላይ እይታ",
-      "providers": "አገልግሎት ሰጪዎች",
+      "providers": "ፈቃዶች",
       "users": "ተጠቃሚዎች",
       "security": "ደህንነት",
       "services": "አገልግሎቶች",
-      "subscriptions": "ደንበኝነቶች",
-      "audit": "ኦዲት"
+      "subscriptions": "ክፍያዎች",
+      "audit": "መዝገቦች"
     },
     "totalAppointments": "ጠቅላላ ቀጠሮዎች",
     "completed": "ተጠናቅቋል",

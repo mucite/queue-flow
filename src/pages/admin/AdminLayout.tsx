@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Bell, Building2, ChartBar, ClipboardList, ConciergeBell, CreditCard, Lock, Users } from 'lucide-react';
+import { Bell, Building2, ChartBar, ClipboardList, CreditCard, Users } from 'lucide-react';
 import Layout from '../../components/layout/Layout';
 import axiosInstance from '../../api/axios';
 
@@ -82,7 +82,7 @@ export default function AdminLayout() {
     const bellItems = [
         { key: 'approvals', count: counts?.pendingApprovals ?? 0, path: '/admin/providers', label: t('adminDashboard.attention.pendingApprovals', { count: counts?.pendingApprovals ?? 0, defaultValue: '{{count}} service(s) waiting for approval' }) },
         { key: 'ending', count: counts?.endingSoon ?? 0, path: '/admin/subscriptions', label: t('adminDashboard.attention.endingSoon', { count: counts?.endingSoon ?? 0, defaultValue: '{{count}} plan(s) ending within 7 days' }) },
-        { key: 'security', count: securityCount, path: '/admin/security', label: t('adminDashboard.attention.securityEvents', { count: securityCount, defaultValue: '{{count}} new security event(s)' }) },
+        { key: 'security', count: securityCount, path: '/admin/audit', label: t('adminDashboard.attention.securityEvents', { count: securityCount, defaultValue: '{{count}} new security event(s)' }) },
     ].filter(item => item.count > 0);
     const total = bellItems.reduce((n, item) => n + item.count, 0);
     const badgeText = (n: number) => (n > 99 ? '99+' : String(n));
@@ -90,10 +90,8 @@ export default function AdminLayout() {
     const navItems = [
         { key: 'OVERVIEW', path: '/admin', label: t('adminDashboard.menu.overview'), icon: ChartBar },
         { key: 'PROVIDERS', path: '/admin/providers', label: t('adminDashboard.menu.providers'), icon: Building2 },
-        { key: 'SERVICES', path: '/admin/services', label: t('adminDashboard.menu.services'), icon: ConciergeBell },
         { key: 'SUBSCRIPTIONS', path: '/admin/subscriptions', label: t('adminDashboard.menu.subscriptions'), icon: CreditCard },
         { key: 'USERS', path: '/admin/users', label: t('adminDashboard.menu.users'), icon: Users },
-        { key: 'SECURITY', path: '/admin/security', label: t('adminDashboard.menu.security'), icon: Lock },
         { key: 'AUDIT', path: '/admin/audit', label: t('adminDashboard.menu.audit'), icon: ClipboardList }
     ];
 

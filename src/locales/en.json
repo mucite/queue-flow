@@ -726,7 +726,9 @@
       "servingAt": "Being seen · {{place}}",
       "done": "Done",
       "missed": "Missed"
-    }
+    },
+    "autoNextMenu": "Call the next one after Complete",
+    "tvLink": "Open this on the waiting-room TV"
   },
   "queueDisplay": {
     "loadError": "Failed to load queue."
@@ -909,12 +911,12 @@
     "title": "Admin dashboard",
     "menu": {
       "overview": "Overview",
-      "providers": "Providers",
+      "providers": "Approvals",
       "users": "Users",
       "security": "Security",
       "services": "Services",
-      "subscriptions": "Subscriptions",
-      "audit": "Audit"
+      "subscriptions": "Payments",
+      "audit": "Logs"
     },
     "totalAppointments": "Total appointments",
     "completed": "Completed",

@@ -38,10 +38,8 @@ const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
 // Admin section pages (lazy loaded per section for better code splitting)
 const AdminOverviewPage = lazy(() => import('./pages/admin/sections/AdminOverviewPage'));
 const AdminProvidersPage = lazy(() => import('./pages/admin/sections/AdminProvidersPage'));
-const AdminServicesPage = lazy(() => import('./pages/admin/sections/AdminServicesPage'));
 const AdminSubscriptionsPage = lazy(() => import('./pages/admin/sections/AdminSubscriptionsPage'));
 const AdminUsersPage = lazy(() => import('./pages/admin/sections/AdminUsersPage'));
-const AdminSecurityPage = lazy(() => import('./pages/admin/sections/AdminSecurityPage'));
 const AdminAuditPage = lazy(() => import('./pages/admin/sections/AdminAuditPage'));
 
 // Provider pages
@@ -213,10 +211,10 @@ function App() {
                                     <Route path="/admin" element={<AdminLayout />}>
                                         <Route index element={<AdminOverviewPage />} />
                                         <Route path="providers" element={<AdminProvidersPage />} />
-                                        <Route path="services" element={<AdminServicesPage />} />
+                                        <Route path="services" element={<Navigate to="/admin" replace />} />
                                         <Route path="subscriptions" element={<AdminSubscriptionsPage />} />
                                         <Route path="users" element={<AdminUsersPage />} />
-                                        <Route path="security" element={<AdminSecurityPage />} />
+                                        <Route path="security" element={<Navigate to="/admin/audit" replace />} />
                                         <Route path="audit" element={<AdminAuditPage />} />
                                     </Route>
                                 </>
