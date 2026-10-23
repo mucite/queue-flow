@@ -11,6 +11,9 @@ export interface ClinicCopy {
     demoCta: string;
     registerCta: string;
     patientLink: string;
+    proof: string[];
+    boardClinic: string;
+    boardRooms: { name: string; n: string }[];
     boardNow: string;
     boardRoom: string;
     boardNext: string;
@@ -39,11 +42,14 @@ export const CLINIC_COPY: Record<'en' | 'am', ClinicCopy> = {
     en: {
         metaTitle: 'Teraye | Patient queue system for Ethiopian clinics',
         metaDescription: 'Patients get a number at reception and are called on your TV, out loud in Amharic. Built for private clinics, dental and eye clinics, and labs.',
-        heroTitle: 'Call patients by number on your clinic TV',
-        heroBody: 'Reception gives each patient a number. When a doctor is ready, the waiting-room TV shows the number and announces it in Amharic.',
+        heroTitle: 'End the crowd at your clinic door',
+        heroBody: 'Patients take a number at reception and sit down. When the doctor is ready, your TV calls them in, out loud in Amharic. Your staff stop shouting names, and patients stop asking if it is their turn.',
         demoCta: 'Book a demo at your clinic',
         registerCta: 'Register your clinic',
         patientLink: 'Booking as a patient? Find your clinic',
+        proof: ['Set up in one visit', 'Runs on the TV you have', 'From 2,500 birr a month'],
+        boardClinic: 'Waiting room',
+        boardRooms: [{ name: 'Card room', n: '14' }, { name: 'Room 1', n: '09' }, { name: 'Laboratory', n: '07' }],
         boardNow: 'Now',
         boardRoom: 'Room 2',
         boardNext: 'Next',
@@ -91,11 +97,14 @@ export const CLINIC_COPY: Record<'en' | 'am', ClinicCopy> = {
     am: {
         metaTitle: 'ተራዬ | ለኢትዮጵያ ክሊኒኮች የታካሚ ወረፋ ሥርዓት',
         metaDescription: 'ታካሚው በመቀበያ ቁጥር ይወስዳል፤ በቴሌቪዥንዎ ላይ በአማርኛ ድምፅ ይጠራል። ለግል ክሊኒኮች፣ ለጥርስና ለዓይን ክሊኒኮች እና ለላቦራቶሪዎች።',
-        heroTitle: 'ታካሚዎችን በክሊኒክዎ ቴሌቪዥን በቁጥር ይጥሩ',
-        heroBody: 'መቀበያው ለእያንዳንዱ ታካሚ ቁጥር ይሰጣል። ሐኪሙ ዝግጁ ሲሆን በመጠበቂያው ቴሌቪዥን ቁጥሩ ይታያል፣ በአማርኛም ይጠራል።',
+        heroTitle: 'በክሊኒክዎ በር ላይ ያለውን ግርግር ያስቁሙ',
+        heroBody: 'ታካሚዎች በመቀበያ ቁጥር ወስደው ይቀመጣሉ። ሐኪሙ ዝግጁ ሲሆን ቴሌቪዥንዎ በአማርኛ ድምፅ ይጠራቸዋል። ሰራተኞችዎ ስም መጮህ ያቆማሉ፤ ታካሚዎችም «ደረሰኝ?» ብለው መጠየቅ ያቆማሉ።',
         demoCta: 'በክሊኒክዎ ማሳያ ይያዙ',
         registerCta: 'ክሊኒክዎን ይመዝግቡ',
         patientLink: 'ታካሚ ነዎት? ክሊኒክዎን ያግኙ',
+        proof: ['በአንድ ጉብኝት ይጀምራል', 'ባለዎት ቴሌቪዥን ይሰራል', 'ከ2,500 ብር በወር'],
+        boardClinic: 'የመጠበቂያ ክፍል',
+        boardRooms: [{ name: 'የካርድ ክፍል', n: '14' }, { name: 'ክፍል 1', n: '09' }, { name: 'ላቦራቶሪ', n: '07' }],
         boardNow: 'አሁን',
         boardRoom: 'ክፍል 2',
         boardNext: 'ቀጣይ',

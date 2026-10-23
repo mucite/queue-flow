@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Volume2 } from 'lucide-react';
+import { Check, Volume2 } from 'lucide-react';
 import Header from '../../components/layout/Header';
 import Footer from '../../components/layout/Footer';
 import { usePageMeta } from '../../hooks/usePageMeta';
@@ -60,44 +60,55 @@ function CallBoard({ copy }: { copy: (typeof CLINIC_COPY)['en'] }) {
 
     return (
         <figure className="m-0">
-            {/* The TV on the waiting-room wall, as the clinic will see it */}
-            <div className="rounded-[18px] bg-[var(--scrub)] p-3 sm:p-4">
-                <div className="rounded-xl bg-[#0A1A30] text-white px-6 py-6 sm:px-8 sm:py-8 shadow-[0_24px_48px_-24px_rgba(8,40,90,0.45)]">
-                    <div className="flex items-baseline justify-between text-[13px] text-white/55">
-                        <span>{copy.boardNow}</span>
-                        <span>ተራዬ</span>
+            {/* The waiting-room TV, as the clinic will see it: who is being
+                called now, where each room is up to, and who is next */}
+            <div className="mx-auto max-w-5xl rounded-[22px] bg-[#1B1F24] p-2.5 sm:p-3.5 shadow-[0_40px_80px_-40px_rgba(8,40,90,0.55)]">
+                <div className="rounded-[14px] bg-[#0A1A30] text-white overflow-hidden">
+                    <div className="flex items-center justify-between px-5 sm:px-8 py-3 text-[13px] sm:text-[14px] text-white/55 border-b border-white/10">
+                        <span>{copy.boardClinic}</span>
+                        <span className="tabular-nums">09:41</span>
                     </div>
-                    <div className="mt-3 flex items-end gap-5 sm:gap-7">
-                        <span
-                            className={`font-semibold leading-none tabular-nums text-[var(--amber)] text-[96px] sm:text-[128px] tracking-[-0.04em] ${calling ? 'motion-safe:animate-pulse' : ''}`}
-                            aria-label="12"
-                        >
-                            12
-                        </span>
-                        <div className="pb-3 sm:pb-5">
-                            <div className="text-[28px] sm:text-[34px] font-semibold leading-tight">ክፍል 2</div>
-                            <div className="text-[15px] text-white/60">{copy.boardRoom}</div>
+                    <div className="grid md:grid-cols-[1.25fr_1fr]">
+                        <div className="px-5 sm:px-8 py-7 sm:py-10 md:border-r border-white/10">
+                            <div className="text-[14px] text-white/55">{copy.boardNow}</div>
+                            <div className="mt-2 flex items-end gap-5 sm:gap-8">
+                                <span
+                                    className={`font-semibold leading-[0.85] tabular-nums text-[var(--amber)] text-[104px] sm:text-[150px] tracking-[-0.05em] ${calling ? 'motion-safe:animate-pulse' : ''}`}
+                                >
+                                    12
+                                </span>
+                                <div className="pb-2 sm:pb-4">
+                                    <div className="text-[30px] sm:text-[40px] font-semibold leading-tight">ክፍል 2</div>
+                                    <div className="text-[15px] sm:text-[17px] text-white/60">{copy.boardRoom}</div>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                    <div className="mt-6 border-t border-white/10 pt-4 flex items-center gap-4 text-white/70 text-[15px]">
-                        <span className="text-white/45">{copy.boardNext}</span>
-                        <span className="tabular-nums">13</span>
-                        <span className="tabular-nums">14</span>
-                        <span className="tabular-nums">15</span>
+                        <ul className="list-none m-0 p-0 divide-y divide-white/10 border-t md:border-t-0 border-white/10">
+                            {copy.boardRooms.map(r => (
+                                <li key={r.name} className="flex items-center justify-between px-5 sm:px-8 py-4 sm:py-5">
+                                    <span className="text-[16px] sm:text-[18px] text-white/80">{r.name}</span>
+                                    <span className="text-[24px] sm:text-[28px] font-semibold tabular-nums">{r.n}</span>
+                                </li>
+                            ))}
+                            <li className="flex items-center justify-between px-5 sm:px-8 py-4 sm:py-5 text-white/55">
+                                <span className="text-[15px]">{copy.boardNext}</span>
+                                <span className="text-[18px] tabular-nums tracking-wide">13 &nbsp;15 &nbsp;16</span>
+                            </li>
+                        </ul>
                     </div>
                 </div>
             </div>
-            <figcaption className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <figcaption className="mt-6 flex flex-col items-center gap-3 text-center">
                 <button
                     type="button"
                     onClick={hear}
                     disabled={calling || unavailable}
-                    className="inline-flex items-center gap-2 rounded-full bg-[var(--ink)] text-white px-5 py-2.5 text-[15px] font-medium hover:bg-black disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
+                    className="inline-flex items-center gap-2 rounded-full border border-[var(--ink)] text-[var(--ink)] px-5 py-2.5 text-[15px] font-medium hover:bg-[var(--ink)] hover:text-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
                 >
                     <Volume2 className="w-4 h-4" aria-hidden="true" />
                     {calling ? copy.hearing : copy.hear}
                 </button>
-                <span className="text-[14px] text-[var(--soft)] max-w-[34ch]">{copy.hearNote}</span>
+                <span className="text-[14px] text-[var(--soft)]">{copy.hearNote}</span>
             </figcaption>
         </figure>
     );
@@ -126,39 +137,49 @@ export default function ClinicLanding() {
             <Header />
 
             <main>
-                {/* Hero: what changes in the waiting room, and how it sounds */}
+                {/* Hero: the promise, then the screen that keeps it */}
                 <section className="px-4 sm:px-6 pt-28 sm:pt-36 pb-16 sm:pb-24">
-                    <div className="max-w-6xl mx-auto grid lg:grid-cols-[1.05fr_1fr] gap-12 lg:gap-16 items-center">
-                        <div>
-                            <h1 className="text-[44px] leading-[1.08] sm:text-[64px] sm:leading-[1.04] font-normal tracking-[-0.015em] max-w-[16ch]">
+                    <div className="max-w-6xl mx-auto">
+                        <div className="mx-auto max-w-3xl text-center">
+                            <h1 className="text-[42px] leading-[1.08] sm:text-[68px] sm:leading-[1.02] font-normal tracking-[-0.02em] text-balance">
                                 {copy.heroTitle}
                             </h1>
-                            <p className="mt-6 text-[18px] sm:text-[20px] leading-[1.6] text-[var(--soft)] max-w-[46ch]">
+                            <p className="mt-6 mx-auto text-[18px] sm:text-[20px] leading-[1.6] text-[var(--soft)] max-w-[52ch] text-pretty">
                                 {copy.heroBody}
                             </p>
-                            <div className="mt-9 flex flex-wrap gap-3">
+                            <div className="mt-9 flex flex-wrap justify-center gap-3">
                                 <a
                                     href={DEMO_LINK}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center rounded-full bg-[var(--brand)] text-white px-6 py-3.5 text-[16px] font-semibold hover:bg-[var(--brand-deep)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
+                                    className="inline-flex items-center rounded-full bg-[var(--brand)] text-white px-7 py-3.5 text-[16px] font-semibold hover:bg-[var(--brand-deep)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
                                 >
                                     {copy.demoCta}
                                 </a>
                                 <Link
                                     to="/provider/register"
-                                    className="inline-flex items-center rounded-full border border-[var(--brand)] text-[var(--brand)] px-6 py-3.5 text-[16px] font-semibold hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
+                                    className="inline-flex items-center rounded-full border border-[var(--brand)] text-[var(--brand)] px-7 py-3.5 text-[16px] font-semibold hover:bg-[var(--band)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
                                 >
                                     {copy.registerCta}
                                 </Link>
                             </div>
-                            <p className="mt-7 text-[15px]">
-                                <Link to={`${base}/book`} className="text-[var(--soft)] underline decoration-[var(--rule)] underline-offset-4 hover:text-[var(--ink)]">
-                                    {copy.patientLink}
-                                </Link>
-                            </p>
+                            <ul className="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-2 list-none p-0 text-[15px] text-[var(--soft)]">
+                                {copy.proof.map(p => (
+                                    <li key={p} className="flex items-center gap-2">
+                                        <Check className="w-4 h-4 text-[var(--brand)]" aria-hidden="true" />
+                                        {p}
+                                    </li>
+                                ))}
+                            </ul>
                         </div>
-                        <CallBoard copy={copy} />
+                        <div className="mt-14 sm:mt-20">
+                            <CallBoard copy={copy} />
+                        </div>
+                        <p className="mt-10 text-center text-[15px]">
+                            <Link to={`${base}/book`} className="text-[var(--soft)] underline decoration-[var(--rule)] underline-offset-4 hover:text-[var(--ink)]">
+                                {copy.patientLink}
+                            </Link>
+                        </p>
                     </div>
                 </section>
 
