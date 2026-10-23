@@ -43,14 +43,10 @@ const AdminSubscriptionsPage = lazy(() => import('./pages/admin/sections/AdminSu
 const AdminUsersPage = lazy(() => import('./pages/admin/sections/AdminUsersPage'));
 const AdminSecurityPage = lazy(() => import('./pages/admin/sections/AdminSecurityPage'));
 const AdminAuditPage = lazy(() => import('./pages/admin/sections/AdminAuditPage'));
-const AdminCustomerAudit = lazy(() => import('./pages/admin/AdminCustomerAudit'));
-const AdminProviderAudit = lazy(() => import('./pages/admin/AdminProviderAudit'));
-const AdminAuditStats = lazy(() => import('./pages/admin/AdminAuditStats'));
 
 // Provider pages
 const ProviderDashboard = lazy(() => import('./pages/provider/ProviderDashboard'));
 const ProviderRegister = lazy(() => import('./pages/provider/ProviderRegister'));
-const ProviderStaffAudit = lazy(() => import('./pages/provider/ProviderStaffAudit'));
 
 // Staff pages
 const StaffQueue = lazy(() => import('./pages/staff/StaffQueue'));
@@ -223,16 +219,12 @@ function App() {
                                         <Route path="security" element={<AdminSecurityPage />} />
                                         <Route path="audit" element={<AdminAuditPage />} />
                                     </Route>
-                                    <Route path="/admin/audit/customers" element={<AdminCustomerAudit />} />
-                                    <Route path="/admin/audit/providers" element={<AdminProviderAudit />} />
-                                    <Route path="/admin/audit/stats" element={<AdminAuditStats />} />
                                 </>
                             )}
                             {role === 'PROVIDER' && (
                                 <>
                                     <Route path="/provider" element={<ProviderDashboard />} />
                                     <Route path="/provider/dashboard" element={<ProviderDashboard />} />
-                                    <Route path="/provider/audit/staff" element={<ProviderStaffAudit />} />
                                     <Route path="/provider/queue" element={<StaffQueue />} />
                                     <Route path="/provider/subscribe" element={<Subscribe />} />
                                 </>

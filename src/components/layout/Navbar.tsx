@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useState, useEffect, memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Calendar, List, LogOut, LayoutDashboard, ClipboardList, Shield, Menu, X, Crown } from 'lucide-react';
+import { Calendar, List, LogOut, LayoutDashboard, ClipboardList, Shield, Menu, X } from 'lucide-react';
 import LanguageSwitcher from '../ui/LanguageSwitcher';
 import axiosInstance from '../../api/axios';
 import { getDefaultRoute } from '../../utils/auth';
@@ -103,7 +103,6 @@ const Navbar = memo(function Navbar() {
             case 'PROVIDER':
                 return [
                     { to: '/provider', label: t('navbar.providerDashboard'), icon: LayoutDashboard },
-                    { to: '/provider/subscribe', label: t('navbar.subscription', 'Subscription'), icon: Crown },
                 ];
             case 'ADMIN':
                 return [

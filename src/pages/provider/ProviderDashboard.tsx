@@ -7,16 +7,12 @@ import Modal from '../../components/ui/Modal';
 import ProviderOverview from '../../components/provider/ProviderOverview';
 import ProviderReports from '../../components/provider/ProviderReports';
 import ProviderServices from '../../components/provider/ProviderServices';
-import ProviderAppointments from '../../components/provider/ProviderAppointments';
 import ProviderStaff from '../../components/provider/ProviderStaff';
-import ProviderSubscription from '../../components/provider/ProviderSubscription';
 import SubscriptionBanner from '../../components/provider/SubscriptionBanner';
-import ProviderNoShowPolicy from '../../components/provider/ProviderNoShowPolicy';
-import ProviderNoShowRecords from '../../components/provider/ProviderNoShowRecords';
-import ProviderProfile from '../../components/shared/ProviderProfile';
+import ProviderAccount from '../../components/provider/ProviderAccount';
 import { ProviderDashboardProvider } from '../../contexts/ProviderDashboardContext';
 import { useProviderDashboard } from '../../contexts/providerDashboardShared';
-import { Ban, Building2, Calendar, ChartBar, ChartLine, CreditCard, FileText, ListOrdered, Settings, Users } from 'lucide-react';
+import { Building2, ChartBar, ChartLine, ListOrdered, Settings, Users } from 'lucide-react';
 
 type ProviderTab = ReturnType<typeof useProviderDashboard>['activeTab'];
 
@@ -37,11 +33,14 @@ function ProviderDashboardContent() {
     useEffect(() => {
         const tabParam = searchParams.get('tab');
         if (tabParam) {
-            // Policy and records share one tab now; old links to either still land on it
-            const upperTab = tabParam.toUpperCase() === 'NO_SHOW_RECORDS' ? 'NO_SHOW_POLICY' : tabParam.toUpperCase();
-            if (['OVERVIEW', 'SERVICES', 'APPOINTMENTS', 'STAFF', 'SUBSCRIPTION', 'NO_SHOW_POLICY', 'PROFILE', 'REPORTS'].includes(upperTab)) {
-                setActiveTab(upperTab as ProviderTab);
-            }
+            // Plan, profile and the missed-visit rule are one Account tab now;
+            // old links to any of them still land on it
+            const upper = tabParam.toUpperCase();
+            const merged: Record<string, ProviderTab> = {
+                SUBSCRIPTION: 'ACCOUNT', PROFILE: 'ACCOUNT', NO_SHOW_POLICY: 'ACCOUNT', NO_SHOW_RECORDS: 'ACCOUNT', APPOINTMENTS: 'OVERVIEW',
+            };
+            const tab = merged[upper] ?? upper;
+            if (['OVERVIEW', 'SERVICES', 'STAFF', 'REPORTS', 'ACCOUNT'].includes(tab)) setActiveTab(tab as ProviderTab);
         }
     }, [searchParams, setActiveTab]);
 
@@ -54,10 +53,6 @@ function ProviderDashboardContent() {
                             {profile?.businessName || t('providerDashboard.title')}
                         </h2>
                         <div className="flex items-center gap-3 shrink-0">
-                            <Link to="/provider/audit/staff" className="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:text-brand-dark">
-                                <FileText className="w-4 h-4" aria-hidden="true" />
-                                {t('providerDashboard.auditLogs')}
-                            </Link>
                             <Link to="/provider/queue" className="inline-flex items-center justify-center gap-2 rounded-full bg-brand hover:bg-brand-dark text-white text-sm font-semibold px-5 py-2.5 transition-colors">
                                 <ListOrdered className="w-4 h-4" aria-hidden="true" />
                                 {t('providerDashboard.openQueue')}
@@ -67,18 +62,15 @@ function ProviderDashboardContent() {
 
                     <SubscriptionBanner />
 
-                    {/* Most-used first. On phones the row scrolls; the fade says there is more. */}
+                    {/* Five tabs, most-used first. On phones the row scrolls; the fade says there is more. */}
                     <div className="relative -mx-4 sm:mx-0">
                         <div className="flex gap-6 border-b border-line overflow-x-auto px-4 sm:px-0" role="tablist">
                             {([
-                                { key: 'OVERVIEW', label: t('providerDashboard.tabOverview'), icon: ChartBar },
-                                { key: 'APPOINTMENTS', label: t('providerDashboard.tabAppointments'), icon: Calendar },
-                                { key: 'REPORTS', label: t('providerDashboard.tabReports', 'Reports'), icon: ChartLine },
+                                { key: 'OVERVIEW', label: t('providerDashboard.tabToday', 'Today'), icon: ChartBar },
+                                { key: 'SERVICES', label: t('providerDashboard.tabRooms', 'Rooms'), icon: Building2 },
                                 { key: 'STAFF', label: t('providerDashboard.tabStaff'), icon: Users },
-                                { key: 'SERVICES', label: t('providerDashboard.tabServices'), icon: Building2 },
-                                { key: 'NO_SHOW_POLICY', label: t('providerDashboard.tabNoShows', 'No-shows'), icon: Ban },
-                                { key: 'SUBSCRIPTION', label: t('providerDashboard.tabSubscription'), icon: CreditCard },
-                                { key: 'PROFILE', label: t('providerDashboard.tabProfile'), icon: Settings }
+                                { key: 'REPORTS', label: t('providerDashboard.tabReports', 'Reports'), icon: ChartLine },
+                                { key: 'ACCOUNT', label: t('providerDashboard.tabAccount', 'Account'), icon: Settings }
                             ] as const).map(tab => (
                                 <button
                                     key={tab.key}
@@ -95,10 +87,6 @@ function ProviderDashboardContent() {
                                     {tab.label}
                                 </button>
                             ))}
-                            <Link to="/provider/audit/staff" className="sm:hidden shrink-0 whitespace-nowrap py-3 text-sm font-medium border-b-2 -mb-px border-transparent text-muted hover:text-ink transition-colors">
-                                <FileText className="w-4 h-4 mr-1.5 inline-block -mt-0.5" aria-hidden="true" />
-                                {t('providerDashboard.auditLogs')}
-                            </Link>
                         </div>
                         <div className="pointer-events-none absolute right-0 top-0 bottom-px w-8 bg-linear-to-l from-white sm:hidden" aria-hidden="true" />
                     </div>
@@ -111,18 +99,9 @@ function ProviderDashboardContent() {
 
                     {activeTab === 'OVERVIEW' && <ProviderOverview />}
                     {activeTab === 'REPORTS' && <ProviderReports />}
-                    {activeTab === 'PROFILE' && <ProviderProfile />}
                     {activeTab === 'SERVICES' && <ProviderServices />}
-                    {activeTab === 'APPOINTMENTS' && <ProviderAppointments />}
                     {activeTab === 'STAFF' && <ProviderStaff />}
-                    {activeTab === 'SUBSCRIPTION' && <ProviderSubscription />}
-                    {activeTab === 'NO_SHOW_POLICY' && (
-                        <div className="space-y-6">
-                            <ProviderNoShowRecords />
-                            <ProviderNoShowPolicy />
-                        </div>
-                    )}
-                    {activeTab === 'NO_SHOW_RECORDS' && <ProviderNoShowRecords />}
+                    {activeTab === 'ACCOUNT' && <ProviderAccount />}
                 </>
             </div>
 

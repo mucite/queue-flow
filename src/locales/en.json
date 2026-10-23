@@ -360,7 +360,10 @@
     "onlineCapHint": "Leave empty for no limit. The rest of the day stays free for walk-ins.",
     "tabReports": "Reports",
     "onlineBookingLabel": "Patients can book this service online",
-    "onlineBookingHelp": "Turn off for a doctor, lab or pharmacy that patients reach through the card room: staff send them on, keeping their number."
+    "onlineBookingHelp": "Turn off for a doctor, lab or pharmacy that patients reach through the card room: staff send them on, keeping their number.",
+    "tabToday": "Today",
+    "tabRooms": "Rooms",
+    "tabAccount": "Account"
   },
   "bookAppointment": {
     "slotsMorning": "Morning",
@@ -1025,7 +1028,8 @@
       "customerActivity": "Customer activity",
       "customerActivityDesc": "Registrations, logins, bookings.",
       "providerActivity": "Provider activity",
-      "providerActivityDesc": "Service and staff changes, subscriptions."
+      "providerActivityDesc": "Service and staff changes, subscriptions.",
+      "subtitleShort": "Sign-ins, password changes, staff accounts, payments and cancellations."
     },
     "errors": {
       "loadProviderRequests": "Failed to load provider requests",
@@ -1571,5 +1575,13 @@
     "slotFull": "That time is taken. Pick another, or leave the time open.",
     "closedDay": "The room is closed that day. Pick another day.",
     "failed": "Could not book. Try again."
+  },
+  "missedRule": {
+    "title": "Missed visits",
+    "body": "Patients who miss 3 booked visits in 90 days cannot book online for 30 days. Reception can still give them a number at the desk.",
+    "paused": "Paused from booking online",
+    "until": "Until {{date}}",
+    "allow": "Allow again",
+    "saveFailed": "Could not save. Try again."
   }
 }

@@ -155,7 +155,7 @@ export interface ProviderDashboardContextType {
     staff: StaffMember[];
     appointments: Appointment[];
     profile: ProviderProfile | null;
-    activeTab: 'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'SUBSCRIPTION' | 'NO_SHOW_POLICY' | 'NO_SHOW_RECORDS' | 'PROFILE' | 'REPORTS';
+    activeTab: 'OVERVIEW' | 'SERVICES' | 'STAFF' | 'REPORTS' | 'ACCOUNT';
 
     // Forms
     profileForm: ProfileForm;
@@ -188,7 +188,7 @@ export interface ProviderDashboardContextType {
     confirmState: ConfirmState;
 
     // Handlers
-    setActiveTab: (tab: 'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'SUBSCRIPTION' | 'NO_SHOW_POLICY' | 'NO_SHOW_RECORDS' | 'PROFILE' | 'REPORTS') => void;
+    setActiveTab: (tab: 'OVERVIEW' | 'SERVICES' | 'STAFF' | 'REPORTS' | 'ACCOUNT') => void;
     handleProfileChange: (key: string, value: string) => void;
     handleSaveProfile: (e: React.FormEvent) => Promise<void>;
     handleAddService: (e: React.FormEvent) => Promise<void>;
@@ -231,7 +231,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
     const [staff, setStaff] = useState<StaffMember[]>([]);
     const [appointments, setAppointments] = useState<Appointment[]>([]);
     const [profile, setProfile] = useState<ProviderProfile | null>(null);
-    const [activeTab, setActiveTab] = useState<'OVERVIEW' | 'SERVICES' | 'APPOINTMENTS' | 'STAFF' | 'SUBSCRIPTION' | 'NO_SHOW_POLICY' | 'NO_SHOW_RECORDS' | 'PROFILE' | 'REPORTS'>('OVERVIEW');
+    const [activeTab, setActiveTab] = useState<'OVERVIEW' | 'SERVICES' | 'STAFF' | 'REPORTS' | 'ACCOUNT'>('OVERVIEW');
 
     const [appointmentFilter, setAppointmentFilter] = useState({
         date: '',
