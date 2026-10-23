@@ -181,13 +181,13 @@ export default function ProviderRegister() {
 
     return (
         <Layout>
-            <div className="max-w-2xl mx-auto bg-white p-5 sm:p-8 rounded-2xl shadow-xs border border-gray-100 mt-6">
-                <h1 className="text-2xl font-bold text-gray-900">{t('providerRegister.title')}</h1>
-                <p className="text-sm text-gray-500 mt-1 mb-2">{t('providerRegister.subtitle')}</p>
+            <div className="max-w-2xl mx-auto bg-white p-5 sm:p-8 rounded-lg border border-line mt-6">
+                <h1 className="text-2xl sm:text-3xl text-ink">{t('providerRegister.title')}</h1>
+                <p className="text-body mt-1 mb-2">{t('providerRegister.subtitle')}</p>
 
                 {selectedTier && (
-                    <div className="rounded-xl p-4 mb-6 bg-blue-50 border-2 border-blue-200">
-                        <p className="text-sm text-blue-900 font-medium flex items-start gap-2">
+                    <div className="rounded-lg border px-4 py-3 mb-6 bg-emerald-50 border-emerald-200">
+                        <p className="text-sm text-emerald-800 flex items-start gap-2">
                             <Sparkles className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                             <span>{t('providerRegister.bannerSelectedTier', {
                                 tier: t(`pricing.tier_${selectedTier.key}_label`, selectedTier.label),
@@ -196,38 +196,38 @@ export default function ProviderRegister() {
                         </p>
                     </div>
                 )}
-                {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm font-medium">{error}</div>}
+                {error && <div className="rounded-lg border px-4 py-3 mb-4 text-sm bg-red-50 border-red-200 text-red-800">{error}</div>}
                 {success && (
-                    <div className="bg-emerald-50 border-2 border-emerald-300 rounded-xl p-6 mb-4">
+                    <div className="bg-green-50 border border-green-200 rounded-lg p-5 sm:p-6 mb-4">
                         <div className="flex items-start gap-3">
-                            <div className="shrink-0 w-10 h-10 bg-emerald-600 rounded-full flex items-center justify-center">
+                            <div className="shrink-0 w-10 h-10 bg-green-600 rounded-full flex items-center justify-center">
                                 <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                                 </svg>
                             </div>
                             <div className="flex-1">
-                                <h3 className="font-bold text-emerald-900 text-lg mb-2">{t('providerRegister.successTitle', 'Registration Submitted!')}</h3>
-                                <p className="text-emerald-800 text-sm mb-3">{success}</p>
-                                <div className="bg-white/60 rounded-lg p-3 text-sm text-emerald-900">
+                                <h3 className="font-semibold text-ink text-lg mb-2">{t('providerRegister.successTitle', 'Registration Submitted!')}</h3>
+                                <p className="text-green-800 text-sm mb-3">{success}</p>
+                                <div className="bg-white border border-green-200 rounded-lg p-3 text-sm text-ink">
                                     <p className="font-semibold mb-2 flex items-center gap-2">
                                         <Rocket className="w-4 h-4 shrink-0" aria-hidden="true" />
                                         <strong>{t('providerRegister.successYoureAllSet')}</strong>
                                     </p>
-                                    <ul className="space-y-1 text-emerald-800 text-sm">
+                                    <ul className="space-y-1 text-body text-sm">
                                         <li className="flex items-start gap-2">
-                                            <Check className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                                            <Check className="w-4 h-4 shrink-0 mt-0.5 text-green-700" aria-hidden="true" />
                                             <span>{t('providerRegister.successItemPayment')}</span>
                                         </li>
                                         <li className="flex items-start gap-2">
-                                            <Check className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                                            <Check className="w-4 h-4 shrink-0 mt-0.5 text-green-700" aria-hidden="true" />
                                             <span>{t('providerRegister.successItemDashboard')}</span>
                                         </li>
                                         <li className="flex items-start gap-2">
-                                            <Check className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                                            <Check className="w-4 h-4 shrink-0 mt-0.5 text-green-700" aria-hidden="true" />
                                             <span>{t('providerRegister.successItemQueues')}</span>
                                         </li>
                                         <li className="flex items-start gap-2">
-                                            <Check className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                                            <Check className="w-4 h-4 shrink-0 mt-0.5 text-green-700" aria-hidden="true" />
                                             <span>{t('providerRegister.successItemAdmin')}</span>
                                         </li>
                                     </ul>
@@ -235,7 +235,7 @@ export default function ProviderRegister() {
                                 <div className="mt-4">
                                     <a
                                         href={loginHref}
-                                        className="inline-block px-4 py-2 bg-emerald-600 text-white rounded-lg font-semibold hover:bg-emerald-700 transition"
+                                        className="inline-flex items-center justify-center gap-2 rounded-full bg-brand hover:bg-brand-dark text-white text-sm font-semibold px-5 py-2.5 transition-colors"
                                     >
                                         {t('providerRegister.continueToCheckout')}
                                     </a>
@@ -245,7 +245,7 @@ export default function ProviderRegister() {
                     </div>
                 )}
                 {!success && (
-                <form onSubmit={handleSubmit} noValidate className="divide-y divide-gray-100">
+                <form onSubmit={handleSubmit} noValidate className="divide-y divide-line">
                     <Section
                         title={t('providerRegister.businessInfo', 'Business')}
                         hint={t('providerRegister.businessInfoHint', 'As it appears on your trade license.')}
@@ -286,13 +286,13 @@ export default function ProviderRegister() {
                                                 role="radio"
                                                 aria-checked={on}
                                                 onClick={() => handleChange('category', category.value)}
-                                                className={`min-h-[46px] px-3 py-2 rounded-xl border text-left flex items-center gap-2 text-sm font-medium transition-colors ${
+                                                className={`min-h-[46px] px-3 py-2 rounded-lg border text-left flex items-center gap-2 text-sm font-medium transition-colors ${
                                                     on
                                                         ? 'bg-emerald-50 border-emerald-600 text-emerald-800 ring-1 ring-emerald-600'
-                                                        : 'bg-white border-gray-300 text-gray-700 hover:border-gray-500'
+                                                        : 'bg-white border-line text-body hover:border-emerald-300'
                                                 }`}
                                             >
-                                                <category.icon className={`w-5 h-5 shrink-0 ${on ? 'text-emerald-700' : 'text-gray-500'}`} aria-hidden="true" />
+                                                <category.icon className={`w-5 h-5 shrink-0 ${on ? 'text-emerald-700' : 'text-muted'}`} aria-hidden="true" />
                                                 <span className="leading-tight">{label}</span>
                                             </button>
                                         );
@@ -381,7 +381,7 @@ export default function ProviderRegister() {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full min-h-[50px] rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
+                            className="w-full min-h-[50px] rounded-full text-sm font-semibold text-white bg-brand hover:bg-brand-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {loading ? (
                                 <span className="flex items-center justify-center gap-2">
@@ -401,8 +401,8 @@ export default function ProviderRegister() {
                 )}
 
                 {!success && (
-                    <div className="text-center text-sm text-gray-500 mt-6">
-                        {t('providerRegister.alreadyApproved')} <Link to="/business/login" className="text-emerald-600 font-bold hover:text-emerald-700">{t('providerRegister.login')}</Link>
+                    <div className="text-center text-sm text-muted mt-6">
+                        {t('providerRegister.alreadyApproved')} <Link to="/business/login" className="text-brand hover:text-brand-dark font-medium">{t('providerRegister.login')}</Link>
                     </div>
                 )}
             </div>
@@ -419,8 +419,8 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
     return (
         <section role="group" aria-labelledby={headingId} className="py-6 space-y-5">
             <div>
-                <h2 id={headingId} className="text-base font-semibold text-gray-900">{title}</h2>
-                {hint && <p className="text-sm text-gray-500 mt-0.5">{hint}</p>}
+                <h2 id={headingId} className="text-base font-semibold text-ink">{title}</h2>
+                {hint && <p className="text-sm text-muted mt-0.5">{hint}</p>}
             </div>
             {children}
         </section>

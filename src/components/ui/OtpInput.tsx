@@ -36,8 +36,8 @@ export default function OtpInput({
 }) {
     const groupId = useId();
     const accentClass = accent === 'purple'
-        ? 'border-purple-400 focus:border-purple-600 focus:ring-purple-200'
-        : 'border-gray-500 focus:border-emerald-600 focus:ring-emerald-200';
+        ? 'border-gray-500 focus:border-brand focus:ring-emerald-100'
+        : 'border-gray-500 focus:border-brand focus:ring-emerald-100';
 
     return (
         <div role="group" aria-labelledby={groupId} className="flex gap-2 sm:gap-3 justify-center">
@@ -56,7 +56,7 @@ export default function OtpInput({
                     onKeyDown={e => onKeyDown(index, e)}
                     onPaste={index === 0 ? onPaste : undefined}
                     disabled={disabled}
-                    className={`w-11 h-14 sm:w-12 text-center text-2xl font-semibold bg-white border-2 rounded-xl outline-hidden transition-all focus:ring-2 disabled:bg-gray-50 disabled:text-gray-400 ${accentClass}`}
+                    className={`w-11 h-14 sm:w-12 text-center text-2xl font-semibold text-ink tabular-nums bg-white border rounded-lg outline-hidden transition-colors focus:ring-2 disabled:bg-subtle disabled:text-gray-400 ${accentClass}`}
                 />
             ))}
         </div>

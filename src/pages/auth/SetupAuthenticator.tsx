@@ -113,53 +113,53 @@ export default function SetupAuthenticator() {
     const maskedPhone = phone ? phone.slice(0, 3) + '****' + phone.slice(-2) : '';
 
     return (
-        <div className="min-h-screen bg-gray-50 flex flex-col">
+        <div className="min-h-screen bg-subtle flex flex-col">
             <Header />
             <div className="flex-1 flex items-center justify-center p-4 pt-24 pb-12">
-            <div className="max-w-2xl w-full bg-white p-10 rounded-2xl shadow-xl border border-gray-100">
+            <div className="max-w-2xl w-full bg-white border border-line rounded-lg p-6 sm:p-8">
                 {/* Header */}
                 <div className="text-center mb-8">
                     <div className="flex justify-center mb-4">
-                        <div className="w-16 h-16 bg-linear-to-br from-emerald-600 to-emerald-500 rounded-2xl flex items-center justify-center shadow-lg">
-                            <Shield className="w-10 h-10 text-white" strokeWidth={2.5} />
+                        <div className="w-12 h-12 bg-emerald-50 rounded-full flex items-center justify-center">
+                            <Shield className="w-6 h-6 text-brand" strokeWidth={2} aria-hidden="true" />
                         </div>
                     </div>
-                    <h2 className="text-3xl font-extrabold text-gray-900 mb-2">
+                    <h2 className="text-2xl sm:text-3xl text-ink mb-2">
                         {t('setup2FA.title', 'Setup Two-Factor Authentication')}
                     </h2>
-                    <p className="text-gray-500 text-sm">
-                        {t('setup2FA.subtitle', 'Secure your account')} <span className="font-bold text-emerald-600">{maskedPhone}</span>
+                    <p className="text-body">
+                        {t('setup2FA.subtitle', 'Secure your account')} <span className="font-medium text-ink tabular-nums">{maskedPhone}</span>
                     </p>
                 </div>
 
                 {/* Steps */}
                 <div className="mb-8 space-y-6">
                     {/* Step 1: Download App */}
-                    <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-5">
+                    <div className="bg-white border border-line rounded-lg p-5">
                         <div className="flex items-start gap-3 mb-3">
-                            <div className="w-8 h-8 bg-emerald-600 text-white rounded-full flex items-center justify-center font-bold shrink-0">
+                            <div className="w-8 h-8 bg-brand text-white rounded-full flex items-center justify-center text-sm font-semibold shrink-0">
                                 1
                             </div>
                             <div>
-                                <h3 className="font-bold text-emerald-900 mb-2 flex items-center gap-2">
-                                    <Smartphone className="w-5 h-5" />
+                                <h3 className="text-base font-semibold text-ink mb-2 flex items-center gap-2">
+                                    <Smartphone className="w-4 h-4 text-brand" aria-hidden="true" />
                                     {t('setup2FA.step1Title', 'Download an Authenticator App')}
                                 </h3>
-                                <p className="text-sm text-emerald-800 mb-3">
+                                <p className="text-sm text-body mb-3">
                                     {t('setup2FA.step1Desc', 'Install one of these free apps on your phone:')}
                                 </p>
                                 <div className="grid grid-cols-2 gap-2 text-sm">
-                                    <div className="bg-white rounded-lg px-3 py-2 border border-emerald-300">
-                                        <span className="font-semibold">Google Authenticator</span>
+                                    <div className="bg-white rounded-md px-3 py-2 border border-line">
+                                        <span className="font-medium text-ink">Google Authenticator</span>
                                     </div>
-                                    <div className="bg-white rounded-lg px-3 py-2 border border-emerald-300">
-                                        <span className="font-semibold">Microsoft Authenticator</span>
+                                    <div className="bg-white rounded-md px-3 py-2 border border-line">
+                                        <span className="font-medium text-ink">Microsoft Authenticator</span>
                                     </div>
-                                    <div className="bg-white rounded-lg px-3 py-2 border border-emerald-300">
-                                        <span className="font-semibold">Authy</span>
+                                    <div className="bg-white rounded-md px-3 py-2 border border-line">
+                                        <span className="font-medium text-ink">Authy</span>
                                     </div>
-                                    <div className="bg-white rounded-lg px-3 py-2 border border-emerald-300">
-                                        <span className="font-semibold">FreeOTP</span>
+                                    <div className="bg-white rounded-md px-3 py-2 border border-line">
+                                        <span className="font-medium text-ink">FreeOTP</span>
                                     </div>
                                 </div>
                             </div>
@@ -167,54 +167,54 @@ export default function SetupAuthenticator() {
                     </div>
 
                     {/* Step 2: Scan QR Code */}
-                    <div className="bg-blue-50 border border-blue-200 rounded-xl p-5">
+                    <div className="bg-white border border-line rounded-lg p-5">
                         <div className="flex items-start gap-3">
-                            <div className="w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold shrink-0">
+                            <div className="w-8 h-8 bg-brand text-white rounded-full flex items-center justify-center text-sm font-semibold shrink-0">
                                 2
                             </div>
                             <div className="flex-1">
-                                <h3 className="font-bold text-blue-900 mb-3">
+                                <h3 className="text-base font-semibold text-ink mb-3">
                                     {t('setup2FA.step2Title', 'Scan QR Code')}
                                 </h3>
 
                                 {/* QR Code */}
                                 {qrCodeUrl ? (
                                     <div className="flex flex-col items-center mb-4">
-                                        <div className="bg-white p-4 rounded-xl border-2 border-blue-300 shadow-xs">
+                                        <div className="bg-white p-4 rounded-lg border border-line">
                                             <img
                                                 src={qrCodeUrl}
                                                 alt="QR Code"
                                                 className="w-48 h-48"
                                             />
                                         </div>
-                                        <p className="text-xs text-blue-700 mt-2 text-center">
+                                        <p className="text-sm text-muted mt-2 text-center">
                                             {t('setup2FA.scanInstruction', 'Open your authenticator app and scan this code')}
                                         </p>
                                     </div>
                                 ) : (
                                     <div className="flex justify-center items-center h-56">
-                                        <RefreshCw className="w-8 h-8 animate-spin text-blue-600" />
+                                        <RefreshCw className="w-8 h-8 animate-spin text-brand" aria-hidden="true" />
                                     </div>
                                 )}
 
                                 {/* Manual Entry */}
                                 {secret && (
                                     <div className="mt-4">
-                                        <p className="text-sm text-blue-800 mb-2">
+                                        <p className="text-sm text-body mb-2">
                                             {t('setup2FA.manualEntry', "Can't scan? Enter this code manually:")}
                                         </p>
                                         <div className="flex items-center gap-2">
-                                            <code className="flex-1 bg-white border border-blue-300 rounded-lg px-3 py-2 text-sm font-mono break-all">
+                                            <code className="flex-1 bg-subtle border border-line rounded-md px-3 py-2 text-sm font-mono text-ink break-all">
                                                 {secret}
                                             </code>
                                             <button
                                                 type="button"
                                                 onClick={copySecret}
-                                                className="p-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                                                className="p-2 rounded-md border border-line bg-white text-muted hover:text-ink hover:bg-subtle transition-colors"
                                                 title={t('setup2FA.copySecret', 'Copy secret')}
                                             >
                                                 {copiedSecret ? (
-                                                    <CheckCircle className="w-5 h-5" />
+                                                    <CheckCircle className="w-5 h-5 text-green-700" />
                                                 ) : (
                                                     <Copy className="w-5 h-5" />
                                                 )}
@@ -227,16 +227,16 @@ export default function SetupAuthenticator() {
                     </div>
 
                     {/* Step 3: Verify */}
-                    <div className="bg-purple-50 border border-purple-200 rounded-xl p-5">
+                    <div className="bg-white border border-line rounded-lg p-5">
                         <div className="flex items-start gap-3">
-                            <div className="w-8 h-8 bg-purple-600 text-white rounded-full flex items-center justify-center font-bold shrink-0">
+                            <div className="w-8 h-8 bg-brand text-white rounded-full flex items-center justify-center text-sm font-semibold shrink-0">
                                 3
                             </div>
                             <div className="flex-1">
-                                <h3 className="font-bold text-purple-900 mb-2">
+                                <h3 className="text-base font-semibold text-ink mb-2">
                                     {t('setup2FA.step3Title', 'Enter Verification Code')}
                                 </h3>
-                                <p className="text-sm text-purple-800 mb-4">
+                                <p className="text-sm text-body mb-4">
                                     {t('setup2FA.step3Desc', 'Enter the 6-digit code shown in your authenticator app')}
                                 </p>
 
@@ -250,13 +250,13 @@ export default function SetupAuthenticator() {
                                         onPaste={handlePaste}
                                         inputRefs={inputRefs}
                                         disabled={isVerifying}
-                                        accent="purple"
+                                        accent="emerald"
                                     />
                                 </div>
 
                                 {error && (
-                                    <div className="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm flex items-start gap-2">
-                                        <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+                                    <div className="mb-4 rounded-lg border px-4 py-3 text-sm bg-red-50 border-red-200 text-red-800 flex items-start gap-2">
+                                        <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                                         <span>{error}</span>
                                     </div>
                                 )}
@@ -266,15 +266,15 @@ export default function SetupAuthenticator() {
                                     type="button"
                                     onClick={() => handleVerify(verificationCode.join(''))}
                                     disabled={verificationCode.some(d => !d) || isVerifying}
-                                    className={`w-full p-3 rounded-lg font-bold transition-all ${
+                                    className={`w-full inline-flex items-center justify-center gap-2 rounded-full bg-brand text-white text-sm font-semibold px-5 py-3 transition-colors ${
                                         verificationCode.some(d => !d) || isVerifying
-                                            ? 'bg-gray-400 cursor-not-allowed'
-                                            : 'bg-linear-to-r from-purple-600 to-purple-500 text-white hover:from-purple-700 hover:to-purple-600 shadow-lg'
+                                            ? 'opacity-50 cursor-not-allowed'
+                                            : 'hover:bg-brand-dark'
                                     }`}
                                 >
                                     {isVerifying ? (
                                         <span className="flex items-center justify-center gap-2">
-                                            <RefreshCw className="w-5 h-5 animate-spin" />
+                                            <RefreshCw className="w-4 h-4 animate-spin" aria-hidden="true" />
                                             {t('setup2FA.verifying', 'Verifying...')}
                                         </span>
                                     ) : (
@@ -287,14 +287,14 @@ export default function SetupAuthenticator() {
                 </div>
 
                 {/* Security Info */}
-                <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
+                <div className="bg-subtle border border-line rounded-lg p-4">
                     <div className="flex items-start gap-3">
-                        <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-                        <div className="text-sm text-gray-700">
-                            <p className="font-semibold mb-1">
+                        <CheckCircle className="w-5 h-5 text-brand shrink-0 mt-0.5" aria-hidden="true" />
+                        <div className="text-sm text-body">
+                            <p className="font-semibold text-ink mb-1">
                                 {t('setup2FA.securityTitle', 'Why Two-Factor Authentication?')}
                             </p>
-                            <p className="text-xs text-gray-600">
+                            <p className="text-sm text-body">
                                 {t('setup2FA.securityMessage', '2FA adds an extra layer of security. Even if someone knows your password, they cannot access your account without the code from your authenticator app.')}
                             </p>
                         </div>
@@ -309,9 +309,9 @@ export default function SetupAuthenticator() {
                             sessionStorage.clear();
                             navigate('/business/login');
                         }}
-                        className="text-sm text-gray-600 hover:text-emerald-600 underline transition"
+                        className="text-sm font-medium text-brand hover:text-brand-dark hover:underline transition-colors"
                     >
-                        {t('setup2FA.backToLogin', '← Back to Login')}
+                        {t('setup2FA.backToLogin', 'Back to login')}
                     </button>
                 </div>
             </div>

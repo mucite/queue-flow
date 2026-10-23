@@ -43,10 +43,10 @@ export default function Select({ value, onChange, options, placeholder = 'Select
                 type="button"
                 onClick={() => !disabled && setIsOpen(!isOpen)}
                 disabled={disabled}
-                className={`w-full min-h-[46px] rounded-xl border px-3.5 py-2.5 text-left text-base transition-colors flex items-center justify-between ${
+                className={`w-full min-h-[46px] rounded-lg border px-3.5 py-2.5 text-left text-base transition-colors flex items-center justify-between ${
                     disabled
-                        ? 'border-gray-300 bg-gray-50 text-gray-500 cursor-not-allowed'
-                        : `border-gray-500 bg-white ${value ? 'text-gray-900' : 'text-gray-400'} hover:border-gray-600 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-hidden`
+                        ? 'border-line bg-subtle text-muted cursor-not-allowed'
+                        : `border-gray-500 bg-white ${value ? 'text-ink' : 'text-gray-400'} hover:border-gray-600 focus:border-brand focus:ring-2 focus:ring-emerald-100 outline-hidden`
                 }`}
             >
                 <span>{displayText}</span>
@@ -58,7 +58,7 @@ export default function Select({ value, onChange, options, placeholder = 'Select
             </button>
 
             {isOpen && !disabled && (
-                <div className="absolute z-50 mt-2 w-full rounded-xl bg-white border border-gray-300 shadow-lg overflow-hidden max-h-60 overflow-y-auto">
+                <div className="absolute z-50 mt-1 w-full rounded-lg bg-white border border-line shadow-xs overflow-hidden max-h-60 overflow-y-auto">
                     {options.map((option) => (
                         <button
                             key={option.value}
@@ -69,13 +69,13 @@ export default function Select({ value, onChange, options, placeholder = 'Select
                             }}
                             className={`w-full px-4 py-3 text-left text-base transition-colors flex items-center justify-between ${
                                 value?.trim() === option.value.trim()
-                                    ? 'bg-emerald-50 text-emerald-700'
-                                    : 'text-gray-700 hover:bg-gray-50'
+                                    ? 'bg-emerald-50 text-brand-dark font-medium'
+                                    : 'text-body hover:bg-subtle'
                             }`}
                         >
                             <span>{option.label}</span>
                             {value?.trim() === option.value.trim() && (
-                                <Check className="w-5 h-5 text-emerald-600" strokeWidth={2.5} />
+                                <Check className="w-5 h-5 text-brand" strokeWidth={2.5} />
                             )}
                         </button>
                     ))}

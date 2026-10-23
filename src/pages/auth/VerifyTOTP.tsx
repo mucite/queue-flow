@@ -92,22 +92,22 @@ export default function VerifyTOTP() {
     const maskedPhone = phone ? phone.slice(0, 3) + '****' + phone.slice(-2) : '';
 
     return (
-        <div className="min-h-screen bg-gray-50 flex flex-col">
+        <div className="min-h-screen bg-subtle flex flex-col">
             <Header />
             <div className="flex-1 flex items-center justify-center p-4 pt-24 pb-12">
-            <div className="max-w-md w-full bg-white p-10 rounded-2xl shadow-xl border border-gray-100">
+            <div className="max-w-md w-full bg-white border border-line rounded-lg p-6 sm:p-8">
                 {/* Header */}
                 <div className="text-center mb-8">
                     <div className="flex justify-center mb-4">
-                        <div className="w-16 h-16 bg-linear-to-br from-emerald-600 to-emerald-500 rounded-2xl flex items-center justify-center shadow-lg">
-                            <Shield className="w-10 h-10 text-white" strokeWidth={2.5} />
+                        <div className="w-12 h-12 bg-emerald-50 rounded-full flex items-center justify-center">
+                            <Shield className="w-6 h-6 text-brand" strokeWidth={2} aria-hidden="true" />
                         </div>
                     </div>
-                    <h2 className="text-3xl font-extrabold text-gray-900 mb-2">
+                    <h2 className="text-2xl sm:text-3xl text-ink mb-2">
                         {t('verifyTOTP.title', 'Two-Factor Authentication')}
                     </h2>
-                    <p className="text-gray-500 text-sm">
-                        {t('verifyTOTP.instructionMessage', 'Enter the 6-digit code from your authenticator app')} · <span className="font-bold text-emerald-600">{maskedPhone}</span>
+                    <p className="text-body">
+                        {t('verifyTOTP.instructionMessage', 'Enter the 6-digit code from your authenticator app')} · <span className="font-medium text-ink tabular-nums">{maskedPhone}</span>
                     </p>
                 </div>
 
@@ -127,8 +127,8 @@ export default function VerifyTOTP() {
 
                 {/* Error Message */}
                 {error && (
-                    <div className="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm flex items-start gap-2">
-                        <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+                    <div className="mb-6 rounded-lg border px-4 py-3 text-sm bg-red-50 border-red-200 text-red-800 flex items-start gap-2">
+                        <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                         <span>{error}</span>
                     </div>
                 )}
@@ -138,15 +138,15 @@ export default function VerifyTOTP() {
                     type="button"
                     onClick={() => handleVerify(totp.join(''))}
                     disabled={totp.some(d => !d) || isVerifying}
-                    className={`w-full p-4 rounded-xl font-bold shadow-lg transition-all mb-6 ${
+                    className={`w-full inline-flex items-center justify-center gap-2 rounded-full bg-brand text-white text-sm font-semibold px-5 py-3 transition-colors mb-6 ${
                         totp.some(d => !d) || isVerifying
-                            ? 'bg-gray-400 cursor-not-allowed'
-                            : 'bg-linear-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-700 hover:to-emerald-600 shadow-emerald-200 active:scale-[0.98]'
+                            ? 'opacity-50 cursor-not-allowed'
+                            : 'hover:bg-brand-dark'
                     }`}
                 >
                     {isVerifying ? (
                         <span className="flex items-center justify-center gap-2">
-                            <RefreshCw className="w-5 h-5 animate-spin" />
+                            <RefreshCw className="w-4 h-4 animate-spin" aria-hidden="true" />
                             {t('verifyTOTP.verifying', 'Verifying...')}
                         </span>
                     ) : (
@@ -154,7 +154,7 @@ export default function VerifyTOTP() {
                     )}
                 </button>
 
-                <p className="mb-6 text-center text-xs text-gray-500">
+                <p className="mb-6 text-center text-sm text-muted">
                     {t('verifyTOTP.contactAdmin', 'Lost your authenticator? Ask an admin to reset 2FA.')}
                 </p>
 
@@ -166,9 +166,9 @@ export default function VerifyTOTP() {
                             sessionStorage.clear();
                             navigate('/business/login');
                         }}
-                        className="text-sm text-gray-600 hover:text-emerald-600 underline transition"
+                        className="text-sm font-medium text-brand hover:text-brand-dark hover:underline transition-colors"
                     >
-                        {t('verifyTOTP.backToLogin', '← Back to Login')}
+                        {t('verifyTOTP.backToLogin', 'Back to login')}
                     </button>
                 </div>
             </div>

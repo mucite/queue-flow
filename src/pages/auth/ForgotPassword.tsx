@@ -72,16 +72,16 @@ export default function ForgotPassword() {
     };
 
     return (
-        <div className="min-h-screen flex flex-col bg-linear-to-br from-slate-50 via-white to-emerald-50">
+        <div className="min-h-screen flex flex-col bg-subtle">
             <Header />
             <div className="flex-1 flex items-center justify-center px-4 py-12">
-                <div className="w-full max-w-md bg-white p-8 rounded-2xl shadow-xl border border-gray-100">
-                    <h1 className="text-2xl font-extrabold text-gray-900 mb-1">
+                <div className="w-full max-w-md bg-white border border-line rounded-lg p-6 sm:p-8">
+                    <h1 className="text-2xl sm:text-3xl text-ink mb-1">
                         {settingFirstPassword
                             ? t('forgotPassword.titleSet', 'Set your password')
                             : t('forgotPassword.title', 'Reset your password')}
                     </h1>
-                    <p className="text-sm text-gray-600 mb-6">
+                    <p className="text-body mb-6">
                         {settingFirstPassword && step === 'PHONE'
                             ? t('forgotPassword.subtitleTelegram', 'You booked through Telegram, so you have no password yet. We will send a code to the same number to set one.')
                             : step === 'PHONE'
@@ -90,12 +90,12 @@ export default function ForgotPassword() {
                     </p>
 
                     {notice && (
-                        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl mb-4 text-sm font-medium">
+                        <div className="mb-4 rounded-lg border px-4 py-3 text-sm bg-emerald-50 border-emerald-200 text-emerald-800">
                             {notice}
                         </div>
                     )}
                     {error && (
-                        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm font-medium" role="alert">
+                        <div className="mb-4 rounded-lg border px-4 py-3 text-sm bg-red-50 border-red-200 text-red-800" role="alert">
                             {error}
                         </div>
                     )}
@@ -115,7 +115,7 @@ export default function ForgotPassword() {
                             <button
                                 type="submit"
                                 disabled={busy}
-                                className="w-full bg-emerald-600 text-white py-3.5 rounded-xl font-bold hover:bg-emerald-700 transition-all disabled:opacity-50"
+                                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-brand hover:bg-brand-dark text-white text-sm font-semibold px-5 py-3 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                             >
                                 {busy ? t('common.loading', 'Loading...') : t('forgotPassword.sendCode', 'Send code')}
                             </button>
@@ -158,7 +158,7 @@ export default function ForgotPassword() {
                             <button
                                 type="submit"
                                 disabled={busy}
-                                className="w-full bg-emerald-600 text-white py-3.5 rounded-xl font-bold hover:bg-emerald-700 transition-all disabled:opacity-50"
+                                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-brand hover:bg-brand-dark text-white text-sm font-semibold px-5 py-3 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                             >
                                 {busy ? t('common.loading', 'Loading...') : t('forgotPassword.submit', 'Set new password')}
                             </button>
@@ -166,7 +166,7 @@ export default function ForgotPassword() {
                     )}
 
                     <div className="mt-6 text-center">
-                        <Link to="/login" className="text-sm font-bold text-emerald-600 hover:text-emerald-700">
+                        <Link to="/login" className="text-sm font-medium text-brand hover:text-brand-dark">
                             &larr; {t('forgotPassword.backToLogin', 'Back to login')}
                         </Link>
                     </div>

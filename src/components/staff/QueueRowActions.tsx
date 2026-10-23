@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MoreHorizontal } from 'lucide-react';
+import { Check, MoreHorizontal } from 'lucide-react';
 import { toDateObject, type BackendDateResponse } from '../../utils/dateResponse';
 import { NO_SHOW_MS, localCallTime } from '../../utils/queueCache';
 
@@ -108,9 +108,9 @@ export default function QueueRowActions({
 
     if (layout === 'hero') {
         if (a.status !== 'SERVING') return null;
-        const quiet = 'min-h-[44px] px-4 rounded-xl text-sm font-semibold bg-white/10 hover:bg-white/20 text-white transition';
-        const big = 'min-h-[60px] rounded-xl text-lg font-black transition';
-        const heroMenuItem = 'block w-full text-left px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/10';
+        const quiet = 'min-h-[44px] px-4 rounded-full text-sm font-medium border border-white/20 bg-white/10 hover:bg-white/20 text-white transition-colors';
+        const big = 'min-h-[60px] px-4 rounded-full text-lg font-semibold transition-colors';
+        const heroMenuItem = 'block w-full text-left px-4 py-3 text-sm font-medium text-body hover:bg-subtle hover:text-ink transition-colors';
         const withNext = (key: string) => (nextNumber ? t(`${key}Next`, { number: nextNumber }) : t(key));
         const calledMs = now - localCallTime(toDateObject(a.calledAt)?.toISOString(), clockOffset, shownAt);
         const overdue = !a.arrivedAt && calledMs >= NO_SHOW_MS;
@@ -120,24 +120,27 @@ export default function QueueRowActions({
             <div className="flex flex-col gap-3">
                 {a.arrivedAt ? (
                     <>
-                        <div className="text-sm font-bold text-emerald-300">✓ {t('staffQueue.arrivedNote')}</div>
-                        <button onClick={() => onComplete(a._id)} className={`${big} w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950`}>
+                        <div className="inline-flex items-center gap-1.5 text-sm font-medium text-green-300">
+                            <Check className="w-4 h-4" aria-hidden="true" />
+                            {t('staffQueue.arrivedNote')}
+                        </div>
+                        <button onClick={() => onComplete(a._id)} className={`${big} w-full bg-green-600 hover:bg-green-700 text-white`}>
                             {withNext('staffQueue.buttons.complete')}
                         </button>
                     </>
                 ) : (
                     <>
-                        <div className={`text-sm font-bold tabular-nums ${overdue ? 'text-red-300' : 'text-slate-300'}`}>
+                        <div className={`text-sm font-medium tabular-nums ${overdue ? 'text-red-300' : 'text-emerald-200'}`}>
                             {t('staffQueue.calledAgo', { time: ago })}{overdue && ` · ${t('staffQueue.notHereYet')}`}
                         </div>
                         <div className={`grid gap-3 ${overdue && isViewingToday ? 'grid-cols-2' : 'grid-cols-1'}`}>
-                            <button onClick={() => onArrived(a._id)} className={`${big} bg-sky-400 hover:bg-sky-300 text-slate-950`}>
+                            <button onClick={() => onArrived(a._id)} className={`${big} bg-white hover:bg-emerald-50 text-emerald-900`}>
                                 {t('staffQueue.buttons.arrived')}
                             </button>
                             {overdue && isViewingToday && (
                                 // Parks them rather than recording a no-show: no penalty, and
                                 // one tap brings them back if they turn up
-                                <button onClick={() => onHold(a._id)} className={`${big} bg-red-500 hover:bg-red-400 text-white`}>
+                                <button onClick={() => onHold(a._id)} className={`${big} bg-red-600 hover:bg-red-700 text-white`}>
                                     {withNext('staffQueue.buttons.notHere')}
                                 </button>
                             )}
@@ -159,7 +162,7 @@ export default function QueueRowActions({
                             {t('staffQueue.buttons.more', 'More')}
                         </button>
                         {menuOpen && (
-                            <div className="absolute left-0 mt-1 w-72 bg-slate-800 border border-white/10 rounded-xl shadow-xl z-20 py-1">
+                            <div className="absolute left-0 mt-1 w-72 bg-white border border-line rounded-lg shadow-xs z-20 py-1">
                                 {!a.arrivedAt && (
                                     // Served on the spot without tapping Arrived first
                                     <button onClick={() => { setMenuOpen(false); onComplete(a._id); }} className={heroMenuItem}>{t('staffQueue.buttons.complete')}</button>
@@ -173,7 +176,7 @@ export default function QueueRowActions({
                                     </>
                                 )}
                                 {canCancel && (
-                                    <button onClick={() => { setMenuOpen(false); onCancel(a._id, cancelLabel); }} className={`${heroMenuItem} text-red-300`}>{t('staffQueue.buttons.cancel')}</button>
+                                    <button onClick={() => { setMenuOpen(false); onCancel(a._id, cancelLabel); }} className={`${heroMenuItem} text-red-700!`}>{t('staffQueue.buttons.cancel')}</button>
                                 )}
                             </div>
                         )}
@@ -184,7 +187,7 @@ export default function QueueRowActions({
     }
 
     if (!isViewingToday || !isPending) return null;
-    const menuItem = 'block w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50';
+    const menuItem = 'block w-full text-left px-4 py-3 text-sm hover:bg-subtle transition-colors';
     return (
         <div className="flex items-center gap-2">
             {a.onHoldSince ? (
@@ -192,16 +195,16 @@ export default function QueueRowActions({
                 // first in line, so the next Complete calls them
                 <button
                     onClick={() => (windowBusy ? onReturn(a._id) : onServe(a._id))}
-                    className="min-h-[40px] px-4 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold transition"
+                    className="min-h-[44px] px-4 rounded-full bg-brand hover:bg-brand-dark text-white text-sm font-semibold whitespace-nowrap transition-colors"
                 >
                     {t(windowBusy ? 'staffQueue.buttons.backNext' : 'staffQueue.buttons.callBack')}
                 </button>
             ) : dueLabel ? (
-                <span className="min-h-[40px] px-3 inline-flex items-center rounded-lg bg-gray-100 text-gray-600 text-sm font-bold whitespace-nowrap">
+                <span className="min-h-[44px] px-3 inline-flex items-center rounded-full bg-subtle text-muted text-sm font-medium tabular-nums whitespace-nowrap">
                     {t('staffQueue.dueAt', { time: dueLabel })}
                 </span>
             ) : (
-                <button onClick={() => onServe(a._id)} className="min-h-[40px] px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition">
+                <button onClick={() => onServe(a._id)} className="min-h-[44px] px-5 rounded-full bg-brand hover:bg-brand-dark text-white text-sm font-semibold transition-colors">
                     {t('staffQueue.buttons.serve')}
                 </button>
             )}
@@ -211,21 +214,21 @@ export default function QueueRowActions({
                     onClick={() => setMenuOpen(o => !o)}
                     aria-expanded={menuOpen}
                     aria-label={t('staffQueue.buttons.more', 'More')}
-                    className="min-h-[40px] px-2.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50"
+                    className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full border border-line bg-white text-muted hover:text-ink hover:bg-subtle transition-colors"
                 >
                     <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
                 </button>
                 {menuOpen && (
-                    <div className="absolute right-0 mt-1 w-64 bg-white border border-gray-200 rounded-xl shadow-lg z-20 py-1">
+                    <div className="absolute right-0 mt-1 w-64 bg-white border border-line rounded-lg shadow-xs z-20 py-1">
                         {onDetails && (
-                            <button onClick={() => { setMenuOpen(false); onDetails(); }} className={`${menuItem} font-semibold text-gray-900`}>{t('staffQueue.clinic.toggle', 'Send on · Priority · Card no.')}</button>
+                            <button onClick={() => { setMenuOpen(false); onDetails(); }} className={`${menuItem} font-semibold text-ink`}>{t('staffQueue.clinic.toggle', 'Send on · Priority · Card no.')}</button>
                         )}
                         {noShowAllowed && (
-                            <button onClick={() => { setMenuOpen(false); onMiss(a._id); }} className={`${menuItem} text-gray-800`}>{t('staffQueue.buttons.miss')}</button>
+                            <button onClick={() => { setMenuOpen(false); onMiss(a._id); }} className={`${menuItem} text-body`}>{t('staffQueue.buttons.miss')}</button>
                         )}
-                        <button onClick={() => { setMenuOpen(false); onRelease(a._id); }} className={`${menuItem} text-gray-800`}>{t('staffQueue.buttons.release')}</button>
+                        <button onClick={() => { setMenuOpen(false); onRelease(a._id); }} className={`${menuItem} text-body`}>{t('staffQueue.buttons.release')}</button>
                         {canCancel && (
-                            <button onClick={() => { setMenuOpen(false); onCancel(a._id, cancelLabel); }} className={`${menuItem} text-red-600`}>{t('staffQueue.buttons.cancel')}</button>
+                            <button onClick={() => { setMenuOpen(false); onCancel(a._id, cancelLabel); }} className={`${menuItem} text-red-700`}>{t('staffQueue.buttons.cancel')}</button>
                         )}
                     </div>
                 )}

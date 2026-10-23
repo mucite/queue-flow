@@ -76,14 +76,14 @@ export default function ProviderReports() {
     return (
         <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex gap-2" role="tablist">
+                <div className="inline-flex rounded-full border border-line p-0.5 bg-white" role="tablist">
                     {RANGES.map(r => (
                         <button
                             key={r}
                             role="tab"
                             aria-selected={range === r}
                             onClick={() => setRange(r)}
-                            className={`px-3 py-1.5 rounded-lg text-sm font-semibold border ${range === r ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-700 border-gray-200'}`}
+                            className={`rounded-full px-3 py-1.5 text-sm transition-colors ${range === r ? 'bg-brand text-white' : 'text-body hover:bg-subtle'}`}
                         >
                             {t('providerReports.lastDays', { count: r, defaultValue: 'Last {{count}} days' })}
                         </button>
@@ -92,14 +92,14 @@ export default function ProviderReports() {
                 <button
                     onClick={downloadCsv}
                     disabled={!data?.days.length}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold border border-gray-200 bg-white text-gray-700 disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white hover:bg-subtle text-ink text-sm font-semibold px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                     <Download className="w-4 h-4" aria-hidden="true" />
                     {t('providerReports.csv', 'Download CSV')}
                 </button>
             </div>
 
-            {failed && <p className="text-sm text-red-600">{t('providerReports.failed', 'Could not load the report.')}</p>}
+            {failed && <p className="rounded-lg border px-4 py-3 text-sm bg-red-50 border-red-200 text-red-800">{t('providerReports.failed', 'Could not load the report.')}</p>}
 
             {totals && (
                 <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -109,17 +109,17 @@ export default function ProviderReports() {
                         [t('providerReports.missed', 'No-show'), totals.missed, pct(totals.missed, totals.total)],
                         [t('providerReports.avgWait', 'Avg wait'), wait(totals.avgWaitMin), ''],
                     ].map(([label, value, sub]) => (
-                        <div key={String(label)} className="bg-white border border-gray-100 rounded-2xl p-4 shadow-xs">
-                            <div className="text-xs font-semibold text-gray-500">{label}</div>
-                            <div className="mt-1 text-2xl font-extrabold text-gray-900 tabular-nums">{value}</div>
-                            {sub && <div className="text-xs text-gray-500">{sub}</div>}
+                        <div key={String(label)} className="bg-white border border-line rounded-lg p-4 sm:p-5">
+                            <div className="text-sm text-muted">{label}</div>
+                            <div className="mt-1 text-2xl sm:text-3xl font-semibold text-ink tabular-nums">{value}</div>
+                            {sub && <div className="text-sm text-muted">{sub}</div>}
                         </div>
                     ))}
                 </section>
             )}
 
             {data && data.days.length === 0 && (
-                <p className="text-sm text-gray-500">{t('providerReports.empty', 'No appointments in this period yet.')}</p>
+                <p className="text-sm text-muted">{t('providerReports.empty', 'No appointments in this period yet.')}</p>
             )}
 
             {data && data.services.length > 1 && (
@@ -147,21 +147,21 @@ function ReportTable({ title, columns, rows }: {
     rows: { key: string; label: string; cells: (string | number)[] }[];
 }) {
     return (
-        <section className="bg-white border border-gray-100 rounded-2xl shadow-xs overflow-hidden">
-            <h3 className="px-4 pt-4 text-sm font-black uppercase tracking-wide text-gray-700">{title}</h3>
+        <section className="bg-white border border-line rounded-lg overflow-hidden">
+            <h3 className="px-4 py-3 text-base font-semibold text-ink">{title}</h3>
             <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                    <thead>
-                        <tr className="text-left text-xs text-gray-500">
-                            <th className="px-4 py-2 font-semibold" />
-                            {columns.map(c => <th key={c} className="px-3 py-2 font-semibold text-right whitespace-nowrap">{c}</th>)}
+                    <thead className="bg-subtle">
+                        <tr className="text-left text-sm text-muted">
+                            <th className="px-4 py-3 font-medium" />
+                            {columns.map(c => <th key={c} className="px-3 py-3 font-medium text-right whitespace-nowrap">{c}</th>)}
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-line">
                         {rows.map(r => (
                             <tr key={r.key}>
-                                <td className="px-4 py-2 font-semibold text-gray-900 whitespace-nowrap">{r.label}</td>
-                                {r.cells.map((v, i) => <td key={i} className="px-3 py-2 text-right tabular-nums text-gray-700 whitespace-nowrap">{v}</td>)}
+                                <td className="px-4 py-3 font-medium text-ink whitespace-nowrap">{r.label}</td>
+                                {r.cells.map((v, i) => <td key={i} className="px-3 py-3 text-right tabular-nums text-body whitespace-nowrap">{v}</td>)}
                             </tr>
                         ))}
                     </tbody>

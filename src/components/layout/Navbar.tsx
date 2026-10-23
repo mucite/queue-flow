@@ -9,7 +9,7 @@ import { getDefaultRoute } from '../../utils/auth';
 function NavbarMark() {
     return (
         <>
-            <div aria-hidden="true" className="w-9 h-9 bg-brand rounded-md flex items-center justify-center">
+            <div aria-hidden="true" className="w-9 h-9 bg-brand rounded-full flex items-center justify-center">
                 <span className="text-white font-semibold text-lg leading-none">ተ</span>
             </div>
             <div className="flex flex-col leading-none text-left">
@@ -118,28 +118,28 @@ const Navbar = memo(function Navbar() {
 
     return (
         <>
-            <nav className="fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-lg border-b border-gray-100 z-50 shadow-xs">
+            <nav className="fixed top-0 left-0 right-0 bg-white border-b border-line z-50">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6">
                     <div className="flex justify-between items-center h-16">
                         {/* Logo */}
                         {isAuthenticated ? (
                         <button
                             onClick={handleLogoClick}
-                            className="flex items-center gap-2 sm:gap-3 hover:scale-105 transition-transform cursor-pointer group"
+                            className="flex items-center gap-2.5 cursor-pointer"
                         >
                             <NavbarMark />
                         </button>
                         ) : (
                         <Link
                             to="/"
-                            className="flex items-center gap-2 sm:gap-3 hover:scale-105 transition-transform cursor-pointer group"
+                            className="flex items-center gap-2.5 cursor-pointer"
                         >
                             <NavbarMark />
                         </Link>
                         )}
 
                         {/* Desktop Navigation */}
-                        <div className="hidden md:flex items-center gap-2">
+                        <div className="hidden md:flex items-center gap-6">
                             {navLinks.map((link) => {
                                 const Icon = link.icon;
                                 const isActive = location.pathname === link.to;
@@ -147,23 +147,23 @@ const Navbar = memo(function Navbar() {
                                     <Link
                                         key={link.to}
                                         to={link.to}
-                                        className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
+                                        className={`flex items-center gap-2 py-5 border-b-2 -mb-px font-medium transition-colors ${
                                             isActive
-                                                ? 'bg-emerald-50 text-emerald-700'
-                                                : 'text-gray-700 hover:bg-gray-50 hover:text-emerald-600'
+                                                ? 'border-brand text-ink'
+                                                : 'border-transparent text-body hover:text-ink'
                                         }`}
                                     >
                                         <Icon className="w-4 h-4" />
-                                        <span className="text-sm">{link.label}</span>
+                                        <span className="text-[15px]">{link.label}</span>
                                     </Link>
                                 );
                             })}
-                            <div className="ml-2 pl-2 border-l border-gray-200 flex items-center gap-2">
+                            <div className="pl-4 border-l border-line flex items-center gap-2">
                                 <LanguageSwitcher variant="compact" />
                                 {isAuthenticated && (
                                     <button
                                         onClick={logout}
-                                        className="flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-red-600 transition-colors px-4 py-2 rounded-lg hover:bg-red-50"
+                                        className="flex items-center gap-2 text-[15px] font-medium text-body hover:text-red-700 transition-colors px-3 py-2 rounded-full hover:bg-red-50"
                                     >
                                         <LogOut className="w-4 h-4" />
                                         <span>{t('common.logout')}</span>
@@ -176,13 +176,13 @@ const Navbar = memo(function Navbar() {
                         <div className="flex md:hidden items-center">
                             <button
                                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                                className="p-2 rounded-lg hover:bg-gray-100 active:bg-gray-200 transition-colors"
+                                className="p-2 rounded-md hover:bg-subtle transition-colors"
                                 aria-label="Toggle menu"
                             >
                                 {mobileMenuOpen ? (
-                                    <X className="w-6 h-6 text-gray-700" />
+                                    <X className="w-6 h-6 text-ink" />
                                 ) : (
-                                    <Menu className="w-6 h-6 text-gray-700" />
+                                    <Menu className="w-6 h-6 text-ink" />
                                 )}
                             </button>
                         </div>
@@ -192,7 +192,7 @@ const Navbar = memo(function Navbar() {
 
             {/* Mobile Menu Overlay */}
             <div
-                className={`fixed inset-0 bg-black/50 backdrop-blur-xs z-40 transition-opacity duration-300 md:hidden ${
+                className={`fixed inset-0 bg-black/40 z-40 transition-opacity duration-200 md:hidden ${
                     mobileMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
                 }`}
                 onClick={() => setMobileMenuOpen(false)}
@@ -200,7 +200,7 @@ const Navbar = memo(function Navbar() {
 
             {/* Mobile Menu Drawer */}
             <div
-                className={`fixed top-16 right-0 bottom-0 w-[280px] bg-white shadow-lg z-40 transition-transform duration-300 ease-out md:hidden ${
+                className={`fixed top-16 right-0 bottom-0 w-[288px] bg-white border-l border-line z-40 transition-transform duration-200 ease-out md:hidden ${
                     mobileMenuOpen ? 'translate-x-0' : 'translate-x-full invisible'
                 }`}
             >
@@ -216,14 +216,14 @@ const Navbar = memo(function Navbar() {
                                         <Link
                                             key={link.to}
                                             to={link.to}
-                                            className={`flex items-center gap-3 px-4 py-3.5 rounded-lg font-medium transition-all ${
+                                            className={`flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-colors ${
                                                 isActive
-                                                    ? 'bg-emerald-50 text-emerald-700 shadow-xs'
-                                                    : 'text-gray-700 hover:bg-gray-50'
+                                                    ? 'bg-emerald-50 text-brand-dark'
+                                                    : 'text-body hover:bg-subtle'
                                             }`}
                                         >
-                                            <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${
-                                                isActive ? 'bg-emerald-100' : 'bg-gray-100'
+                                            <div className={`w-9 h-9 rounded-full flex items-center justify-center ${
+                                                isActive ? 'bg-white text-brand' : 'bg-subtle text-muted'
                                             }`}>
                                                 <Icon className="w-5 h-5" />
                                             </div>
@@ -235,8 +235,8 @@ const Navbar = memo(function Navbar() {
                         )}
 
                         {/* Language Section - Compact */}
-                        <div className="border-t border-gray-200 pt-4 mb-4">
-                            <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 px-4">
+                        <div className="border-t border-line pt-4 mb-4">
+                            <h3 className="text-sm font-medium text-muted mb-2 px-4">
                                 {t('common.language', 'Language')}
                             </h3>
                             <div className="flex gap-2 px-2">
@@ -248,9 +248,9 @@ const Navbar = memo(function Navbar() {
                         {isAuthenticated && (
                             <button
                                 onClick={logout}
-                                className="w-full flex items-center gap-3 px-4 py-3.5 rounded-lg bg-red-50 text-red-700 font-medium hover:bg-red-100 active:scale-[0.98] transition-all"
+                                className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-red-700 font-medium hover:bg-red-50 transition-colors"
                             >
-                                <div className="w-9 h-9 rounded-lg bg-red-100 flex items-center justify-center">
+                                <div className="w-9 h-9 rounded-full bg-red-50 flex items-center justify-center">
                                     <LogOut className="w-5 h-5" />
                                 </div>
                                 <span className="text-base">{t('common.logout')}</span>
@@ -259,8 +259,8 @@ const Navbar = memo(function Navbar() {
                     </div>
 
                     {/* Footer */}
-                    <div className="border-t border-gray-100 p-4">
-                        <p className="text-xs text-gray-500 text-center">
+                    <div className="border-t border-line p-4">
+                        <p className="text-xs text-muted text-center">
                             &copy; 2026 Teraye by Easymaz
                         </p>
                     </div>

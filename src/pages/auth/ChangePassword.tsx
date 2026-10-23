@@ -47,16 +47,16 @@ export default function ChangePassword() {
 
     return (
         <Layout>
-            <div className="max-w-md mx-auto mt-10 bg-white p-8 rounded-2xl shadow-xl border border-gray-100">
-                <h1 className="text-2xl font-extrabold text-gray-900 mb-1">
+            <div className="max-w-md mx-auto mt-10 bg-white border border-line rounded-lg p-6 sm:p-8">
+                <h1 className="text-2xl sm:text-3xl text-ink mb-1">
                     {t('changePassword.title', 'Choose your password')}
                 </h1>
-                <p className="text-sm text-gray-600 mb-6">
+                <p className="text-body mb-6">
                     {t('changePassword.subtitle', 'You signed in with a password someone else issued. Pick your own before you continue.')}
                 </p>
 
                 {error && (
-                    <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm font-medium" role="alert">
+                    <div className="mb-4 rounded-lg border px-4 py-3 text-sm bg-red-50 border-red-200 text-red-800" role="alert">
                         {error}
                     </div>
                 )}
@@ -83,7 +83,7 @@ export default function ChangePassword() {
                     <button
                         type="submit"
                         disabled={busy}
-                        className="w-full bg-emerald-600 text-white py-3.5 rounded-xl font-bold hover:bg-emerald-700 transition-all disabled:opacity-50"
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-brand hover:bg-brand-dark text-white text-sm font-semibold px-5 py-3 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                         {busy ? t('common.loading', 'Loading...') : t('changePassword.submit', 'Save password')}
                     </button>

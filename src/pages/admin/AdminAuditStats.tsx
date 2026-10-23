@@ -59,10 +59,10 @@ const AdminAuditStats = () => {
     };
 
     const getActionColor = (action: string) => {
-        if (action.includes('DELETE') || action.includes('CANCEL')) return 'text-red-600';
-        if (action.includes('CREATE') || action.includes('REGISTER')) return 'text-green-600';
-        if (action.includes('UPDATE')) return 'text-blue-600';
-        return 'text-gray-600';
+        if (action.includes('DELETE') || action.includes('CANCEL')) return 'text-red-700';
+        if (action.includes('CREATE') || action.includes('REGISTER')) return 'text-green-700';
+        if (action.includes('UPDATE')) return 'text-brand';
+        return 'text-body';
     };
 
     return (
@@ -70,17 +70,17 @@ const AdminAuditStats = () => {
             <div className="max-w-7xl mx-auto">
                 <button
                     onClick={() => navigate('/admin')}
-                    className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-semibold mb-4 transition"
+                    className="inline-flex items-center gap-2 text-brand hover:text-brand-dark font-medium mb-4 transition-colors"
                 >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                     </svg>
                     {t('auditStats.backToDashboard')}
                 </button>
-                <div className="mb-6 flex items-center justify-between">
+                <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-3xl font-bold mb-2">{t('auditStats.title')}</h1>
-                        <p className="text-gray-600">
+                        <h1 className="text-2xl sm:text-3xl text-ink mb-1">{t('auditStats.title')}</h1>
+                        <p className="text-body">
                             {t('auditStats.subtitle')}
                         </p>
                     </div>
@@ -99,39 +99,39 @@ const AdminAuditStats = () => {
                 </div>
 
                 {error && (
-                    <div className="mb-6 p-4 bg-red-100 text-red-700 rounded-lg">
+                    <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
                         {error}
                     </div>
                 )}
 
                 {loading ? (
-                    <div className="text-center py-12">{t('auditStats.loading')}</div>
+                    <div className="text-center py-12 text-muted">{t('auditStats.loading')}</div>
                 ) : stats ? (
                     <>
                         {/* Summary Cards */}
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                            <div className="bg-linear-to-br from-blue-500 to-blue-600 text-white rounded-lg shadow-lg p-6">
-                                <div className="text-sm opacity-90 mb-2">{t('auditStats.totalEvents')}</div>
-                                <div className="text-4xl font-bold">{stats.totalEvents.toLocaleString()}</div>
-                                <div className="text-xs opacity-75 mt-2">{t('auditStats.in', { timeframe })}</div>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                            <div className="bg-white border border-line rounded-lg p-5 sm:p-6">
+                                <div className="text-sm text-muted">{t('auditStats.totalEvents')}</div>
+                                <div className="mt-1 text-2xl sm:text-3xl font-semibold text-ink tabular-nums">{stats.totalEvents.toLocaleString()}</div>
+                                <div className="text-xs text-muted mt-2">{t('auditStats.in', { timeframe })}</div>
                             </div>
 
-                            <div className="bg-linear-to-br from-green-500 to-green-600 text-white rounded-lg shadow-lg p-6">
-                                <div className="text-sm opacity-90 mb-2">{t('auditStats.successRate')}</div>
-                                <div className="text-4xl font-bold">
+                            <div className="bg-white border border-line rounded-lg p-5 sm:p-6">
+                                <div className="text-sm text-muted">{t('auditStats.successRate')}</div>
+                                <div className="mt-1 text-2xl sm:text-3xl font-semibold text-ink tabular-nums">
                                     {stats.totalEvents > 0
                                         ? ((((stats.totalEvents - stats.failedEvents) / stats.totalEvents) * 100).toFixed(1))
                                         : 0}%
                                 </div>
-                                <div className="text-xs opacity-75 mt-2">
+                                <div className="text-xs text-muted mt-2">
                                     {t('auditStats.successful', { count: stats.totalEvents - stats.failedEvents })}
                                 </div>
                             </div>
 
-                            <div className="bg-linear-to-br from-red-500 to-red-600 text-white rounded-lg shadow-lg p-6">
-                                <div className="text-sm opacity-90 mb-2">{t('auditStats.failedEvents')}</div>
-                                <div className="text-4xl font-bold">{stats.failedEvents.toLocaleString()}</div>
-                                <div className="text-xs opacity-75 mt-2">
+                            <div className="bg-white border border-line rounded-lg p-5 sm:p-6">
+                                <div className="text-sm text-muted">{t('auditStats.failedEvents')}</div>
+                                <div className="mt-1 text-2xl sm:text-3xl font-semibold text-ink tabular-nums">{stats.failedEvents.toLocaleString()}</div>
+                                <div className="text-xs text-muted mt-2">
                                     {t('auditStats.failureRate', {
                                         rate: stats.totalEvents > 0
                                             ? ((stats.failedEvents / stats.totalEvents) * 100).toFixed(1)
@@ -142,10 +142,10 @@ const AdminAuditStats = () => {
                         </div>
 
                         {/* Charts */}
-                        <div className="grid md:grid-cols-2 gap-6 mb-8">
+                        <div className="grid md:grid-cols-2 gap-4 mb-6">
                             {/* Top Actions */}
-                            <div className="bg-white rounded-lg shadow-md p-6">
-                                <h3 className="text-xl font-bold mb-4">{t('auditStats.topActions')}</h3>
+                            <div className="bg-white border border-line rounded-lg p-5 sm:p-6">
+                                <h3 className="text-lg font-semibold text-ink mb-4">{t('auditStats.topActions')}</h3>
                                 {stats.eventsByAction.length > 0 ? (
                                     <div className="space-y-3">
                                         {stats.eventsByAction.map((item) => {
@@ -156,13 +156,13 @@ const AdminAuditStats = () => {
                                                         <span className={`text-sm font-medium ${getActionColor(item._id)}`}>
                                                             {item._id.replace(/_/g, ' ')}
                                                         </span>
-                                                        <span className="text-sm text-gray-600">
+                                                        <span className="text-sm text-muted tabular-nums">
                                                             {item.count} ({percentage.toFixed(1)}%)
                                                         </span>
                                                     </div>
-                                                    <div className="w-full bg-gray-200 rounded-full h-2">
+                                                    <div className="w-full bg-subtle rounded-full h-2">
                                                         <div
-                                                            className="bg-blue-600 h-2 rounded-full transition-all"
+                                                            className="bg-brand h-2 rounded-full transition-all"
                                                             style={{ width: `${percentage}%` }}
                                                         />
                                                     </div>
@@ -171,37 +171,37 @@ const AdminAuditStats = () => {
                                         })}
                                     </div>
                                 ) : (
-                                    <p className="text-gray-500">{t('auditStats.noData')}</p>
+                                    <p className="text-sm text-muted">{t('auditStats.noData')}</p>
                                 )}
                             </div>
 
                             {/* Events by Role */}
-                            <div className="bg-white rounded-lg shadow-md p-6">
-                                <h3 className="text-xl font-bold mb-4">{t('auditStats.activityByRole')}</h3>
+                            <div className="bg-white border border-line rounded-lg p-5 sm:p-6">
+                                <h3 className="text-lg font-semibold text-ink mb-4">{t('auditStats.activityByRole')}</h3>
                                 {stats.eventsByRole.length > 0 ? (
                                     <div className="space-y-3">
                                         {stats.eventsByRole.map((item) => {
                                             const percentage = (item.count / stats.totalEvents) * 100;
                                             const roleColors: Record<string, string> = {
-                                                CUSTOMER: 'bg-green-600',
-                                                STAFF: 'bg-blue-600',
-                                                PROVIDER: 'bg-purple-600',
-                                                ADMIN: 'bg-red-600',
-                                                SYSTEM: 'bg-gray-600'
+                                                CUSTOMER: 'bg-brand',
+                                                STAFF: 'bg-brand',
+                                                PROVIDER: 'bg-brand',
+                                                ADMIN: 'bg-brand',
+                                                SYSTEM: 'bg-gray-400'
                                             };
                                             return (
                                                 <div key={item._id}>
                                                     <div className="flex justify-between mb-1">
-                                                        <span className="text-sm font-medium">
+                                                        <span className="text-sm font-medium text-ink">
                                                             {item._id || 'Unknown'}
                                                         </span>
-                                                        <span className="text-sm text-gray-600">
+                                                        <span className="text-sm text-muted tabular-nums">
                                                             {item.count} ({percentage.toFixed(1)}%)
                                                         </span>
                                                     </div>
-                                                    <div className="w-full bg-gray-200 rounded-full h-2">
+                                                    <div className="w-full bg-subtle rounded-full h-2">
                                                         <div
-                                                            className={`${roleColors[item._id] || 'bg-gray-600'} h-2 rounded-full transition-all`}
+                                                            className={`${roleColors[item._id] || 'bg-gray-400'} h-2 rounded-full transition-all`}
                                                             style={{ width: `${percentage}%` }}
                                                         />
                                                     </div>
@@ -210,61 +210,61 @@ const AdminAuditStats = () => {
                                         })}
                                     </div>
                                 ) : (
-                                    <p className="text-gray-500">{t('auditStats.noData')}</p>
+                                    <p className="text-sm text-muted">{t('auditStats.noData')}</p>
                                 )}
                             </div>
                         </div>
 
                         {/* Recent Events */}
-                        <div className="bg-white rounded-lg shadow-md p-6">
-                            <h3 className="text-xl font-bold mb-4">{t('auditStats.recentActivity')}</h3>
+                        <div className="bg-white border border-line rounded-lg p-5 sm:p-6">
+                            <h3 className="text-lg font-semibold text-ink mb-4">{t('auditStats.recentActivity')}</h3>
                             {stats.recentEvents.length > 0 ? (
-                                <div className="overflow-x-auto">
-                                    <table className="min-w-full divide-y divide-gray-200">
-                                        <thead className="bg-gray-50">
+                                <div className="overflow-x-auto border border-line rounded-lg">
+                                    <table className="min-w-full divide-y divide-line">
+                                        <thead className="bg-subtle">
                                             <tr>
-                                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                                <th className="px-4 py-3 text-left text-sm font-medium text-muted">
                                                     {t('auditStats.headers.time')}
                                                 </th>
-                                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                                <th className="px-4 py-3 text-left text-sm font-medium text-muted">
                                                     {t('auditStats.headers.user')}
                                                 </th>
-                                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                                <th className="px-4 py-3 text-left text-sm font-medium text-muted">
                                                     {t('auditStats.headers.action')}
                                                 </th>
-                                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                                <th className="px-4 py-3 text-left text-sm font-medium text-muted">
                                                     {t('auditStats.headers.status')}
                                                 </th>
                                             </tr>
                                         </thead>
-                                        <tbody className="bg-white divide-y divide-gray-200">
+                                        <tbody className="bg-white divide-y divide-line">
                                             {stats.recentEvents.map((event) => (
-                                                <tr key={event._id} className="hover:bg-gray-50">
-                                                    <td className="px-4 py-3 text-sm whitespace-nowrap">
+                                                <tr key={event._id} className="hover:bg-subtle">
+                                                    <td className="px-4 py-3 text-sm text-body whitespace-nowrap">
                                                         {formatDate(event.createdAt)}
                                                     </td>
-                                                    <td className="px-4 py-3 text-sm">
+                                                    <td className="px-4 py-3 text-sm text-body">
                                                         {event.userId ? (
                                                             <div>
-                                                                <div className="font-medium">
+                                                                <div className="font-medium text-ink">
                                                                     {event.userId.firstName} {event.userId.fatherName}
                                                                 </div>
-                                                                <div className="text-xs text-gray-500">
+                                                                <div className="text-xs text-muted">
                                                                     {event.userId.role}
                                                                 </div>
                                                             </div>
                                                         ) : (
-                                                            <span className="text-gray-400">{t('auditLog.system')}</span>
+                                                            <span className="text-muted">{t('auditLog.system')}</span>
                                                         )}
                                                     </td>
                                                     <td className={`px-4 py-3 text-sm font-medium ${getActionColor(event.action)}`}>
                                                         {event.action.replace(/_/g, ' ')}
                                                     </td>
                                                     <td className="px-4 py-3 text-sm">
-                                                        <span className={`px-2 py-1 text-xs rounded-full ${
+                                                        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
                                                             event.status === 'SUCCESS'
-                                                                ? 'bg-green-100 text-green-800'
-                                                                : 'bg-red-100 text-red-800'
+                                                                ? 'bg-green-50 text-green-700'
+                                                                : 'bg-red-50 text-red-700'
                                                         }`}>
                                                             {event.status}
                                                         </span>
@@ -275,7 +275,7 @@ const AdminAuditStats = () => {
                                     </table>
                                 </div>
                             ) : (
-                                <p className="text-gray-500">{t('auditStats.noRecentEvents')}</p>
+                                <p className="text-sm text-muted">{t('auditStats.noRecentEvents')}</p>
                             )}
                         </div>
                     </>

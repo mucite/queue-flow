@@ -76,9 +76,9 @@ export default function AdminProvidersPage() {
 
             {/* Decline Modal */}
             {declineServiceId && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-                    <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
-                        <h3 className="text-lg font-bold text-gray-900 mb-4">
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+                    <div className="bg-white border border-line rounded-lg max-w-md w-full p-6 shadow-xs">
+                        <h3 className="text-lg font-semibold text-ink mb-4">
                             {t('adminDashboard.declineServiceTitle', 'Decline Provider Service')}
                         </h3>
                         {/* The reason reaches the provider, so it is labelled as
@@ -98,7 +98,7 @@ export default function AdminProvidersPage() {
                             <button
                                 onClick={declineService}
                                 disabled={!declineReason.trim()}
-                                className="flex-1 bg-red-600 hover:bg-red-700 disabled:bg-gray-300 text-white py-2 rounded-lg text-sm font-semibold"
+                                className="flex-1 inline-flex items-center justify-center rounded-full bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-5 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                             >
                                 {t('adminDashboard.confirmDecline', 'Confirm Decline')}
                             </button>
@@ -107,7 +107,7 @@ export default function AdminProvidersPage() {
                                     setDeclineServiceId(null);
                                     setDeclineReason('');
                                 }}
-                                className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 py-2 rounded-lg text-sm font-semibold"
+                                className="flex-1 inline-flex items-center justify-center rounded-full border border-line bg-white hover:bg-subtle text-ink text-sm font-semibold px-5 py-2.5 transition-colors"
                             >
                                 {t('common.cancel', 'Cancel')}
                             </button>

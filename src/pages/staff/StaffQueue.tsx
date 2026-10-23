@@ -20,6 +20,7 @@ import { toDateObject, type BackendDateResponse } from '../../utils/dateResponse
 import { serverClockOffset } from '../../utils/queueCache';
 import { placeLabel, placeWord } from '../../data/categories';
 import { useWakeLock } from '../../hooks/useWakeLock';
+import { ArrowLeft, ArrowRight, MoreHorizontal, Plus, X } from 'lucide-react';
 import { useNetworkStatus } from '../../hooks/useNetworkStatus';
 
 /** Server default NO_SHOW_GRACE_MINUTES: no no-show before 15 minutes past the booked time */
@@ -562,9 +563,9 @@ export default function StaffQueue() {
                 {/* One slim bar: which queue, and the one thing staff add by hand */}
                 <div className="flex items-center gap-2">
                     {isProvider && (
-                        <Link to="/provider" aria-label={t('staffQueue.backToDashboard')} className="shrink-0 rounded-lg px-2 py-1.5 text-lg font-bold text-gray-500 hover:bg-gray-100">←</Link>
+                        <Link to="/provider" aria-label={t('staffQueue.backToDashboard')} className="shrink-0 rounded-md p-2 text-muted hover:text-ink hover:bg-subtle transition-colors"><ArrowLeft className="w-5 h-5" aria-hidden="true" /></Link>
                     )}
-                    <h2 className="min-w-0 flex-1 truncate text-lg font-bold text-gray-900">
+                    <h2 className="min-w-0 flex-1 truncate text-xl text-ink">
                         {assignedServiceNames.length > 0 ? assignedServiceNames.join(' · ') : (isProvider ? t('staffQueue.providerTitle') : t('staffQueue.title'))}
                     </h2>
                     <button
@@ -572,9 +573,10 @@ export default function StaffQueue() {
                         onClick={() => setShowBookingModal(true)}
                         disabled={!onSiteBookingEnabled || !isViewingToday}
                         title={!onSiteBookingEnabled ? t('staffQueue.onSiteBookingDisabled') : ''}
-                        className="shrink-0 min-h-[40px] px-4 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-700 text-white disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed transition"
+                        className="shrink-0 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-5 rounded-full bg-brand hover:bg-brand-dark text-white text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
-                        + {t('staffQueue.walkInShort', 'Walk-in')}
+                        <Plus className="w-4 h-4" aria-hidden="true" />
+                        {t('staffQueue.walkInShort', 'Walk-in')}
                     </button>
                     {/* Everything used now and then: another day, the TV links, settings */}
                     <div className="relative shrink-0">
@@ -583,16 +585,16 @@ export default function StaffQueue() {
                             onClick={() => setMenuOpen(o => !o)}
                             aria-expanded={menuOpen}
                             aria-label={t('staffQueue.buttons.more', 'More')}
-                            className="min-h-[40px] px-3 rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 font-bold"
+                            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-3 rounded-full border border-line bg-white text-body hover:bg-subtle transition-colors"
                         >
-                            ⋯
+                            <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
                         </button>
                         {menuOpen && (
-                            <div className="absolute right-0 mt-1 w-56 bg-white border border-gray-200 rounded-xl shadow-lg z-30 py-1 text-sm">
-                                <button type="button" onClick={() => { setMenuOpen(false); setShowCalendar(true); }} className="block w-full text-left px-4 py-2.5 hover:bg-gray-50 text-gray-800">{t('staffQueue.selectDate')}</button>
-                                <button type="button" onClick={() => { setMenuOpen(false); void fetchAppointments(); }} className="block w-full text-left px-4 py-2.5 hover:bg-gray-50 text-gray-800">{t('staffQueue.refreshQueue')}</button>
-                                <button type="button" onClick={() => { setMenuOpen(false); setActiveSection('DISPLAY'); }} className="block w-full text-left px-4 py-2.5 hover:bg-gray-50 text-gray-800">{t('staffQueue.tabs.display')}</button>
-                                <button type="button" onClick={() => { setMenuOpen(false); setActiveSection('SETTINGS'); }} className="block w-full text-left px-4 py-2.5 hover:bg-gray-50 text-gray-800">{t('staffQueue.tabs.settings')}</button>
+                            <div className="absolute right-0 mt-1 w-56 bg-white border border-line rounded-lg shadow-xs z-30 py-1 text-sm">
+                                <button type="button" onClick={() => { setMenuOpen(false); setShowCalendar(true); }} className="block w-full text-left px-4 py-3 text-body hover:bg-subtle hover:text-ink transition-colors">{t('staffQueue.selectDate')}</button>
+                                <button type="button" onClick={() => { setMenuOpen(false); void fetchAppointments(); }} className="block w-full text-left px-4 py-3 text-body hover:bg-subtle hover:text-ink transition-colors">{t('staffQueue.refreshQueue')}</button>
+                                <button type="button" onClick={() => { setMenuOpen(false); setActiveSection('DISPLAY'); }} className="block w-full text-left px-4 py-3 text-body hover:bg-subtle hover:text-ink transition-colors">{t('staffQueue.tabs.display')}</button>
+                                <button type="button" onClick={() => { setMenuOpen(false); setActiveSection('SETTINGS'); }} className="block w-full text-left px-4 py-3 text-body hover:bg-subtle hover:text-ink transition-colors">{t('staffQueue.tabs.settings')}</button>
                             </div>
                         )}
                     </div>
@@ -601,26 +603,27 @@ export default function StaffQueue() {
                     <button
                         type="button"
                         onClick={() => setSelectedDate(today)}
-                        className="w-full px-4 py-2.5 bg-amber-50 border border-amber-200 rounded-xl text-sm font-semibold text-amber-800 text-left"
+                        className="w-full px-4 py-3 bg-amber-50 border border-amber-200 rounded-lg text-sm font-medium text-amber-900 text-left hover:bg-amber-100 transition-colors"
                     >
-                        {formatEthiopianDateOnly(selectedDate, i18n.language as 'en' | 'am')} · {t('staffQueue.viewOnlyMode', 'View only, switch back to today to serve, miss, or release appointments.')} → {t('staffQueue.backToToday', 'Back to today')}
+                        {formatEthiopianDateOnly(selectedDate, i18n.language as 'en' | 'am')} · {t('staffQueue.viewOnlyMode', 'View only, switch back to today to serve, miss, or release appointments.')} <ArrowRight className="inline w-4 h-4 align-[-3px]" aria-hidden="true" /> <span className="font-semibold underline-offset-2 underline">{t('staffQueue.backToToday', 'Back to today')}</span>
                     </button>
                 )}
                 {activeSection !== 'QUEUE' && (
-                    <button type="button" onClick={() => setActiveSection('QUEUE')} className="text-sm font-semibold text-emerald-700">
-                        ← {t('staffQueue.tabs.queue')}
+                    <button type="button" onClick={() => setActiveSection('QUEUE')} className="inline-flex items-center gap-1.5 py-1 text-sm font-medium text-brand hover:text-brand-dark transition-colors">
+                        <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                        {t('staffQueue.tabs.queue')}
                     </button>
                 )}
                 {error && (
-                    <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-sm relative mb-4" role="alert">
+                    <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg relative" role="alert">
                         <span className="block sm:inline text-sm">{error}</span>
                     </div>
                 )}
                 {activeSection === 'DISPLAY' && (
-                    <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-xs">
-                        <h3 className="text-lg font-semibold mb-4">{t('staffQueue.queueDisplay')}</h3>
+                    <div className="bg-white border border-line rounded-lg p-5 sm:p-6">
+                        <h3 className="text-base font-semibold text-ink mb-4">{t('staffQueue.queueDisplay')}</h3>
                         {combinedSlug ? (
-                            <div className="space-y-4 text-sm text-gray-700">
+                            <div className="space-y-4 text-sm text-body">
                                 <CopyableUrl
                                     label={t('staffQueue.publicUrl')}
                                     url={queueDisplayUrl}
@@ -638,12 +641,12 @@ export default function StaffQueue() {
                                     copiedLabel={t('staffQueue.copied', 'Copied!')}
                                 />
                                 {assignedServiceNames.length > 0 && (
-                                    <div className="text-xs text-gray-500">{t('staffQueue.includes', { services: assignedServiceNames.join(', ') })}</div>
+                                    <div className="text-sm text-muted">{t('staffQueue.includes', { services: assignedServiceNames.join(', ') })}</div>
                                 )}
-                                <div className="text-xs text-gray-500">{t('staffQueue.kioskNote')}</div>
+                                <div className="text-sm text-muted">{t('staffQueue.kioskNote')}</div>
                             </div>
                         ) : (
-                            <div className="text-sm text-gray-500">
+                            <div className="text-sm text-muted">
                                 {t('staffQueue.noPublicUrl')}
                             </div>
                         )}
@@ -651,36 +654,36 @@ export default function StaffQueue() {
                 )}
 
                 {activeSection === 'SETTINGS' && (
-                    <div className="space-y-6">
+                    <div className="space-y-4">
                         {/* Auto Next Setting */}
-                        <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-xs">
-                            <h3 className="text-lg font-semibold mb-4">{t('staffQueue.autoNext')}</h3>
-                            <div className="text-sm text-gray-600 mb-4">
+                        <div className="bg-white border border-line rounded-lg p-5 sm:p-6">
+                            <h3 className="text-base font-semibold text-ink mb-2">{t('staffQueue.autoNext')}</h3>
+                            <div className="text-sm text-muted mb-4">
                                 {t('staffQueue.autoNextDesc')}
                             </div>
-                            <label className="inline-flex items-center gap-2 text-sm font-semibold text-gray-700 cursor-pointer">
+                            <label className="inline-flex items-center gap-2 min-h-[44px] text-sm font-medium text-body cursor-pointer">
                                 <input
                                     type="checkbox"
                                     checked={autoNext}
                                     onChange={e => setAutoNext(e.target.checked)}
-                                    className="w-4 h-4"
+                                    className="w-5 h-5 accent-brand"
                                 />
                                 {t('staffQueue.enabled')}
                             </label>
                         </div>
 
                         {/* On-Site Booking Setting */}
-                        <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-xs">
-                            <h3 className="text-lg font-semibold mb-4">{t('staffQueue.onSiteBooking')}</h3>
-                            <div className="text-sm text-gray-600 mb-4">
+                        <div className="bg-white border border-line rounded-lg p-5 sm:p-6">
+                            <h3 className="text-base font-semibold text-ink mb-2">{t('staffQueue.onSiteBooking')}</h3>
+                            <div className="text-sm text-muted mb-4">
                                 {t('staffQueue.onSiteBookingDesc')}
                             </div>
-                            <label className="inline-flex items-center gap-2 text-sm font-semibold text-gray-700 cursor-pointer">
+                            <label className="inline-flex items-center gap-2 min-h-[44px] text-sm font-medium text-body cursor-pointer">
                                 <input
                                     type="checkbox"
                                     checked={onSiteBookingEnabled}
                                     onChange={e => setOnSiteBookingEnabled(e.target.checked)}
-                                    className="w-4 h-4"
+                                    className="w-5 h-5 accent-brand"
                                 />
                                 {t('staffQueue.enabled')}
                             </label>
@@ -692,28 +695,28 @@ export default function StaffQueue() {
                     <div className="space-y-5">
                         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.25fr_1fr]">
                             {/* Now serving: the person at the counter, and what to do with them */}
-                            <section className="min-w-0 rounded-3xl bg-slate-900 text-white p-5 sm:p-7 flex flex-col gap-5 min-h-[320px]">
-                                <div className="text-sm font-black uppercase tracking-wide text-emerald-400">
+                            <section className="min-w-0 rounded-lg bg-emerald-900 text-white p-5 sm:p-7 flex flex-col gap-5 min-h-[320px]">
+                                <div className="text-sm font-medium text-emerald-200">
                                     {t('staffQueue.nowServingSection')}
                                 </div>
                                 {serving ? (
                                     <>
                                         <div className="flex-1 flex flex-col items-center justify-center text-center">
-                                            <div className="font-black tabular-nums leading-none text-[clamp(64px,12vw,140px)]">
+                                            <div className="font-semibold tabular-nums leading-none text-[clamp(64px,12vw,140px)]">
                                                 {formatTicket(serving.queueNumber)}
                                             </div>
                                             {/* Where they were sent, as the TV shows it */}
                                             {serving.assignedDeskNumber && (serving.serviceId?.deskCount ?? 1) > 1 && (
-                                                <div className="mt-3 text-2xl font-black text-emerald-300 wrap-break-word">
+                                                <div className="mt-3 text-2xl font-semibold text-emerald-200 wrap-break-word">
                                                     → {placeLabel(serving.serviceId?.category ?? sector, i18n.language, serving.assignedDeskNumber, serving.serviceId?.deskLabels)}
                                                 </div>
                                             )}
-                                            <div className="mt-4 text-xl font-bold wrap-break-word">
+                                            <div className="mt-4 text-xl font-semibold wrap-break-word">
                                                 {serving.patientName ?? `${serving.userId?.firstName ?? ''} ${serving.userId?.fatherName ?? ''} ${serving.userId?.grandfatherName ?? ''}`}
                                                 {serving.priority && <span className="ml-2"><PriorityBadge priority={serving.priority} /></span>}
                                             </div>
                                             {(multiService || serving.cardNumber) && (
-                                                <div className="mt-1 text-sm text-slate-300">
+                                                <div className="mt-1 text-sm text-emerald-200">
                                                     {[
                                                         multiService && serving.serviceId?.name,
                                                         serving.cardNumber && t('staffQueue.clinic.cardShort', { number: serving.cardNumber, defaultValue: 'Card {{number}}' }),
@@ -743,12 +746,12 @@ export default function StaffQueue() {
                                     </>
                                 ) : (
                                     <div className="flex-1 flex flex-col items-center justify-center text-center gap-5">
-                                        <div className="text-slate-300">{t('staffQueue.noOneServed')}</div>
+                                        <div className="text-emerald-200">{t('staffQueue.noOneServed')}</div>
                                         <button
                                             type="button"
                                             onClick={serveNext}
                                             disabled={!nextDue || !isViewingToday}
-                                            className="min-h-[64px] w-full max-w-sm rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xl font-black transition disabled:bg-white/10 disabled:text-slate-500 disabled:cursor-not-allowed"
+                                            className="min-h-[64px] w-full max-w-sm rounded-full bg-white hover:bg-emerald-50 text-emerald-900 text-xl font-semibold transition-colors disabled:bg-white/10 disabled:text-emerald-300 disabled:cursor-not-allowed"
                                         >
                                             {nextDue
                                                 ? t('staffQueue.callNextNumber', { number: formatTicket(nextDue.queueNumber), defaultValue: 'Call next · {{number}}' })
@@ -759,18 +762,18 @@ export default function StaffQueue() {
                                     </div>
                                 )}
                                 {otherServing.length > 0 && (
-                                    <div className="text-sm text-slate-300">
-                                        <span className="font-bold text-slate-400">{t('staffQueue.alsoCalled')}:</span>{' '}
+                                    <div className="text-sm text-emerald-200">
+                                        <span className="font-medium text-white">{t('staffQueue.alsoCalled')}:</span>{' '}
                                         {otherServing.map(a => `${formatTicket(a.queueNumber)}${a.assignedDeskNumber ? ` · ${placeLabel(a.serviceId?.category ?? sector, i18n.language, a.assignedDeskNumber, a.serviceId?.deskLabels)}` : ''}`).join(', ')}
                                     </div>
                                 )}
                             </section>
 
                             {/* Up next, in queue order */}
-                            <section className="min-w-0 rounded-3xl bg-white border border-gray-100 shadow-xs p-4 sm:p-5 flex flex-col gap-3 min-h-0">
+                            <section className="min-w-0 rounded-lg bg-white border border-line p-4 sm:p-5 flex flex-col gap-3 min-h-0">
                                 <div className="flex items-center justify-between gap-3">
-                                    <h3 className="text-sm font-black uppercase tracking-wide text-sky-700">{t('staffQueue.upNext', 'Up next')}</h3>
-                                    <span className="rounded-full bg-sky-50 text-sky-700 font-bold px-3 py-0.5 text-sm tabular-nums">{waitingList.length}</span>
+                                    <h3 className="text-base font-semibold text-ink">{t('staffQueue.upNext', 'Up next')}</h3>
+                                    <span className="rounded-full bg-emerald-50 text-emerald-700 font-semibold px-2.5 py-0.5 text-sm tabular-nums">{waitingList.length}</span>
                                 </div>
                                 {/* Only a long line needs searching */}
                                 {(waitingList.length > 5 || offlineSearch) && <SearchInput
@@ -783,21 +786,21 @@ export default function StaffQueue() {
                                     const rows = offlineSearch.trim() ? waitingList.filter(a => filteredAppointments.includes(a)) : waitingList;
                                     if (rows.length === 0) {
                                         return (
-                                            <p className="py-8 text-center text-sm text-gray-500">
+                                            <p className="py-8 text-center text-sm text-muted">
                                                 {offlineSearch ? t('staffQueue.noMatchingAppointments', { query: offlineSearch }) : t('staffQueue.noOneWaiting')}
                                             </p>
                                         );
                                     }
                                     return (
-                                        <ul className="divide-y divide-gray-100 -mx-1">
+                                        <ul className="divide-y divide-line -mx-1">
                                             {rows.map(a => (
-                                                <li key={a._id} className={`flex items-center gap-3 px-1 py-3 ${offlineSearch ? 'bg-yellow-50/60' : ''}`}>
-                                                    <span className="w-12 shrink-0 text-center text-xl font-extrabold tabular-nums text-sky-700">{formatTicket(a.queueNumber)}</span>
+                                                <li key={a._id} className={`flex items-center gap-3 px-1 py-3 ${offlineSearch ? 'bg-emerald-50/60' : ''}`}>
+                                                    <span className="w-12 shrink-0 text-center text-xl font-semibold tabular-nums text-brand">{formatTicket(a.queueNumber)}</span>
                                                     <div className="min-w-0 flex-1">
-                                                        <div className="font-semibold text-gray-900 truncate">{a.patientName ?? `${a.userId?.firstName ?? ''} ${a.userId?.fatherName ?? ''}`}</div>
+                                                        <div className="font-semibold text-ink truncate">{a.patientName ?? `${a.userId?.firstName ?? ''} ${a.userId?.fatherName ?? ''}`}</div>
                                                         {(a.priority || multiService) && (
                                                             // Under the name, so a badge never cuts it short on a phone
-                                                            <div className="flex items-center gap-2 min-w-0 text-xs text-gray-500">
+                                                            <div className="flex items-center gap-2 min-w-0 text-xs text-muted">
                                                                 {a.priority && <PriorityBadge priority={a.priority} />}
                                                                 {multiService && <span className="truncate">{a.serviceId?.name}</span>}
                                                             </div>
@@ -828,14 +831,14 @@ export default function StaffQueue() {
 
                                 {/* Sent for a test or similar: out of the line, one tap to call back */}
                                 {awayList.length > 0 && (
-                                    <div className="mt-2 rounded-2xl bg-amber-50 border border-amber-100 p-3">
-                                        <div className="text-sm font-black uppercase tracking-wide text-amber-800">{t('staffQueue.awaySection')}</div>
-                                        <div className="text-xs text-amber-700 mb-1">{t('staffQueue.awayHint')}</div>
-                                        <ul className="divide-y divide-amber-100">
+                                    <div className="mt-2 rounded-lg bg-amber-50 border border-amber-200 p-3">
+                                        <div className="text-sm font-semibold text-amber-900">{t('staffQueue.awaySection')}</div>
+                                        <div className="text-xs text-amber-800 mb-1">{t('staffQueue.awayHint')}</div>
+                                        <ul className="divide-y divide-amber-200">
                                             {awayList.map(a => (
                                                 <li key={a._id} className="flex items-center gap-3 py-2">
-                                                    <span className="w-14 shrink-0 text-center text-xl font-extrabold tabular-nums text-amber-800">{formatTicket(a.queueNumber)}</span>
-                                                    <div className="min-w-0 flex-1 font-semibold text-gray-900 truncate">{a.patientName ?? `${a.userId?.firstName ?? ''} ${a.userId?.fatherName ?? ''}`}</div>
+                                                    <span className="w-14 shrink-0 text-center text-xl font-semibold tabular-nums text-amber-800">{formatTicket(a.queueNumber)}</span>
+                                                    <div className="min-w-0 flex-1 font-semibold text-ink truncate">{a.patientName ?? `${a.userId?.firstName ?? ''} ${a.userId?.fatherName ?? ''}`}</div>
                                                     <QueueRowActions
                                                         appointment={a}
                                                         isViewingToday={isViewingToday}
@@ -865,27 +868,27 @@ export default function StaffQueue() {
                             ['done', completedList, showCompleted, setShowCompleted, t('staffQueue.completedSection')],
                             ['missed', missedList, showMissed, setShowMissed, t('staffQueue.missedSection')],
                         ] as const).map(([key, list, open, setOpen, title]) => list.length > 0 && (
-                            <div key={key} className="rounded-2xl bg-white border border-gray-100 shadow-xs overflow-hidden">
+                            <div key={key} className="rounded-lg bg-white border border-line overflow-hidden">
                                 <button
                                     type="button"
                                     onClick={() => setOpen(!open)}
                                     aria-expanded={open}
-                                    className="w-full px-5 py-3 flex items-center justify-between text-sm font-bold text-gray-800 hover:bg-gray-50"
+                                    className="w-full min-h-[48px] px-5 py-3 flex items-center justify-between text-sm font-semibold text-ink hover:bg-subtle transition-colors"
                                 >
-                                    <span>{title} <span className="text-gray-400 font-semibold">{list.length}</span></span>
-                                    <span className="text-gray-400 text-lg leading-none" aria-hidden="true">{open ? '−' : '+'}</span>
+                                    <span>{title} <span className="text-muted font-medium tabular-nums">{list.length}</span></span>
+                                    <span className="text-muted text-lg leading-none" aria-hidden="true">{open ? '−' : '+'}</span>
                                 </button>
                                 {open && (
-                                    <ul className="divide-y divide-gray-100 border-t border-gray-100">
+                                    <ul className="divide-y divide-line border-t border-line">
                                         {list.map(a => (
                                             <li key={a._id} className="flex items-center gap-3 px-5 py-2.5">
-                                                <span className={`w-14 shrink-0 text-center font-extrabold tabular-nums ${key === 'done' ? 'text-emerald-700' : 'text-red-600'}`}>{formatTicket(a.queueNumber)}</span>
+                                                <span className={`w-14 shrink-0 text-center font-semibold tabular-nums ${key === 'done' ? 'text-green-700' : 'text-red-700'}`}>{formatTicket(a.queueNumber)}</span>
                                                 <div className="min-w-0 flex-1">
-                                                    <div className="text-sm font-semibold text-gray-900 truncate">{a.patientName ?? `${a.userId?.firstName ?? ''} ${a.userId?.fatherName ?? ''} ${a.userId?.grandfatherName ?? ''}`}</div>
-                                                    {multiService && <div className="text-xs text-gray-500 truncate">{a.serviceId?.name}</div>}
+                                                    <div className="text-sm font-semibold text-ink truncate">{a.patientName ?? `${a.userId?.firstName ?? ''} ${a.userId?.fatherName ?? ''} ${a.userId?.grandfatherName ?? ''}`}</div>
+                                                    {multiService && <div className="text-xs text-muted truncate">{a.serviceId?.name}</div>}
                                                 </div>
                                                 {key === 'missed' && (
-                                                    <button onClick={() => reactivate(a._id)} className="shrink-0 px-3 py-1.5 rounded-lg border border-gray-200 text-sm font-semibold text-blue-700 hover:bg-blue-50">
+                                                    <button onClick={() => reactivate(a._id)} className="shrink-0 min-h-[40px] px-4 py-1.5 rounded-full border border-line bg-white text-sm font-semibold text-brand hover:bg-subtle transition-colors">
                                                         {t('staffQueue.buttons.reactivate', 'Reactivate')}
                                                     </button>
                                                 )}
@@ -898,7 +901,7 @@ export default function StaffQueue() {
 
                         {/* Only said when it applies: the internet is down and this is the saved list */}
                         {!isOnline && (
-                            <p className="text-xs font-semibold text-amber-700">
+                            <p className="text-xs font-medium text-amber-800">
                                 {t('staffQueue.offlineHint', {
                                     time: lastUpdated ? (formatEthiopianDateTime(lastUpdated.toISOString(), i18n.language as 'en' | 'am').split(i18n.language === 'am' ? ' በ ' : ' at ')[1] || '') : '-',
                                     defaultValue: 'Saved on this device at {{time}}: if the internet drops, search still finds people; check anyone not listed against their booking confirmation.',
@@ -916,7 +919,7 @@ export default function StaffQueue() {
                 return (
                     <Modal open title={`${formatTicket(d.queueNumber)} · ${name}`} onClose={() => setDetailsId(null)} hideActions>
                         <div className="space-y-4">
-                            <div className="text-sm text-gray-600">
+                            <div className="text-sm text-muted">
                                 {[
                                     d.serviceId?.name,
                                     timeOf(d),
@@ -961,11 +964,11 @@ export default function StaffQueue() {
                                 type="button"
                                 disabled={Boolean(place.busyWith)}
                                 onClick={() => void serve(pickFor._id, place.desk)}
-                                className="min-h-[56px] rounded-xl border-2 border-blue-200 bg-blue-50 px-3 py-2 text-left font-bold text-blue-900 hover:bg-blue-100 disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed"
+                                className="min-h-[56px] rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-left font-semibold text-emerald-900 hover:bg-emerald-100 transition-colors disabled:border-line disabled:bg-subtle disabled:text-gray-400 disabled:cursor-not-allowed"
                             >
                                 <div className="truncate">{place.label}</div>
                                 {place.busyWith && (
-                                    <div className="text-xs font-semibold">{t('staffQueue.pickPlace.busy', { ticket: place.busyWith })}</div>
+                                    <div className="text-xs font-medium">{t('staffQueue.pickPlace.busy', { ticket: place.busyWith })}</div>
                                 )}
                             </button>
                         ))}
@@ -974,13 +977,13 @@ export default function StaffQueue() {
             )}
 
             {cancelModal.show && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white rounded-lg max-w-md w-full p-4 sm:p-6 shadow-xl max-h-[90vh] overflow-y-auto">
-                        <h3 className="text-lg font-bold text-gray-900 mb-2">{t('staffQueue.cancelModal.title')}</h3>
-                        <p className="text-sm text-gray-600 mb-4">{cancelModal.appointmentInfo}</p>
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white border border-line rounded-lg max-w-md w-full p-5 sm:p-6 max-h-[90vh] overflow-y-auto">
+                        <h3 className="text-lg font-semibold text-ink mb-2">{t('staffQueue.cancelModal.title')}</h3>
+                        <p className="text-sm text-muted mb-4">{cancelModal.appointmentInfo}</p>
 
-                        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-4">
-                            <p className="text-sm text-yellow-800">
+                        <div className="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 mb-4">
+                            <p className="text-sm text-amber-900">
                                 <strong>{t('staffQueue.cancelModal.warning')}</strong> {t('staffQueue.cancelModal.permanent')}
                             </p>
                         </div>
@@ -1007,7 +1010,7 @@ export default function StaffQueue() {
                             <button
                                 type="button"
                                 onClick={closeCancelModal}
-                                className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 font-semibold hover:bg-gray-50 transition"
+                                className="inline-flex items-center justify-center rounded-full border border-line bg-white hover:bg-subtle text-ink text-sm font-semibold px-5 py-2.5 transition-colors"
                             >
                                 {t('common.cancel')}
                             </button>
@@ -1023,7 +1026,7 @@ export default function StaffQueue() {
                                     }
                                 }}
                                 disabled={!cancelReason}
-                                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition"
+                                className="inline-flex items-center justify-center rounded-full bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-5 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                             >
                                 {t('staffQueue.cancelModal.confirmCancel')}
                             </button>
@@ -1034,18 +1037,16 @@ export default function StaffQueue() {
 
             {/* Ethiopian Calendar Modal */}
             {showCalendar && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white rounded-lg max-w-md w-full p-4 sm:p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white border border-line rounded-lg max-w-md w-full p-5 sm:p-6 max-h-[90vh] overflow-y-auto">
                         <div className="flex items-center justify-between mb-4">
-                            <h3 className="text-lg font-bold text-gray-900">{t('staffQueue.selectDate')}</h3>
+                            <h3 className="text-lg font-semibold text-ink">{t('staffQueue.selectDate')}</h3>
                             <button
                                 type="button"
                                 onClick={() => setShowCalendar(false)}
-                                className="text-gray-400 hover:text-gray-600 transition"
+                                className="p-2 rounded-md text-muted hover:text-ink hover:bg-subtle transition-colors"
                             >
-                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                </svg>
+                                <X className="w-5 h-5" aria-hidden="true" />
                             </button>
                         </div>
                         <Calendar
@@ -1068,7 +1069,7 @@ export default function StaffQueue() {
 function PriorityBadge({ priority }: { priority: Priority }) {
     const { t } = useTranslation();
     return (
-        <span className={`shrink-0 align-middle text-[11px] px-1.5 py-0.5 rounded-full font-bold ${priority === 'EMERGENCY' ? 'bg-red-600 text-white' : 'bg-amber-400 text-slate-950'}`}>
+        <span className={`shrink-0 inline-flex items-center align-middle text-xs px-2.5 py-0.5 rounded-full font-medium ${priority === 'EMERGENCY' ? 'bg-red-600 text-white' : 'bg-amber-100 text-amber-900'}`}>
             {t(`staffQueue.clinic.priorities.${priority}`)}
         </span>
     );

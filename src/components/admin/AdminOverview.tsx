@@ -71,56 +71,56 @@ const AdminOverview = memo(function AdminOverview({
         <div className="space-y-6">
             {/* Stats Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-xs">
+                <div className="bg-white border border-line rounded-lg p-5">
                     <div className="flex items-center justify-between">
                         <div>
-                            <p className="text-xs font-semibold text-gray-500 uppercase">{t('adminDashboard.totalAppointments')}</p>
-                            <p className="text-3xl font-bold text-gray-900 mt-1">{stats.total}</p>
+                            <p className="text-sm text-muted">{t('adminDashboard.totalAppointments')}</p>
+                            <p className="mt-1 text-2xl sm:text-3xl font-semibold text-ink tabular-nums">{stats.total}</p>
                         </div>
-                        <IconBadge icon={Calendar} tone="gray" />
+                        <IconBadge icon={Calendar} tone="emerald" />
                     </div>
                 </div>
-                <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-xs">
+                <div className="bg-white border border-line rounded-lg p-5">
                     <div className="flex items-center justify-between">
                         <div>
-                            <p className="text-xs font-semibold text-gray-500 uppercase">{t('adminDashboard.completed')}</p>
-                            <p className="text-3xl font-bold text-green-600 mt-1">{stats.completed}</p>
+                            <p className="text-sm text-muted">{t('adminDashboard.completed')}</p>
+                            <p className="mt-1 text-2xl sm:text-3xl font-semibold text-ink tabular-nums">{stats.completed}</p>
                         </div>
-                        <IconBadge icon={CircleCheck} tone="green" />
+                        <IconBadge icon={CircleCheck} tone="emerald" />
                     </div>
                 </div>
-                <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-xs">
+                <div className="bg-white border border-line rounded-lg p-5">
                     <div className="flex items-center justify-between">
                         <div>
-                            <p className="text-xs font-semibold text-gray-500 uppercase">{t('adminDashboard.pending')}</p>
-                            <p className="text-3xl font-bold text-yellow-600 mt-1">{stats.pending}</p>
+                            <p className="text-sm text-muted">{t('adminDashboard.pending')}</p>
+                            <p className="mt-1 text-2xl sm:text-3xl font-semibold text-ink tabular-nums">{stats.pending}</p>
                         </div>
-                        <IconBadge icon={Clock} tone="yellow" />
+                        <IconBadge icon={Clock} tone="emerald" />
                     </div>
                 </div>
-                <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-xs">
+                <div className="bg-white border border-line rounded-lg p-5">
                     <div className="flex items-center justify-between">
                         <div>
-                            <p className="text-xs font-semibold text-gray-500 uppercase">{t('adminDashboard.cancelled')}</p>
-                            <p className="text-3xl font-bold text-red-600 mt-1">{stats.cancelled}</p>
+                            <p className="text-sm text-muted">{t('adminDashboard.cancelled')}</p>
+                            <p className="mt-1 text-2xl sm:text-3xl font-semibold text-ink tabular-nums">{stats.cancelled}</p>
                         </div>
-                        <IconBadge icon={CircleX} tone="red" />
+                        <IconBadge icon={CircleX} tone="emerald" />
                     </div>
                 </div>
-                <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-xs">
+                <div className="bg-white border border-line rounded-lg p-5">
                     <div className="flex items-center justify-between">
                         <div>
-                            <p className="text-xs font-semibold text-gray-500 uppercase">{t('adminDashboard.noShow')}</p>
-                            <p className="text-3xl font-bold text-orange-600 mt-1">{stats.missed}</p>
+                            <p className="text-sm text-muted">{t('adminDashboard.noShow')}</p>
+                            <p className="mt-1 text-2xl sm:text-3xl font-semibold text-ink tabular-nums">{stats.missed}</p>
                         </div>
-                        <IconBadge icon={UserX} tone="orange" />
+                        <IconBadge icon={UserX} tone="emerald" />
                     </div>
                 </div>
             </div>
 
             {/* Provider Stats */}
-            <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-xs space-y-4">
-                <h3 className="text-lg font-semibold">{t('adminDashboard.providerStats')}</h3>
+            <div className="bg-white border border-line rounded-lg p-5 sm:p-6 space-y-4">
+                <h3 className="text-lg font-semibold text-ink">{t('adminDashboard.providerStats')}</h3>
 
                 {/* Filters */}
                 <div className="flex flex-col sm:flex-row gap-3">
@@ -174,7 +174,7 @@ const AdminOverview = memo(function AdminOverview({
                 </div>
 
                 {/* View Tabs */}
-                <div className="flex flex-wrap gap-2">
+                <div className="inline-flex max-w-full overflow-x-auto rounded-full border border-line p-0.5 bg-white">
                     {([
                         { key: 'ALL', label: t('adminDashboard.all') },
                         { key: 'TOTAL', label: t('adminDashboard.total') },
@@ -187,10 +187,10 @@ const AdminOverview = memo(function AdminOverview({
                             key={tab.key}
                             type="button"
                             onClick={() => onStatsViewChange(tab.key)}
-                            className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+                            className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm transition-colors ${
                                 statsView === tab.key
-                                    ? 'bg-blue-600 text-white border-blue-600'
-                                    : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
+                                    ? 'bg-brand text-white'
+                                    : 'text-body hover:bg-subtle'
                             }`}
                         >
                             {tab.label}
@@ -200,7 +200,7 @@ const AdminOverview = memo(function AdminOverview({
 
                 {/* Provider Stats Grid */}
                 {safePerProvider.length === 0 ? (
-                    <p className="text-sm text-gray-500">{t('adminDashboard.noProviderStats')}</p>
+                    <p className="text-sm text-muted">{t('adminDashboard.noProviderStats')}</p>
                 ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                         {safePerProvider.map(row => {
@@ -211,35 +211,35 @@ const AdminOverview = memo(function AdminOverview({
                                 : statsView === 'CANCELLED' ? row.cancelled
                                 : row.missed;
                             return (
-                                <div key={row.serviceId} className="border border-gray-100 rounded-xl p-4 bg-white shadow-xs">
-                                    <div className="text-xs uppercase tracking-wider text-gray-400 font-bold">
+                                <div key={row.serviceId} className="border border-line rounded-lg p-4 bg-white">
+                                    <div className="text-sm font-semibold text-ink">
                                         {row.providerName}
                                     </div>
-                                    <div className="text-sm text-gray-600 mt-1">{row.serviceName}</div>
-                                    <div className="text-xs text-gray-400 mt-1">{row.subCity} • {row.woreda}</div>
+                                    <div className="text-sm text-body mt-1">{row.serviceName}</div>
+                                    <div className="text-xs text-muted mt-1">{row.subCity} • {row.woreda}</div>
                                     {value !== null ? (
-                                        <div className="mt-3 text-3xl font-extrabold text-gray-900">{value}</div>
+                                        <div className="mt-3 text-3xl font-semibold text-ink tabular-nums">{value}</div>
                                     ) : (
                                         <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
-                                            <div className="rounded-lg bg-gray-50 p-2">
-                                                <div className="text-gray-400">{t('adminDashboard.total')}</div>
-                                                <div className="text-lg font-bold text-gray-900">{row.total}</div>
+                                            <div className="rounded-md bg-subtle p-2">
+                                                <div className="text-muted">{t('adminDashboard.total')}</div>
+                                                <div className="text-lg font-semibold text-ink tabular-nums">{row.total}</div>
                                             </div>
-                                            <div className="rounded-lg bg-gray-50 p-2">
-                                                <div className="text-gray-400">{t('adminDashboard.completed')}</div>
-                                                <div className="text-lg font-bold text-gray-900">{row.completed}</div>
+                                            <div className="rounded-md bg-subtle p-2">
+                                                <div className="text-muted">{t('adminDashboard.completed')}</div>
+                                                <div className="text-lg font-semibold text-ink tabular-nums">{row.completed}</div>
                                             </div>
-                                            <div className="rounded-lg bg-gray-50 p-2">
-                                                <div className="text-gray-400">{t('adminDashboard.pending')}</div>
-                                                <div className="text-lg font-bold text-gray-900">{row.pending}</div>
+                                            <div className="rounded-md bg-subtle p-2">
+                                                <div className="text-muted">{t('adminDashboard.pending')}</div>
+                                                <div className="text-lg font-semibold text-ink tabular-nums">{row.pending}</div>
                                             </div>
-                                            <div className="rounded-lg bg-gray-50 p-2">
-                                                <div className="text-gray-400">{t('adminDashboard.cancelled')}</div>
-                                                <div className="text-lg font-bold text-gray-900">{row.cancelled}</div>
+                                            <div className="rounded-md bg-subtle p-2">
+                                                <div className="text-muted">{t('adminDashboard.cancelled')}</div>
+                                                <div className="text-lg font-semibold text-ink tabular-nums">{row.cancelled}</div>
                                             </div>
-                                            <div className="rounded-lg bg-gray-50 p-2">
-                                                <div className="text-gray-400">{t('adminDashboard.noShow')}</div>
-                                                <div className="text-lg font-bold text-gray-900">{row.missed}</div>
+                                            <div className="rounded-md bg-subtle p-2">
+                                                <div className="text-muted">{t('adminDashboard.noShow')}</div>
+                                                <div className="text-lg font-semibold text-ink tabular-nums">{row.missed}</div>
                                             </div>
                                         </div>
                                     )}

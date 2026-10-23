@@ -62,7 +62,7 @@ export default function ProviderNoShowPolicy() {
     };
 
     if (loading) {
-        return <div className="flex justify-center p-12"><div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600" /></div>;
+        return <div className="flex justify-center p-12"><div className="animate-spin rounded-full h-10 w-10 border-4 border-emerald-200 border-t-brand" /></div>;
     }
 
     const numInput = (label: string, key: keyof Policy, hint: string, min: number, max: number) => (
@@ -80,42 +80,42 @@ export default function ProviderNoShowPolicy() {
 
     return (
         <div className="space-y-6">
-            {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{error}</div>}
-            {success && <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl text-sm">{success}</div>}
+            {error && <div className="rounded-lg border px-4 py-3 text-sm bg-red-50 border-red-200 text-red-800">{error}</div>}
+            {success && <div className="rounded-lg border px-4 py-3 text-sm bg-green-50 border-green-200 text-green-800">{success}</div>}
 
-            <div className="bg-white rounded-2xl p-6 shadow-xs border border-gray-100 space-y-6">
+            <div className="bg-white border border-line rounded-lg p-5 sm:p-6 space-y-6">
                 <div>
-                    <h3 className="text-xl font-bold text-gray-900 mb-1">{t('noShow.policyTitle')}</h3>
-                    <p className="text-sm text-gray-600">
+                    <h3 className="text-lg font-semibold text-ink mb-1">{t('noShow.policyTitle')}</h3>
+                    <p className="text-sm text-muted">
                         {t('noShow.policyDesc')}
                     </p>
                 </div>
 
-                <label className="flex items-start gap-3 p-4 bg-gray-50 rounded-xl cursor-pointer">
+                <label className="flex items-start gap-3 p-4 bg-subtle border border-line rounded-lg cursor-pointer">
                     <input
                         type="checkbox"
                         checked={policy.enabled}
                         onChange={e => update('enabled', e.target.checked)}
-                        className="mt-1 h-4 w-4 rounded-sm border-gray-300 text-blue-600 focus:ring-blue-500"
+                        className="mt-1 h-4 w-4 rounded-sm border-gray-400 text-brand focus:ring-emerald-100"
                     />
                     <div>
-                        <div className="text-sm font-semibold text-gray-900">{t('noShow.enableTracking')}</div>
-                        <div className="text-xs text-gray-600">{t('noShow.enableTrackingHelp')}</div>
+                        <div className="text-sm font-semibold text-ink">{t('noShow.enableTracking')}</div>
+                        <div className="text-sm text-muted">{t('noShow.enableTrackingHelp')}</div>
                     </div>
                 </label>
 
                 {/* The rest only applies while tracking is on */}
                 <fieldset disabled={!policy.enabled} className={`space-y-5 ${policy.enabled ? '' : 'opacity-50'}`}>
-                <label className="flex items-start gap-3 p-4 bg-gray-50 rounded-xl cursor-pointer">
+                <label className="flex items-start gap-3 p-4 bg-subtle border border-line rounded-lg cursor-pointer">
                     <input
                         type="checkbox"
                         checked={policy.sendSmsWarning}
                         onChange={e => update('sendSmsWarning', e.target.checked)}
-                        className="mt-1 h-4 w-4 rounded-sm border-gray-300 text-blue-600 focus:ring-blue-500"
+                        className="mt-1 h-4 w-4 rounded-sm border-gray-400 text-brand focus:ring-emerald-100"
                     />
                     <div>
-                        <div className="text-sm font-semibold text-gray-900">{t('noShow.sendSmsWarning')}</div>
-                        <div className="text-xs text-gray-600">{t('noShow.sendSmsWarningHelp')}</div>
+                        <div className="text-sm font-semibold text-ink">{t('noShow.sendSmsWarning')}</div>
+                        <div className="text-sm text-muted">{t('noShow.sendSmsWarningHelp')}</div>
                     </div>
                 </label>
 
@@ -132,7 +132,7 @@ export default function ProviderNoShowPolicy() {
                     <button
                         onClick={handleSave}
                         disabled={saving}
-                        className="px-6 py-2.5 bg-blue-600 text-white rounded-lg font-bold hover:bg-blue-700 disabled:opacity-50 transition"
+                        className="inline-flex items-center justify-center gap-2 rounded-full bg-brand hover:bg-brand-dark text-white text-sm font-semibold px-5 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                         {saving ? t('common.saving') : t('noShow.savePolicy')}
                     </button>

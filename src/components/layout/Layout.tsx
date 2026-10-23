@@ -68,14 +68,14 @@ const Layout = memo(({ children, disableLoadingOverlay = false, hideFooter = fal
             {localStorage.getItem('role') ? <Navbar /> : <Header />}
             <main className={bare ? 'flex-1 pt-16' : 'flex-1 container mx-auto px-4 py-6 sm:px-6 pt-20 pb-8'}>
                 {!disableLoadingOverlay && loading && (
-                    <div className="fixed inset-0 z-50 bg-white/70 backdrop-blur-xs flex items-center justify-center">
+                    <div className="fixed inset-0 z-50 bg-white/80 flex items-center justify-center">
                         <div className="flex flex-col items-center gap-3 relative">
-                            <div className="h-12 w-12 rounded-full border-4 border-emerald-200 border-t-emerald-600 animate-spin" />
-                            <p className="text-sm font-semibold text-emerald-700">{t('common.loading')}</p>
+                            <div className="h-10 w-10 rounded-full border-[3px] border-emerald-100 border-t-brand animate-spin" />
+                            <p className="text-sm font-medium text-body">{t('common.loading')}</p>
                             {showDismiss && (
                                 <button
                                     onClick={handleDismiss}
-                                    className="mt-4 px-4 py-2 bg-red-500 hover:bg-red-600 text-white text-xs font-bold rounded-lg transition-colors flex items-center gap-2"
+                                    className="mt-4 px-4 py-2 border border-line bg-white hover:bg-subtle text-ink text-sm font-semibold rounded-full transition-colors flex items-center gap-2"
                                     title="Dismiss loading overlay"
                                 >
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

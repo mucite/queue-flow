@@ -8,6 +8,7 @@ import { usePageMeta } from '../../hooks/usePageMeta';
 import { TIERS } from '../../config/pricing';
 import { loadAmharicClips, callClips, playClips, type Clips } from '../../utils/amharicVoice';
 import { CLINIC_COPY } from './clinicContent';
+import WaitingRoomIllustration from './WaitingRoomIllustration';
 
 /**
  * The home page, for the person who buys Teraye: a clinic manager.
@@ -132,8 +133,12 @@ export default function ClinicLanding() {
                                 ))}
                             </ul>
                         </div>
+                        <div className="mt-14 sm:mt-16 mx-auto max-w-5xl rounded-xl overflow-hidden border border-[var(--rule)]">
+                            <WaitingRoomIllustration label={copy.illustration} />
+                        </div>
+
                         {/* For the patient who landed here looking to book */}
-                        <div className="mt-14 mx-auto max-w-5xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-lg border border-[var(--rule)] px-6 py-5">
+                        <div className="mt-6 mx-auto max-w-5xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-lg border border-[var(--rule)] px-6 py-5">
                             <div>
                                 <p className="text-[17px] font-semibold text-[var(--ink)]">{copy.patientTitle}</p>
                                 <p className="mt-1 text-[15px] text-[var(--soft)]">{copy.patientBody}</p>

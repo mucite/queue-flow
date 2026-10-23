@@ -19,25 +19,25 @@ export default function EthiopianTimeInput({ value, onChange, label, className, 
 
     return (
         <div className={className}>
-            <label className="text-xs font-semibold text-gray-500 mb-2 block">
+            <label className="text-sm font-medium text-ink mb-1.5 block">
                 {label} {required && '*'}
             </label>
 
             {/* Amharic readers get the Ethiopian clock next to the standard one. In
                 English the time input below already shows the time, so no preview. */}
             {i18n.language === 'am' && (
-                <div className="bg-linear-to-r from-blue-50 to-emerald-50 border border-blue-200 rounded-xl p-3 mb-2">
+                <div className="bg-subtle border border-line rounded-lg p-3 mb-2">
                     <div className="flex items-center justify-center gap-2 text-sm">
                         <div className="text-center">
-                            <div className="text-xs text-gray-500 mb-0.5">ኢትዮጵያ</div>
-                            <div className="font-bold text-blue-700">
+                            <div className="text-xs text-muted mb-0.5">ኢትዮጵያ</div>
+                            <div className="font-semibold text-ink">
                                 {ethTime.formatted} {ethTime.period === 'day' ? 'ከቀኑ' : 'ከሌሊቱ'}
                             </div>
                         </div>
-                        <div className="text-gray-400 font-bold text-lg">↔</div>
+                        <div className="text-gray-400 text-lg" aria-hidden="true">↔</div>
                         <div className="text-center">
-                            <div className="text-xs text-gray-500 mb-0.5">መደበኛ</div>
-                            <div className="font-bold text-emerald-700">{time12Hour}</div>
+                            <div className="text-xs text-muted mb-0.5">መደበኛ</div>
+                            <div className="font-semibold text-ink">{time12Hour}</div>
                         </div>
                     </div>
                 </div>
@@ -45,7 +45,7 @@ export default function EthiopianTimeInput({ value, onChange, label, className, 
 
             {/* HTML time input for selection */}
             <input
-                className="w-full border border-gray-500 bg-white p-3 rounded-xl text-sm font-semibold text-gray-800 shadow-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-hidden"
+                className="w-full min-h-[46px] border border-gray-500 bg-white px-3.5 py-2.5 rounded-lg text-base text-ink focus:border-brand focus:ring-2 focus:ring-emerald-100 outline-hidden"
                 type="time"
                 value={value}
                 onChange={(e) => onChange(e.target.value)}

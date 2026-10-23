@@ -5,16 +5,18 @@ import type { LucideIcon } from 'lucide-react';
    an emoji, which is why no two of them were the same size. */
 
 const TONES = {
-    gray: 'bg-gray-100 text-gray-600',
-    emerald: 'bg-emerald-100 text-emerald-700',
-    green: 'bg-green-100 text-green-700',
-    teal: 'bg-teal-100 text-teal-700',
-    blue: 'bg-blue-100 text-blue-700',
-    purple: 'bg-purple-100 text-purple-700',
-    amber: 'bg-amber-100 text-amber-700',
-    yellow: 'bg-yellow-100 text-yellow-700',
-    orange: 'bg-orange-100 text-orange-700',
-    red: 'bg-red-100 text-red-700',
+    gray: 'bg-subtle text-body',
+    emerald: 'bg-emerald-50 text-brand',
+    green: 'bg-green-50 text-green-700',
+    // Decorative tones all resolve to the one brand blue: colour carries
+    // meaning (success, warning, danger), not decoration.
+    teal: 'bg-emerald-50 text-brand',
+    blue: 'bg-emerald-50 text-brand',
+    purple: 'bg-emerald-50 text-brand',
+    amber: 'bg-amber-50 text-amber-700',
+    yellow: 'bg-amber-50 text-amber-700',
+    orange: 'bg-amber-50 text-amber-700',
+    red: 'bg-red-50 text-red-700',
 } as const;
 
 const SIZES = {

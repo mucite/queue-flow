@@ -94,7 +94,7 @@
     "fetchError": "የQR ኮድ መፍጠር አልተሳካም። እባክዎ እንደገና ይሞክሩ።",
     "securityTitle": "ለምን 2-ደረጃ ማረጋገጫ?",
     "securityMessage": "2FA ተጨማሪ የደህንነት ደረጃ ይጨምራል። የይለፍ ቃልዎን የሚያውቅ ሰው እንኳን ካለማረጋገጫ መተግበሪያዎ ኮድ ወደ መለያዎ መድረስ አይችልም።",
-    "backToLogin": "← ወደ መግቢያ ተመለስ",
+    "backToLogin": "ወደ መግቢያ ተመለስ",
     "codeGroupLabel": "ስድስት አሃዝ የማረጋገጫ ኮድ"
   },
   "verifyTOTP": {
@@ -105,7 +105,7 @@
     "invalidCode": "እባክዎ ሙሉውን 6-አሃዝ ኮድ ያስገቡ",
     "verificationFailed": "ልክ ያልሆነ የማረጋገጫ ኮድ",
     "contactAdmin": "መተግበሪያውን አጥተዋል? አስተዳዳሪ 2FA ዳግም እንዲያስጀምር ይጠይቁ።",
-    "backToLogin": "← ወደ መግቢያ ተመለስ",
+    "backToLogin": "ወደ መግቢያ ተመለስ",
     "codeGroupLabel": "ስድስት አሃዝ የማረጋገጫ ኮድ"
   },
   "register": {
@@ -461,7 +461,7 @@
     "duplicateMessage": "ይህ ዜጋ ለዚህ አገልግሎት ቀድሞውንም ንቁ ቀጠሮ አለው",
     "checkingUser": "ተጠቃሚን በማረጋገጥ ላይ...",
     "phoneValidation": "በ09 ወይም 07 የሚጀምር 10 አኃዝ መሆን አለበት",
-    "existingUser": "✓ ቀድሞ የተመዘገበ ({{type}})",
+    "existingUser": "ቀድሞ የተመዘገበ ({{type}})",
     "online": "በመስመር ላይ",
     "assisted": "በእገዛ",
     "autoFilled": "በራስ-ሰር የተሞላ",
@@ -541,7 +541,7 @@
     "showToStaff": "ለሰራተኛ አሳይ",
     "hide": "ደብቅ",
     "verificationCard": {
-      "title": "✓ የተረጋገጠ ቦታ - ለሰራተኛ ያሳዩ",
+      "title": "የተረጋገጠ ቦታ - ለሰራተኛ ያሳዩ",
       "queueNumber": "የወረፋ ቁጥር",
       "customerName": "የደንበኛ ስም",
       "bookingId": "የቦታ መለያ ቁጥር፡",
@@ -597,13 +597,13 @@
     "selectDate": "ቀን ይምረጡ",
     "refreshQueue": "ወረፋ አድስ",
     "viewOnlyMode": "ለመመልከት ብቻ። ደንበኞችን ለማገልገል፣ ለማሳለፍ ወይም ለመልቀቅ ወደ ዛሬ ይመለሱ።",
-    "offlineDataWarning": "⚠️ ከመስመር ውጭ ውሂብ በመጠቀም ላይ (ለንባብ ብቻ)። ለድርጊቶች ኢንተርኔት ያስፈልጋል።",
-    "quickSearch": "🔍 ፈጣን ፍለጋ (ከመስመር ውጭ ይሰራል)",
+    "offlineDataWarning": "ከመስመር ውጭ ውሂብ በመጠቀም ላይ (ለንባብ ብቻ)። ለድርጊቶች ኢንተርኔት ያስፈልጋል።",
+    "quickSearch": "ፈጣን ፍለጋ (ከመስመር ውጭ ይሰራል)",
     "searchPlaceholder": "በወረፋ ቁጥር፣ ስም ወይም ስልክ ይፈልጉ...",
     "bookForCitizen": "በአካል ቀጠሮ",
     "noMatchingAppointments": "ከ \"{{query}}\" ጋር የሚዛመዱ ንቁ ቀጠሮዎች የሉም",
-    "completedSection": "✓ ተጠናቅቋል",
-    "missedSection": "✗ አመልጧል",
+    "completedSection": "ተጠናቅቋል",
+    "missedSection": "አመልጧል",
     "tabs": {
       "queue": "ወረፋ",
       "display": "ማሳያ",
@@ -871,7 +871,7 @@
       "monitoring": "አጠራጣሪ ዘይቤዎችን ወይም የፖሊሲ ጥሰቶችን ይከታተሉ",
       "export": "ለአፈፃፀም ሪፖርት እና ኦዲት ዓላማዎች መረጃን ወደ ውጭ ይላኩ"
     },
-    "security": "⚠️ አስፈላጊ የደህንነት ማስታወሻዎች",
+    "security": "አስፈላጊ የደህንነት ማስታወሻዎች",
     "securityPoints": {
       "loginAttempts": "ከተለያዩ አይፒዎች የተደጋገሙ ያልተሳኩ የመግቢያ ሙከራዎችን ይመልከቱ",
       "rapidChanges": "ፈጣን የአገልግሎት መፍጠሪያ/ስረዛ ዘይቤዎችን ይከታተሉ",

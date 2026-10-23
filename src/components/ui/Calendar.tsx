@@ -255,9 +255,9 @@ const Calendar = memo(({ selectedDate, onDateSelect, serviceId, slotInterval, bo
                     disabled={disabled}
                     onClick={() => onDateSelect(dateStr)}
                     className={`relative p-2 rounded-full w-10 h-10 flex items-center justify-center text-sm transition-colors
-                        ${isSelected ? 'bg-emerald-600 text-white font-bold shadow-xs' : ''}
-                        ${!isSelected && !disabled ? 'hover:bg-emerald-50 text-gray-700' : ''}
-                        ${isToday && !isSelected ? 'border-2 border-emerald-600 text-emerald-600 font-semibold' : ''}
+                        ${isSelected ? 'bg-brand text-white font-semibold' : ''}
+                        ${!isSelected && !disabled ? 'hover:bg-emerald-50 text-body' : ''}
+                        ${isToday && !isSelected ? 'border border-brand text-brand font-semibold' : ''}
                         ${disabled ? 'text-gray-300 cursor-not-allowed' : ''}
                         ${fullyBooked && !isHoliday ? 'bg-red-50' : ''}
                         ${isHoliday ? 'bg-amber-50 text-amber-700 font-medium' : ''}
@@ -295,34 +295,34 @@ const Calendar = memo(({ selectedDate, onDateSelect, serviceId, slotInterval, bo
     const canGoNext = compareEthiopianDates({ year: currentYear, month: currentMonth, day: 1 }, maxMonthStart) < 0;
 
     return (
-        <div className="bg-linear-to-br from-white to-emerald-50/30 rounded-2xl p-6 shadow-xs border border-emerald-100/50">
+        <div className="bg-white rounded-lg p-5 sm:p-6 border border-line">
             {/* Header with navigation */}
             <div className="flex justify-between items-center mb-6">
                 <button
                     type="button"
                     onClick={prevMonth}
-                    className="p-2 hover:bg-emerald-100 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                    className="p-2 hover:bg-subtle rounded-md transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                     disabled={!canGoPrev}
                     aria-label="Previous month"
                 >
-                    <svg className="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-5 h-5 text-body" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                     </svg>
                 </button>
                 <div className="text-center">
-                    <h3 className="font-bold text-lg text-gray-900">
+                    <h3 className="font-semibold text-lg text-ink">
                         {monthLabel}
                     </h3>
-                    <p className="text-sm text-gray-500 font-medium">{currentYear}</p>
+                    <p className="text-sm text-muted">{currentYear}</p>
                 </div>
                 <button
                     type="button"
                     onClick={nextMonth}
-                    className="p-2 hover:bg-emerald-100 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                    className="p-2 hover:bg-subtle rounded-md transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                     disabled={!canGoNext}
                     aria-label="Next month"
                 >
-                    <svg className="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-5 h-5 text-body" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                     </svg>
                 </button>
@@ -331,7 +331,7 @@ const Calendar = memo(({ selectedDate, onDateSelect, serviceId, slotInterval, bo
             {/* Weekday labels */}
             <div className="grid grid-cols-7 gap-1 text-center mb-3">
                 {weekdayLabels.map((label, idx) => (
-                    <div key={idx} className="text-xs font-bold text-gray-500 uppercase tracking-wide">
+                    <div key={idx} className="text-xs font-medium text-muted">
                         {label}
                     </div>
                 ))}
@@ -343,30 +343,30 @@ const Calendar = memo(({ selectedDate, onDateSelect, serviceId, slotInterval, bo
             </div>
 
             {/* Legend */}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs border-t border-emerald-100 pt-4">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs border-t border-line pt-4">
                 <div className="flex items-center gap-1.5">
-                    <div className="w-3 h-3 bg-emerald-600 rounded-full shadow-xs"></div>
-                    <span className="text-gray-600 font-medium">{t('calendar.selected', 'Selected')}</span>
+                    <div className="w-3 h-3 bg-brand rounded-full"></div>
+                    <span className="text-muted">{t('calendar.selected', 'Selected')}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                    <div className="w-3 h-3 border-2 border-emerald-600 rounded-full"></div>
-                    <span className="text-gray-600 font-medium">{t('calendar.today', 'Today')}</span>
+                    <div className="w-3 h-3 border border-brand rounded-full"></div>
+                    <span className="text-muted">{t('calendar.today', 'Today')}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                     <div className="relative w-3 h-3 bg-amber-50 border border-amber-300 rounded-full">
                         <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 bg-amber-500 rounded-full"></span>
                     </div>
-                    <span className="text-gray-600 font-medium">{t('calendar.holiday', 'Holiday')}</span>
+                    <span className="text-muted">{t('calendar.holiday', 'Holiday')}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                     <div className="w-3 h-3 bg-red-50 border border-red-200 rounded-full"></div>
-                    <span className="text-gray-600 font-medium">{t('calendar.full', 'Full')}</span>
+                    <span className="text-muted">{t('calendar.full', 'Full')}</span>
                 </div>
-                <div className="flex items-center gap-1.5 text-gray-400">
+                <div className="flex items-center gap-1.5 text-muted">
                     <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
                     </svg>
-                    <span className="font-medium">{t('calendar.maxAhead', '3 months ahead', { months: 3 })}</span>
+                    <span>{t('calendar.maxAhead', '3 months ahead', { months: 3 })}</span>
                 </div>
             </div>
         </div>

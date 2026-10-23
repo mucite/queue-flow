@@ -7,31 +7,31 @@ export default function AdminAuditPage() {
     return (
         <div className="space-y-6">
             <div>
-                <h3 className="text-2xl font-bold text-gray-900">{t('adminDashboard.audit.title')}</h3>
-                <p className="text-sm text-gray-500 mt-1">{t('adminDashboard.audit.subtitle')}</p>
+                <h3 className="text-xl text-ink font-semibold">{t('adminDashboard.audit.title')}</h3>
+                <p className="text-sm text-muted mt-1">{t('adminDashboard.audit.subtitle')}</p>
             </div>
 
             <div className="grid md:grid-cols-3 gap-4">
                 <Link
                     to="/admin/audit/stats"
-                    className="block p-5 bg-white border border-gray-200 rounded-xl hover:border-blue-500 hover:shadow-xs transition"
+                    className="block p-5 bg-white border border-line rounded-lg hover:border-emerald-300 hover:bg-subtle transition-colors"
                 >
-                    <h3 className="text-lg font-bold text-gray-900">{t('adminDashboard.audit.statistics')}</h3>
-                    <p className="text-sm text-gray-500 mt-1">{t('adminDashboard.audit.statisticsDesc')}</p>
+                    <h3 className="text-base font-semibold text-ink">{t('adminDashboard.audit.statistics')}</h3>
+                    <p className="text-sm text-muted mt-1">{t('adminDashboard.audit.statisticsDesc')}</p>
                 </Link>
                 <Link
                     to="/admin/audit/customers"
-                    className="block p-5 bg-white border border-gray-200 rounded-xl hover:border-green-500 hover:shadow-xs transition"
+                    className="block p-5 bg-white border border-line rounded-lg hover:border-emerald-300 hover:bg-subtle transition-colors"
                 >
-                    <h3 className="text-lg font-bold text-gray-900">{t('adminDashboard.audit.customerActivity')}</h3>
-                    <p className="text-sm text-gray-500 mt-1">{t('adminDashboard.audit.customerActivityDesc')}</p>
+                    <h3 className="text-base font-semibold text-ink">{t('adminDashboard.audit.customerActivity')}</h3>
+                    <p className="text-sm text-muted mt-1">{t('adminDashboard.audit.customerActivityDesc')}</p>
                 </Link>
                 <Link
                     to="/admin/audit/providers"
-                    className="block p-5 bg-white border border-gray-200 rounded-xl hover:border-purple-500 hover:shadow-xs transition"
+                    className="block p-5 bg-white border border-line rounded-lg hover:border-emerald-300 hover:bg-subtle transition-colors"
                 >
-                    <h3 className="text-lg font-bold text-gray-900">{t('adminDashboard.audit.providerActivity')}</h3>
-                    <p className="text-sm text-gray-500 mt-1">{t('adminDashboard.audit.providerActivityDesc')}</p>
+                    <h3 className="text-base font-semibold text-ink">{t('adminDashboard.audit.providerActivity')}</h3>
+                    <p className="text-sm text-muted mt-1">{t('adminDashboard.audit.providerActivityDesc')}</p>
                 </Link>
             </div>
         </div>

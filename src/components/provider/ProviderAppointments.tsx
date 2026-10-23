@@ -81,15 +81,15 @@ const ProviderAppointments = memo(function ProviderAppointments() {
     ];
 
     const statusTone = (status: string) =>
-        status === 'COMPLETED' ? 'bg-emerald-50 text-emerald-700' :
-        status === 'SERVING' ? 'bg-blue-50 text-blue-700' :
+        status === 'COMPLETED' ? 'bg-green-50 text-green-700' :
+        status === 'SERVING' ? 'bg-emerald-50 text-emerald-700' :
         status === 'WAITING' ? 'bg-amber-50 text-amber-800' :
-        status === 'SCHEDULED' ? 'bg-purple-50 text-purple-700' :
+        status === 'SCHEDULED' ? 'bg-subtle text-body' :
         (status === 'MISSED' || status === 'MISSED_TIMEOUT' || status === 'MISSED_EXPIRED') ? 'bg-red-50 text-red-700' :
-        'bg-gray-100 text-gray-600';
+        'bg-subtle text-muted';
 
     return (
-        <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
+        <div className="bg-white border border-line rounded-lg p-4 sm:p-6 space-y-4">
             <SearchInput
                 value={searchDraft}
                 onChange={setSearchDraft}
@@ -105,10 +105,10 @@ const ProviderAppointments = memo(function ProviderAppointments() {
                         role="tab"
                         aria-selected={appointmentStatusFilter === chip.value}
                         onClick={() => setAppointmentStatusFilter(chip.value)}
-                        className={`shrink-0 px-3.5 py-1.5 rounded-full text-sm font-semibold border transition ${
+                        className={`shrink-0 px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${
                             appointmentStatusFilter === chip.value
-                                ? 'bg-blue-600 border-blue-600 text-white'
-                                : 'bg-white border-gray-200 text-gray-700 hover:border-blue-300'
+                                ? 'bg-brand border-brand text-white'
+                                : 'bg-white border-line text-body hover:bg-subtle'
                         }`}
                     >
                         {chip.label}
@@ -131,7 +131,7 @@ const ProviderAppointments = memo(function ProviderAppointments() {
                         <button
                             type="button"
                             onClick={() => setAppointmentDateFilter('')}
-                            className="px-3 py-2 text-xs font-semibold text-gray-600 hover:text-gray-900 border border-gray-300 rounded-lg hover:bg-gray-50 whitespace-nowrap"
+                            className="px-3 py-2 text-sm font-medium text-body hover:text-ink border border-line rounded-md hover:bg-subtle whitespace-nowrap transition-colors"
                         >
                             {t('providerDashboard.clear', 'Clear')}
                         </button>
@@ -150,38 +150,38 @@ const ProviderAppointments = memo(function ProviderAppointments() {
                 <div className="text-center py-12">
                     <IconBadge icon={Calendar} tone="gray" size="lg" className="mb-3" />
                     {appointmentSearch ? (
-                        <p className="text-gray-500 font-semibold">
+                        <p className="text-base font-semibold text-ink">
                             {t('providerDashboard.noSearchMatches', { query: appointmentSearch, defaultValue: 'No appointments match "{{query}}"' })}
                         </p>
                     ) : (
                         <>
-                            <p className="text-gray-500 font-semibold">{t('providerDashboard.noAppointments')}</p>
-                            <p className="text-sm text-gray-400 mt-1">{t('providerDashboard.noAppointmentsDesc')}</p>
+                            <p className="text-base font-semibold text-ink">{t('providerDashboard.noAppointments')}</p>
+                            <p className="text-sm text-muted mt-1">{t('providerDashboard.noAppointmentsDesc')}</p>
                         </>
                     )}
                 </div>
             ) : (
-                <ul className="divide-y divide-gray-100 border-t border-gray-100">
+                <ul className="divide-y divide-line border-t border-line">
                     {appointments.map(appointment => (
                         <li key={appointment._id} className="py-3 flex items-start gap-3">
-                            <span className="w-11 shrink-0 text-lg font-extrabold text-blue-600">{formatTicket(appointment.queueNumber)}</span>
+                            <span className="w-11 shrink-0 text-lg font-semibold text-brand tabular-nums">{formatTicket(appointment.queueNumber)}</span>
                             <div className="min-w-0 flex-1 sm:grid sm:grid-cols-[1fr_1.2fr] sm:gap-4">
                                 <div className="min-w-0">
-                                    <div className="font-semibold text-gray-900 truncate">
+                                    <div className="font-semibold text-ink truncate">
                                         {appointment.userId?.firstName} {appointment.userId?.fatherName}
                                     </div>
-                                    <div className="text-xs text-gray-500">{appointment.userId?.phone}</div>
+                                    <div className="text-xs text-muted">{appointment.userId?.phone}</div>
                                 </div>
-                                <div className="min-w-0 mt-1 sm:mt-0 text-sm text-gray-600">
-                                    <span className="font-semibold text-gray-800">{appointment.serviceId?.name}</span>
+                                <div className="min-w-0 mt-1 sm:mt-0 text-sm text-body">
+                                    <span className="font-medium text-ink">{appointment.serviceId?.name}</span>
                                     {' · '}
                                     {formatEthiopianDateTime(appointment.appointmentDate, language)}
                                     {appointment.assignedDeskNumber ? (
-                                        <span className="text-gray-500"> · {placeLabel(appointment.serviceId?.category, language, appointment.assignedDeskNumber, appointment.serviceId?.deskLabels)}</span>
+                                        <span className="text-muted"> · {placeLabel(appointment.serviceId?.category, language, appointment.assignedDeskNumber, appointment.serviceId?.deskLabels)}</span>
                                     ) : null}
                                 </div>
                             </div>
-                            <span className={`shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold ${statusTone(appointment.status)}`}>
+                            <span className={`shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusTone(appointment.status)}`}>
                                 {getStatusLabel(appointment.status)}
                             </span>
                         </li>
@@ -191,8 +191,8 @@ const ProviderAppointments = memo(function ProviderAppointments() {
 
                 {/* Pagination */}
                 {appointmentTotal > 0 && (
-                    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mt-4 pt-4 border-t border-gray-100">
-                        <div className="text-sm text-gray-600">
+                    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mt-4 pt-4 border-t border-line">
+                        <div className="text-sm text-muted">
                             {t('providerDashboard.pageRange', { start: pageStart, end: pageEnd, total: appointmentTotal, defaultValue: '{{start}}–{{end}} of {{total}}' })}
                         </div>
                         {totalPages > 1 && <div className="flex items-center gap-2">
@@ -200,18 +200,18 @@ const ProviderAppointments = memo(function ProviderAppointments() {
                                 type="button"
                                 onClick={() => setAppointmentPage(appointmentPage - 1)}
                                 disabled={appointmentPage <= 1}
-                                className="px-3 py-1.5 text-sm font-semibold text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                                className="px-4 py-1.5 text-sm font-semibold text-ink border border-line bg-white rounded-full hover:bg-subtle disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                             >
                                 {t('providerDashboard.prev', 'Previous')}
                             </button>
-                            <span className="text-sm text-gray-600 px-2">
+                            <span className="text-sm text-muted px-2">
                                 {t('providerDashboard.pageOf', { page: appointmentPage, total: totalPages, defaultValue: 'Page {{page}} of {{total}}' })}
                             </span>
                             <button
                                 type="button"
                                 onClick={() => setAppointmentPage(appointmentPage + 1)}
                                 disabled={appointmentPage >= totalPages}
-                                className="px-3 py-1.5 text-sm font-semibold text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                                className="px-4 py-1.5 text-sm font-semibold text-ink border border-line bg-white rounded-full hover:bg-subtle disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                             >
                                 {t('providerDashboard.next', 'Next')}
                             </button>

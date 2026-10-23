@@ -35,10 +35,10 @@ interface Props {
 }
 
 const statusColor: Record<string, string> = {
-    ACTIVE: 'bg-green-100 text-green-700',
-    PAST_DUE: 'bg-orange-100 text-orange-700',
-    CANCELLED: 'bg-gray-100 text-gray-700',
-    EXPIRED: 'bg-red-100 text-red-700',
+    ACTIVE: 'bg-green-50 text-green-700',
+    PAST_DUE: 'bg-amber-50 text-amber-800',
+    CANCELLED: 'bg-subtle text-body',
+    EXPIRED: 'bg-red-50 text-red-700',
 };
 
 const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess }: Props) {
@@ -112,53 +112,53 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
 
     return (
         <div className="space-y-4">
-            <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-xs">
+            <div className="bg-white border border-line rounded-lg p-5 sm:p-6">
                 <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-semibold">{t('adminDashboard.subscriptions.title')}</h3>
-                    <button onClick={load} disabled={loading} className="text-sm font-semibold text-blue-600 hover:text-blue-700 disabled:opacity-50">
+                    <h3 className="text-lg font-semibold text-ink">{t('adminDashboard.subscriptions.title')}</h3>
+                    <button onClick={load} disabled={loading} className="text-sm font-medium text-brand hover:text-brand-dark hover:underline disabled:opacity-50">
                         {t('adminDashboard.refresh')}
                     </button>
                 </div>
 
                 {loading && subs.length === 0 ? (
-                    <div className="text-center py-8 text-gray-500">{t('common.loading')}</div>
+                    <div className="text-center py-8 text-muted">{t('common.loading')}</div>
                 ) : subs.length === 0 ? (
-                    <p className="text-sm text-gray-500">{t('adminDashboard.subscriptions.none')}</p>
+                    <p className="text-sm text-muted">{t('adminDashboard.subscriptions.none')}</p>
                 ) : (
                     <div className="space-y-3">
                         {subs.map(sub => {
                             const tierDef = TIERS[sub.tier];
                             return (
-                                <div key={sub._id} className="border border-gray-100 rounded-xl p-4">
+                                <div key={sub._id} className="border border-line rounded-lg p-4">
                                     <div className="flex flex-col sm:flex-row sm:justify-between gap-3">
                                         <div>
-                                            <div className="flex items-center gap-2 mb-1">
-                                                <span className="font-semibold text-gray-900">{providerName(sub.providerId)}</span>
-                                                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700">
+                                            <div className="flex flex-wrap items-center gap-2 mb-1">
+                                                <span className="font-semibold text-ink">{providerName(sub.providerId)}</span>
+                                                <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-emerald-50 text-emerald-700">
                                                     {tierDef?.label || sub.tier}
                                                 </span>
-                                                <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${statusColor[sub.status] || 'bg-gray-100'}`}>
+                                                <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${statusColor[sub.status] || 'bg-subtle text-body'}`}>
                                                     {sub.status}
                                                 </span>
                                             </div>
-                                            <div className="text-sm text-gray-600">
+                                            <div className="text-sm text-body">
                                                 {(() => {
                                                     const formatted = extractEthiopianDate(sub.currentPeriodEnd, lang);
                                                     return formatted ? <>{t('adminDashboard.subscriptions.activeUntil', { date: formatted })}</> : null;
                                                 })()}
-                                                {sub.nextTier && <span className="ml-2 text-blue-600 font-semibold">→ {TIERS[sub.nextTier]?.label || sub.nextTier} ({sub.nextMonths}) {t('adminDashboard.subscriptions.nextPeriod')}</span>}
+                                                {sub.nextTier && <span className="ml-2 text-brand font-medium">→ {TIERS[sub.nextTier]?.label || sub.nextTier} ({sub.nextMonths}) {t('adminDashboard.subscriptions.nextPeriod')}</span>}
                                             </div>
                                         </div>
                                         <div className="flex gap-2 flex-wrap">
                                             <button
                                                 onClick={() => { setManualFor(sub); setManualTier(sub.tier); }}
-                                                className="px-3 py-1.5 text-sm font-bold rounded-lg bg-green-600 text-white hover:bg-green-700"
+                                                className="inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition-colors bg-brand hover:bg-brand-dark text-white"
                                             >
                                                 {t('adminDashboard.subscriptions.manualPayment')}
                                             </button>
                                             <button
                                                 onClick={() => recompute(sub)}
-                                                className="px-3 py-1.5 text-sm font-bold rounded-lg border-2 border-blue-300 text-blue-700 bg-blue-50 hover:bg-blue-100"
+                                                className="inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition-colors border border-line bg-white hover:bg-subtle text-ink"
                                                 title={t('adminDashboard.subscriptions.recomputeTitle')}
                                             >
                                                 {t('adminDashboard.subscriptions.recompute')}
@@ -173,10 +173,10 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
             </div>
 
             {manualFor && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-                    <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
-                        <h3 className="text-lg font-bold mb-4">{t('adminDashboard.subscriptions.recordManualPayment')}</h3>
-                        <p className="text-sm text-gray-600 mb-4">{providerName(manualFor.providerId)}</p>
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+                    <div className="bg-white border border-line rounded-lg max-w-md w-full p-6 shadow-xs">
+                        <h3 className="text-lg font-semibold text-ink mb-4">{t('adminDashboard.subscriptions.recordManualPayment')}</h3>
+                        <p className="text-sm text-body mb-4">{providerName(manualFor.providerId)}</p>
 
                         <div className="space-y-4 mb-4">
                             <FieldShell label={t('adminDashboard.subscriptions.tier')}>
@@ -226,10 +226,10 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
                         </div>
 
                         <div className="flex gap-3">
-                            <button onClick={recordManual} disabled={loading} className="flex-1 bg-green-600 hover:bg-green-700 disabled:bg-gray-300 text-white py-2 rounded-lg font-semibold">
+                            <button onClick={recordManual} disabled={loading} className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-brand hover:bg-brand-dark text-white text-sm font-semibold px-5 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
                                 {t('adminDashboard.subscriptions.recordPayment')}
                             </button>
-                            <button onClick={() => setManualFor(null)} className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 py-2 rounded-lg font-semibold">
+                            <button onClick={() => setManualFor(null)} className="flex-1 inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white hover:bg-subtle text-ink text-sm font-semibold px-5 py-2.5 transition-colors">
                                 {t('common.cancel')}
                             </button>
                         </div>

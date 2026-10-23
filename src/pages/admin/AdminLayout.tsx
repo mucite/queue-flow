@@ -101,35 +101,35 @@ export default function AdminLayout() {
         <Layout>
             <div className="max-w-7xl mx-auto mt-6 space-y-6">
                 <div className="flex items-center justify-between gap-4">
-                    <h2 className="text-2xl font-bold">{t('adminDashboard.title')}</h2>
+                    <h2 className="text-2xl sm:text-3xl text-ink">{t('adminDashboard.title')}</h2>
                     <div className="relative" ref={bellRef}>
                         <button
                             type="button"
                             onClick={() => setBellOpen(open => !open)}
                             aria-expanded={bellOpen}
                             aria-label={t('adminDashboard.attention.bellLabel', { count: total, defaultValue: 'Notifications: {{count}}' })}
-                            className="relative p-2.5 rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
+                            className="relative p-2.5 rounded-md border border-line bg-white text-body hover:text-ink hover:bg-subtle transition-colors"
                         >
                             <Bell className="w-5 h-5" aria-hidden="true" />
                             {total > 0 && (
-                                <span className="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center">
+                                <span className="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-red-600 text-white text-xs font-semibold flex items-center justify-center">
                                     {badgeText(total)}
                                 </span>
                             )}
                         </button>
                         {bellOpen && (
-                            <div className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] bg-white border border-gray-200 rounded-xl shadow-lg z-30 py-2">
+                            <div className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] bg-white border border-line rounded-lg shadow-xs z-30 py-2">
                                 {bellItems.length === 0 ? (
-                                    <p className="px-4 py-3 text-sm text-gray-500">{t('adminDashboard.attention.allClear', 'Nothing needs your attention.')}</p>
+                                    <p className="px-4 py-3 text-sm text-muted">{t('adminDashboard.attention.allClear', 'Nothing needs your attention.')}</p>
                                 ) : bellItems.map(item => (
                                     <Link
                                         key={item.key}
                                         to={item.path}
                                         onClick={() => setBellOpen(false)}
-                                        className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-gray-800 hover:bg-gray-50"
+                                        className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-body hover:bg-subtle transition-colors"
                                     >
                                         <span>{item.label}</span>
-                                        <span className="shrink-0 min-w-6 px-1.5 py-0.5 rounded-full bg-red-50 text-red-700 text-xs font-bold text-center">{badgeText(item.count)}</span>
+                                        <span className="shrink-0 min-w-6 px-1.5 py-0.5 rounded-full bg-red-50 text-red-700 text-xs font-semibold text-center">{badgeText(item.count)}</span>
                                     </Link>
                                 ))}
                             </div>
@@ -138,22 +138,22 @@ export default function AdminLayout() {
                 </div>
 
                 {/* Navigation Tabs */}
-                <div className="flex flex-wrap gap-2 border-b border-gray-200 pb-2">
+                <div className="flex gap-6 overflow-x-auto border-b border-line">
                     {navItems.map(item => (
                         <Link
                             key={item.key}
                             to={item.path}
-                            className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${
+                            className={`shrink-0 inline-flex items-center whitespace-nowrap py-3 text-sm font-medium border-b-2 -mb-px transition-colors ${
                                 activeSection === item.key
-                                    ? 'bg-blue-600 text-white shadow-md'
-                                    : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200'
+                                    ? 'border-brand text-ink'
+                                    : 'border-transparent text-muted hover:text-ink'
                             }`}
                         >
-                            <item.icon className="w-4 h-4 mr-1.5 inline-block -mt-0.5" aria-hidden="true" />
+                            <item.icon className={`w-4 h-4 mr-1.5 ${activeSection === item.key ? 'text-brand' : ''}`} aria-hidden="true" />
                             {item.label}
                             {badgeFor[item.key] > 0 && (
-                                <span className={`ml-2 inline-flex min-w-5 h-5 px-1 items-center justify-center rounded-full text-xs font-bold ${
-                                    activeSection === item.key ? 'bg-white text-blue-700' : 'bg-red-600 text-white'
+                                <span className={`ml-2 inline-flex min-w-5 h-5 px-1 items-center justify-center rounded-full text-xs font-semibold ${
+                                    activeSection === item.key ? 'bg-red-50 text-red-700' : 'bg-red-600 text-white'
                                 }`}>
                                     {badgeText(badgeFor[item.key])}
                                 </span>

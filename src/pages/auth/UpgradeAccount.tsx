@@ -136,20 +136,20 @@ export default function UpgradeAccount() {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 flex flex-col">
+        <div className="min-h-screen bg-subtle flex flex-col">
             <Header />
             <div className="flex-1 flex items-center justify-center p-4 pt-24 pb-12">
-                <div className="max-w-md w-full bg-white p-10 rounded-2xl shadow-xs border border-gray-200">
+                <div className="max-w-md w-full bg-white border border-line rounded-lg p-6 sm:p-8">
                     <div className="text-center mb-8">
-                        <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <div className="flex items-center justify-center mx-auto mb-4">
                             <IconBadge icon={Smartphone} tone="emerald" size="md" />
                         </div>
-                        <h2 className="text-3xl font-extrabold text-gray-900">
+                        <h2 className="text-2xl sm:text-3xl text-ink">
                             {step === 'phone' && t('otp.upgradeAccountTitle', 'Setup Online Account')}
                             {step === 'otp' && t('otp.title', 'Verify Your Phone')}
                             {step === 'password' && t('otp.setPasswordTitle', 'Set Your Password')}
                         </h2>
-                        <p className="text-gray-500 mt-2">
+                        <p className="mt-2 text-body">
                             {step === 'phone' && t('otp.phoneRegisteredForStaffOnly')}
                             {step === 'otp' && `${t('otp.enterCode', 'Enter the code sent to')} ${phone}`}
                             {step === 'password' && t('otp.setPasswordSubtitle', 'Create a password to complete your account setup')}
@@ -157,7 +157,7 @@ export default function UpgradeAccount() {
                     </div>
 
                     {(error || success) && (
-                        <div className={`${success ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'} border px-4 py-3 rounded-xl mb-6 text-sm font-medium`}>
+                        <div className={`${success ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-800'} mb-6 rounded-lg border px-4 py-3 text-sm`}>
                             {success || error}
                         </div>
                     )}
@@ -178,10 +178,10 @@ export default function UpgradeAccount() {
                             <button
                                 type="submit"
                                 disabled={loading || phone.length !== 10}
-                                className={`w-full p-4 rounded-xl font-bold shadow-xs transition-all ${
+                                className={`w-full inline-flex items-center justify-center gap-2 rounded-full bg-brand text-white text-sm font-semibold px-5 py-3 transition-colors ${
                                     loading || phone.length !== 10
-                                        ? 'bg-gray-400 cursor-not-allowed'
-                                        : 'bg-linear-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-700 hover:to-emerald-600 hover:shadow-md active:scale-[0.98]'
+                                        ? 'opacity-50 cursor-not-allowed'
+                                        : 'hover:bg-brand-dark'
                                 }`}
                             >
                                 {loading ? t('otp.sending', 'Sending...') : t('otp.sendCode', 'Send Verification Code')}
@@ -207,10 +207,10 @@ export default function UpgradeAccount() {
                             <button
                                 type="submit"
                                 disabled={loading || otp.length !== 6}
-                                className={`w-full p-4 rounded-xl font-bold shadow-xs transition-all ${
+                                className={`w-full inline-flex items-center justify-center gap-2 rounded-full bg-brand text-white text-sm font-semibold px-5 py-3 transition-colors ${
                                     loading || otp.length !== 6
-                                        ? 'bg-gray-400 cursor-not-allowed'
-                                        : 'bg-linear-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-700 hover:to-emerald-600 hover:shadow-md active:scale-[0.98]'
+                                        ? 'opacity-50 cursor-not-allowed'
+                                        : 'hover:bg-brand-dark'
                                 }`}
                             >
                                 {loading ? t('otp.verifying', 'Verifying...') : t('otp.verify', 'Verify Code')}
@@ -219,7 +219,7 @@ export default function UpgradeAccount() {
                             {/* Resend button */}
                             <div className="text-center">
                                 {countdown > 0 ? (
-                                    <p className="text-sm text-gray-500">
+                                    <p className="text-sm text-muted">
                                         {t('otp.resendIn', { seconds: countdown })}
                                     </p>
                                 ) : (
@@ -227,7 +227,7 @@ export default function UpgradeAccount() {
                                         type="button"
                                         onClick={() => requestOTP()}
                                         disabled={loading}
-                                        className="text-sm text-emerald-600 hover:text-emerald-700 font-medium"
+                                        className="text-sm text-brand hover:text-brand-dark font-medium"
                                     >
                                         {t('otp.resendCode', 'Resend Code')}
                                     </button>
@@ -274,10 +274,10 @@ export default function UpgradeAccount() {
                             <button
                                 type="submit"
                                 disabled={loading || password !== confirmPassword}
-                                className={`w-full p-4 rounded-xl font-bold shadow-xs transition-all ${
+                                className={`w-full inline-flex items-center justify-center gap-2 rounded-full bg-brand text-white text-sm font-semibold px-5 py-3 transition-colors ${
                                     loading || password !== confirmPassword
-                                        ? 'bg-gray-400 cursor-not-allowed'
-                                        : 'bg-linear-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-700 hover:to-emerald-600 hover:shadow-md active:scale-[0.98]'
+                                        ? 'opacity-50 cursor-not-allowed'
+                                        : 'hover:bg-brand-dark'
                                 }`}
                             >
                                 {loading ? t('otp.settingUp', 'Setting up...') : t('otp.completeSetup', 'Complete Setup & Login')}
@@ -285,9 +285,9 @@ export default function UpgradeAccount() {
                         </form>
                     )}
 
-                    <div className="mt-6 p-3 bg-blue-50 rounded-lg">
-                        <p className="text-xs text-blue-800">
-                            <span className="font-bold">{t('otp.note', 'Note:')}</span>{' '}
+                    <div className="mt-6 rounded-lg border px-4 py-3 text-sm bg-emerald-50 border-emerald-200 text-emerald-800">
+                        <p>
+                            <span className="font-semibold">{t('otp.note', 'Note:')}</span>{' '}
                             {t('otp.upgradeNote', 'After setup, you can book appointments online anytime without visiting the office.')}
                         </p>
                     </div>

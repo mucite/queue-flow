@@ -29,20 +29,20 @@ export default function CopyableUrl({
 }) {
     return (
         <div>
-            <div className="text-sm font-medium text-gray-700 mb-1">{label}</div>
+            <div className="text-sm font-medium text-ink mb-1">{label}</div>
             <button
                 type="button"
                 onClick={onCopy}
                 aria-label={`${copyLabel}: ${url}`}
-                className={`group w-full flex items-center gap-3 text-left rounded-xl border px-3 py-2.5 transition ${
+                className={`group w-full flex items-center gap-3 text-left rounded-lg border px-3 py-2.5 transition-colors ${
                     copied
-                        ? 'bg-emerald-50 border-emerald-200'
-                        : 'bg-white border-gray-200 hover:border-blue-300 hover:bg-blue-50/40'
+                        ? 'bg-green-50 border-green-200'
+                        : 'bg-white border-line hover:border-emerald-300 hover:bg-subtle'
                 }`}
             >
-                <span className="flex-1 text-sm text-gray-700 break-all">{url}</span>
+                <span className="flex-1 text-sm text-body break-all">{url}</span>
                 <span className={`flex items-center gap-1.5 text-xs font-medium whitespace-nowrap ${
-                    copied ? 'text-emerald-700' : 'text-blue-700'
+                    copied ? 'text-green-700' : 'text-brand'
                 }`}>
                     {copied
                         ? <><Check className="w-4 h-4" aria-hidden="true" />{copiedLabel}</>

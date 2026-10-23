@@ -127,23 +127,23 @@ export default function Subscribe() {
     return (
         <Layout>
             <div className="max-w-5xl mx-auto px-4 py-10">
-                <h1 className="text-3xl font-black text-gray-900 mb-2">
+                <h1 className="text-2xl sm:text-3xl text-ink mb-2">
                     {t('subscribe.title', 'Choose your plan')}
                 </h1>
-                <p className="text-gray-600 mb-8">
+                <p className="text-body mb-8">
                     {t('subscribe.subtitle', 'Pick a tier and duration. Payment is handled securely by Chapa.')}
                 </p>
 
                 {activeSub && (
-                    <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-8 text-sm">
-                        <div className="font-bold text-blue-900">
+                    <div className="bg-emerald-50 border border-emerald-200 rounded-lg px-4 py-3 mb-8 text-sm">
+                        <div className="font-semibold text-ink">
                             {t('subscribe.currentPlan', 'Current plan')}: {String(t(`pricing.tier_${activeSub.tier}_label`, TIERS[activeSub.tier as TierKey]?.label || activeSub.tier))}
                         </div>
-                        <div className="text-blue-800 mt-1">
+                        <div className="text-emerald-800 mt-1">
                             {periodEndDate && `${t('subscribe.renewsOn', 'Active until')} ${periodEndDate}`}
                         </div>
                         {usage && (
-                            <div className="text-xs text-blue-700 mt-2">
+                            <div className="text-xs text-emerald-800 mt-2">
                                 {t('subscribe.usage', 'This month')}: {usage.appointmentsThisMonth ?? 0} {t('subscribe.appointments', 'appointments')} · {usage.staffCount ?? 0} {t('subscribe.staff', 'staff')} · {usage.serviceCount ?? 0} {t('subscribe.services', 'services')}
                             </div>
                         )}
@@ -151,13 +151,13 @@ export default function Subscribe() {
                 )}
 
                 {error && (
-                    <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6 text-sm font-medium">
+                    <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg mb-6 text-sm">
                         {error}
                     </div>
                 )}
 
                 {nextTier && (
-                    <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 px-4 py-3 rounded-xl mb-6 text-sm">
+                    <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-lg mb-6 text-sm">
                         {t('subscribe.nextTermBooked', {
                             tier: String(t(`pricing.tier_${nextTier}_label`, TIERS[nextTier]?.label || nextTier)),
                             months: activeSub?.nextMonths,
@@ -168,7 +168,7 @@ export default function Subscribe() {
                 )}
 
                 {isDowngrade && (
-                    <div className="bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 rounded-xl mb-6 text-sm">
+                    <div className="bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 rounded-lg mb-6 text-sm">
                         {nextTermConflict
                             ? t('subscribe.nextTermConflict', 'You already have a different plan booked for next term. Pick that plan to add months to it.')
                             : t('subscribe.nextTermNote', { date: periodEndDate, defaultValue: 'This is smaller than your current plan. Pay now and it starts on {{date}}, when your current plan ends. You keep your current plan until then.' })}
@@ -184,31 +184,31 @@ export default function Subscribe() {
                         <button
                             key={tr.key}
                             onClick={() => setSelectedTier(tr.key)}
-                            className={`text-left p-5 rounded-2xl border-2 transition ${
+                            className={`text-left p-5 rounded-lg border transition-colors ${
                                 selectedTier === tr.key
-                                    ? 'border-blue-600 bg-blue-50/40 shadow-md'
-                                    : 'border-gray-200 bg-white hover:border-blue-300'
+                                    ? 'border-brand bg-emerald-50 ring-1 ring-brand'
+                                    : 'border-line bg-white hover:border-emerald-300'
                             }`}
                         >
                             <div className="flex items-center justify-between gap-2">
-                                <span className="text-lg font-black text-gray-900">{trLabel}</span>
+                                <span className="text-lg font-semibold text-ink">{trLabel}</span>
                                 <span className="flex items-center gap-1 shrink-0">
                                     {subActive && activeSub?.tier === tr.key && (
-                                        <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
+                                        <span className="text-xs font-medium text-green-700 bg-green-50 px-2.5 py-0.5 rounded-full">
                                             {t('subscribe.currentBadge', 'Current')}
                                         </span>
                                     )}
                                     {selectedTier === tr.key && (
-                                        <span className="text-xs font-bold text-white bg-blue-600 px-2 py-0.5 rounded-full">{t('subscribe.selected', 'Selected')}</span>
+                                        <span className="text-xs font-medium text-white bg-brand px-2.5 py-0.5 rounded-full">{t('subscribe.selected', 'Selected')}</span>
                                     )}
                                 </span>
                             </div>
-                            <div className="text-xs text-gray-500 mt-1">{trTarget}</div>
+                            <div className="text-sm text-muted mt-1">{trTarget}</div>
                             <div className="mt-4">
-                                <span className="text-2xl font-black text-gray-900">{tr.priceEtb.toLocaleString()}</span>
-                                <span className="text-gray-500 text-sm"> ETB/{t('subscribe.monthShort', 'mo')}</span>
+                                <span className="text-2xl font-semibold text-ink tabular-nums">{tr.priceEtb.toLocaleString()}</span>
+                                <span className="text-muted text-sm"> ETB/{t('subscribe.monthShort', 'mo')}</span>
                             </div>
-                            <ul className="mt-3 text-xs text-gray-600 space-y-1">
+                            <ul className="mt-3 text-sm text-body space-y-1">
                                 <li>{formatLimit(tr.maxStaff, unlimitedLabel)} {t('subscribe.staff', 'staff')}</li>
                                 <li>{formatLimit(tr.maxServices, unlimitedLabel)} {t('subscribe.services', 'services')}</li>
                                 <li>{formatLimit(tr.monthlyAppointments, unlimitedLabel)} {t('subscribe.apptsPerMonth', 'appts / month')}</li>
@@ -218,10 +218,10 @@ export default function Subscribe() {
                     })}
                 </div>
 
-                <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs">
+                <div className="bg-white border border-line rounded-lg p-5 sm:p-6">
                     <div className="flex flex-col md:flex-row gap-6 md:items-center md:justify-between">
                         <div>
-                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider">
+                            <label className="text-sm font-medium text-muted">
                                 {t('subscribe.durationLabel', 'Duration')}
                             </label>
                             <div className="flex gap-2 mt-2 flex-wrap">
@@ -229,15 +229,15 @@ export default function Subscribe() {
                                     <button
                                         key={opt.key}
                                         onClick={() => setMonths(opt.months)}
-                                        className={`relative px-4 py-2 rounded-lg text-sm font-bold border-2 transition ${
+                                        className={`relative px-4 py-2 rounded-full text-sm font-semibold border transition-colors ${
                                             months === opt.months
-                                                ? 'border-blue-600 bg-blue-600 text-white'
-                                                : 'border-gray-200 bg-white text-gray-700 hover:border-blue-300'
+                                                ? 'border-brand bg-brand text-white'
+                                                : 'border-line bg-white text-body hover:bg-subtle'
                                         }`}
                                     >
                                         {opt.months} {t('subscribe.months', 'months')}
                                         {opt.discount > 0 && (
-                                            <span className={`ml-1.5 text-xs font-bold ${months === opt.months ? 'text-emerald-300' : 'text-emerald-600'}`}>
+                                            <span className={`ml-1.5 text-xs font-semibold ${months === opt.months ? 'text-emerald-100' : 'text-green-700'}`}>
                                                 -{Math.round(opt.discount * 100)}%
                                             </span>
                                         )}
@@ -246,16 +246,16 @@ export default function Subscribe() {
                             </div>
                         </div>
                         <div className="text-right">
-                            <div className="text-xs text-gray-500">{t('subscribe.total', 'Total')}</div>
+                            <div className="text-sm text-muted">{t('subscribe.total', 'Total')}</div>
                             <div className="flex items-baseline justify-end gap-2">
-                                <span className="text-3xl font-black text-gray-900">{total.toLocaleString()} ETB</span>
+                                <span className="text-3xl font-semibold text-ink tabular-nums">{total.toLocaleString()} ETB</span>
                                 {savingsPct > 0 && (
-                                    <span className="text-xs font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">
+                                    <span className="text-xs font-medium bg-green-50 text-green-700 px-2.5 py-0.5 rounded-full">
                                         {t('subscribe.savePct', { pct: savingsPct, defaultValue: 'Save {{pct}}%' })}
                                     </span>
                                 )}
                             </div>
-                            <div className="text-xs text-gray-500 mt-1">
+                            <div className="text-xs text-muted mt-1 tabular-nums">
                                 {tier.priceEtb.toLocaleString()} ETB × {months} {t('subscribe.months', 'months')}
                                 {savingsPct > 0 && ` − ${savingsPct}%`}
                             </div>
@@ -265,7 +265,7 @@ export default function Subscribe() {
                     <button
                         onClick={handleSubscribe}
                         disabled={loading || nothingToDo || nextTermConflict}
-                        className="mt-6 w-full text-white py-4 rounded-xl font-bold bg-green-600 hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition"
+                        className="mt-6 w-full text-white py-3.5 rounded-full font-semibold bg-brand hover:bg-brand-dark disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                         {loading
                             ? t('common.loading', 'Loading...')
@@ -280,7 +280,7 @@ export default function Subscribe() {
                                             : t('subscribe.payWithChapa', 'Pay with Chapa')}
                     </button>
                     {(nothingToDo || isCurrentTier || isUpgrade) && (
-                        <p className="text-xs text-gray-600 text-center mt-2">
+                        <p className="text-sm text-body text-center mt-3">
                             {nothingToDo
                                 ? t('subscribe.activeUntilNote', { date: periodEndDate,
                                     defaultValue: 'Active until {{date}}. Pick a different plan to change, or come back near renewal.' })
@@ -290,7 +290,7 @@ export default function Subscribe() {
                                     : t('subscribe.upgradeNote', 'Your remaining time carries over, converted to the new plan\'s rate.')}
                         </p>
                     )}
-                    <p className="text-xs text-gray-500 text-center mt-2">
+                    <p className="text-xs text-muted text-center mt-2">
                         {t('subscribe.secureNote', 'Secure payment via Chapa, pay with Telebirr, CBE Birr, M-Pesa, or your bank app.')}
                     </p>
                 </div>

@@ -30,26 +30,26 @@ export default function Modal({
 
     return (
         <div className="fixed inset-0 z-50 overflow-y-auto">
-            <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs" onClick={onClose} />
+            <div className="fixed inset-0 bg-black/40" onClick={onClose} />
             <div className={`flex min-h-full items-center justify-center ${size === 'lg' ? 'p-0 sm:p-4' : 'p-4'}`}>
-                <div className={`relative w-full bg-white shadow-2xl border border-slate-100 ${
-                    size === 'lg' ? 'max-w-2xl min-h-screen sm:min-h-0 sm:rounded-2xl' : 'max-w-md rounded-2xl'
+                <div className={`relative w-full bg-white border border-line ${
+                    size === 'lg' ? 'max-w-2xl min-h-screen sm:min-h-0 sm:rounded-lg' : 'max-w-md rounded-lg'
                 }`}>
                     <div className={`px-6 pt-5 ${hideActions ? 'pb-6' : ''}`}>
-                        <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
+                        <h3 className="text-lg font-semibold text-ink">{title}</h3>
                         {description && (
-                            <p className="mt-2 text-sm text-slate-500">{description}</p>
+                            <p className="mt-2 text-sm text-body">{description}</p>
                         )}
                         {children && (
                             <div className="mt-4">{children}</div>
                         )}
                     </div>
                     {!hideActions && (
-                        <div className="mt-6 flex items-center justify-end gap-3 border-t border-slate-100 px-6 py-4">
+                        <div className="mt-6 flex items-center justify-end gap-3 border-t border-line px-6 py-4">
                             <button
                                 type="button"
                                 onClick={onClose}
-                                className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+                                className="rounded-full border border-line bg-white px-5 py-2 text-sm font-semibold text-ink hover:bg-subtle transition-colors"
                             >
                                 {secondaryLabel}
                             </button>
@@ -57,7 +57,7 @@ export default function Modal({
                                 <button
                                     type="button"
                                     onClick={onPrimary}
-                                    className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+                                    className="rounded-full bg-brand px-5 py-2 text-sm font-semibold text-white hover:bg-brand-dark transition-colors"
                                 >
                                     {primaryLabel}
                                 </button>

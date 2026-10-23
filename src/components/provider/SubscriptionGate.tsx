@@ -39,8 +39,8 @@ export default function SubscriptionGate({ children }: { children: ReactNode }) 
         return (
             <Layout>
                 <div className="max-w-6xl mx-auto mt-10 flex justify-center">
-                    <div className="flex items-center gap-3 text-gray-500">
-                        <span className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-solid border-emerald-600 border-r-transparent" />
+                    <div className="flex items-center gap-3 text-muted">
+                        <span className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-solid border-brand border-r-transparent" />
                         {t('common.loading', 'Loading...')}
                     </div>
                 </div>

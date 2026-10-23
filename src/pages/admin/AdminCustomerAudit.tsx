@@ -12,16 +12,16 @@ const AdminCustomerAudit = () => {
             <div className="max-w-7xl mx-auto">
                 <button
                     onClick={() => navigate('/admin')}
-                    className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-semibold mb-4 transition"
+                    className="inline-flex items-center gap-2 text-brand hover:text-brand-dark font-medium mb-4 transition-colors"
                 >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                     </svg>
                     {t('customerAudit.backToDashboard')}
                 </button>
                 <div className="mb-6">
-                    <h1 className="text-3xl font-bold mb-2">{t('customerAudit.title')}</h1>
-                    <p className="text-gray-600">
+                    <h1 className="text-2xl sm:text-3xl text-ink mb-1">{t('customerAudit.title')}</h1>
+                    <p className="text-body">
                         {t('customerAudit.subtitle')}
                     </p>
                 </div>
@@ -35,9 +35,9 @@ const AdminCustomerAudit = () => {
                 />
 
                 <div className="mt-8 grid md:grid-cols-2 gap-6">
-                    <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                        <h3 className="font-semibold text-green-900 mb-2">{t('customerAudit.keyActivities')}</h3>
-                        <ul className="text-sm text-green-800 space-y-1">
+                    <div className="bg-subtle border border-line rounded-lg p-4">
+                        <h3 className="text-base font-semibold text-ink mb-2">{t('customerAudit.keyActivities')}</h3>
+                        <ul className="text-sm text-body space-y-1">
                             <li>• {t('customerAudit.activities.register')}</li>
                             <li>• {t('customerAudit.activities.login')}</li>
                             <li>• {t('customerAudit.activities.phoneVerified')}</li>
@@ -48,8 +48,8 @@ const AdminCustomerAudit = () => {
                     </div>
 
                     <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-                        <h3 className="font-semibold text-amber-900 mb-2">{t('customerAudit.monitoringTips')}</h3>
-                        <ul className="text-sm text-amber-800 space-y-1">
+                        <h3 className="text-base font-semibold text-amber-900 mb-2">{t('customerAudit.monitoringTips')}</h3>
+                        <ul className="text-sm text-amber-900 space-y-1">
                             <li>• {t('customerAudit.tips.patterns')}</li>
                             <li>• {t('customerAudit.tips.cancellations')}</li>
                             <li>• {t('customerAudit.tips.failedActions')}</li>
@@ -59,9 +59,9 @@ const AdminCustomerAudit = () => {
                     </div>
                 </div>
 
-                <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
-                    <h3 className="font-semibold text-blue-900 mb-2">{t('customerAudit.about')}</h3>
-                    <ul className="text-sm text-blue-800 space-y-1">
+                <div className="mt-6 bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+                    <h3 className="text-base font-semibold text-emerald-800 mb-2">{t('customerAudit.about')}</h3>
+                    <ul className="text-sm text-emerald-800 space-y-1">
                         <li>• {t('customerAudit.aboutPoints.logging')}</li>
                         <li>• {t('customerAudit.aboutPoints.timestamp')}</li>
                         <li>• {t('customerAudit.aboutPoints.errors')}</li>

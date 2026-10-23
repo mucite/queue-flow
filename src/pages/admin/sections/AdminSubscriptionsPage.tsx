@@ -8,12 +8,12 @@ export default function AdminSubscriptionsPage() {
     return (
         <div className="space-y-4">
             {error && (
-                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm font-medium">
+                <div className="rounded-lg border px-4 py-3 text-sm bg-red-50 border-red-200 text-red-800">
                     {error}
                 </div>
             )}
             {success && (
-                <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm font-medium">
+                <div className="rounded-lg border px-4 py-3 text-sm bg-green-50 border-green-200 text-green-800">
                     {success}
                 </div>
             )}

@@ -172,28 +172,28 @@ export default function AdminLogin() {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 flex flex-col">
+        <div className="min-h-screen bg-subtle flex flex-col">
             <Header />
             <div className="flex-1 flex items-center justify-center p-4 pt-24 pb-12">
-            <div className="max-w-md w-full bg-white p-10 rounded-2xl shadow-xs border border-gray-200">
+            <div className="max-w-md w-full bg-white p-6 sm:p-10 rounded-lg border border-line">
                 {/* Header */}
                 <div className="text-center mb-8">
                     <div className="flex justify-center mb-4">
-                        <div className="w-16 h-16 bg-linear-to-br from-emerald-600 to-emerald-500 rounded-2xl flex items-center justify-center shadow-xs">
-                            <Shield className="w-10 h-10 text-white" strokeWidth={2.5} />
+                        <div className="w-14 h-14 bg-emerald-50 rounded-full flex items-center justify-center">
+                            <Shield className="w-7 h-7 text-brand" strokeWidth={2} />
                         </div>
                     </div>
-                    <h2 className="text-3xl font-extrabold text-gray-900">
+                    <h2 className="text-2xl sm:text-3xl text-ink">
                         {t('adminLogin.title', 'Business Login')}
                     </h2>
-                    <p className="text-gray-500 mt-2">
+                    <p className="text-body mt-2">
                         {t('adminLogin.subtitle', 'Staff, Provider, and Admin Access')}
                     </p>
                 </div>
 
                 {(error || errorKey) && (
-                    <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6 text-sm font-medium flex items-start gap-2">
-                        <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
+                    <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg mb-6 text-sm flex items-start gap-2">
+                        <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                         <span>{errorKey ? t(errorKey) : error}</span>
                     </div>
                 )}
@@ -228,10 +228,10 @@ export default function AdminLogin() {
                     <button
                         type="submit"
                         disabled={isSubmitting}
-                        className={`w-full p-4 rounded-xl font-bold shadow-xs transition-all ${
+                        className={`w-full inline-flex items-center justify-center gap-2 rounded-full text-white text-sm font-semibold px-5 py-3 transition-colors ${
                             isSubmitting
-                                ? 'bg-gray-400 cursor-not-allowed'
-                                : 'bg-linear-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-700 hover:to-emerald-600 hover:shadow-md active:scale-[0.98]'
+                                ? 'bg-brand opacity-50 cursor-not-allowed'
+                                : 'bg-brand hover:bg-brand-dark'
                         }`}
                     >
                         {isSubmitting ? t('common.loading', 'Loading...') : t('adminLogin.signInButton', 'Continue to verification')}
@@ -242,16 +242,16 @@ export default function AdminLogin() {
                     sign-in page people already know uses. The register link used
                     to appear only after choosing "Service Provider" from a
                     dropdown, so a new business landing here saw no way in. */}
-                <div className="mt-6 pt-6 border-t border-gray-100 text-center">
+                <div className="mt-6 pt-6 border-t border-line text-center">
                     <Link
                         to={registerHref}
-                        className="inline-block w-full p-4 rounded-xl font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-all active:scale-[0.98]"
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white hover:bg-subtle text-ink text-sm font-semibold px-5 py-3 transition-colors"
                     >
                         {t('adminLogin.registerBusiness', 'Register your business')}
                     </Link>
-                    <p className="mt-5 text-sm text-gray-600">
+                    <p className="mt-5 text-sm text-muted">
                         {t('adminLogin.customerUser', 'Looking to book a service?')}{' '}
-                        <Link to="/login" className="text-emerald-600 hover:text-emerald-700 font-semibold">
+                        <Link to="/login" className="text-brand hover:text-brand-dark font-medium hover:underline">
                             {t('adminLogin.useCustomerLogin', 'Use Customer Login →')}
                         </Link>
                     </p>

@@ -116,13 +116,13 @@ export default function ProviderNoShowRecords() {
     };
 
     if (loading) {
-        return <div className="flex justify-center p-12"><div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600" /></div>;
+        return <div className="flex justify-center p-12"><div className="animate-spin rounded-full h-10 w-10 border-4 border-emerald-200 border-t-brand" /></div>;
     }
 
     // Nothing to review yet: one line instead of two empty sub-tabs and an empty table
     if (!error && records.length === 0 && blocks.length === 0 && onlyActive) {
         return (
-            <div className="bg-white rounded-2xl shadow-xs border border-gray-100 px-5 py-4 text-sm text-gray-500">
+            <div className="bg-white border border-line rounded-lg px-5 py-4 text-sm text-muted">
                 {t('noShow.noneYet', 'No no-shows yet. Missed appointments and blocked customers will appear here.')}
             </div>
         );
@@ -130,31 +130,31 @@ export default function ProviderNoShowRecords() {
 
     return (
         <div className="space-y-6">
-            {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{error}</div>}
+            {error && <div className="rounded-lg border px-4 py-3 text-sm bg-red-50 border-red-200 text-red-800">{error}</div>}
 
-            <div className="flex gap-2 border-b border-gray-200 pb-2 overflow-x-auto">
+            <div className="flex gap-6 border-b border-line overflow-x-auto">
                 <button
                     onClick={() => setTab('RECORDS')}
-                    className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold transition ${tab === 'RECORDS' ? 'bg-blue-600 text-white shadow-sm' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'}`}
+                    className={`shrink-0 whitespace-nowrap py-3 text-sm font-medium border-b-2 -mb-px transition-colors ${tab === 'RECORDS' ? 'border-brand text-ink' : 'border-transparent text-muted hover:text-ink'}`}
                 >
                     {t('noShow.recordsTab')} ({records.length})
                 </button>
                 <button
                     onClick={() => setTab('BLOCKS')}
-                    className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold transition ${tab === 'BLOCKS' ? 'bg-blue-600 text-white shadow-sm' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'}`}
+                    className={`shrink-0 whitespace-nowrap py-3 text-sm font-medium border-b-2 -mb-px transition-colors ${tab === 'BLOCKS' ? 'border-brand text-ink' : 'border-transparent text-muted hover:text-ink'}`}
                 >
                     {t('noShow.blocksTab')} ({blocks.length})
                 </button>
             </div>
 
             {tab === 'RECORDS' && (
-                <div className="bg-white rounded-2xl shadow-xs border border-gray-100 overflow-hidden">
+                <div className="bg-white border border-line rounded-lg overflow-hidden">
                     {records.length === 0 ? (
-                        <div className="p-8 text-center text-sm text-gray-500">{t('noShow.noRecords')}</div>
+                        <div className="p-8 text-center text-sm text-muted">{t('noShow.noRecords')}</div>
                     ) : (
                         <div className="overflow-x-auto">
                         <table className="w-full text-sm min-w-[640px]">
-                            <thead className="bg-gray-50 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
+                            <thead className="bg-subtle text-left text-sm font-medium text-muted">
                                 <tr>
                                     <th className="px-4 py-3">{t('noShow.headerCustomer')}</th>
                                     <th className="px-4 py-3">{t('noShow.headerService')}</th>
@@ -164,24 +164,24 @@ export default function ProviderNoShowRecords() {
                                     <th className="px-4 py-3 text-right">{t('noShow.headerAction')}</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-100">
+                            <tbody className="divide-y divide-line">
                                 {records.map(r => (
-                                    <tr key={r._id} className={r.forgiven ? 'bg-gray-50' : ''}>
-                                        <td className="px-4 py-3 font-medium text-gray-900">{fmtName(r.customerId)}<div className="text-xs text-gray-500">{r.customerId?.phone}</div></td>
-                                        <td className="px-4 py-3 text-gray-700">{r.serviceId?.name || '-'}</td>
-                                        <td className="px-4 py-3 text-gray-700">{fmtDate(r.appointmentId?.appointmentDate)}</td>
-                                        <td className="px-4 py-3 text-gray-500">{fmtDate(r.recordedAt, r._id)}</td>
+                                    <tr key={r._id} className={r.forgiven ? 'bg-subtle' : ''}>
+                                        <td className="px-4 py-3 font-medium text-ink">{fmtName(r.customerId)}<div className="text-xs text-muted">{r.customerId?.phone}</div></td>
+                                        <td className="px-4 py-3 text-body">{r.serviceId?.name || '-'}</td>
+                                        <td className="px-4 py-3 text-body">{fmtDate(r.appointmentId?.appointmentDate)}</td>
+                                        <td className="px-4 py-3 text-muted">{fmtDate(r.recordedAt, r._id)}</td>
                                         <td className="px-4 py-3">
                                             {r.forgiven
-                                                ? <span className="text-xs font-bold bg-gray-200 text-gray-700 px-2 py-0.5 rounded-full">{t('noShow.forgivenBadge')}</span>
-                                                : <span className="text-xs font-bold bg-red-100 text-red-700 px-2 py-0.5 rounded-full">{t('noShow.countedBadge')}</span>}
+                                                ? <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-subtle text-body">{t('noShow.forgivenBadge')}</span>
+                                                : <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-red-50 text-red-700">{t('noShow.countedBadge')}</span>}
                                         </td>
                                         <td className="px-4 py-3 text-right">
                                             {!r.forgiven && (
                                                 <button
                                                     onClick={() => handleForgive(r._id)}
                                                     disabled={busy === r._id}
-                                                    className="text-xs font-semibold text-blue-600 hover:text-blue-700 disabled:opacity-50"
+                                                    className="text-sm font-medium text-brand hover:text-brand-dark disabled:opacity-50"
                                                 >
                                                     {busy === r._id ? '...' : t('noShow.forgive')}
                                                 </button>
@@ -198,23 +198,23 @@ export default function ProviderNoShowRecords() {
 
             {tab === 'BLOCKS' && (
                 <div className="space-y-3">
-                    <label className="flex items-center gap-2 text-sm text-gray-700">
+                    <label className="flex items-center gap-2 text-sm text-body">
                         <input
                             type="checkbox"
                             checked={onlyActive}
                             onChange={e => handleOnlyActiveChange(e.target.checked)}
-                            className="h-4 w-4 rounded-sm border-gray-300 text-blue-600 focus:ring-blue-500"
+                            className="h-4 w-4 rounded-sm border-gray-400 text-brand focus:ring-emerald-100"
                         />
                         {t('noShow.showActiveOnly')}
                     </label>
 
-                    <div className="bg-white rounded-2xl shadow-xs border border-gray-100 overflow-hidden">
+                    <div className="bg-white border border-line rounded-lg overflow-hidden">
                         {blocks.length === 0 ? (
-                            <div className="p-8 text-center text-sm text-gray-500">{onlyActive ? t('noShow.noActiveBlocks') : t('noShow.noBlocks')}</div>
+                            <div className="p-8 text-center text-sm text-muted">{onlyActive ? t('noShow.noActiveBlocks') : t('noShow.noBlocks')}</div>
                         ) : (
                             <div className="overflow-x-auto">
                             <table className="w-full text-sm min-w-[720px]">
-                                <thead className="bg-gray-50 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
+                                <thead className="bg-subtle text-left text-sm font-medium text-muted">
                                     <tr>
                                         <th className="px-4 py-3">{t('noShow.headerCustomer')}</th>
                                         <th className="px-4 py-3">{t('noShow.headerBlockedAt')}</th>
@@ -224,28 +224,28 @@ export default function ProviderNoShowRecords() {
                                         <th className="px-4 py-3 text-right">{t('noShow.headerAction')}</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-gray-100">
+                                <tbody className="divide-y divide-line">
                                     {blocks.map(b => {
                                         const isActive = !b.liftedAt && new Date(b.blockedUntil) > new Date();
                                         return (
-                                            <tr key={b._id} className={isActive ? '' : 'bg-gray-50'}>
-                                                <td className="px-4 py-3 font-medium text-gray-900">{fmtName(b.customerId)}<div className="text-xs text-gray-500">{b.customerId?.phone}</div></td>
-                                                <td className="px-4 py-3 text-gray-500">{fmtDate(b.blockedAt)}</td>
-                                                <td className="px-4 py-3 text-gray-700">{fmtDate(b.blockedUntil)}</td>
-                                                <td className="px-4 py-3 text-gray-600 text-xs">{b.manual ? t('noShow.manual') : t('noShow.auto')}{b.reason ? ` · ${b.reason}` : ''}</td>
+                                            <tr key={b._id} className={isActive ? '' : 'bg-subtle'}>
+                                                <td className="px-4 py-3 font-medium text-ink">{fmtName(b.customerId)}<div className="text-xs text-muted">{b.customerId?.phone}</div></td>
+                                                <td className="px-4 py-3 text-muted">{fmtDate(b.blockedAt)}</td>
+                                                <td className="px-4 py-3 text-body">{fmtDate(b.blockedUntil)}</td>
+                                                <td className="px-4 py-3 text-muted text-xs">{b.manual ? t('noShow.manual') : t('noShow.auto')}{b.reason ? ` · ${b.reason}` : ''}</td>
                                                 <td className="px-4 py-3">
                                                     {b.liftedAt
-                                                        ? <span className="text-xs font-bold bg-gray-200 text-gray-700 px-2 py-0.5 rounded-full">{t('noShow.liftedBadge')}</span>
+                                                        ? <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-subtle text-body">{t('noShow.liftedBadge')}</span>
                                                         : isActive
-                                                            ? <span className="text-xs font-bold bg-red-100 text-red-700 px-2 py-0.5 rounded-full">{t('noShow.activeBadge')}</span>
-                                                            : <span className="text-xs font-bold bg-gray-200 text-gray-700 px-2 py-0.5 rounded-full">{t('noShow.expiredBadge')}</span>}
+                                                            ? <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-red-50 text-red-700">{t('noShow.activeBadge')}</span>
+                                                            : <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-subtle text-body">{t('noShow.expiredBadge')}</span>}
                                                 </td>
                                                 <td className="px-4 py-3 text-right">
                                                     {isActive && (
                                                         <button
                                                             onClick={() => handleLift(b._id)}
                                                             disabled={busy === b._id}
-                                                            className="text-xs font-semibold text-blue-600 hover:text-blue-700 disabled:opacity-50"
+                                                            className="text-sm font-medium text-brand hover:text-brand-dark disabled:opacity-50"
                                                         >
                                                             {busy === b._id ? '...' : t('noShow.liftBlock')}
                                                         </button>

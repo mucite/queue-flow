@@ -30,7 +30,7 @@ export default function ShareQueuePanel({ services }: { services: ShareService[]
 
     if (shareable.length === 0) {
         return (
-            <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-xs text-sm text-gray-500">
+            <div className="bg-white border border-line rounded-lg p-5 sm:p-6 text-sm text-muted">
                 {t('share.noneApproved', 'Once a service is approved you can show its queue on a TV, print a QR poster for reception and share a booking link here.')}
             </div>
         );
@@ -52,8 +52,8 @@ export default function ShareQueuePanel({ services }: { services: ShareService[]
         <button
             type="button"
             onClick={() => copy(key, text)}
-            className={`shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-semibold border transition ${
-                copied === key ? 'bg-green-600 border-green-600 text-white' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'
+            className={`shrink-0 inline-flex items-center justify-center gap-1 px-4 py-2 rounded-full text-sm font-semibold border transition-colors ${
+                copied === key ? 'bg-green-50 border-green-200 text-green-700' : 'bg-white border-line text-ink hover:bg-subtle'
             }`}
         >
             {copied === key && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -68,11 +68,11 @@ export default function ShareQueuePanel({ services }: { services: ShareService[]
     ];
 
     return (
-        <section className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
+        <section className="bg-white border border-line rounded-lg p-5 sm:p-6 space-y-4">
             <div>
-                <h3 className="text-lg font-bold text-gray-900">{t('share.title', 'Share your queue')}</h3>
+                <h3 className="text-lg font-semibold text-ink">{t('share.title', 'Share your queue')}</h3>
                 {shareable.length > 1 && (
-                    <p className="text-sm text-gray-500 mt-0.5">
+                    <p className="text-sm text-muted mt-0.5">
                         {t('share.chooseHint', 'Your TV screen shows the services ticked here.')}
                     </p>
                 )}
@@ -89,8 +89,8 @@ export default function ShareQueuePanel({ services }: { services: ShareService[]
                                 aria-pressed={on}
                                 // At least one stays chosen
                                 onClick={() => setExcluded(ex => on ? (chosen.length > 1 ? [...ex, sv._id] : ex) : ex.filter(id => id !== sv._id))}
-                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold border transition ${
-                                    on ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-gray-200 text-gray-600 hover:border-blue-300'
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${
+                                    on ? 'bg-brand border-brand text-white' : 'bg-white border-line text-body hover:bg-subtle'
                                 }`}
                             >
                                 {on && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -101,19 +101,19 @@ export default function ShareQueuePanel({ services }: { services: ShareService[]
                 </div>
             )}
 
-            <div className="divide-y divide-gray-100 border border-gray-100 rounded-xl">
+            <div className="divide-y divide-line border border-line rounded-lg">
                 {sections.map(sec => (
                     <div key={sec.key}>
                         <button
                             type="button"
                             onClick={() => setOpen(o => (o === sec.key ? null : sec.key))}
                             aria-expanded={open === sec.key}
-                            className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-gray-50"
+                            className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-subtle transition-colors"
                         >
-                            <sec.icon className="w-5 h-5 text-gray-500 shrink-0" aria-hidden="true" />
+                            <sec.icon className="w-5 h-5 text-brand shrink-0" aria-hidden="true" />
                             <span className="min-w-0 flex-1">
-                                <span className="block text-sm font-bold text-gray-900">{sec.title}</span>
-                                <span className="block text-xs text-gray-500">{sec.hint}</span>
+                                <span className="block text-sm font-semibold text-ink">{sec.title}</span>
+                                <span className="block text-sm text-muted">{sec.hint}</span>
                             </span>
                             <span className="text-gray-400 text-lg leading-none" aria-hidden="true">{open === sec.key ? '−' : '+'}</span>
                         </button>
@@ -121,18 +121,18 @@ export default function ShareQueuePanel({ services }: { services: ShareService[]
                         {open === sec.key && sec.key === 'TV' && (
                             <div className="px-4 pb-4 space-y-3">
                                 <div className="flex gap-2">
-                                    <code className="flex-1 min-w-0 truncate bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-xs text-gray-800">{tvLink}</code>
+                                    <code className="flex-1 min-w-0 truncate bg-subtle border border-line rounded-md px-3 py-2 text-xs text-ink">{tvLink}</code>
                                     {copyButton('tv', tvLink, t('embed.copyLink', 'Copy link'))}
                                 </div>
                                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-                                    <a href={tvLink} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-600 hover:text-blue-800">
+                                    <a href={tvLink} target="_blank" rel="noopener noreferrer" className="font-medium text-brand hover:text-brand-dark">
                                         {t('share.openScreen', 'Open the screen')}
                                     </a>
-                                    <button type="button" onClick={() => copy('kiosk', kioskLink)} className="font-semibold text-blue-600 hover:text-blue-800">
+                                    <button type="button" onClick={() => copy('kiosk', kioskLink)} className="font-medium text-brand hover:text-brand-dark">
                                         {copied === 'kiosk' ? t('embed.copied', 'Copied') : t('share.copyKiosk', 'Copy full-screen (kiosk) link')}
                                     </button>
                                 </div>
-                                <p className="text-xs text-gray-500">{t('share.tvHow', 'Open the link on the TV or tablet browser and leave it running; it updates by itself.')}</p>
+                                <p className="text-sm text-muted">{t('share.tvHow', 'Open the link on the TV or tablet browser and leave it running; it updates by itself.')}</p>
                             </div>
                         )}
 
@@ -140,12 +140,12 @@ export default function ShareQueuePanel({ services }: { services: ShareService[]
                             <ul className="px-4 pb-4 space-y-2">
                                 {shareable.map(sv => (
                                     <li key={sv._id} className="flex items-center gap-2">
-                                        <div className="min-w-0 flex-1 text-sm font-semibold text-gray-900 truncate">{label(sv)}</div>
+                                        <div className="min-w-0 flex-1 text-sm font-semibold text-ink truncate">{label(sv)}</div>
                                         <a
                                             href={`/poster/${sv.publicSlug}`}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="shrink-0 inline-flex items-center px-3 py-2 rounded-lg text-xs font-semibold border bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
+                                            className="shrink-0 inline-flex items-center justify-center px-4 py-2 rounded-full text-sm font-semibold border bg-white border-line text-ink hover:bg-subtle transition-colors"
                                         >
                                             {t('share.openPoster', 'Open poster to print')}
                                         </a>
@@ -161,8 +161,8 @@ export default function ShareQueuePanel({ services }: { services: ShareService[]
                                     return (
                                         <li key={sv._id} className="flex items-center gap-2">
                                             <div className="min-w-0 flex-1">
-                                                <div className="text-sm font-semibold text-gray-900 truncate">{label(sv)}</div>
-                                                <div className="text-xs text-gray-500 truncate">{link}</div>
+                                                <div className="text-sm font-semibold text-ink truncate">{label(sv)}</div>
+                                                <div className="text-xs text-muted truncate">{link}</div>
                                             </div>
                                             {copyButton(`link-${sv._id}`, link, t('embed.copyLink', 'Copy link'))}
                                         </li>

@@ -425,11 +425,11 @@ export default function StaffAssistedBookingModal({
 
                 // Simple, minimal success message with key info to write on paper
                 setSuccess(
-                    `✅ ${appointment.citizen.name}\n` +
-                    `🎫 Queue ${formatTicket(appointment.queueNumber)}\n` +
-                    `📅 ${ethDate}\n` +
-                    `🕐 ${ethTimeStr}\n` +
-                    `📍 ${selectedService?.name || ''}`
+                    `${appointment.citizen.name}\n` +
+                    `Queue ${formatTicket(appointment.queueNumber)}\n` +
+                    `${ethDate}\n` +
+                    `${ethTimeStr}\n` +
+                    `${selectedService?.name || ''}`
                 );
 
                 // Force-refresh slot availability so the booked slot disappears immediately
@@ -541,20 +541,20 @@ export default function StaffAssistedBookingModal({
             onClose={onClose}
             hideActions
         >
-            <div className="mb-3 bg-blue-50 border border-blue-200 rounded-lg p-2.5">
-                <p className="text-sm text-blue-800">{t('staffBooking.freeBanner')}</p>
+            <div className="mb-4 bg-emerald-50 border border-emerald-200 rounded-lg px-4 py-3">
+                <p className="text-sm text-emerald-800">{t('staffBooking.freeBanner')}</p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
                 {/* Phone Number — the whole form hangs off this one answer, so it
                     is asked first and on its own. A match fills the name in and
                     the two name boxes stop being questions at all. */}
-                <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
+                <label className="flex items-center gap-2 min-h-[44px] text-sm font-medium text-body cursor-pointer">
                     <input
                         type="checkbox"
                         checked={formData.noPhone}
                         onChange={(e) => setFormData(prev => ({ ...prev, noPhone: e.target.checked }))}
-                        className="h-4 w-4 rounded-sm border-gray-300 text-blue-600"
+                        className="h-5 w-5 shrink-0 rounded-sm border-gray-400 accent-brand"
                     />
                     {t('staffBooking.noPhone', 'Patient has no phone (book by name, give the paper ticket)')}
                 </label>
@@ -575,13 +575,13 @@ export default function StaffAssistedBookingModal({
                             : undefined}
                     />
                     {checkingUser && (
-                        <div className="mt-1 text-xs text-gray-500">{t('staffBooking.checkingUser')}</div>
+                        <div className="mt-1 text-xs text-muted">{t('staffBooking.checkingUser')}</div>
                     )}
                     {existingUser && (
-                        <div className={`mt-2 inline-block px-3 py-1 rounded-full text-xs font-semibold ${
+                        <div className={`mt-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${
                             existingUser.isOnlineUser
-                                ? 'bg-blue-100 text-blue-700'
-                                : 'bg-green-100 text-green-700'
+                                ? 'bg-emerald-50 text-emerald-700'
+                                : 'bg-subtle text-body'
                         }`}>
                             {t('staffBooking.existingUser', { type: existingUser.isOnlineUser ? t('staffBooking.online') : t('staffBooking.assisted') })}
                         </div>
@@ -659,7 +659,7 @@ export default function StaffAssistedBookingModal({
                         placeholder={t('staffBooking.selectServicePlaceholder')}
                     />
                     {selectedService && (
-                        <div className="mt-2 text-xs text-gray-500">
+                        <div className="mt-2 text-xs text-muted">
                             {selectedService.woreda || selectedService.subCity}
                             {selectedService.startTime && selectedService.endTime &&
                                 ` • Hours: ${selectedService.startTime} - ${selectedService.endTime}`
@@ -671,7 +671,7 @@ export default function StaffAssistedBookingModal({
                 {/* ID Verification (service-controlled) */}
                 {selectedService?.requireIdVerification && (
                     <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 space-y-3">
-                        <p className="text-xs font-semibold text-amber-900 flex items-center gap-1.5">
+                        <p className="text-sm font-medium text-amber-900 flex items-center gap-1.5">
                             <IdCard className="w-4 h-4 shrink-0" aria-hidden="true" />
                             {t('staffBooking.idRequiredBanner')}
                         </p>
@@ -711,7 +711,7 @@ export default function StaffAssistedBookingModal({
 
                 {/* Walk-in disabled warning */}
                 {selectedService?.walkInBookingEnabled === false && (
-                    <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-800">
+                    <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-3 text-sm text-red-800">
                         {t('staffBooking.walkInDisabled')}
                     </div>
                 )}
@@ -728,11 +728,11 @@ export default function StaffAssistedBookingModal({
                     </FieldShell>
                     <FieldShell label={t('staffBooking.fields.time')}>
                         {!formData.appointmentDate ? (
-                            <div className="text-xs text-gray-500 italic py-2">
+                            <div className="text-sm text-muted py-2">
                                 {t('staffBooking.selectDateFirst')}
                             </div>
                         ) : availableTimeSlots.length === 0 ? (
-                            <div className="text-xs text-red-600 py-2">
+                            <div className="text-sm text-red-700 py-2">
                                 {t('staffBooking.noSlots')}
                             </div>
                         ) : (
@@ -746,7 +746,7 @@ export default function StaffAssistedBookingModal({
                                     }))}
                                     placeholder={t('staffBooking.selectTime')}
                                 />
-                                <div className="mt-2 text-xs text-gray-500">
+                                <div className="mt-2 text-xs text-muted">
                                     {t('staffBooking.slotsAvailable', { count: availableTimeSlots.length })}
                                 </div>
                             </>
@@ -771,23 +771,23 @@ export default function StaffAssistedBookingModal({
                         type="checkbox"
                         checked={formData.needsAssistance}
                         onChange={(e) => setFormData(prev => ({ ...prev, needsAssistance: e.target.checked }))}
-                        className="mt-1 h-4 w-4 rounded-sm border-gray-300 text-blue-600 focus:ring-blue-500"
+                        className="mt-0.5 h-5 w-5 shrink-0 rounded-sm border-gray-400 accent-brand"
                     />
-                    <label htmlFor="needsAssistance" className="text-sm text-gray-700">
+                    <label htmlFor="needsAssistance" className="text-sm text-body cursor-pointer">
                         <span className="font-medium">{t('staffBooking.needsAssistanceLabel')}</span>
-                        <span className="block text-xs text-gray-500">{t('staffBooking.needsAssistanceHelp')}</span>
+                        <span className="block text-xs text-muted">{t('staffBooking.needsAssistanceHelp')}</span>
                     </label>
                 </div>
 
                 {/* Duplicate Booking Warning */}
                 {duplicateBooking && (
-                    <div className="bg-yellow-50 border border-yellow-400 rounded-lg p-3">
+                    <div className="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3">
                         <div className="flex items-start gap-2">
-                            <TriangleAlert className="w-5 h-5 shrink-0 text-yellow-600" aria-hidden="true" />
+                            <TriangleAlert className="w-4 h-4 mt-0.5 shrink-0 text-amber-700" aria-hidden="true" />
                             <div className="flex-1">
-                                <p className="text-sm font-semibold text-yellow-900 mb-1">{t('staffBooking.duplicateBooking')}</p>
-                                <p className="text-xs text-yellow-800 mb-2">{t('staffBooking.duplicateMessage')}</p>
-                                <div className="text-xs text-yellow-800 space-y-0.5">
+                                <p className="text-sm font-semibold text-amber-900 mb-1">{t('staffBooking.duplicateBooking')}</p>
+                                <p className="text-sm text-amber-900 mb-2">{t('staffBooking.duplicateMessage')}</p>
+                                <div className="text-sm text-amber-900 space-y-0.5">
                                     <p><strong>{duplicateBooking.serviceName}</strong> • {duplicateBooking.date} • {duplicateBooking.time}</p>
                                     {duplicateBooking.queueNumber && <p>Queue {formatTicket(duplicateBooking.queueNumber)}</p>}
                                 </div>
@@ -798,8 +798,8 @@ export default function StaffAssistedBookingModal({
 
                 {/* Error Message */}
                 {error && (
-                    <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-                        <p className="text-sm text-red-700 flex items-start gap-2">
+                    <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+                        <p className="text-sm text-red-800 flex items-start gap-2">
                             <CircleX className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                             <span>{error}</span>
                         </p>
@@ -808,11 +808,11 @@ export default function StaffAssistedBookingModal({
 
                 {/* Success Message */}
                 {success && (
-                    <div className="bg-green-50 border-2 border-green-400 rounded-lg p-4">
+                    <div className="bg-green-50 border border-green-200 rounded-lg p-4">
                         <div className="text-center mb-2">
-                            <p className="text-sm font-bold text-green-800 mb-3">{t('staffBooking.writeOnPaper')}</p>
+                            <p className="text-sm font-semibold text-green-800 mb-3">{t('staffBooking.writeOnPaper')}</p>
                         </div>
-                        <pre className="text-base text-green-900 whitespace-pre-wrap font-mono font-semibold leading-relaxed">{success}</pre>
+                        <pre className="text-base text-green-900 whitespace-pre-wrap font-sans font-semibold tabular-nums leading-relaxed">{success}</pre>
                     </div>
                 )}
 
@@ -822,21 +822,21 @@ export default function StaffAssistedBookingModal({
                         type="button"
                         onClick={onClose}
                         disabled={loading}
-                        className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                        className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white hover:bg-subtle text-ink text-sm font-semibold px-5 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                         {t('common.cancel')}
                     </button>
                     <button
                         type="submit"
                         disabled={loading || !!success || (!formData.noPhone && !formData.citizenPhone) || !formData.serviceId || !formData.appointmentDate || !formData.appointmentTime || selectedService?.walkInBookingEnabled === false}
-                        className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="inline-flex items-center justify-center gap-2 rounded-full bg-brand hover:bg-brand-dark text-white text-sm font-semibold px-5 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                         {loading ? t('staffBooking.booking') : t('staffBooking.bookButton')}
                     </button>
                 </div>
 
                 {/* Info Box */}
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-2.5 text-xs text-blue-700">
+                <div className="bg-subtle border border-line rounded-lg px-4 py-3 text-xs text-muted">
                     {t('staffBooking.noSms')}
                 </div>
             </form>

@@ -797,7 +797,7 @@ export default function BookAppointment() {
 
     return (
         <Layout>
-            <div className="max-w-3xl mx-auto bg-white p-10 rounded-2xl shadow-xl border border-gray-100 mt-10 mb-10 transition-all">
+            <div className="max-w-3xl mx-auto bg-white p-6 sm:p-10 rounded-lg border border-line mt-10 mb-10">
                 {confirmation ? (
                     <div className="text-center">
                         <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-green-50 flex items-center justify-center">
@@ -805,21 +805,21 @@ export default function BookAppointment() {
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                             </svg>
                         </div>
-                        <h2 className="text-3xl font-extrabold text-gray-900">{t('bookAppointment.confirmed.title')}</h2>
-                        <p className="text-gray-500 mt-2">{t('bookAppointment.confirmed.subtitle')}</p>
+                        <h2 className="text-2xl sm:text-3xl text-ink">{t('bookAppointment.confirmed.title')}</h2>
+                        <p className="text-body mt-2">{t('bookAppointment.confirmed.subtitle')}</p>
 
                         {typeof confirmation.queueNumber === 'number' && (
-                            <div className="mt-8 inline-flex flex-col items-center bg-blue-50 border-2 border-blue-100 rounded-2xl px-10 py-6">
-                                <span className="text-xs font-bold uppercase tracking-wider text-blue-500">
+                            <div className="mt-8 inline-flex flex-col items-center bg-emerald-50 border border-emerald-200 rounded-lg px-10 py-6">
+                                <span className="text-sm font-medium text-muted">
                                     {t('bookAppointment.confirmed.queueNumber')}
                                 </span>
-                                <span className="text-5xl font-extrabold text-blue-700 leading-tight mt-1">
+                                <span className="text-5xl font-semibold text-ink tabular-nums leading-tight mt-1">
                                     {confirmation.queueNumber}
                                 </span>
                             </div>
                         )}
 
-                        <div className="mt-8 text-left bg-gray-50/60 rounded-2xl border border-gray-100 divide-y divide-gray-100">
+                        <div className="mt-8 text-left bg-subtle rounded-lg border border-line divide-y divide-line">
                             {[
                                 [t('bookAppointment.serviceLabel', 'Service'), confirmation.serviceName],
                                 [t('bookAppointment.confirmed.provider'), confirmation.providerName],
@@ -836,27 +836,27 @@ export default function BookAppointment() {
                                 })()],
                             ].filter(([, value]) => Boolean(value)).map(([label, value]) => (
                                 <div key={label} className="flex justify-between items-start gap-4 px-5 py-3.5">
-                                    <span className="text-sm text-gray-500">{label}</span>
-                                    <span className="text-sm font-bold text-gray-900 text-right">{value}</span>
+                                    <span className="text-sm text-muted">{label}</span>
+                                    <span className="text-sm font-semibold text-ink text-right">{value}</span>
                                 </div>
                             ))}
                         </div>
 
-                        <div className="mt-6 flex items-start gap-3 text-left bg-amber-50/70 border border-amber-100 rounded-xl px-4 py-3">
-                            <Lightbulb className="w-5 h-5 shrink-0 text-amber-600 mt-0.5" aria-hidden="true" />
-                            <p className="text-sm text-amber-900">{t('bookAppointment.confirmed.nextSteps')}</p>
+                        <div className="mt-6 flex items-start gap-3 text-left bg-emerald-50 border border-emerald-200 rounded-lg px-4 py-3">
+                            <Lightbulb className="w-5 h-5 shrink-0 text-brand mt-0.5" aria-hidden="true" />
+                            <p className="text-sm text-emerald-800">{t('bookAppointment.confirmed.nextSteps')}</p>
                         </div>
 
                         <div className="mt-8 flex flex-col sm:flex-row gap-3">
                             <button
                                 onClick={() => navigate(confirmation.appointmentId ? `/queue?highlight=${confirmation.appointmentId}` : '/queue')}
-                                className="flex-1 px-8 py-4 rounded-xl bg-blue-600 text-white font-bold shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all active:scale-95"
+                                className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-brand hover:bg-brand-dark text-white text-sm font-semibold px-5 py-3 transition-colors"
                             >
                                 {t('bookAppointment.confirmed.viewQueue')}
                             </button>
                             <button
                                 onClick={startNewBooking}
-                                className="flex-1 px-8 py-3.5 rounded-xl border-2 border-gray-200 font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-900 transition-all active:scale-95"
+                                className="flex-1 inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white hover:bg-subtle text-ink text-sm font-semibold px-5 py-3 transition-colors"
                             >
                                 {t('bookAppointment.confirmed.bookAnother')}
                             </button>
@@ -865,8 +865,8 @@ export default function BookAppointment() {
                 ) : (
                 <>
                 <div className="text-center mb-10">
-                    <h2 className="text-3xl font-extrabold text-gray-900">{t('bookAppointment.title')}</h2>
-                    <p className="text-gray-500 mt-2">{t('bookAppointment.subtitle')}</p>
+                    <h2 className="text-2xl sm:text-3xl text-ink">{t('bookAppointment.title')}</h2>
+                    <p className="text-body mt-2">{t('bookAppointment.subtitle')}</p>
                 </div>
                 
                 {/* Stepper Header */}
@@ -878,7 +878,7 @@ export default function BookAppointment() {
                     ] as [number, string][]).map(([s, label]) => (
                         <div key={s} className="flex items-start flex-1 last:flex-none">
                             <div className="flex flex-col items-center gap-1.5 w-16 md:w-20 shrink-0">
-                                <div className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center font-bold text-base md:text-lg shadow-xs transition-all ${step > s ? 'bg-blue-600 text-white shadow-blue-200' : step === s ? 'bg-blue-600 text-white shadow-blue-200 ring-4 ring-blue-100' : 'bg-gray-100 text-gray-400'}`}>
+                                <div className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center font-semibold text-base md:text-lg tabular-nums transition-colors ${step > s ? 'bg-brand text-white' : step === s ? 'bg-brand text-white ring-4 ring-emerald-100' : 'bg-white border border-line text-muted'}`}>
                                     {step > s ? (
                                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
@@ -887,11 +887,11 @@ export default function BookAppointment() {
                                 </div>
                                 {/* Naming each step means the number is no longer the only cue
                                     for what this stage of the flow actually is. */}
-                                <span className={`text-[10px] md:text-xs font-bold text-center leading-tight ${step >= s ? 'text-blue-700' : 'text-gray-400'}`}>
+                                <span className={`text-[10px] md:text-xs font-medium text-center leading-tight ${step >= s ? 'text-ink' : 'text-muted'}`}>
                                     {label}
                                 </span>
                             </div>
-                            {s < 3 && <div className={`flex-1 h-1 mt-5 md:mt-6 rounded-full transition-all ${step > s ? 'bg-blue-600' : 'bg-gray-100'}`}></div>}
+                            {s < 3 && <div className={`flex-1 h-0.5 mt-5 md:mt-6 rounded-full transition-colors ${step > s ? 'bg-brand' : 'bg-line'}`}></div>}
                         </div>
                     ))}
                 </div>
@@ -904,7 +904,7 @@ export default function BookAppointment() {
                         <button
                             type="button"
                             onClick={cancelBooking}
-                            className="text-xs font-bold text-gray-400 hover:text-gray-700 underline transition-colors"
+                            className="text-xs font-medium text-muted hover:text-ink underline transition-colors"
                         >
                             {t('bookAppointment.startOver', 'Restart')}
                         </button>
@@ -912,7 +912,7 @@ export default function BookAppointment() {
                 )}
 
                 {error && (
-                    <div ref={alertRef} className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl relative mb-6 text-sm font-medium" role="alert">
+                    <div ref={alertRef} className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg relative mb-6 text-sm" role="alert">
                         {error}
                     </div>
                 )}
@@ -921,9 +921,9 @@ export default function BookAppointment() {
                     <div className="space-y-8">
                         {/* Subcity cards */}
                         <div className="space-y-3">
-                            <div className="text-sm font-medium text-gray-700">{t('bookAppointment.subcityLabel')}</div>
+                            <div className="text-sm font-medium text-ink">{t('bookAppointment.subcityLabel')}</div>
                             {areaLookup.status === 'ready' && subcities.length === 0 && (
-                                <p className="text-sm text-gray-600 bg-gray-50 border border-gray-100 rounded-xl px-4 py-4 leading-relaxed">
+                                <p className="text-sm text-body bg-subtle border border-line rounded-lg px-4 py-4 leading-relaxed">
                                     {t('bookAppointment.noAreasYet', 'No businesses are taking online bookings yet. Please check back soon.')}
                                 </p>
                             )}
@@ -933,7 +933,7 @@ export default function BookAppointment() {
                             {areaLookup.status === 'loading' && (
                                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3" aria-hidden="true">
                                     {[0, 1, 2, 3].map(i => (
-                                        <div key={i} className="rounded-xl border border-gray-100 bg-gray-50 px-4 py-5 animate-pulse">
+                                        <div key={i} className="rounded-lg border border-line bg-subtle px-4 py-5 animate-pulse">
                                             <div className="h-3.5 w-3/5 rounded-sm bg-gray-200" />
                                             <div className="mt-2 h-3 w-2/5 rounded-sm bg-gray-200/80" />
                                         </div>
@@ -954,22 +954,22 @@ export default function BookAppointment() {
                                             key={sc}
                                             type="button"
                                             onClick={() => handleSubcityChange(sc)}
-                                            className={`relative flex flex-col items-center justify-center gap-1 p-4 rounded-2xl border-2 text-center transition-all active:scale-95 ${
+                                            className={`relative flex flex-col items-center justify-center gap-1 p-4 rounded-lg border text-center transition-colors ${
                                                 isSelected
-                                                    ? 'border-blue-500 bg-blue-50 shadow-md shadow-blue-100'
-                                                    : 'border-gray-100 bg-white hover:border-blue-200 hover:bg-blue-50/40'
+                                                    ? 'border-brand bg-emerald-50 ring-1 ring-brand'
+                                                    : 'border-line bg-white hover:border-emerald-300 hover:bg-subtle'
                                             }`}
                                         >
                                             {isSelected && (
-                                                <span className="absolute top-2 right-2 w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center">
+                                                <span className="absolute top-2 right-2 w-5 h-5 bg-brand rounded-full flex items-center justify-center">
                                                     <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                                                     </svg>
                                                 </span>
                                             )}
-                                            <span className={`font-bold text-sm leading-tight ${isSelected ? 'text-blue-700' : 'text-gray-800'}`}>{primaryLabel}</span>
+                                            <span className={`font-semibold text-sm leading-tight ${isSelected ? 'text-emerald-700' : 'text-ink'}`}>{primaryLabel}</span>
                                             {secondaryLabel && (
-                                                <span className={`text-xs ${isSelected ? 'text-blue-500' : 'text-gray-400'}`}>{secondaryLabel}</span>
+                                                <span className={`text-xs ${isSelected ? 'text-emerald-700' : 'text-muted'}`}>{secondaryLabel}</span>
                                             )}
                                         </button>
                                     );
@@ -980,17 +980,17 @@ export default function BookAppointment() {
                         {/* Area pills — only shown after subcity is picked, optional narrow-down */}
                         {selectedSubcity && areas.length > 0 && (
                             <div className="space-y-3">
-                                <label className="text-xs font-bold uppercase tracking-wider ml-1 text-gray-400">
-                                    {t('bookAppointment.areaLabel', 'Neighborhood')} <span className="font-normal text-gray-300">({t('bookAppointment.optional', 'optional')})</span>
+                                <label className="text-sm font-medium ml-1 text-ink">
+                                    {t('bookAppointment.areaLabel', 'Neighborhood')} <span className="font-normal text-muted">({t('bookAppointment.optional', 'optional')})</span>
                                 </label>
                                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                                     <button
                                         type="button"
                                         onClick={() => handleAreaChange('')}
-                                        className={`px-3 py-2.5 rounded-xl border-2 text-sm font-bold text-center transition-all active:scale-95 ${
+                                        className={`px-3 py-2.5 rounded-lg border text-sm font-medium text-center transition-colors ${
                                             selectedArea === ''
-                                                ? 'border-blue-500 bg-blue-500 text-white shadow-md shadow-blue-100'
-                                                : 'border-gray-100 bg-white text-gray-700 hover:border-blue-200 hover:bg-blue-50/40'
+                                                ? 'border-brand bg-emerald-50 ring-1 ring-brand text-emerald-700'
+                                                : 'border-line bg-white hover:border-emerald-300 hover:bg-subtle text-body'
                                         }`}
                                     >
                                         {t('bookAppointment.allAreas', 'All areas')}
@@ -1002,10 +1002,10 @@ export default function BookAppointment() {
                                                 key={a}
                                                 type="button"
                                                 onClick={() => handleAreaChange(a)}
-                                                className={`px-3 py-2.5 rounded-xl border-2 text-sm font-bold text-center transition-all active:scale-95 ${
+                                                className={`px-3 py-2.5 rounded-lg border text-sm font-medium text-center transition-colors ${
                                                     isSelected
-                                                        ? 'border-blue-500 bg-blue-500 text-white shadow-md shadow-blue-100'
-                                                        : 'border-gray-100 bg-white text-gray-700 hover:border-blue-200 hover:bg-blue-50/40'
+                                                        ? 'border-brand bg-emerald-50 ring-1 ring-brand text-emerald-700'
+                                                        : 'border-line bg-white hover:border-emerald-300 hover:bg-subtle text-body'
                                                 }`}
                                             >
                                                 {a}
@@ -1016,15 +1016,11 @@ export default function BookAppointment() {
                             </div>
                         )}
 
-                        <div className="flex justify-end pt-6 border-t border-gray-50 mt-8">
+                        <div className="flex justify-end pt-6 border-t border-line mt-8">
                             <button
                                 onClick={nextStep}
                                 disabled={!selectedSubcity || loadingServices}
-                                className={`px-7 py-3 rounded-xl font-bold shadow-lg transition-all active:scale-95 flex items-center gap-2 ${
-                                    selectedSubcity && !loadingServices
-                                        ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-200'
-                                        : 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                                }`}
+                                className="inline-flex items-center justify-center gap-2 rounded-full bg-brand enabled:hover:bg-brand-dark text-white text-sm font-semibold px-5 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                             >
                                 {loadingServices && (
                                     <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -1042,7 +1038,7 @@ export default function BookAppointment() {
                     <div className="space-y-6">
                         <div className="space-y-4">
                             <div className="flex items-center justify-between gap-3 px-1">
-                                <div className="text-sm text-gray-600">
+                                <div className="text-sm text-body">
                                     {t('bookAppointment.servicesIn', {
                                         count: totalServicesInSubcity,
                                         subcity: i18n.language === 'am'
@@ -1054,7 +1050,7 @@ export default function BookAppointment() {
                                 <button
                                     type="button"
                                     onClick={() => { setError(''); setStep(1); }}
-                                    className="text-sm font-semibold text-blue-600 hover:text-blue-700 shrink-0"
+                                    className="text-sm font-medium text-brand hover:text-brand-dark shrink-0"
                                 >
                                     {t('bookAppointment.changeSubcity', 'Change')}
                                 </button>
@@ -1071,7 +1067,7 @@ export default function BookAppointment() {
                                     <button
                                         type="button"
                                         onClick={() => setServiceSearch('')}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-ink"
                                         aria-label={t('common.clear', 'Clear')}
                                     >
                                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1094,13 +1090,13 @@ export default function BookAppointment() {
                                                 role="tab"
                                                 aria-selected={active}
                                                 onClick={() => setSelectedCategory(cat._id)}
-                                                className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-semibold border transition ${
-                                                    active ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-gray-200 text-gray-700 hover:border-blue-300'
+                                                className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-medium border transition-colors ${
+                                                    active ? 'bg-brand border-brand text-white' : 'bg-white border-line text-body hover:border-emerald-300'
                                                 }`}
                                             >
                                                 {info && <info.icon className="w-4 h-4" aria-hidden="true" />}
                                                 {label}
-                                                <span className={active ? 'text-blue-100' : 'text-gray-400'}>{cat.count}</span>
+                                                <span className={active ? 'text-emerald-100' : 'text-muted'}>{cat.count}</span>
                                             </button>
                                         );
                                     })}
@@ -1116,10 +1112,10 @@ export default function BookAppointment() {
                                         return (
                                             <section key={category._id} className="space-y-3">
                                                 {visibleCategories.length > 1 && (
-                                                    <h3 className="flex items-center gap-2 px-1 text-sm font-bold text-gray-700">
-                                                        <categoryInfo.icon className="w-4 h-4 text-gray-500" aria-hidden="true" />
+                                                    <h3 className="flex items-center gap-2 px-1 text-sm font-semibold text-ink">
+                                                        <categoryInfo.icon className="w-4 h-4 text-muted" aria-hidden="true" />
                                                         {categoryLabel}
-                                                        <span className="font-semibold text-gray-400">{category.count}</span>
+                                                        <span className="font-medium text-muted">{category.count}</span>
                                                     </h3>
                                                 )}
                                                     <div className="space-y-3">
@@ -1142,7 +1138,7 @@ export default function BookAppointment() {
                                                                 return (
                                                                     <Fragment key={s._id}>
                                                                         {showHeader && (
-                                                                            <div className="px-1 pt-2 pb-0.5 text-xs font-bold text-gray-500 uppercase tracking-wide">
+                                                                            <div className="px-1 pt-2 pb-0.5 text-sm font-medium text-muted">
                                                                                 <Building2 className="w-3.5 h-3.5 inline-block -mt-0.5 mr-1" aria-hidden="true" />
                                                                                 {b || t('bookAppointment.otherBranch', 'Other')}
                                                                             </div>
@@ -1153,30 +1149,30 @@ export default function BookAppointment() {
                                                                 aria-pressed={serviceId === s._id}
                                                                 onClick={() => handleServiceChange(s._id)}
                                                                 onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleServiceChange(s._id); } }}
-                                                                className={`p-4 border-2 rounded-xl cursor-pointer transition-all focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                                                                className={`p-4 border rounded-lg cursor-pointer transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand ${
                                                                     serviceId === s._id
-                                                                        ? 'border-blue-600 bg-blue-50/50 shadow-xs'
-                                                                        : 'border-gray-100 hover:border-blue-200 hover:bg-blue-50/20'
+                                                                        ? 'border-brand bg-emerald-50 ring-1 ring-brand'
+                                                                        : 'border-line bg-white hover:border-emerald-300 hover:bg-subtle'
                                                                 }`}
                                                             >
                                                                 <div className="flex items-start justify-between gap-2">
-                                                                    <div className="font-bold text-gray-900">{s.name}</div>
+                                                                    <div className="font-semibold text-ink">{s.name}</div>
                                                                     {s.branch && (
-                                                                        <span className="shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">
+                                                                        <span className="shrink-0 inline-flex items-center gap-1 text-xs font-medium text-emerald-700 bg-white ring-1 ring-inset ring-emerald-200 px-2.5 py-0.5 rounded-full">
                                                                             <Building2 className="w-3 h-3" aria-hidden="true" />
                                                                             {s.branch}
                                                                         </span>
                                                                     )}
                                                                 </div>
                                                                 {s.providerName && (
-                                                                    <div className="text-sm font-semibold text-gray-800 mt-1 flex items-center">
-                                                                        <Store className="w-4 h-4 mr-2 shrink-0 text-gray-500" aria-hidden="true" /> {s.providerName}
+                                                                    <div className="text-sm font-medium text-body mt-1 flex items-center">
+                                                                        <Store className="w-4 h-4 mr-2 shrink-0 text-muted" aria-hidden="true" /> {s.providerName}
                                                                     </div>
                                                                 )}
                                                                 {/* Subcity was picked in the first step; show where in it the service is */}
                                                                 {(s.woreda || s.address || s.area || s.landmark) && (
-                                                                    <div className="text-sm text-gray-700 mt-1">
-                                                                        {s.woreda && <span className="font-semibold">{t('profile.woreda')} {s.woreda}</span>}
+                                                                    <div className="text-sm text-body mt-1">
+                                                                        {s.woreda && <span className="font-medium">{t('profile.woreda')} {s.woreda}</span>}
                                                                         {s.woreda && (s.address || s.area || s.landmark) && <span className="text-gray-400"> · </span>}
                                                                         {[s.address, s.area, s.landmark].filter(Boolean).join(', ')}
                                                                     </div>
@@ -1187,7 +1183,7 @@ export default function BookAppointment() {
                                                                         target="_blank"
                                                                         rel="noopener noreferrer"
                                                                         onClick={e => e.stopPropagation()}
-                                                                        className="inline-flex items-center gap-1 mt-2 text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline"
+                                                                        className="inline-flex items-center gap-1 mt-2 text-sm font-medium text-brand hover:text-brand-dark hover:underline"
                                                                     >
                                                                         <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
                                                                         {t('bookAppointment.openInMaps', 'Open in Maps')}
@@ -1195,12 +1191,12 @@ export default function BookAppointment() {
                                                                 )}
                                                                 <div className="flex flex-wrap gap-2 mt-3">
                                                                     {s.slotInterval && (
-                                                                        <div className="inline-flex items-center text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">
-                                                                            <Clock className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
+                                                                        <div className="inline-flex items-center gap-1 text-xs font-medium text-body bg-white ring-1 ring-inset ring-line px-2.5 py-0.5 rounded-full tabular-nums">
+                                                                            <Clock className="w-3.5 h-3.5 text-muted" aria-hidden="true" />
                                                                             {s.slotInterval} {t('bookAppointment.minutesShort')}
                                                                         </div>
                                                                     )}
-                                                                    <div className="inline-flex items-center text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg">
+                                                                    <div className="inline-flex items-center gap-1 text-xs font-medium text-green-700 bg-green-50 ring-1 ring-inset ring-green-200 px-2.5 py-0.5 rounded-full">
                                                                         {t('bookAppointment.freeLabel', 'Free to book')}
                                                                     </div>
                                                                 </div>
@@ -1212,7 +1208,7 @@ export default function BookAppointment() {
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => setExpandedCategories(prev => ({ ...prev, [category._id]: true }))}
-                                                                    className="w-full py-2.5 rounded-xl border-2 border-dashed border-gray-200 text-sm font-semibold text-blue-600 hover:bg-blue-50 hover:border-blue-200 transition"
+                                                                    className="w-full py-2.5 rounded-lg border border-dashed border-line text-sm font-medium text-brand hover:bg-subtle hover:border-emerald-300 transition-colors"
                                                                 >
                                                                     {t('bookAppointment.showAllServices', { count: sorted.length, defaultValue: 'Show all {{count}}' })}
                                                                 </button>
@@ -1225,12 +1221,12 @@ export default function BookAppointment() {
                                     })}
                                 </div>
                             ) : otherSubcityResults.length > 0 ? null : (
-                                <div className="text-center py-12 bg-gray-50/30 rounded-2xl border-2 border-dashed border-gray-100">
-                                    <div className="text-gray-400">
-                                        <svg className="w-12 h-12 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <div className="text-center py-12 bg-subtle rounded-lg border border-dashed border-line">
+                                    <div className="text-muted">
+                                        <svg className="w-12 h-12 mx-auto mb-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                         </svg>
-                                        <p className="font-medium">{t('bookAppointment.noServices')}</p>
+                                        <p className="text-base font-semibold text-ink">{t('bookAppointment.noServices')}</p>
                                         <p className="text-sm mt-1">{t('bookAppointment.tryDifferentLocation')}</p>
                                     </div>
                                 </div>
@@ -1238,7 +1234,7 @@ export default function BookAppointment() {
 
                             {otherSubcityResults.length > 0 && (
                                 <div className="space-y-2">
-                                    <div className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
+                                    <div className="text-sm font-medium text-muted ml-1">
                                         {t('bookAppointment.otherSubcities', 'In other subcities')}
                                     </div>
                                     {otherSubcityResults.map(s => (
@@ -1246,14 +1242,14 @@ export default function BookAppointment() {
                                             key={s._id}
                                             type="button"
                                             onClick={() => handleServiceChange(s._id)}
-                                            className={`w-full text-left p-3 border-2 rounded-xl transition-all ${
+                                            className={`w-full text-left p-3 border rounded-lg transition-colors ${
                                                 serviceId === s._id
-                                                    ? 'border-blue-600 bg-blue-50/50'
-                                                    : 'border-gray-100 hover:border-blue-200 hover:bg-blue-50/20'
+                                                    ? 'border-brand bg-emerald-50 ring-1 ring-brand'
+                                                    : 'border-line bg-white hover:border-emerald-300 hover:bg-subtle'
                                             }`}
                                         >
-                                            <div className="font-bold text-gray-900">{s.name}</div>
-                                            <div className="text-sm text-gray-500 mt-0.5">
+                                            <div className="font-semibold text-ink">{s.name}</div>
+                                            <div className="text-sm text-muted mt-0.5">
                                                 {[s.providerName, getSubcity(s), s.woreda && `${t('profile.woreda')} ${s.woreda}`, s.area].filter(Boolean).join(' · ')}
                                             </div>
                                         </button>
@@ -1261,18 +1257,14 @@ export default function BookAppointment() {
                                 </div>
                             )}
                         </div>
-                        <div className="sticky bottom-0 z-10 -mx-4 px-4 sm:mx-0 sm:px-0 bg-white/95 backdrop-blur-sm flex justify-between items-center py-4 border-t border-gray-100 mt-8">
-                            <button onClick={prevStep} className="px-6 py-3 rounded-xl border-2 border-gray-200 font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-900 transition-all active:scale-95">
+                        <div className="sticky bottom-0 z-10 -mx-4 px-4 sm:mx-0 sm:px-0 bg-white flex justify-between items-center py-4 border-t border-line mt-8">
+                            <button onClick={prevStep} className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white hover:bg-subtle text-ink text-sm font-semibold px-5 py-2.5 transition-colors">
                                     &larr; {t('common.back')}
                                 </button>
                             <button
                                 onClick={nextStep}
                                 disabled={!serviceId}
-                                className={`px-7 py-3 rounded-xl font-bold shadow-lg transition-all active:scale-95 ${
-                                    serviceId
-                                        ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-200'
-                                        : 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                                }`}
+                                className="inline-flex items-center justify-center gap-2 rounded-full bg-brand enabled:hover:bg-brand-dark text-white text-sm font-semibold px-5 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                             >
                                 {t('bookAppointment.nextStep')}
                             </button>
@@ -1284,14 +1276,14 @@ export default function BookAppointment() {
                     <form onSubmit={handleSubmit} className="space-y-6">
                         {selectedService && (
                             <div className="flex items-center justify-between gap-3 px-1">
-                                <div className="text-sm text-gray-600 min-w-0">
-                                    <span className="font-bold text-gray-900">{selectedService.name}</span>
+                                <div className="text-sm text-body min-w-0">
+                                    <span className="font-semibold text-ink">{selectedService.name}</span>
                                     {selectedService.providerName && <span> · {selectedService.providerName}</span>}
                                 </div>
                                 <button
                                     type="button"
                                     onClick={prevStep}
-                                    className="text-sm font-semibold text-blue-600 hover:text-blue-700 shrink-0"
+                                    className="text-sm font-medium text-brand hover:text-brand-dark shrink-0"
                                 >
                                     {t('bookAppointment.changeSubcity', 'Change')}
                                 </button>
@@ -1301,7 +1293,7 @@ export default function BookAppointment() {
                         {/* Calendar left, times right on wide screens; stacked on phones */}
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <div className="text-sm font-bold text-gray-700 px-1">{t('bookAppointment.dateLabel', 'Date')}</div>
+                                <div className="text-sm font-medium text-ink px-1">{t('bookAppointment.dateLabel', 'Date')}</div>
                                 <Calendar
                                     selectedDate={date}
                                     onDateSelect={setDate}
@@ -1316,15 +1308,15 @@ export default function BookAppointment() {
                             </div>
 
                             <div className="space-y-2">
-                                <div className="text-sm font-bold text-gray-700 px-1">{t('bookAppointment.timeLabel', 'Time')}</div>
+                                <div className="text-sm font-medium text-ink px-1">{t('bookAppointment.timeLabel', 'Time')}</div>
                                 {!date ? (
-                                    <div className="rounded-2xl border-2 border-dashed border-gray-100 px-4 py-8 text-center text-sm text-gray-400">
+                                    <div className="rounded-lg border border-dashed border-line px-4 py-8 text-center text-sm text-muted">
                                         {t('bookAppointment.selectDateToViewTimes', 'Select a date to view available times')}
                                     </div>
                                 ) : timeSlots.length === 0 ? (
-                                    <div className="rounded-2xl border-2 border-dashed border-gray-100 px-4 py-8 text-center">
-                                        <p className="text-sm font-semibold text-gray-600">{t('bookAppointment.noTimeSlotsAvailable', 'No time slots available')}</p>
-                                        <p className="text-sm text-gray-400 mt-1">{t('bookAppointment.tryAnotherDate', 'Please try another date')}</p>
+                                    <div className="rounded-lg border border-dashed border-line px-4 py-8 text-center">
+                                        <p className="text-sm font-semibold text-ink">{t('bookAppointment.noTimeSlotsAvailable', 'No time slots available')}</p>
+                                        <p className="text-sm text-muted mt-1">{t('bookAppointment.tryAnotherDate', 'Please try another date')}</p>
                                     </div>
                                 ) : (
                                     <div className="space-y-4">
@@ -1343,7 +1335,7 @@ export default function BookAppointment() {
                                             return filled.map(group => (
                                                 <div key={group.key} className="space-y-2">
                                                     {filled.length > 1 && (
-                                                        <div className="text-xs font-semibold text-gray-400 px-1">{group.label}</div>
+                                                        <div className="text-xs font-medium text-muted px-1">{group.label}</div>
                                                     )}
                                                     <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4 gap-2">
                                                         {group.slots.map(slot => (
@@ -1352,10 +1344,10 @@ export default function BookAppointment() {
                                                                 type="button"
                                                                 aria-pressed={selectedTime === slot.standardTime}
                                                                 onClick={() => setSelectedTime(slot.standardTime)}
-                                                                className={`py-2.5 rounded-xl text-sm font-bold transition-all ${
+                                                                className={`py-2.5 rounded-md border text-sm font-semibold tabular-nums transition-colors ${
                                                                     selectedTime === slot.standardTime
-                                                                        ? 'bg-emerald-600 text-white shadow-md shadow-emerald-200'
-                                                                        : 'bg-white border-2 border-gray-100 text-gray-700 hover:border-emerald-200 hover:bg-emerald-50/50'
+                                                                        ? 'bg-brand border-brand text-white'
+                                                                        : 'bg-white border-line text-body hover:border-emerald-300 hover:bg-emerald-50'
                                                                 }`}
                                                             >
                                                                 {formatEthiopianTimeWithPeriod(slot.ethiopianHour, slot.ethiopianMinute, slot.period, i18n.language)}
@@ -1374,8 +1366,8 @@ export default function BookAppointment() {
                         {selectedTime && (
                             <div className="space-y-2">
                                 <div className="px-1">
-                                    <div className="text-sm font-bold text-gray-700">{t('bookAppointment.travelTimeShort', 'How long to get there?')}</div>
-                                    <div className="text-xs text-gray-500">{t('bookAppointment.travelTimeHint', "We'll remind you in time to leave.")}</div>
+                                    <div className="text-sm font-medium text-ink">{t('bookAppointment.travelTimeShort', 'How long to get there?')}</div>
+                                    <div className="text-xs text-muted">{t('bookAppointment.travelTimeHint', "We'll remind you in time to leave.")}</div>
                                 </div>
                                 <div className="flex gap-2 overflow-x-auto -mx-1 px-1 pb-1">
                                     {([
@@ -1391,15 +1383,15 @@ export default function BookAppointment() {
                                             type="button"
                                             aria-pressed={travelTime === minutes}
                                             onClick={() => setTravelTime(minutes)}
-                                            className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-semibold border transition ${
+                                            className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium border transition-colors ${
                                                 travelTime === minutes
-                                                    ? 'bg-blue-600 border-blue-600 text-white'
-                                                    : 'bg-white border-gray-200 text-gray-700 hover:border-blue-300'
+                                                    ? 'bg-brand border-brand text-white'
+                                                    : 'bg-white border-line text-body hover:border-emerald-300'
                                             }`}
                                         >
                                             <Icon className="w-4 h-4" aria-hidden="true" />
                                             {label}
-                                            <span className={travelTime === minutes ? 'text-blue-100' : 'text-gray-400'}>{duration}</span>
+                                            <span className={travelTime === minutes ? 'text-emerald-100' : 'text-muted'}>{duration}</span>
                                         </button>
                                     ))}
                                 </div>
@@ -1425,21 +1417,21 @@ export default function BookAppointment() {
                         )}
 
                         {selectedService?.requireIdVerification && (
-                            <div className="bg-linear-to-br from-white to-purple-50/30 rounded-2xl p-5 shadow-xs border border-purple-100/50 space-y-4">
+                            <div className="bg-subtle rounded-lg p-5 border border-line space-y-4">
                                 <div>
                                     <div className="flex items-center gap-2 mb-1">
-                                        <IdCard className="w-5 h-5 text-purple-600" aria-hidden="true" />
-                                        <h3 className="font-bold text-gray-900 text-sm">
+                                        <IdCard className="w-5 h-5 text-brand" aria-hidden="true" />
+                                        <h3 className="font-semibold text-ink text-sm">
                                             {t('bookAppointment.idRequiredTitle', 'ID verification required')}
                                         </h3>
                                     </div>
-                                    <p className="text-xs text-gray-600 leading-relaxed">
+                                    <p className="text-sm text-body leading-relaxed">
                                         {t('bookAppointment.idRequiredHelp', 'This business requires a valid ID at check-in. The appointment will be bound to the ID holder, it cannot be transferred or sold.')}
                                     </p>
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+                                    <label className="text-sm font-medium text-ink">
                                         {t('bookAppointment.idTypeLabel', 'Which ID will you bring?')}
                                     </label>
                                     <div className="grid grid-cols-2 gap-2">
@@ -1454,10 +1446,10 @@ export default function BookAppointment() {
                                                     key={type}
                                                     type="button"
                                                     onClick={() => setIdType(type)}
-                                                    className={`p-3 rounded-xl text-left text-sm font-semibold border-2 transition-all ${
+                                                    className={`p-3 rounded-lg text-left text-sm font-medium border transition-colors ${
                                                         isSelected
-                                                            ? 'border-purple-500 bg-purple-50 text-purple-900 shadow-xs'
-                                                            : 'border-gray-100 bg-white text-gray-700 hover:border-purple-200'
+                                                            ? 'border-brand bg-emerald-50 ring-1 ring-brand text-ink'
+                                                            : 'border-line bg-white text-body hover:border-emerald-300'
                                                     }`}
                                                 >
                                                     <div>{i18n.language === 'am' ? label.am : label.en}</div>
@@ -1492,12 +1484,12 @@ export default function BookAppointment() {
                         )}
 
                         <div>
-                            <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
+                            <label className="flex items-center gap-2 text-sm font-medium text-body">
                                 <input
                                     type="checkbox"
                                     checked={forSomeoneElse}
                                     onChange={(e) => setForSomeoneElse(e.target.checked)}
-                                    className="h-4 w-4 rounded-sm border-gray-300 text-emerald-600"
+                                    className="h-4 w-4 rounded-sm border-gray-400 accent-brand"
                                 />
                                 {t('bookAppointment.forSomeoneElse', 'I am booking for someone else (child, parent…)')}
                             </label>
@@ -1514,7 +1506,7 @@ export default function BookAppointment() {
                             )}
                         </div>
 
-                        <div className={`flex items-center gap-2 text-xs font-semibold px-3 py-2 rounded-lg w-fit ${phoneVerified ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : 'bg-amber-50 text-amber-700 border border-amber-100'}`}>
+                        <div className={`flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full w-fit ${phoneVerified ? 'bg-green-50 text-green-700 ring-1 ring-inset ring-green-200' : 'bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200'}`}>
                             {phoneVerified ? (
                                 <>
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
@@ -1528,17 +1520,17 @@ export default function BookAppointment() {
                             )}
                         </div>
 
-                        <p className="text-xs text-gray-500 px-1">
+                        <p className="text-xs text-muted px-1">
                             {t('bookAppointment.freePolicyNote', 'Booking is free. Please arrive on time, repeated no-shows may lead the business to temporarily block your bookings.')}
                         </p>
 
-                        <div className="sticky bottom-0 z-10 -mx-4 px-4 sm:mx-0 sm:px-0 bg-white/95 backdrop-blur-sm py-4 border-t border-gray-100 flex items-center justify-between gap-3">
-                            <button type="button" onClick={prevStep} className="px-5 py-3 rounded-xl border-2 border-gray-200 font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-900 transition-all active:scale-95">
+                        <div className="sticky bottom-0 z-10 -mx-4 px-4 sm:mx-0 sm:px-0 bg-white py-4 border-t border-line flex items-center justify-between gap-3">
+                            <button type="button" onClick={prevStep} className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white hover:bg-subtle text-ink text-sm font-semibold px-5 py-2.5 transition-colors">
                                 &larr; {t('common.back')}
                             </button>
                             {date && selectedTime && (
-                                <div className="hidden sm:block text-sm text-gray-600 text-center min-w-0 truncate">
-                                    <span className="font-bold text-gray-900">{formatEthiopianDateOnly(`${date}T12:00:00+03:00`, i18n.language === 'am' ? 'am' : 'en')}</span>
+                                <div className="hidden sm:block text-sm text-body text-center min-w-0 truncate">
+                                    <span className="font-semibold text-ink">{formatEthiopianDateOnly(`${date}T12:00:00+03:00`, i18n.language === 'am' ? 'am' : 'en')}</span>
                                     {' · '}
                                     {(() => {
                                         const slot = timeSlots.find(sl => sl.standardTime === selectedTime);
@@ -1549,7 +1541,7 @@ export default function BookAppointment() {
                             <button
                                 type="submit"
                                 disabled={!date || !selectedTime || submitting || (isTurnstileEnabled && !turnstileToken)}
-                                className={`px-6 py-3 rounded-xl font-bold shadow-lg transition-all active:scale-95 ${date && selectedTime && !submitting && (!isTurnstileEnabled || turnstileToken) ? 'bg-green-600 text-white hover:bg-green-700 shadow-green-100' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
+                                className="inline-flex items-center justify-center gap-2 rounded-full bg-brand enabled:hover:bg-brand-dark text-white text-sm font-semibold px-5 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                             >
                                 {submitting ? t('common.loading', 'Loading...') : t('bookAppointment.confirmBooking', 'Confirm Booking')}
                             </button>

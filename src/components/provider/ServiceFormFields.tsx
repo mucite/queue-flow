@@ -8,8 +8,8 @@ import { placeWord } from '../../data/categories';
 /*
  * The fields of a service, written once.
  *
- * This form existed twice in ProviderServices — once to add a service, once to
- * edit one — as two 250-line copies that differed only in which state they read
+ * This form existed twice in ProviderServices (once to add a service, once to
+ * edit one) as two 250-line copies that differed only in which state they read
  * and a boolean passed to the break-period helpers. Every change had to be made
  * in both, and the two had already drifted: the add copy had focus rings and a
  * shadow the edit copy lacked, so the same form looked different depending on
@@ -72,13 +72,11 @@ export default function ServiceFormFields({ mode }: { mode: 'add' | 'edit' }) {
 
     // Day chips, break-day chips and ID chips are all "toggle one of a small
     // set". One helper keeps them looking and behaving the same.
-    const chip = (selected: boolean, accent: 'blue' | 'purple' = 'blue') =>
-        `min-h-[38px] px-3 rounded-lg text-xs font-medium border transition ${
+    const chip = (selected: boolean) =>
+        `min-h-[38px] px-3 rounded-full text-sm font-medium border transition-colors ${
             selected
-                ? accent === 'purple'
-                    ? 'bg-purple-600 text-white border-purple-600'
-                    : 'bg-blue-600 text-white border-blue-600'
-                : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
+                ? 'bg-brand text-white border-brand'
+                : 'bg-white text-body border-line hover:bg-subtle'
         }`;
 
     return (
@@ -153,15 +151,15 @@ export default function ServiceFormFields({ mode }: { mode: 'add' | 'edit' }) {
                 clinic's receptionist sends patients to "Room 204", not "Room 2".
                 A short label only; blank ones show their number. */}
             {deskCount > 1 && (
-                <div className="rounded-xl border border-gray-200 bg-gray-50 p-3">
-                    <p className="text-sm font-medium text-gray-800">
+                <div className="rounded-lg border border-line bg-subtle p-4">
+                    <p className="text-sm font-medium text-ink">
                         {t('providerDashboard.placeNames', { places: placeWord(sector, lang, true) })}
                     </p>
-                    <p className="text-xs text-gray-500 mb-3">{t('providerDashboard.placeNamesHint')}</p>
+                    <p className="text-sm text-muted mb-3">{t('providerDashboard.placeNamesHint')}</p>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         {Array.from({ length: deskCount }, (_, i) => (
                             <label key={i} className="flex items-center gap-2">
-                                <span className="text-sm text-gray-500 w-6 text-right tabular-nums">{i + 1}</span>
+                                <span className="text-sm text-muted w-6 text-right tabular-nums">{i + 1}</span>
                                 <input
                                     type="text"
                                     maxLength={8}
@@ -173,7 +171,7 @@ export default function ServiceFormFields({ mode }: { mode: 'add' | 'edit' }) {
                                         next[i] = e.target.value;
                                         onChange('deskLabels', next);
                                     }}
-                                    className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-base sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                                    className="min-w-0 flex-1 rounded-lg border border-gray-400 bg-white px-3 py-2 text-base sm:text-sm text-ink focus:border-brand focus:ring-2 focus:ring-emerald-100 outline-hidden"
                                 />
                             </label>
                         ))}
@@ -182,29 +180,29 @@ export default function ServiceFormFields({ mode }: { mode: 'add' | 'edit' }) {
             )}
 
             {/* Walk-ins and online booking */}
-            <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-3">
+            <div className="rounded-lg border border-line bg-subtle p-4 space-y-3">
                 <label className="flex items-start gap-2 cursor-pointer">
                     <input
                         type="checkbox"
-                        className="mt-1 h-4 w-4 rounded-sm border-gray-300 text-blue-600 focus:ring-blue-500"
+                        className="mt-1 h-4 w-4 rounded-sm border-gray-400 text-brand focus:ring-emerald-100"
                         checked={form.onlineBookingEnabled}
                         onChange={e => onChange('onlineBookingEnabled', e.target.checked)}
                     />
                     <span className="text-sm">
-                        <span className="font-medium text-gray-800">{t('providerDashboard.onlineBookingLabel', 'Patients can book this service online')}</span>
-                        <span className="block text-xs text-gray-500">{t('providerDashboard.onlineBookingHelp', 'Turn off for a doctor, lab or pharmacy that patients reach through the card room: staff send them on, keeping their number.')}</span>
+                        <span className="font-medium text-ink">{t('providerDashboard.onlineBookingLabel', 'Patients can book this service online')}</span>
+                        <span className="block text-sm text-muted">{t('providerDashboard.onlineBookingHelp', 'Turn off for a doctor, lab or pharmacy that patients reach through the card room: staff send them on, keeping their number.')}</span>
                     </span>
                 </label>
                 <label className="flex items-start gap-2 cursor-pointer">
                     <input
                         type="checkbox"
-                        className="mt-1 h-4 w-4 rounded-sm border-gray-300 text-blue-600 focus:ring-blue-500"
+                        className="mt-1 h-4 w-4 rounded-sm border-gray-400 text-brand focus:ring-emerald-100"
                         checked={form.walkInBookingEnabled}
                         onChange={e => onChange('walkInBookingEnabled', e.target.checked)}
                     />
                     <span className="text-sm">
-                        <span className="font-medium text-gray-800">{t('providerDashboard.walkInEnabledLabel')}</span>
-                        <span className="block text-xs text-gray-500">{t('providerDashboard.walkInEnabledHelp')}</span>
+                        <span className="font-medium text-ink">{t('providerDashboard.walkInEnabledLabel')}</span>
+                        <span className="block text-sm text-muted">{t('providerDashboard.walkInEnabledHelp')}</span>
                     </span>
                 </label>
                 {form.walkInBookingEnabled && (
@@ -264,11 +262,11 @@ export default function ServiceFormFields({ mode }: { mode: 'add' | 'edit' }) {
             {/* Break periods */}
             <div>
                 <div className="flex items-center justify-between mb-2">
-                    <div className="text-sm font-medium text-gray-700">{t('providerDashboard.breakPeriods')}</div>
+                    <div className="text-sm font-medium text-body">{t('providerDashboard.breakPeriods')}</div>
                     <button
                         type="button"
                         onClick={() => addBreakPeriod(isEdit)}
-                        className="text-xs bg-blue-50 text-blue-700 px-3 py-1.5 rounded-lg font-medium hover:bg-blue-100"
+                        className="inline-flex items-center justify-center rounded-full border border-line bg-white hover:bg-subtle text-ink text-sm font-semibold px-4 py-1.5 transition-colors"
                     >
                         {t('providerDashboard.addBreak')}
                     </button>
@@ -276,7 +274,7 @@ export default function ServiceFormFields({ mode }: { mode: 'add' | 'edit' }) {
                 {form.breakPeriods && form.breakPeriods.length > 0 && (
                     <div className="space-y-3">
                         {form.breakPeriods.map((bp: BreakPeriod, index: number) => (
-                            <div key={index} className="border border-gray-200 rounded-lg p-3 space-y-2">
+                            <div key={index} className="border border-line rounded-lg p-3 space-y-2">
                                 <div className="grid grid-cols-2 gap-2">
                                     <FieldShell label={t('providerDashboard.breakTypeLabel', 'Type')}>
                                         <Select
@@ -327,7 +325,7 @@ export default function ServiceFormFields({ mode }: { mode: 'add' | 'edit' }) {
                                 <button
                                     type="button"
                                     onClick={() => removeBreakPeriod(index, isEdit)}
-                                    className="w-full text-xs text-red-600 hover:text-red-700 font-medium py-1.5"
+                                    className="w-full text-sm text-red-700 hover:text-red-800 font-medium py-1.5"
                                 >
                                     {t('providerDashboard.removeBreak')}
                                 </button>
@@ -338,19 +336,19 @@ export default function ServiceFormFields({ mode }: { mode: 'add' | 'edit' }) {
             </div>
 
             {/* ID at check-in */}
-            <div className="border border-purple-200 rounded-xl p-4 bg-purple-50/40">
+            <div className="border border-line rounded-lg p-4 bg-subtle">
                 <label className="flex items-start gap-3 cursor-pointer">
                     <input
                         type="checkbox"
                         checked={form.requireIdVerification}
                         onChange={e => onChange('requireIdVerification', e.target.checked)}
-                        className="mt-1 h-4 w-4 rounded-sm border-gray-300 text-purple-600 focus:ring-purple-500"
+                        className="mt-1 h-4 w-4 rounded-sm border-gray-400 text-brand focus:ring-emerald-100"
                     />
                     <span>
-                        <div className="text-sm font-medium text-gray-900">
+                        <div className="text-sm font-medium text-ink">
                             {t('providerDashboard.requireIdTitle', 'Require ID at check-in')}
                         </div>
-                        <div className="text-xs text-gray-600 mt-0.5">
+                        <div className="text-sm text-muted mt-0.5">
                             {t('providerDashboard.requireIdHelp', 'Customer must present a matching ID when they arrive. Blocks bots and resale scams.')}
                         </div>
                     </span>
@@ -367,7 +365,7 @@ export default function ServiceFormFields({ mode }: { mode: 'add' | 'edit' }) {
                                             type="button"
                                             aria-pressed={selected}
                                             onClick={() => onChange('acceptedIdTypes', toggleAcceptedIdType(form.acceptedIdTypes, idType))}
-                                            className={chip(selected, 'purple')}
+                                            className={chip(selected)}
                                         >
                                             {ID_TYPE_LABELS[idType][lang]}
                                         </button>

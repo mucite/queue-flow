@@ -35,14 +35,14 @@ export default function LanguageSwitcher({ variant = 'compact' }: LanguageSwitch
     // Compact version - for desktop and navbar
     if (variant === 'compact') {
         return (
-            <div className="flex items-center gap-0.5 bg-gray-100 rounded-lg p-0.5">
+            <div className="flex items-center gap-0.5 bg-subtle rounded-lg p-0.5">
                 <button
                     onClick={() => changeLanguage('en')}
                     disabled={isChanging}
                     className={`px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-all disabled:opacity-50 ${
                         i18n.language === 'en'
-                            ? 'bg-white text-gray-900 shadow-xs'
-                            : 'text-gray-500 hover:text-gray-800'
+                            ? 'bg-white text-ink shadow-xs'
+                            : 'text-muted hover:text-ink'
                     }`}
                     title="Switch to English"
                 >
@@ -53,8 +53,8 @@ export default function LanguageSwitcher({ variant = 'compact' }: LanguageSwitch
                     disabled={isChanging}
                     className={`px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-all disabled:opacity-50 ${
                         i18n.language === 'am'
-                            ? 'bg-white text-gray-900 shadow-xs'
-                            : 'text-gray-500 hover:text-gray-800'
+                            ? 'bg-white text-ink shadow-xs'
+                            : 'text-muted hover:text-ink'
                     }`}
                     title="ወደ አማርኛ ተለወጡ"
                 >
@@ -70,26 +70,26 @@ export default function LanguageSwitcher({ variant = 'compact' }: LanguageSwitch
             <button
                 onClick={() => changeLanguage('en')}
                 disabled={isChanging}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all disabled:opacity-50 ${
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-colors disabled:opacity-50 ${
                     i18n.language === 'en'
-                        ? 'bg-emerald-50 text-emerald-700 border-2 border-emerald-600 shadow-xs'
-                        : 'bg-gray-50 text-gray-700 border-2 border-transparent hover:border-emerald-200 hover:bg-gray-100'
+                        ? 'bg-emerald-50 text-brand-dark border border-brand'
+                        : 'bg-white text-body border border-line hover:bg-subtle'
                 }`}
                 title="Switch to English"
             >
-                <div className={`w-10 h-10 rounded-lg flex items-center justify-center font-bold text-lg shrink-0 ${
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold text-sm shrink-0 ${
                     i18n.language === 'en'
-                        ? 'bg-emerald-100 text-emerald-700'
-                        : 'bg-gray-200 text-gray-600'
+                        ? 'bg-brand text-white'
+                        : 'bg-subtle text-body'
                 }`}>
-                    🇺🇸
+                    EN
                 </div>
                 <div className="flex-1 text-left">
                     <div className="font-semibold">English</div>
-                    <div className="text-xs opacity-75">English</div>
+                    <div className="text-xs text-muted">English</div>
                 </div>
                 {i18n.language === 'en' && (
-                    <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                    <span className="w-5 h-5 rounded-full bg-brand text-white flex items-center justify-center shrink-0">
                         <Check className="w-3 h-3" aria-hidden="true" />
                     </span>
                 )}
@@ -98,26 +98,26 @@ export default function LanguageSwitcher({ variant = 'compact' }: LanguageSwitch
             <button
                 onClick={() => changeLanguage('am')}
                 disabled={isChanging}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all disabled:opacity-50 ${
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-colors disabled:opacity-50 ${
                     i18n.language === 'am'
-                        ? 'bg-emerald-50 text-emerald-700 border-2 border-emerald-600 shadow-xs'
-                        : 'bg-gray-50 text-gray-700 border-2 border-transparent hover:border-emerald-200 hover:bg-gray-100'
+                        ? 'bg-emerald-50 text-brand-dark border border-brand'
+                        : 'bg-white text-body border border-line hover:bg-subtle'
                 }`}
                 title="ወደ አማርኛ ተለወጡ"
             >
-                <div className={`w-10 h-10 rounded-lg flex items-center justify-center font-bold text-lg shrink-0 ${
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold text-sm shrink-0 ${
                     i18n.language === 'am'
-                        ? 'bg-emerald-100 text-emerald-700'
-                        : 'bg-gray-200 text-gray-600'
+                        ? 'bg-brand text-white'
+                        : 'bg-subtle text-body'
                 }`}>
-                    🇪🇹
+                    አማ
                 </div>
                 <div className="flex-1 text-left">
                     <div className="font-semibold">አማርኛ</div>
-                    <div className="text-xs opacity-75">Amharic</div>
+                    <div className="text-xs text-muted">Amharic</div>
                 </div>
                 {i18n.language === 'am' && (
-                    <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                    <span className="w-5 h-5 rounded-full bg-brand text-white flex items-center justify-center shrink-0">
                         <Check className="w-3 h-3" aria-hidden="true" />
                     </span>
                 )}

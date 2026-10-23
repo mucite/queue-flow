@@ -55,9 +55,9 @@ const AdminServices = memo(function AdminServices({
 
     return (
         <div className="space-y-6">
-            <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-xs">
+            <div className="bg-white border border-line rounded-lg p-5 sm:p-6">
                 <div className="mb-4">
-                    <h3 className="text-lg font-semibold mb-4">{t('adminDashboard.services.title')}</h3>
+                    <h3 className="text-lg font-semibold text-ink mb-4">{t('adminDashboard.services.title')}</h3>
 
                     {/* Search and Controls */}
                     <div className="flex flex-col sm:flex-row gap-3">
@@ -75,7 +75,7 @@ const AdminServices = memo(function AdminServices({
                             type="button"
                             onClick={() => onLoadServices(serviceSearch, 1)}
                             disabled={serviceLoading}
-                            className="px-4 py-2 bg-emerald-600 text-white rounded-lg font-semibold hover:bg-emerald-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
+                            className="inline-flex items-center justify-center gap-2 rounded-full bg-brand hover:bg-brand-dark text-white text-sm font-semibold px-5 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                         >
                             {serviceLoading ? t('common.loading') : t('common.search')}
                         </button>
@@ -86,24 +86,24 @@ const AdminServices = memo(function AdminServices({
                                 onPageChange(1);
                                 onLoadServices('', 1);
                             }}
-                            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300"
+                            className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white hover:bg-subtle text-ink text-sm font-semibold px-5 py-2.5 transition-colors"
                         >
                             {t('common.clear')}
                         </button>
                     </div>
                 </div>
                 {error && (
-                    <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm font-medium mb-4">
+                    <div className="rounded-lg border px-4 py-3 text-sm bg-red-50 border-red-200 text-red-800 mb-4">
                         {error}
                     </div>
                 )}
                 {success && (
-                    <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl text-sm font-medium mb-4">
+                    <div className="rounded-lg border px-4 py-3 text-sm bg-green-50 border-green-200 text-green-800 mb-4">
                         {success}
                     </div>
                 )}
                 {services.length === 0 ? (
-                    <p className="text-sm text-gray-500">{t('adminDashboard.services.none')}</p>
+                    <p className="text-sm text-muted">{t('adminDashboard.services.none')}</p>
                 ) : (
                     <div className="space-y-6">
                         {(() => {
@@ -122,19 +122,19 @@ const AdminServices = memo(function AdminServices({
                             }, {} as Record<string, { provider: Service['providerUserId']; providerName: string; services: Service[] }>);
 
                             return Object.values(grouped).map((group, idx) => (
-                                <div key={group.provider?.phone || idx} className="border-2 border-gray-200 rounded-2xl p-4 bg-gray-50">
+                                <div key={group.provider?.phone || idx} className="border border-line rounded-lg p-4 bg-subtle">
                                     {/* Provider Header */}
-                                    <div className="mb-4 pb-3 border-b border-gray-300">
+                                    <div className="mb-4 pb-3 border-b border-line">
                                         <div className="flex items-start justify-between">
                                             <div>
-                                                <div className="font-bold text-lg text-gray-900">{group.providerName}</div>
+                                                <div className="font-semibold text-lg text-ink">{group.providerName}</div>
                                                 {group.provider && (
-                                                    <div className="text-sm text-gray-600 mt-1">
+                                                    <div className="text-sm text-body mt-1">
                                                         {group.provider.firstName} {group.provider.fatherName} • {group.provider.phone}
                                                     </div>
                                                 )}
                                             </div>
-                                            <div className="text-sm font-semibold text-gray-500">
+                                            <div className="text-sm text-muted">
                                                 {group.services.length} {group.services.length === 1 ? 'service' : 'services'}
                                             </div>
                                         </div>
@@ -143,22 +143,22 @@ const AdminServices = memo(function AdminServices({
                                     {/* Services List */}
                                     <div className="space-y-3">
                                         {group.services.map(service => (
-                                            <div key={service._id} className="border border-gray-200 bg-white rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                                                <div className="text-sm flex-1">
-                                                    <div className="font-semibold text-base">{service.name}</div>
-                                                    <div className="text-gray-500 text-xs mt-2">
+                                            <div key={service._id} className="border border-line bg-white rounded-lg p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                                                <div className="text-sm text-body flex-1">
+                                                    <div className="font-semibold text-base text-ink">{service.name}</div>
+                                                    <div className="text-muted text-xs mt-2">
                                                         <MapPin className="w-3.5 h-3.5 inline-block -mt-0.5 mr-1" aria-hidden="true" />
                                                         {service.subCity}, {service.woreda}
                                                         {service.address && ` • ${service.address}`}
                                                         {service.buildingName && ` • ${service.buildingName}`}
                                                     </div>
                                                     <div className="mt-2">
-                                                        <span className={`inline-block px-2 py-1 rounded text-xs font-bold ${
+                                                        <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${
                                                             service.status === 'ACTIVE'
-                                                                ? 'bg-emerald-100 text-emerald-700'
+                                                                ? 'bg-green-50 text-green-700'
                                                                 : service.status === 'PENDING'
-                                                                ? 'bg-amber-100 text-amber-700'
-                                                                : 'bg-red-100 text-red-700'
+                                                                ? 'bg-amber-50 text-amber-800'
+                                                                : 'bg-red-50 text-red-700'
                                                         }`}>
                                                             <span className="inline-flex items-center gap-1">
                                                                 {service.status === 'ACTIVE' ? (
@@ -177,7 +177,7 @@ const AdminServices = memo(function AdminServices({
                                                         <button
                                                             type="button"
                                                             onClick={() => onToggleFreeze(service._id, service.status || 'ACTIVE')}
-                                                            className="px-3 py-1.5 text-sm font-bold rounded-lg bg-red-600 text-white hover:bg-red-700"
+                                                            className="inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition-colors border border-red-200 bg-white text-red-700 hover:bg-red-50"
                                                         >
                                                             {t('adminDashboard.services.freeze')}
                                                         </button>
@@ -186,7 +186,7 @@ const AdminServices = memo(function AdminServices({
                                                         <button
                                                             type="button"
                                                             onClick={() => onToggleFreeze(service._id, service.status || 'DECLINED')}
-                                                            className="px-3 py-1.5 text-sm font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700"
+                                                            className="inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition-colors bg-brand hover:bg-brand-dark text-white"
                                                         >
                                                             {t('adminDashboard.services.unfreeze')}
                                                         </button>
@@ -196,7 +196,7 @@ const AdminServices = memo(function AdminServices({
                                                     <button
                                                         type="button"
                                                         onClick={() => onDelete(service._id, service.name)}
-                                                        className="px-3 py-1.5 text-sm font-bold rounded-lg border-2 border-red-200 text-red-700 hover:bg-red-50 hover:border-red-300"
+                                                        className="inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition-colors text-red-700 hover:bg-red-50"
                                                     >
                                                         {t('common.delete')}
                                                     </button>
@@ -210,7 +210,7 @@ const AdminServices = memo(function AdminServices({
 
                         {/* Pagination Controls */}
                         {serviceTotalPages > 1 && (
-                            <div className="flex items-center justify-center gap-2 mt-6 pt-4 border-t border-gray-200">
+                            <div className="flex items-center justify-center gap-2 mt-6 pt-4 border-t border-line">
                                 <button
                                     type="button"
                                     onClick={() => {
@@ -219,7 +219,7 @@ const AdminServices = memo(function AdminServices({
                                         onLoadServices(serviceSearch, newPage);
                                     }}
                                     disabled={servicePage === 1 || serviceLoading}
-                                    className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
+                                    className="inline-flex items-center justify-center rounded-full border border-line bg-white hover:bg-subtle text-ink text-sm font-semibold px-4 py-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     {t('common.previous')}
                                 </button>
@@ -247,10 +247,10 @@ const AdminServices = memo(function AdminServices({
                                                     onLoadServices(serviceSearch, pageNum);
                                                 }}
                                                 disabled={serviceLoading}
-                                                className={`px-3 py-2 rounded-lg font-semibold ${
+                                                className={`min-w-9 h-9 px-3 rounded-full text-sm font-semibold tabular-nums transition-colors ${
                                                     servicePage === pageNum
-                                                        ? 'bg-emerald-600 text-white'
-                                                        : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                                                        ? 'bg-brand text-white'
+                                                        : 'text-body hover:bg-subtle'
                                                 } disabled:opacity-50 disabled:cursor-not-allowed`}
                                             >
                                                 {pageNum}
@@ -267,12 +267,12 @@ const AdminServices = memo(function AdminServices({
                                         onLoadServices(serviceSearch, newPage);
                                     }}
                                     disabled={servicePage === serviceTotalPages || serviceLoading}
-                                    className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
+                                    className="inline-flex items-center justify-center rounded-full border border-line bg-white hover:bg-subtle text-ink text-sm font-semibold px-4 py-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     {t('common.next')}
                                 </button>
 
-                                <span className="ml-4 text-sm text-gray-600">
+                                <span className="ml-4 text-sm text-muted">
                                     Page {servicePage} of {serviceTotalPages}
                                 </span>
                             </div>

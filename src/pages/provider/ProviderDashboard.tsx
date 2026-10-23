@@ -50,15 +50,15 @@ function ProviderDashboardContent() {
             <div className="max-w-6xl mx-auto mt-4 sm:mt-6 space-y-4 sm:space-y-6">
                 <>
                     <div className="flex items-center justify-between gap-3">
-                        <h2 className="text-xl sm:text-2xl font-bold text-gray-900 min-w-0 truncate">
+                        <h2 className="text-2xl sm:text-3xl font-semibold text-ink min-w-0 truncate">
                             {profile?.businessName || t('providerDashboard.title')}
                         </h2>
                         <div className="flex items-center gap-3 shrink-0">
-                            <Link to="/provider/audit/staff" className="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-gray-600 hover:text-gray-900">
+                            <Link to="/provider/audit/staff" className="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:text-brand-dark">
                                 <FileText className="w-4 h-4" aria-hidden="true" />
                                 {t('providerDashboard.auditLogs')}
                             </Link>
-                            <Link to="/provider/queue" className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition font-bold text-sm">
+                            <Link to="/provider/queue" className="inline-flex items-center justify-center gap-2 rounded-full bg-brand hover:bg-brand-dark text-white text-sm font-semibold px-5 py-2.5 transition-colors">
                                 <ListOrdered className="w-4 h-4" aria-hidden="true" />
                                 {t('providerDashboard.openQueue')}
                             </Link>
@@ -69,7 +69,7 @@ function ProviderDashboardContent() {
 
                     {/* Most-used first. On phones the row scrolls; the fade says there is more. */}
                     <div className="relative -mx-4 sm:mx-0">
-                        <div className="flex gap-2 border-b border-gray-200 pb-2 overflow-x-auto px-4 sm:px-0 sm:flex-wrap" role="tablist">
+                        <div className="flex gap-6 border-b border-line overflow-x-auto px-4 sm:px-0" role="tablist">
                             {([
                                 { key: 'OVERVIEW', label: t('providerDashboard.tabOverview'), icon: ChartBar },
                                 { key: 'APPOINTMENTS', label: t('providerDashboard.tabAppointments'), icon: Calendar },
@@ -85,26 +85,26 @@ function ProviderDashboardContent() {
                                     role="tab"
                                     aria-selected={activeTab === tab.key}
                                     onClick={() => setActiveTab(tab.key)}
-                                    className={`shrink-0 whitespace-nowrap px-3 sm:px-4 py-2 rounded-lg text-sm font-semibold transition ${
+                                    className={`shrink-0 whitespace-nowrap py-3 text-sm font-medium border-b-2 -mb-px transition-colors ${
                                         activeTab === tab.key
-                                            ? 'bg-blue-600 text-white shadow-md'
-                                            : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200'
+                                            ? 'border-brand text-ink'
+                                            : 'border-transparent text-muted hover:text-ink'
                                     }`}
                                 >
                                     <tab.icon className="w-4 h-4 mr-1.5 inline-block -mt-0.5" aria-hidden="true" />
                                     {tab.label}
                                 </button>
                             ))}
-                            <Link to="/provider/audit/staff" className="sm:hidden shrink-0 whitespace-nowrap px-3 py-2 rounded-lg text-sm font-semibold bg-white text-gray-600 border border-gray-200">
+                            <Link to="/provider/audit/staff" className="sm:hidden shrink-0 whitespace-nowrap py-3 text-sm font-medium border-b-2 -mb-px border-transparent text-muted hover:text-ink transition-colors">
                                 <FileText className="w-4 h-4 mr-1.5 inline-block -mt-0.5" aria-hidden="true" />
                                 {t('providerDashboard.auditLogs')}
                             </Link>
                         </div>
-                        <div className="pointer-events-none absolute right-0 top-0 bottom-2 w-8 bg-linear-to-l from-[#f7f5f0] sm:hidden" aria-hidden="true" />
+                        <div className="pointer-events-none absolute right-0 top-0 bottom-px w-8 bg-linear-to-l from-white sm:hidden" aria-hidden="true" />
                     </div>
 
                     {error && (
-                        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm font-medium">
+                        <div className="rounded-lg border px-4 py-3 text-sm bg-red-50 border-red-200 text-red-800">
                             {error}
                         </div>
                     )}

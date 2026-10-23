@@ -131,31 +131,31 @@ const ProviderStaff = memo(function ProviderStaff() {
     };
 
     const credentialPanel = issuedCredential && (
-        <div className="bg-amber-50 border-2 border-amber-300 rounded-xl p-4 mb-4">
-            <div className="text-sm font-bold text-amber-900">
+        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-4">
+            <div className="text-sm font-semibold text-amber-900">
                 {t('providerDashboard.credentialTitle', 'Password for {{name}}', { name: issuedCredential.name })}
             </div>
             <div className="mt-2 flex items-center gap-2 flex-wrap">
-                <code className="px-3 py-2 bg-white border border-amber-300 rounded-lg font-mono text-base tracking-wider text-gray-900">
+                <code className="px-3 py-2 bg-white border border-amber-200 rounded-md font-mono text-base tracking-wider text-ink">
                     {issuedCredential.password}
                 </code>
                 <button
                     type="button"
                     onClick={() => navigator.clipboard?.writeText(issuedCredential.password)}
-                    className="px-3 py-2 bg-amber-600 text-white rounded-lg text-xs font-bold hover:bg-amber-700"
+                    className="inline-flex items-center justify-center rounded-full bg-brand hover:bg-brand-dark text-white text-sm font-semibold px-4 py-2 transition-colors"
                 >
                     {t('common.copy', 'Copy')}
                 </button>
                 <button
                     type="button"
                     onClick={dismissIssuedCredential}
-                    className="px-3 py-2 border border-amber-300 text-amber-800 rounded-lg text-xs font-bold hover:bg-amber-100"
+                    className="inline-flex items-center justify-center rounded-full border border-line bg-white hover:bg-subtle text-ink text-sm font-semibold px-4 py-2 transition-colors"
                 >
                     {t('common.done', 'Done')}
                 </button>
             </div>
             {/* Shown once and not recoverable: the server stores only a hash. */}
-            <p className="text-xs text-amber-800 mt-2">
+            <p className="text-sm text-amber-900 mt-2">
                 {t('providerDashboard.credentialNote', 'Give this to them now, it is shown only once. They will be asked to choose their own password when they first sign in.')}
             </p>
         </div>
@@ -166,38 +166,38 @@ const ProviderStaff = memo(function ProviderStaff() {
             {credentialPanel}
             {/* Success/Error Messages */}
             {staffError && (
-                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm font-medium">
+                <div className="rounded-lg border px-4 py-3 text-sm bg-red-50 border-red-200 text-red-800">
                     {staffError}
                 </div>
             )}
             {staffSuccess && (
-                <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl text-sm font-medium">
+                <div className="rounded-lg border px-4 py-3 text-sm bg-green-50 border-green-200 text-green-800">
                     {staffSuccess}
                 </div>
             )}
 
             {/* Staff List */}
-            <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
+            <div className="bg-white border border-line rounded-lg p-5 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between gap-3">
-                    <h3 className="text-lg font-bold text-gray-900">
+                    <h3 className="text-lg font-semibold text-ink">
                         {t('providerDashboard.staffTitle')}
-                        {staff.length > 0 && <span className="ml-2 text-sm font-semibold text-gray-400">{staff.length}</span>}
+                        {staff.length > 0 && <span className="ml-2 text-sm font-medium text-muted tabular-nums">{staff.length}</span>}
                     </h3>
                     {staff.length > 0 && !addFormOpen && (
                         <button
                             type="button"
                             onClick={() => setAddOpenAt(staff.length)}
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700"
+                            className="inline-flex items-center justify-center gap-2 rounded-full bg-brand hover:bg-brand-dark text-white text-sm font-semibold px-5 py-2.5 transition-colors"
                         >
                             <Plus className="w-4 h-4" aria-hidden="true" />
                             {t('providerDashboard.addStaffButton', 'Add staff')}
                         </button>
                     )}
                 </div>
-                {staff.length === 0 && <p className="text-sm text-gray-500">{t('providerDashboard.noStaff')}</p>}
+                {staff.length === 0 && <p className="text-sm text-muted">{t('providerDashboard.noStaff')}</p>}
 
                 {staff.map(member => (
-                    <div key={member._id} className="border border-gray-100 rounded-xl p-4">
+                    <div key={member._id} className="border border-line rounded-lg p-4">
                         {editingStaffId === member._id ? (
                             <form onSubmit={handleEditSubmit} className="space-y-4">
                                 <StaffFormFields
@@ -235,13 +235,13 @@ const ProviderStaff = memo(function ProviderStaff() {
                                     }}
                                 />
                                 <div className="flex gap-2">
-                                    <button type="submit" className="flex-1 bg-green-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-green-700">
+                                    <button type="submit" className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-brand hover:bg-brand-dark text-white text-sm font-semibold px-5 py-2.5 transition-colors">
                                         {t('providerDashboard.saveChanges')}
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setEditingStaffId(null)}
-                                        className="flex-1 bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-semibold hover:bg-gray-300"
+                                        className="flex-1 inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white hover:bg-subtle text-ink text-sm font-semibold px-5 py-2.5 transition-colors"
                                     >
                                         {t('common.cancel')}
                                     </button>
@@ -250,16 +250,16 @@ const ProviderStaff = memo(function ProviderStaff() {
                         ) : (
                             <div>
                                 <div className="min-w-0">
-                                    <h4 className="font-bold text-gray-900">
+                                    <h4 className="font-semibold text-ink">
                                         {member.firstName} {member.fatherName} {member.grandfatherName}
-                                        {member.staffRoleTitle && <span className="ml-2 text-xs font-semibold text-blue-600">{member.staffRoleTitle}</span>}
+                                        {member.staffRoleTitle && <span className="ml-2 text-xs font-medium text-brand">{member.staffRoleTitle}</span>}
                                     </h4>
-                                    <p className="text-sm text-gray-500">{member.phone}</p>
+                                    <p className="text-sm text-muted">{member.phone}</p>
                                     {((member.assignedServiceIds && member.assignedServiceIds.length > 0) || (windowsInUse && member.assignedDeskNumber)) && (
-                                        <p className="text-sm text-gray-700 mt-1">
+                                        <p className="text-sm text-body mt-1">
                                             {(member.assignedServiceIds || []).map((service) => service.name).filter(Boolean).join(', ')}
                                             {windowsInUse && member.assignedDeskNumber ? (
-                                                <span className="text-gray-500">
+                                                <span className="text-muted">
                                                     {member.assignedServiceIds?.length ? ' · ' : ''}{placeLabel(sector, i18n.language, member.assignedDeskNumber)}
                                                 </span>
                                             ) : null}
@@ -269,19 +269,19 @@ const ProviderStaff = memo(function ProviderStaff() {
                                 <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
                                     <button
                                         onClick={() => openEditStaff(member)}
-                                        className="px-3 py-1.5 rounded-lg border border-gray-200 text-sm font-semibold text-gray-800 hover:bg-gray-50"
+                                        className="inline-flex items-center justify-center rounded-full border border-line bg-white hover:bg-subtle text-ink text-sm font-semibold px-4 py-1.5 transition-colors"
                                     >
                                         {t('common.edit')}
                                     </button>
                                     <button
                                         onClick={() => resetStaffPassword(member)}
-                                        className="text-sm font-semibold text-blue-600 hover:text-blue-800"
+                                        className="text-sm font-medium text-brand hover:text-brand-dark"
                                     >
                                         {t('providerDashboard.resetPassword', 'Reset password')}
                                     </button>
                                     <button
                                         onClick={() => openConfirm('DELETE_STAFF', { id: member._id, name: `${member.firstName} ${member.fatherName}` })}
-                                        className="ml-auto text-sm font-semibold text-gray-400 hover:text-red-600"
+                                        className="ml-auto text-sm font-medium text-muted hover:text-red-700 transition-colors"
                                     >
                                         {t('common.delete')}
                                     </button>
@@ -293,11 +293,11 @@ const ProviderStaff = memo(function ProviderStaff() {
 
                 {/* Add New Staff Form: on demand, closes once the new member is listed */}
                 {addFormOpen && (
-                <div className={staff.length > 0 ? 'border-t border-gray-100 pt-4' : ''}>
+                <div className={staff.length > 0 ? 'border-t border-line pt-4' : ''}>
                     <div className="flex items-center justify-between mb-3">
-                        <h4 className="font-bold text-gray-900">{t('providerDashboard.addNewStaff')}</h4>
+                        <h4 className="font-semibold text-ink">{t('providerDashboard.addNewStaff')}</h4>
                         {staff.length > 0 && (
-                            <button type="button" onClick={() => setAddOpenAt(null)} className="text-sm font-semibold text-gray-500 hover:text-gray-800">
+                            <button type="button" onClick={() => setAddOpenAt(null)} className="text-sm font-medium text-muted hover:text-ink">
                                 {t('common.cancel')}
                             </button>
                         )}
@@ -314,7 +314,7 @@ const ProviderStaff = memo(function ProviderStaff() {
 
                         {services.length > 0 && (
                             <div>
-                                <div className="text-sm font-medium text-gray-700 mb-2">{t('providerDashboard.assignToServices')}</div>
+                                <div className="text-sm font-medium text-body mb-2">{t('providerDashboard.assignToServices')}</div>
                                 <div className="flex flex-wrap gap-2">
                                     {services.map((service) => (
                                         <button
@@ -325,20 +325,20 @@ const ProviderStaff = memo(function ProviderStaff() {
                                                 setAddServiceError('');
                                                 handleStaffChange('serviceIds', toggleServiceSelection(staffForm.serviceIds, service._id));
                                             }}
-                                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
+                                            className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${
                                                 staffForm.serviceIds.includes(service._id)
-                                                    ? 'bg-blue-600 text-white border-blue-600'
-                                                    : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
+                                                    ? 'bg-brand text-white border-brand'
+                                                    : 'bg-white text-body border-line hover:bg-subtle'
                                             }`}
                                         >
                                             {service.name}
                                         </button>
                                     ))}
                                 </div>
-                                {addServiceError && <p role="alert" className="text-sm text-red-600 mt-2">{addServiceError}</p>}
+                                {addServiceError && <p role="alert" className="text-sm text-red-700 mt-2">{addServiceError}</p>}
                             </div>
                         )}
-                        <button type="submit" className="w-full bg-blue-600 text-white px-4 py-3 rounded-xl font-bold hover:bg-blue-700 transition">
+                        <button type="submit" className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-brand hover:bg-brand-dark text-white text-sm font-semibold px-5 py-3 transition-colors">
                             {t('providerDashboard.addStaff')}
                         </button>
                     </form>

@@ -166,7 +166,7 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
     return (
         <div className="relative" ref={dropdownRef}>
             {label && (
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-ink mb-1.5">
                     {label}
                 </label>
             )}
@@ -174,21 +174,21 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
             <button
                 type="button"
                 onClick={toggleOpen}
-                className="w-full border border-gray-500 rounded-lg px-3 py-2 text-left bg-white hover:bg-gray-50 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                className="w-full min-h-[46px] border border-gray-500 rounded-lg px-3.5 py-2.5 text-left text-base bg-white hover:border-gray-600 focus:outline-hidden focus:border-brand focus:ring-2 focus:ring-emerald-100"
             >
-                <span className={displayText ? 'text-gray-900' : 'text-gray-400'}>
+                <span className={displayText ? 'text-ink' : 'text-gray-400'}>
                     {displayText || placeholder || 'Select date'}
                 </span>
             </button>
 
             {isOpen && (
-                <div className="absolute z-50 mt-1 w-80 bg-white border border-gray-500 rounded-lg shadow-lg p-4">
+                <div className="absolute z-50 mt-1 w-80 bg-white border border-line rounded-lg shadow-xs p-4">
                     {/* Year and Month Selectors */}
                     <div className="grid grid-cols-2 gap-2 mb-3">
                         <select
                             value={viewYear}
                             onChange={(e) => setViewYear(Number(e.target.value))}
-                            className="border border-gray-500 rounded-sm px-2 py-1 text-sm"
+                            className="border border-gray-500 rounded-md px-2 py-1 text-sm text-ink bg-white"
                         >
                             {yearRange.map(year => (
                                 <option key={year} value={year}>{year}</option>
@@ -198,7 +198,7 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
                         <select
                             value={viewMonth}
                             onChange={(e) => setViewMonth(Number(e.target.value))}
-                            className="border border-gray-500 rounded-sm px-2 py-1 text-sm"
+                            className="border border-gray-500 rounded-md px-2 py-1 text-sm text-ink bg-white"
                         >
                             {months.map(month => (
                                 <option key={month.num} value={month.num}>{month.name}</option>
@@ -212,7 +212,7 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
                             ? ['እሁድ', 'ሰኞ', 'ማክሰ', 'ረቡዕ', 'ሐሙስ', 'ዓርብ', 'ቅዳሜ']
                             : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
                         ).map((dayLabel, idx) => (
-                            <div key={idx} className="text-center text-xs font-semibold text-gray-500 py-1">
+                            <div key={idx} className="text-center text-xs font-medium text-muted py-1">
                                 {dayLabel}
                             </div>
                         ))}
@@ -253,18 +253,18 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
                                     disabled={isDisabled}
                                     title={isHoliday ? holidayName : undefined}
                                     className={`
-                                        relative p-2 text-sm rounded transition font-medium
+                                        relative p-2 text-sm rounded-md transition-colors font-medium
                                         ${holidayBlocks
                                             ? 'bg-amber-50 text-amber-400 cursor-not-allowed'
                                             : isDisabled
                                                 ? 'text-gray-300 cursor-not-allowed'
                                                 : isSelected
-                                                    ? 'bg-blue-600 text-white hover:bg-blue-700'
+                                                    ? 'bg-brand text-white hover:bg-brand-dark'
                                                     : isHoliday
                                                         ? 'bg-amber-50 text-amber-700 hover:bg-amber-100'
                                                         : isToday
-                                                            ? 'border border-blue-400 text-blue-600 hover:bg-blue-50'
-                                                            : 'text-gray-700 hover:bg-blue-50'
+                                                            ? 'border border-brand text-brand hover:bg-emerald-50'
+                                                            : 'text-body hover:bg-emerald-50'
                                         }
                                     `}
                                 >
@@ -282,7 +282,7 @@ export default function EthiopianDateInput({ value, onChange, label, placeholder
                         type="button"
                         onClick={() => !isTodayDisabled && handleDateSelect(todayEth.year, todayEth.month, todayEth.day)}
                         disabled={isTodayDisabled}
-                        className="w-full mt-3 px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 disabled:opacity-40 disabled:cursor-not-allowed rounded-sm transition"
+                        className="w-full mt-3 px-3 py-1.5 text-sm font-medium text-ink border border-line bg-white hover:bg-subtle disabled:opacity-40 disabled:cursor-not-allowed rounded-full transition-colors"
                     >
                         {currentLanguage === 'am' ? 'ዛሬ' : 'Today'}
                     </button>

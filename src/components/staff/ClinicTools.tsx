@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 import axiosInstance from '../../api/axios';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import Select from '../ui/Select';
 import { PRIORITIES, type Priority } from '../../data/priorities';
 
@@ -93,32 +94,35 @@ export default function ClinicTools({
         target && run(() => axiosInstance.patch(`/appointments/${a._id}/transfer`, { serviceId: target }, { silent: true }));
 
     const chip = (active: boolean) =>
-        `rounded-full px-3 py-1 text-xs font-bold border transition disabled:opacity-50 ${
+        `min-h-[36px] rounded-full px-3 py-1.5 text-sm font-medium border transition-colors disabled:opacity-50 ${
             active
-                ? 'bg-amber-500 border-amber-500 text-slate-950'
+                ? dark
+                    ? 'bg-white border-white text-emerald-900'
+                    : 'bg-brand border-brand text-white'
                 : dark
-                    ? 'border-slate-600 text-slate-200 hover:border-slate-400'
-                    : 'border-gray-300 text-gray-700 hover:border-gray-500'
+                    ? 'border-white/25 text-emerald-100 hover:bg-white/10'
+                    : 'border-line bg-white text-body hover:bg-subtle'
         }`;
 
     return (
-        <div className={`w-full text-left ${dark ? 'text-slate-200' : 'text-gray-700'}`}>
+        <div className={`w-full text-left ${dark ? 'text-emerald-100' : 'text-body'}`}>
             {!expanded && <button
                 type="button"
                 onClick={() => setOpen(o => !o)}
                 aria-expanded={open}
-                className={`text-xs font-bold underline-offset-2 hover:underline ${dark ? 'text-slate-300' : 'text-gray-500'}`}
+                className={`inline-flex items-center gap-1 py-1 text-sm font-medium underline-offset-2 hover:underline ${dark ? 'text-emerald-200 hover:text-white' : 'text-muted hover:text-ink'}`}
             >
-                {open ? '▾' : '▸'} {t('staffQueue.clinic.toggle', 'Send on · Priority · Card no.')}
+                {open ? <ChevronDown className="w-4 h-4" aria-hidden="true" /> : <ChevronRight className="w-4 h-4" aria-hidden="true" />}
+                {t('staffQueue.clinic.toggle', 'Send on · Priority · Card no.')}
             </button>}
 
             {open && (
-                <div className={`${expanded ? '' : 'mt-2 rounded-2xl p-3'} space-y-3 ${expanded ? '' : dark ? 'bg-white/5' : 'bg-gray-50'}`}>
+                <div className={`${expanded ? '' : 'mt-2 rounded-lg border p-3'} space-y-4 ${expanded ? '' : dark ? 'bg-white/5 border-white/15' : 'bg-subtle border-line'}`}>
                     {others.length > 0 && (
                         <div>
-                            <div className="text-xs font-bold mb-1">{t('staffQueue.clinic.sendTo', 'Send to (keeps the same number)')}</div>
+                            <div className="text-sm font-medium mb-1.5">{t('staffQueue.clinic.sendTo', 'Send to (keeps the same number)')}</div>
                             <div className="flex gap-2">
-                                <div className="flex-1 min-w-0 text-gray-900">
+                                <div className="flex-1 min-w-0 text-ink">
                                     <Select
                                         value={target}
                                         onChange={setTarget}
@@ -130,7 +134,7 @@ export default function ClinicTools({
                                     type="button"
                                     onClick={send}
                                     disabled={!target || busy}
-                                    className="shrink-0 rounded-xl bg-sky-600 px-4 text-sm font-black text-white hover:bg-sky-500 disabled:opacity-50"
+                                    className={`shrink-0 rounded-full px-5 text-sm font-semibold text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${dark ? 'bg-emerald-500 hover:bg-emerald-400' : 'bg-brand hover:bg-brand-dark'}`}
                                 >
                                     {t('staffQueue.clinic.send', 'Send')}
                                 </button>
@@ -139,7 +143,7 @@ export default function ClinicTools({
                     )}
 
                     <div>
-                        <div className="text-xs font-bold mb-1">{t('staffQueue.clinic.priority', 'Priority (seen first)')}</div>
+                        <div className="text-sm font-medium mb-1.5">{t('staffQueue.clinic.priority', 'Priority (seen first)')}</div>
                         <div className="flex flex-wrap gap-1.5">
                             <button type="button" disabled={busy} onClick={() => setPriority(null)} className={chip(!a.priority)}>
                                 {t('staffQueue.clinic.priorityNone', 'None')}
@@ -153,7 +157,7 @@ export default function ClinicTools({
                     </div>
 
                     <label className="block">
-                        <span className="text-xs font-bold">{t('staffQueue.clinic.cardNumber', 'Card / record no.')}</span>
+                        <span className="text-sm font-medium">{t('staffQueue.clinic.cardNumber', 'Card / record no.')}</span>
                         <input
                             value={card}
                             onChange={e => setCard(e.target.value)}
@@ -162,11 +166,11 @@ export default function ClinicTools({
                             maxLength={40}
                             disabled={busy}
                             placeholder={t('staffQueue.clinic.cardPlaceholder', 'e.g. 12345')}
-                            className="mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-hidden focus:border-emerald-600"
+                            className="mt-1.5 w-full rounded-lg border border-gray-400 bg-white px-3.5 py-2.5 text-base text-ink outline-hidden focus:border-brand focus:ring-2 focus:ring-emerald-100"
                         />
                     </label>
 
-                    {error && <p className="text-xs font-semibold text-red-500">{error}</p>}
+                    {error && <p className={`text-sm font-medium ${dark ? 'text-red-300' : 'text-red-700'}`}>{error}</p>}
                 </div>
             )}
         </div>

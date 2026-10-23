@@ -36,7 +36,7 @@ export default function SearchInput({
                 onChange={e => onChange(e.target.value)}
                 placeholder={placeholder}
                 aria-label={label ?? placeholder}
-                className="w-full min-h-[44px] rounded-xl border border-gray-500 bg-white pl-9 pr-3 py-2 text-base text-gray-900 placeholder:text-gray-400 outline-hidden transition-colors focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+                className="w-full min-h-[44px] rounded-lg border border-gray-500 bg-white pl-9 pr-3 py-2 text-base text-ink placeholder:text-gray-400 outline-hidden transition-colors focus:border-brand focus:ring-2 focus:ring-emerald-100"
             />
         </div>
     );

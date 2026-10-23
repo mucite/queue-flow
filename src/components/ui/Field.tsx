@@ -26,9 +26,9 @@ import { useTranslation } from 'react-i18next';
  */
 
 const CONTROL_BASE =
-    'w-full min-h-[46px] rounded-xl border bg-white px-3.5 py-2.5 text-base text-gray-900 ' +
+    'w-full min-h-[46px] rounded-lg border bg-white px-3.5 py-2.5 text-base text-ink ' +
     'placeholder:text-gray-400 placeholder:font-normal outline-hidden transition-colors ' +
-    'disabled:bg-gray-50 disabled:text-gray-500 disabled:border-gray-300';
+    'disabled:bg-subtle disabled:text-muted disabled:border-line';
 
 /*
  * gray-500, not gray-200.
@@ -39,7 +39,7 @@ const CONTROL_BASE =
  * gray-400 is 2.54:1, so both still fail. At 1px it reads as a normal outlined
  * input rather than a heavy one.
  */
-const CONTROL_QUIET = 'border-gray-500 hover:border-gray-600 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100';
+const CONTROL_QUIET = 'border-gray-500 hover:border-gray-600 focus:border-brand focus:ring-2 focus:ring-emerald-100';
 const CONTROL_INVALID = 'border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-100';
 
 /** Shared label + hint + error shell. Wrap any control, including Select or Calendar. */
@@ -64,14 +64,14 @@ export function FieldShell({
     return (
         <div className={`space-y-1.5 ${className}`}>
             <div className="flex items-baseline justify-between gap-2">
-                <label htmlFor={htmlFor} className="text-sm font-medium text-gray-700">
+                <label htmlFor={htmlFor} className="text-sm font-medium text-ink">
                     {label}
                 </label>
                 {optional && (
-                    <span className="text-xs text-gray-400">{t('form.optional', 'optional')}</span>
+                    <span className="text-xs text-muted">{t('form.optional', 'optional')}</span>
                 )}
             </div>
-            {hint && <p className="text-xs text-gray-500">{hint}</p>}
+            {hint && <p className="text-sm text-muted">{hint}</p>}
             {children}
             {error && (
                 <p role="alert" className="text-sm text-red-600">
@@ -138,7 +138,7 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
                         aria-label={revealed
                             ? t('form.hidePassword', 'Hide password')
                             : t('form.showPassword', 'Show password')}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-body transition-colors"
                     >
                         {revealed ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                     </button>
@@ -213,8 +213,8 @@ export function StaticValue({
 }) {
     return (
         <div className={`space-y-1 ${className}`}>
-            <div className="text-sm font-medium text-gray-500">{label}</div>
-            <div className="text-base text-gray-900 wrap-break-word">{value?.trim() ? value : '-'}</div>
+            <div className="text-sm text-muted">{label}</div>
+            <div className="text-base text-ink wrap-break-word">{value?.trim() ? value : '-'}</div>
         </div>
     );
 }
@@ -236,8 +236,8 @@ export function Fieldset({
 }) {
     return (
         <fieldset className={`space-y-3 ${className}`}>
-            <legend className="text-sm font-semibold text-gray-900">{legend}</legend>
-            {hint && <p className="text-xs text-gray-500 -mt-1">{hint}</p>}
+            <legend className="text-base font-semibold text-ink">{legend}</legend>
+            {hint && <p className="text-sm text-muted -mt-1">{hint}</p>}
             {children}
         </fieldset>
     );

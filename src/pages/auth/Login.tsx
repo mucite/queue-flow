@@ -102,17 +102,17 @@ export default function Login() {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 flex flex-col">
+        <div className="min-h-screen bg-subtle flex flex-col">
             <Header />
             <div className="flex-1 flex items-center justify-center p-4 pt-24 pb-12">
-            <div className="max-w-md w-full bg-white p-10 rounded-2xl shadow-xs border border-gray-200">
+            <div className="max-w-md w-full bg-white border border-line rounded-lg p-6 sm:p-8">
                 <div className="text-center mb-8">
-                    <h2 className="text-3xl font-extrabold text-gray-900">{t('login.title', 'Customer Sign In')}</h2>
-                    <p className="text-gray-500 mt-2">{t('login.subtitle', 'Enter your credentials to continue')}</p>
+                    <h2 className="text-2xl sm:text-3xl text-ink">{t('login.title', 'Customer Sign In')}</h2>
+                    <p className="mt-2 text-body">{t('login.subtitle', 'Enter your credentials to continue')}</p>
                 </div>
 
                 {(error || errorKey) && (
-                    <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6 text-sm font-medium">
+                    <div className="mb-6 rounded-lg border px-4 py-3 text-sm bg-red-50 border-red-200 text-red-800">
                         {errorKey ? t(errorKey) : error}
                     </div>
                 )}
@@ -143,10 +143,10 @@ export default function Login() {
                     <button
                         type="submit"
                         disabled={isSubmitting}
-                        className={`w-full p-4 rounded-xl font-bold shadow-xs transition-all ${
+                        className={`w-full inline-flex items-center justify-center gap-2 rounded-full bg-brand text-white text-sm font-semibold px-5 py-3 transition-colors ${
                             isSubmitting
-                                ? 'bg-gray-400 cursor-not-allowed'
-                                : 'bg-linear-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-700 hover:to-emerald-600 hover:shadow-md active:scale-[0.98]'
+                                ? 'opacity-50 cursor-not-allowed'
+                                : 'hover:bg-brand-dark'
                         }`}
                     >
                         {isSubmitting ? t('common.loading') || 'Loading...' : t('login.signInButton', 'Sign in')}
@@ -154,7 +154,7 @@ export default function Login() {
                 </form>
 
                 <div className="mt-4 text-center">
-                    <Link to="/forgot-password" className="text-sm font-semibold text-emerald-600 hover:text-emerald-700">
+                    <Link to="/forgot-password" className="text-sm font-medium text-brand hover:text-brand-dark">
                         {t('login.forgotPassword', 'Forgot your password?')}
                     </Link>
                 </div>
@@ -164,10 +164,10 @@ export default function Login() {
                     sign-in page people already know uses. Every "Book" button
                     on the site lands here rather than on the sign-up form, so a
                     returning customer is never asked to register again. */}
-                <div className="mt-6 pt-6 border-t border-gray-100 text-center">
+                <div className="mt-6 pt-6 border-t border-line text-center">
                     <Link
                         to="/register"
-                        className="inline-block w-full p-4 rounded-xl font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-all active:scale-[0.98]"
+                        className="inline-block w-full rounded-full border border-line bg-white hover:bg-subtle text-ink text-sm font-semibold px-5 py-3 transition-colors"
                     >
                         {t('login.createAccount', 'Create new account')}
                     </Link>

@@ -38,10 +38,10 @@ interface Payment {
 }
 
 const statusStyles: Record<Subscription['status'], string> = {
-    ACTIVE: 'bg-emerald-100 text-emerald-800',
-    PAST_DUE: 'bg-amber-100 text-amber-800',
-    CANCELLED: 'bg-gray-200 text-gray-700',
-    EXPIRED: 'bg-red-100 text-red-800',
+    ACTIVE: 'bg-green-50 text-green-700',
+    PAST_DUE: 'bg-amber-50 text-amber-800',
+    CANCELLED: 'bg-subtle text-body',
+    EXPIRED: 'bg-red-50 text-red-700',
 };
 
 interface ReceiptLabels {
@@ -135,7 +135,7 @@ export default function ProviderSubscription() {
     useEffect(() => { load(); }, [load]);
 
     if (loading) {
-        return <div className="flex justify-center p-12"><div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600" /></div>;
+        return <div className="flex justify-center p-12"><div className="animate-spin rounded-full h-10 w-10 border-4 border-emerald-200 border-t-brand" /></div>;
     }
 
     const tier = sub ? TIERS[sub.tier] : null;
@@ -151,11 +151,11 @@ export default function ProviderSubscription() {
         return (
             <div>
                 <div className="flex justify-between text-sm mb-1">
-                    <span className="text-gray-700 font-medium">{label}</span>
-                    <span className="text-gray-900 font-semibold">{value.toLocaleString()} / {formatLimit(limit, t('common.unlimited'))}</span>
+                    <span className="text-body font-medium">{label}</span>
+                    <span className="text-ink font-semibold tabular-nums">{value.toLocaleString()} / {formatLimit(limit, t('common.unlimited'))}</span>
                 </div>
                 {limit !== -1 && (
-                    <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                    <div className="h-2 bg-subtle rounded-full overflow-hidden">
                         <div
                             className={`h-full rounded-full ${pct >= 90 ? 'bg-red-500' : pct >= 75 ? 'bg-amber-500' : 'bg-emerald-500'}`}
                             style={{ width: `${limit === -1 || value <= 0 ? 0 : Math.max(2, Math.min(100, (value / Math.max(1, limit)) * 100))}%` }}
@@ -168,37 +168,37 @@ export default function ProviderSubscription() {
 
     return (
         <div className="space-y-6">
-            {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{error}</div>}
+            {error && <div className="rounded-lg border px-4 py-3 text-sm bg-red-50 border-red-200 text-red-800">{error}</div>}
 
             {/* Current plan */}
-            <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-xs border border-gray-100">
+            <div className="bg-white border border-line rounded-lg p-5 sm:p-6">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div>
-                        <div className="text-sm font-semibold text-gray-500 mb-1">
+                        <div className="text-sm font-medium text-muted mb-1">
                             {neverSubscribed ? t('subscription.noPlanYet', 'No active plan') : t('subscription.currentPlan', 'Current plan')}
                         </div>
                         <div className="flex items-center gap-3">
-                            <h3 className="text-2xl sm:text-3xl font-black text-gray-900">
+                            <h3 className="text-2xl sm:text-3xl font-semibold text-ink">
                                 {tier ? t(`pricing.tier_${tier.key}_label`, tier.label) : t('subscription.notSubscribed', 'Not subscribed')}
                             </h3>
                             {sub && (
-                                <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${statusStyles[sub.status]}`}>
+                                <span className={`inline-flex items-center text-xs font-medium px-2.5 py-0.5 rounded-full ${statusStyles[sub.status]}`}>
                                     {statusLabels[sub.status]}
                                 </span>
                             )}
                         </div>
                         {tier && (
-                            <div className="text-sm text-gray-600 mt-1">
+                            <div className="text-sm text-muted mt-1">
                                 {tier.priceEtb.toLocaleString()} ETB / {t('pricing.month', 'month')}
                             </div>
                         )}
                         {sub && periodEnd && (sub.status === 'ACTIVE' || sub.status === 'CANCELLED' || sub.status === 'PAST_DUE') && (
-                            <div className="text-sm text-gray-600 mt-2">
+                            <div className="text-sm text-muted mt-2">
                                 {t('subscription.renewsOn', { date: periodEnd })}
                             </div>
                         )}
                         {sub?.nextTier && (
-                            <div className="text-sm text-emerald-700 mt-2">
+                            <div className="text-sm text-brand mt-2">
                                 {t('subscribe.nextTermBooked', {
                                     tier: t(`pricing.tier_${sub.nextTier}_label`, TIERS[sub.nextTier]?.label),
                                     months: sub.nextMonths,
@@ -211,7 +211,7 @@ export default function ProviderSubscription() {
                     <div className="flex flex-col sm:flex-row gap-2">
                         <Link
                             to={subscribeHref}
-                            className="inline-flex items-center justify-center px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-bold hover:bg-blue-700 transition"
+                            className="inline-flex items-center justify-center gap-2 rounded-full bg-brand hover:bg-brand-dark text-white text-sm font-semibold px-5 py-2.5 transition-colors"
                         >
                             {active ? t('subscription.upgradeOrRenew') : t('subscription.subscribeNow')}
                         </Link>
@@ -221,8 +221,8 @@ export default function ProviderSubscription() {
 
             {/* Usage */}
             {tier && usage && (
-                <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-xs border border-gray-100">
-                    <h4 className="font-bold text-gray-900 mb-4">{t('subscription.usageThisMonth')}</h4>
+                <div className="bg-white border border-line rounded-lg p-5 sm:p-6">
+                    <h4 className="text-base font-semibold text-ink mb-4">{t('subscription.usageThisMonth')}</h4>
                     <div className="space-y-4">
                         {usageRow(t('subscription.apptsThisMonth'), usage.appointmentsThisMonth, tier.monthlyAppointments)}
                         {usageRow(t('subscription.staffLabel'), usage.staffCount, tier.maxStaff)}
@@ -233,7 +233,7 @@ export default function ProviderSubscription() {
 
             {/* Not active warning */}
             {!active && (
-                <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900">
+                <div className="rounded-lg border px-4 py-3 text-sm bg-amber-50 border-amber-200 text-amber-900">
                     {neverSubscribed
                         ? t('subscription.neverSubscribed')
                         : t('subscription.notActiveRenew')}
@@ -242,8 +242,8 @@ export default function ProviderSubscription() {
 
             {/* Payment history */}
             {payments.length > 0 && (
-                <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-xs border border-gray-100">
-                    <h4 className="font-bold text-gray-900 mb-4">{t('subscription.paymentHistory', 'Payment History')}</h4>
+                <div className="bg-white border border-line rounded-lg p-5 sm:p-6">
+                    <h4 className="text-base font-semibold text-ink mb-4">{t('subscription.paymentHistory', 'Payment History')}</h4>
                     <div className="space-y-3">
                         {payments.map(p => {
                             const tierDef = TIERS[p.tier];
@@ -251,28 +251,28 @@ export default function ProviderSubscription() {
                             const dateStr = p.paidAt ? extractEthiopianDate(p.paidAt, lang) : null;
                             const isRefunded = p.status === 'REFUNDED';
                             return (
-                                <div key={p._id} className="flex items-center justify-between gap-3 py-3 border-b border-gray-100 last:border-0">
+                                <div key={p._id} className="flex items-center justify-between gap-3 py-3 border-b border-line last:border-0">
                                     <div className="min-w-0">
                                         <div className="flex items-center gap-2 flex-wrap">
-                                            <span className="font-semibold text-gray-900 text-sm">{tierLabel}</span>
-                                            <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
+                                            <span className="font-semibold text-ink text-sm">{tierLabel}</span>
+                                            <span className="inline-flex items-center text-xs font-medium text-body bg-subtle px-2.5 py-0.5 rounded-full">
                                                 {p.months} {t('subscribe.months', 'months')}
                                             </span>
                                             {isRefunded && (
-                                                <span className="text-xs font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-full">
+                                                <span className="inline-flex items-center text-xs font-medium text-red-700 bg-red-50 px-2.5 py-0.5 rounded-full">
                                                     {t('subscription.refunded', 'Refunded')}
                                                 </span>
                                             )}
                                             {p.manualPayment && (
-                                                <span className="text-xs font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full">
+                                                <span className="inline-flex items-center text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
                                                     {t('subscription.manual', 'Manual')}
                                                 </span>
                                             )}
                                         </div>
-                                        <div className="text-xs text-gray-500 mt-0.5">{dateStr || '-'}</div>
+                                        <div className="text-xs text-muted mt-0.5">{dateStr || '-'}</div>
                                     </div>
                                     <div className="flex items-center gap-3 shrink-0">
-                                        <span className={`text-sm font-black ${isRefunded ? 'text-gray-400 line-through' : 'text-gray-900'}`}>
+                                        <span className={`text-sm font-semibold tabular-nums ${isRefunded ? 'text-muted line-through' : 'text-ink'}`}>
                                             {p.amount.toLocaleString()} ETB
                                         </span>
                                         {!p.manualPayment && (
@@ -294,7 +294,7 @@ export default function ProviderSubscription() {
                                                     currency: t('common.birr'),
                                                     footer: t('subscription.receiptFooter'),
                                                 })}
-                                                className="text-xs font-bold text-blue-600 hover:text-blue-800 border border-blue-200 hover:border-blue-400 px-2.5 py-1 rounded-lg transition"
+                                                className="text-sm font-medium text-ink bg-white hover:bg-subtle border border-line px-3 py-1 rounded-full transition-colors"
                                                 title={t('subscription.printReceipt', 'Print receipt')}
                                             >
                                                 <span className="inline-flex items-center gap-1.5">

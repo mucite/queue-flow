@@ -11,6 +11,7 @@ export interface ClinicCopy {
     demoCta: string;
     registerCta: string;
     patientLink: string;
+    illustration: string;
     patientTitle: string;
     patientBody: string;
     talkLink: string;
@@ -45,6 +46,7 @@ export const CLINIC_COPY: Record<'en' | 'am', ClinicCopy> = {
         demoCta: 'Book a demo at your clinic',
         registerCta: 'Register your clinic',
         patientLink: 'Find your clinic',
+        illustration: 'A calm clinic waiting room: patients seated while the TV calls number 12 to room 2',
         patientTitle: 'Coming to a clinic as a patient?',
         patientBody: 'Book your appointment and follow your turn from your phone. Always free.',
         talkLink: 'Or talk to us on Telegram',
@@ -98,6 +100,7 @@ export const CLINIC_COPY: Record<'en' | 'am', ClinicCopy> = {
         demoCta: 'በክሊኒክዎ ማሳያ ይያዙ',
         registerCta: 'ክሊኒክዎን ይመዝግቡ',
         patientLink: 'ክሊኒክዎን ያግኙ',
+        illustration: 'የተረጋጋ የክሊኒክ መጠበቂያ ክፍል፦ ታካሚዎች ተቀምጠዋል፣ ቴሌቪዥኑ ቁጥር 12ን ወደ ክፍል 2 ይጠራል',
         patientTitle: 'ወደ ክሊኒክ የሚሄዱ ታካሚ ነዎት?',
         patientBody: 'ቀጠሮ ይያዙ፣ ተራዎንም በስልክዎ ይከታተሉ። ሁሌም ነጻ ነው።',
         talkLink: 'ወይም በቴሌግራም ያነጋግሩን',

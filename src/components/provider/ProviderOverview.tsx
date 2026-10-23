@@ -70,13 +70,13 @@ const ProviderOverview = memo(function ProviderOverview() {
 
     if (services.length === 0) {
         return (
-            <div className="bg-yellow-50 border border-yellow-200 rounded-2xl p-6 text-center">
-                <IconBadge icon={Building2} tone="yellow" size="lg" className="mb-3" />
-                <h3 className="text-lg font-semibold text-yellow-900 mb-2">{t('providerDashboard.noServicesYet')}</h3>
-                <p className="text-sm text-yellow-700 mb-4">{t('providerDashboard.getStartedByAdding')}</p>
+            <div className="bg-white border border-line rounded-lg p-6 text-center">
+                <IconBadge icon={Building2} tone="emerald" size="lg" className="mb-3" />
+                <h3 className="text-lg font-semibold text-ink mb-2">{t('providerDashboard.noServicesYet')}</h3>
+                <p className="text-sm text-muted mb-4">{t('providerDashboard.getStartedByAdding')}</p>
                 <button
                     onClick={() => setActiveTab('SERVICES')}
-                    className="px-6 py-2 bg-yellow-600 text-white rounded-lg font-semibold hover:bg-yellow-700 transition"
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-brand hover:bg-brand-dark text-white text-sm font-semibold px-5 py-2.5 transition-colors"
                 >
                     {t('providerDashboard.addFirstService')}
                 </button>
@@ -85,23 +85,23 @@ const ProviderOverview = memo(function ProviderOverview() {
     }
 
     const stats = [
-        { key: 'waiting', label: t('providerDashboard.statusWaiting'), value: counts.waiting, tone: 'text-amber-700' },
-        { key: 'serving', label: t('providerDashboard.statusServing'), value: counts.serving, tone: 'text-blue-700' },
-        { key: 'done', label: t('providerDashboard.statusCompleted'), value: counts.done, tone: 'text-emerald-700' },
-        { key: 'walk', label: t('providerDashboard.walkIns', 'Walk-ins'), value: counts.walkIns, tone: 'text-gray-800' },
+        { key: 'waiting', label: t('providerDashboard.statusWaiting'), value: counts.waiting, tone: 'text-ink' },
+        { key: 'serving', label: t('providerDashboard.statusServing'), value: counts.serving, tone: 'text-ink' },
+        { key: 'done', label: t('providerDashboard.statusCompleted'), value: counts.done, tone: 'text-ink' },
+        { key: 'walk', label: t('providerDashboard.walkIns', 'Walk-ins'), value: counts.walkIns, tone: 'text-ink' },
     ];
 
     return (
         <div className="space-y-5">
             {attention.length > 0 && (
-                <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2">
+                <div className="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 space-y-2">
                     {attention.map(item => (
                         <div key={item.key} className="flex items-start justify-between gap-3">
                             <div className="flex items-start gap-2 text-sm text-amber-900">
                                 <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
                                 {item.text}
                             </div>
-                            <button onClick={() => setActiveTab(item.tab)} className="shrink-0 text-sm font-semibold text-amber-900 underline">
+                            <button onClick={() => setActiveTab(item.tab)} className="shrink-0 text-sm font-medium text-amber-900 underline">
                                 {t('providerDashboard.open', 'Open')}
                             </button>
                         </div>
@@ -110,46 +110,46 @@ const ProviderOverview = memo(function ProviderOverview() {
             )}
 
             {/* Today */}
-            <section className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
+            <section className="bg-white border border-line rounded-lg p-5 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between gap-3">
                     <div>
-                        <h3 className="text-lg font-bold text-gray-900">{t('queueStatus.today', 'Today')}</h3>
-                        <div className="text-sm text-gray-500">{formatEthiopianDateOnly(`${addisToday()}T12:00:00+03:00`, lang)}</div>
+                        <h3 className="text-lg font-semibold text-ink">{t('queueStatus.today', 'Today')}</h3>
+                        <div className="text-sm text-muted">{formatEthiopianDateOnly(`${addisToday()}T12:00:00+03:00`, lang)}</div>
                     </div>
                 </div>
 
-                <div className="grid grid-cols-4 divide-x divide-gray-100 rounded-xl border border-gray-100">
+                <div className="grid grid-cols-4 divide-x divide-line rounded-lg border border-line">
                     {stats.map(stat => (
                         <div key={stat.key} className="py-3 text-center">
-                            <div className={`text-2xl font-extrabold ${stat.tone}`}>{today === null ? '–' : stat.value}</div>
-                            <div className="text-xs text-gray-500 mt-0.5">{stat.label}</div>
+                            <div className={`text-2xl sm:text-3xl font-semibold tabular-nums ${stat.tone}`}>{today === null ? '–' : stat.value}</div>
+                            <div className="text-sm text-muted mt-0.5">{stat.label}</div>
                         </div>
                     ))}
                 </div>
 
                 {today !== null && (nextUp.length === 0 ? (
-                    <p className="text-sm text-gray-500">{t('providerDashboard.nobodyWaiting', 'Nobody is waiting right now.')}</p>
+                    <p className="text-sm text-muted">{t('providerDashboard.nobodyWaiting', 'Nobody is waiting right now.')}</p>
                 ) : (
                     <div>
-                        <div className="text-sm font-bold text-gray-700 mb-2">{t('providerDashboard.nextUp', 'Next up')}</div>
-                        <ul className="divide-y divide-gray-100">
+                        <div className="text-sm font-medium text-muted mb-2">{t('providerDashboard.nextUp', 'Next up')}</div>
+                        <ul className="divide-y divide-line">
                             {nextUp.slice(0, 5).map(a => (
                                 <li key={a._id} className="flex items-center gap-3 py-2.5">
-                                    <span className={`w-10 text-center text-sm font-extrabold ${a.status === 'SERVING' ? 'text-blue-700' : 'text-gray-700'}`}>{formatTicket(a.queueNumber)}</span>
+                                    <span className={`w-10 text-center text-sm font-semibold tabular-nums ${a.status === 'SERVING' ? 'text-brand' : 'text-body'}`}>{formatTicket(a.queueNumber)}</span>
                                     <div className="min-w-0 flex-1">
-                                        <div className="text-sm font-semibold text-gray-900 truncate">
+                                        <div className="text-sm font-semibold text-ink truncate">
                                             {[a.userId?.firstName, a.userId?.fatherName].filter(Boolean).join(' ') || t('common.notAvailable')}
                                         </div>
-                                        <div className="text-xs text-gray-500 truncate">{a.serviceId?.name} · {timeOnly(a.appointmentDate)}</div>
+                                        <div className="text-xs text-muted truncate">{a.serviceId?.name} · {timeOnly(a.appointmentDate)}</div>
                                     </div>
                                     {a.status === 'SERVING' && (
-                                        <span className="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700">{t('providerDashboard.statusServing')}</span>
+                                        <span className="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700">{t('providerDashboard.statusServing')}</span>
                                     )}
                                 </li>
                             ))}
                         </ul>
                         {nextUp.length > 5 && (
-                            <Link to="/provider/queue" className="block mt-2 text-sm font-semibold text-blue-600 hover:text-blue-700">
+                            <Link to="/provider/queue" className="block mt-2 text-sm font-medium text-brand hover:text-brand-dark">
                                 {t('providerDashboard.moreWaiting', { count: nextUp.length - 5, defaultValue: '+{{count}} more in the queue' })}
                             </Link>
                         )}
@@ -158,26 +158,26 @@ const ProviderOverview = memo(function ProviderOverview() {
             </section>
 
             {/* Services at a glance */}
-            <section className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-xs">
+            <section className="bg-white border border-line rounded-lg p-5 sm:p-6">
                 <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-lg font-bold text-gray-900">{t('providerDashboard.tabServices')}</h3>
-                    <button onClick={() => setActiveTab('SERVICES')} className="text-sm font-semibold text-blue-600 hover:text-blue-700">
+                    <h3 className="text-lg font-semibold text-ink">{t('providerDashboard.tabServices')}</h3>
+                    <button onClick={() => setActiveTab('SERVICES')} className="text-sm font-medium text-brand hover:text-brand-dark">
                         {t('providerDashboard.manage', 'Manage')}
                     </button>
                 </div>
-                <ul className="divide-y divide-gray-100">
+                <ul className="divide-y divide-line">
                     {services.slice(0, 5).map(service => (
                         <li key={service._id} className="flex items-center justify-between gap-3 py-2.5">
                             <div className="min-w-0">
-                                <div className="text-sm font-semibold text-gray-900 truncate">{service.name}</div>
-                                <div className="text-xs text-gray-500">
+                                <div className="text-sm font-semibold text-ink truncate">{service.name}</div>
+                                <div className="text-xs text-muted">
                                     {service.deskCount || 1} {placeWord(service.category, lang, true)} · {service.slotInterval || 30} {t('providerDashboard.minutes')}
                                 </div>
                             </div>
-                            <span className={`shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                                service.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' :
+                            <span className={`shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                                service.status === 'ACTIVE' ? 'bg-green-50 text-green-700' :
                                 service.status === 'PENDING' ? 'bg-amber-50 text-amber-800' :
-                                'bg-gray-100 text-gray-600'
+                                'bg-subtle text-muted'
                             }`}>
                                 {service.status === 'ACTIVE' ? t('providerDashboard.serviceActive', 'Active')
                                     : service.status === 'PENDING' ? t('providerDashboard.servicePending', 'Awaiting approval')
@@ -187,7 +187,7 @@ const ProviderOverview = memo(function ProviderOverview() {
                     ))}
                 </ul>
                 {services.length > 5 && (
-                    <button onClick={() => setActiveTab('SERVICES')} className="mt-2 text-sm font-semibold text-blue-600 hover:text-blue-700">
+                    <button onClick={() => setActiveTab('SERVICES')} className="mt-2 text-sm font-medium text-brand hover:text-brand-dark">
                         {t('providerDashboard.viewAllServices')} ({services.length})
                     </button>
                 )}
