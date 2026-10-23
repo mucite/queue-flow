@@ -14,21 +14,21 @@ import { CLINIC_COPY } from './clinicContent';
  *
  * Opens on the thing that changes in their waiting room — the TV calling a
  * number — and lets them hear it in the recorded Amharic voice the board
- * itself uses. Everything else stays quiet: a calm, clinical page in teal and
+ * itself uses. Everything else stays quiet: a calm, clinical page in blue and
  * white, with the amber of a call display used only on the board.
  */
 
 const DEMO_LINK = 'https://t.me/easymaz';
-const FONT_HREF = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap';
 
 const palette = {
-    '--paper': '#F6F9F8',
-    '--ink': '#122321',
-    '--soft': '#5A6B68',
-    '--teal': '#0E5C57',
-    '--teal-deep': '#0A4642',
-    '--scrub': '#D7ECE7',
-    '--rule': '#DCE6E3',
+    '--paper': '#FFFFFF',
+    '--band': '#F4F6F8',
+    '--ink': '#111418',
+    '--soft': '#4A5058',
+    '--brand': '#0B4F9F',
+    '--brand-deep': '#083F80',
+    '--scrub': '#E9EEF4',
+    '--rule': '#DDE1E6',
     '--amber': '#F2B544',
 } as React.CSSProperties;
 
@@ -62,7 +62,7 @@ function CallBoard({ copy }: { copy: (typeof CLINIC_COPY)['en'] }) {
         <figure className="m-0">
             {/* The TV on the waiting-room wall, as the clinic will see it */}
             <div className="rounded-[18px] bg-[var(--scrub)] p-3 sm:p-4">
-                <div className="rounded-xl bg-[#0D1B1A] text-white px-6 py-6 sm:px-8 sm:py-8 shadow-[0_24px_48px_-24px_rgba(10,70,66,0.55)]">
+                <div className="rounded-xl bg-[#0A1A30] text-white px-6 py-6 sm:px-8 sm:py-8 shadow-[0_24px_48px_-24px_rgba(8,40,90,0.45)]">
                     <div className="flex items-baseline justify-between text-[13px] text-white/55">
                         <span>{copy.boardNow}</span>
                         <span>ተራዬ</span>
@@ -92,7 +92,7 @@ function CallBoard({ copy }: { copy: (typeof CLINIC_COPY)['en'] }) {
                     type="button"
                     onClick={hear}
                     disabled={calling || unavailable}
-                    className="inline-flex items-center gap-2 rounded-full bg-[var(--ink)] text-white px-5 py-2.5 text-[15px] font-medium hover:bg-black disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--teal)]"
+                    className="inline-flex items-center gap-2 rounded-full bg-[var(--ink)] text-white px-5 py-2.5 text-[15px] font-medium hover:bg-black disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
                 >
                     <Volume2 className="w-4 h-4" aria-hidden="true" />
                     {calling ? copy.hearing : copy.hear}
@@ -112,15 +112,6 @@ export default function ClinicLanding() {
 
     usePageMeta({ title: copy.metaTitle, description: copy.metaDescription });
 
-    // The fonts are this page's own; loaded once, on first visit
-    useEffect(() => {
-        if (document.querySelector(`link[href="${FONT_HREF}"]`)) return;
-        const link = document.createElement('link');
-        link.rel = 'stylesheet';
-        link.href = FONT_HREF;
-        document.head.appendChild(link);
-    }, []);
-
     // The header's Business tab points at /#business
     useEffect(() => {
         if (location.hash !== '#business') return;
@@ -129,7 +120,7 @@ export default function ClinicLanding() {
 
     return (
         <div
-            style={{ ...palette, fontFamily: 'Inter, "Noto Sans Ethiopic", system-ui, sans-serif' }}
+            style={palette}
             className="min-h-screen bg-[var(--paper)] text-[var(--ink)] antialiased"
         >
             <Header />
@@ -139,7 +130,7 @@ export default function ClinicLanding() {
                 <section className="px-4 sm:px-6 pt-28 sm:pt-36 pb-16 sm:pb-24">
                     <div className="max-w-6xl mx-auto grid lg:grid-cols-[1.05fr_1fr] gap-12 lg:gap-16 items-center">
                         <div>
-                            <h1 className="text-[40px] leading-[1.12] sm:text-[56px] sm:leading-[1.06] font-semibold tracking-[-0.02em] max-w-[16ch]">
+                            <h1 className="text-[44px] leading-[1.08] sm:text-[64px] sm:leading-[1.04] font-normal tracking-[-0.015em] max-w-[16ch]">
                                 {copy.heroTitle}
                             </h1>
                             <p className="mt-6 text-[18px] sm:text-[20px] leading-[1.6] text-[var(--soft)] max-w-[46ch]">
@@ -150,13 +141,13 @@ export default function ClinicLanding() {
                                     href={DEMO_LINK}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center rounded-lg bg-[var(--teal)] text-white px-6 py-3.5 text-[16px] font-semibold hover:bg-[var(--teal-deep)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--teal)]"
+                                    className="inline-flex items-center rounded-full bg-[var(--brand)] text-white px-6 py-3.5 text-[16px] font-semibold hover:bg-[var(--brand-deep)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
                                 >
                                     {copy.demoCta}
                                 </a>
                                 <Link
                                     to="/provider/register"
-                                    className="inline-flex items-center rounded-lg border border-[var(--teal)] text-[var(--teal)] px-6 py-3.5 text-[16px] font-semibold hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--teal)]"
+                                    className="inline-flex items-center rounded-full border border-[var(--brand)] text-[var(--brand)] px-6 py-3.5 text-[16px] font-semibold hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
                                 >
                                     {copy.registerCta}
                                 </Link>
@@ -172,13 +163,13 @@ export default function ClinicLanding() {
                 </section>
 
                 {/* A morning, in order: a real sequence, so it is numbered */}
-                <section className="px-4 sm:px-6 py-16 sm:py-20 bg-white border-y border-[var(--rule)]">
+                <section className="px-4 sm:px-6 py-16 sm:py-20 bg-[var(--band)] border-y border-[var(--rule)]">
                     <div className="max-w-6xl mx-auto">
                         <h2 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.01em]">{copy.morningTitle}</h2>
                         <ol className="mt-10 grid md:grid-cols-3 gap-10 md:gap-8 list-none p-0">
                             {copy.morning.map((step, i) => (
                                 <li key={step.title} className="relative pl-12">
-                                    <span className="absolute left-0 top-0 w-8 h-8 rounded-full bg-[var(--scrub)] text-[var(--teal)] text-[15px] font-semibold flex items-center justify-center tabular-nums">
+                                    <span className="absolute left-0 top-0 w-8 h-8 rounded-full bg-[var(--scrub)] text-[var(--brand)] text-[15px] font-semibold flex items-center justify-center tabular-nums">
                                         {i + 1}
                                     </span>
                                     <h3 className="text-[18px] font-semibold leading-snug">{step.title}</h3>
@@ -199,7 +190,7 @@ export default function ClinicLanding() {
                                 <ul className="mt-3 space-y-2 list-none p-0">
                                     {copy.who.map(w => (
                                         <li key={w} className="text-[16px] flex gap-3">
-                                            <span className="mt-[9px] w-1.5 h-1.5 rounded-full bg-[var(--teal)] shrink-0" aria-hidden="true" />
+                                            <span className="mt-[9px] w-1.5 h-1.5 rounded-full bg-[var(--brand)] shrink-0" aria-hidden="true" />
                                             {w}
                                         </li>
                                     ))}
@@ -218,7 +209,7 @@ export default function ClinicLanding() {
                 </section>
 
                 {/* Pricing, read from the same table the pricing page uses */}
-                <section className="px-4 sm:px-6 py-16 sm:py-20 bg-white border-y border-[var(--rule)]">
+                <section className="px-4 sm:px-6 py-16 sm:py-20 bg-[var(--band)] border-y border-[var(--rule)]">
                     <div className="max-w-6xl mx-auto">
                         <h2 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.01em]">{copy.pricingTitle}</h2>
                         <p className="mt-3 text-[16px] text-[var(--soft)]">{copy.pricingBody}</p>
@@ -242,7 +233,7 @@ export default function ClinicLanding() {
                         </div>
                         <p className="mt-5 text-[15px] text-[var(--soft)]">
                             {copy.pricingFoot}{' '}
-                            <Link to={`${base}/pricing`} className="text-[var(--teal)] underline underline-offset-4">{copy.pricingLink}</Link>
+                            <Link to={`${base}/pricing`} className="text-[var(--brand)] underline underline-offset-4">{copy.pricingLink}</Link>
                         </p>
                     </div>
                 </section>
@@ -254,9 +245,9 @@ export default function ClinicLanding() {
                         <div className="mt-8 border-t border-[var(--rule)]">
                             {copy.faq.map(item => (
                                 <details key={item.q} className="group border-b border-[var(--rule)] py-5">
-                                    <summary className="cursor-pointer list-none flex justify-between gap-6 text-[17px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--teal)]">
+                                    <summary className="cursor-pointer list-none flex justify-between gap-6 text-[17px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--brand)]">
                                         {item.q}
-                                        <span className="text-[var(--teal)] text-[22px] leading-none transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+                                        <span className="text-[var(--brand)] text-[22px] leading-none transition-transform group-open:rotate-45" aria-hidden="true">+</span>
                                     </summary>
                                     <p className="mt-3 text-[16px] leading-[1.65] text-[var(--soft)] max-w-[62ch]">{item.a}</p>
                                 </details>
@@ -267,7 +258,7 @@ export default function ClinicLanding() {
 
                 {/* The ask */}
                 <section className="px-4 sm:px-6 pb-20 sm:pb-28">
-                    <div className="max-w-6xl mx-auto rounded-2xl bg-[var(--teal)] text-white px-7 py-12 sm:px-14 sm:py-16 grid md:grid-cols-[2fr_1fr] gap-8 items-center">
+                    <div className="max-w-6xl mx-auto rounded-lg bg-[var(--brand)] text-white px-7 py-12 sm:px-14 sm:py-16 grid md:grid-cols-[2fr_1fr] gap-8 items-center">
                         <div>
                             <h2 className="text-[28px] sm:text-[36px] font-semibold tracking-[-0.01em]">{copy.closeTitle}</h2>
                             <p className="mt-3 text-[17px] leading-[1.6] text-white/80 max-w-[52ch]">{copy.closeBody}</p>
@@ -277,7 +268,7 @@ export default function ClinicLanding() {
                                 href={DEMO_LINK}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center rounded-lg bg-white text-[var(--teal-deep)] px-6 py-3.5 text-[16px] font-semibold hover:bg-[var(--scrub)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                                className="inline-flex items-center rounded-full bg-white text-[var(--brand-deep)] px-6 py-3.5 text-[16px] font-semibold hover:bg-[var(--scrub)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                             >
                                 {copy.demoCta}
                             </a>

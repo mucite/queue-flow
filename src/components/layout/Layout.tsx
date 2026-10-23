@@ -2,6 +2,7 @@ import type {ReactNode} from 'react';
 import { useEffect, useState, memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import Navbar from './Navbar';
+import Header from './Header';
 import Footer from './Footer';
 
 interface Props {
@@ -9,9 +10,11 @@ interface Props {
     /** Work screens (the staff queue) leave out the site's marketing footer */
     hideFooter?: boolean;
     disableLoadingOverlay?: boolean;
+    /** Full-width page that lays out its own sections (marketing pages) */
+    bare?: boolean;
 }
 
-const Layout = memo(({ children, disableLoadingOverlay = false, hideFooter = false }: Props) => {
+const Layout = memo(({ children, disableLoadingOverlay = false, hideFooter = false, bare = false }: Props) => {
     const { t } = useTranslation();
     const [loading, setLoading] = useState(false);
     const [showDismiss, setShowDismiss] = useState(false);
@@ -60,9 +63,10 @@ const Layout = memo(({ children, disableLoadingOverlay = false, hideFooter = fal
     };
 
     return (
-        <div className="min-h-screen flex flex-col app-shell bg-linear-to-br from-slate-50 via-white to-emerald-50">
-            <Navbar />
-            <main className="flex-1 container mx-auto px-4 py-6 sm:px-6 pt-20 pb-8">
+        <div className="min-h-screen flex flex-col app-shell bg-white">
+            {/* Visitors see the site header; signed-in users their app bar */}
+            {localStorage.getItem('role') ? <Navbar /> : <Header />}
+            <main className={bare ? 'flex-1 pt-16' : 'flex-1 container mx-auto px-4 py-6 sm:px-6 pt-20 pb-8'}>
                 {!disableLoadingOverlay && loading && (
                     <div className="fixed inset-0 z-50 bg-white/70 backdrop-blur-xs flex items-center justify-center">
                         <div className="flex flex-col items-center gap-3 relative">

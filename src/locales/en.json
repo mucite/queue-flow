@@ -1088,9 +1088,9 @@
     "savePct": "Save {{pct}}%"
   },
   "pricing": {
-    "title": "Simple, predictable pricing for clinics",
-    "subtitle": "Booking is free for your patients. You pay one flat monthly fee, no per-booking fees, no commissions.",
-    "footer": "All prices in ETB. Paid via Chapa. Cancel anytime, keeps running through the period you already paid for.",
+    "title": "Pricing for clinics",
+    "subtitle": "One flat monthly fee, paid every 3 months. No per-booking fees, no commissions, and patients never pay.",
+    "footer": "All prices in ETB, paid through Chapa with telebirr, CBE Birr or a bank card. Cancel any time; your plan runs to the end of the period you paid for.",
     "month": "month",
     "currency": "ETB",
     "staff": "Staff",
@@ -1117,7 +1117,7 @@
     "enterpriseContactNote": "Priced by size and needs, contact us",
     "entEverythingInPro": "Everything in Multi-Branch, plus:",
     "billingToggleLabel": "Billing period",
-    "billingMonths": "mo",
+    "billingMonths": "months",
     "months": "months",
     "entMultibranch": "Multi-branch rollup dashboard",
     "entAM": "Dedicated account manager with direct phone line",
@@ -1125,7 +1125,7 @@
     "entSLA": "99.9% uptime SLA with credits",
     "entExport": "Data export and API access",
     "entContract": "Custom contract terms, annual invoicing",
-    "talkToSales": "Talk to sales",
+    "talkToSales": "Talk to us",
     "analytics_basic": "Basic",
     "analytics_standard": "Standard",
     "analytics_advanced": "Advanced",
@@ -1139,7 +1139,7 @@
     "bookDemo": "or book a free demo →",
     "bestValue": "Best value",
     "enterprisePriceFloor": "Implementations from 75,000 ETB/month",
-    "faqHeading": "Common questions about Teraye pricing",
+    "faqHeading": "Questions about pricing",
     "faq1Q": "How much does clinic queue and appointment software cost in Ethiopia?",
     "faq1A": "The Clinic plan is 2,500 ETB/month for one clinic seeing up to about 80 patients a day: 5 staff, 4 services (rooms) and 2,500 patients a month, with the TV board, numbers called aloud in Amharic and SMS booking confirmations. Clinic Plus is 4,500 ETB/month for a busy clinic with several rooms: 15 staff, 12 services, up to 3 branches and 6,000 patients a month, plus the Telegram Mini App and up to 1,500 \"your turn is near\" SMS reminders a month. Multi-Branch is 9,500 ETB/month for clinic groups and hospital OPDs, with no limits on staff, services, branches or patients and up to 5,000 reminder SMS a month. All plans are paid at least 3 months upfront; pay 6 months to save 10% or 12 months to save 15%. Booking is always free for patients.",
     "faq2Q": "Is booking free for patients?",
@@ -1153,7 +1153,14 @@
     "faq6Q": "Do I need special hardware?",
     "faq6A": "No. The queue board runs in the browser of the clinic's own TV, or any tablet or computer, and staff use their phones or computers. If the TV is not on the wall yet, you may need a wall mount and fitting from any electronics shop, paid to your own installer, not to Teraye.",
     "confirmationSms": "SMS booking confirmation",
-    "reminderSmsValue": "Up to {{n}}/mo"
+    "reminderSmsValue": "Up to {{n}}/mo",
+    "perMonthShort": "a month",
+    "billedAs": "{{total}} ETB every {{months}} months",
+    "enterpriseLine": "For hospitals and health networks: priced to your size, with on-site onboarding, a named account manager and a service-level agreement.",
+    "compareHeading": "Compare plans",
+    "compareFeature": "Included",
+    "compareCaption": "What each plan includes",
+    "boardVoice": "TV board with Amharic voice"
   },
   "paymentSuccess": {
     "verifying": "Verifying Payment...",
@@ -1510,5 +1517,13 @@
     "empty": "No appointments in this period yet.",
     "byService": "By service",
     "byDay": "By day"
+  },
+  "nav": {
+    "forClinics": "For clinics",
+    "pricing": "Pricing",
+    "book": "Book an appointment",
+    "demo": "Book a demo",
+    "main": "Main",
+    "menu": "Menu"
   }
 }

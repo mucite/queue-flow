@@ -95,46 +95,21 @@ const FAQ_SCHEMA = {
     ],
 };
 
-const HIGHLIGHT: Record<string, string> = {
-    STARTER: 'border-gray-200',
-    GROWTH: 'border-blue-500 ring-2 ring-blue-500',
-    PRO: 'border-purple-500',
-};
-
-const BADGE_COLOR: Record<string, string | null> = {
-    STARTER: null,
-    GROWTH: 'bg-blue-500 text-white',
-    PRO: null,
-};
-
-const BADGE_KEY: Record<string, string | null> = {
-    STARTER: null,
-    GROWTH: 'pricing.badgeMostPopular',
-    PRO: null,
-};
+const DEMO_LINK = 'https://t.me/easymaz';
 
 function Check() {
-    return <><CheckIcon className="w-4 h-4 inline-block" aria-hidden="true" /><span className="sr-only">Yes</span></>;
+    return <><CheckIcon className="w-4 h-4 inline-block text-brand" aria-hidden="true" /><span className="sr-only">Yes</span></>;
 }
 
 function Dash() {
-    return <><span aria-hidden="true">-</span><span className="sr-only">No</span></>;
-}
-
-function FeatureRow({ label, value }: { label: string; value: ReactNode }) {
-    return (
-        <li className="flex justify-between text-sm py-2 border-b border-gray-100 last:border-0">
-            <span className="text-gray-600">{label}</span>
-            <span className="font-semibold text-gray-900">{value}</span>
-        </li>
-    );
+    return <><span aria-hidden="true" className="text-muted">-</span><span className="sr-only">No</span></>;
 }
 
 function BillingToggle({ value, onChange }: { value: BillingPeriod; onChange: (v: BillingPeriod) => void }) {
     const { t } = useTranslation();
     return (
         <div
-            className="inline-flex items-center gap-1 bg-gray-100 rounded-xl p-1"
+            className="inline-flex rounded-full border border-line bg-white p-1"
             role="group"
             aria-label={t('pricing.billingToggleLabel', 'Billing period')}
         >
@@ -146,21 +121,12 @@ function BillingToggle({ value, onChange }: { value: BillingPeriod; onChange: (v
                         key={opt.key}
                         onClick={() => onChange(opt.key)}
                         aria-pressed={isActive}
-                        className={`relative px-3 py-1.5 rounded-lg text-sm font-semibold transition-all ${
-                            isActive ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500 hover:text-gray-700'
+                        className={`px-3 sm:px-4 py-2 rounded-full text-[14px] sm:text-[15px] font-medium whitespace-nowrap ${
+                            isActive ? 'bg-brand text-white' : 'text-body hover:text-ink'
                         }`}
                     >
-                        {`${opt.months} ${t('pricing.billingMonths', 'mo')}`}
-                        {savePct > 0 && (
-                            <span className={`ml-1 text-xs font-bold ${isActive ? 'text-emerald-600' : 'text-emerald-500'}`}>
-                                -{savePct}%
-                            </span>
-                        )}
-                        {opt.key === 'ANNUAL' && (
-                            <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-1.5 py-0.5 rounded-sm text-[10px] font-bold bg-amber-400 text-gray-900">
-                                {t('pricing.bestValue', 'Best value')}
-                            </span>
-                        )}
+                        {`${opt.months} ${t('pricing.billingMonths', 'months')}`}
+                        {savePct > 0 && <span className={`hidden sm:inline ${isActive ? 'text-white/80' : 'text-muted'}`}>{` · -${savePct}%`}</span>}
                     </button>
                 );
             })}
@@ -178,129 +144,106 @@ function PlanCard({ tier, billingPeriod }: { tier: Tier; billingPeriod: BillingP
     const ctaHref = role === 'PROVIDER'
         ? subscribeHref
         : `/business/login?next=${encodeURIComponent(subscribeHref)}&tier=${tier.key}&billing=${billingPeriod}`;
-    const badgeColor = BADGE_COLOR[tier.key];
-    const badgeKey = BADGE_KEY[tier.key];
-    const unlimitedLabel = t('common.unlimited');
     const tierLabel = t(`pricing.tier_${tier.key}_label`, tier.label);
     const tierTarget = t(`pricing.tier_${tier.key}_target`, tier.target);
-    const analyticsLabel = t(`pricing.analytics_${tier.analyticsLevel}`, tier.analyticsLevel);
-    const supportLabel = t(`pricing.support_${tier.supportLevel}`, tier.supportLevel.replace('_', ' '));
     const currency = t('pricing.currency', 'ETB');
-    const month = t('pricing.month', 'month');
     const ctaLabel = role === 'PROVIDER' ? t('pricing.choosePlan', 'Choose this plan') : t('pricing.getStarted', 'Get started');
 
     const period = BILLING_OPTIONS.find(o => o.key === billingPeriod)!;
     const monthlyPrice = effectiveMonthlyPrice(tier.priceEtb, period.discount);
     const totalBilled = monthlyPrice * period.months;
-    const savingsPct = Math.round(period.discount * 100);
-    // The "turn is near" SMS is capped per month on every plan that has it
-    const reminderValue = !tier.priorityReminders
-        ? <Dash />
-        : isUnlimited(tier.reminderSmsPerMonth)
-            ? <Check />
-            : t('pricing.reminderSmsValue', { n: tier.reminderSmsPerMonth.toLocaleString(), defaultValue: 'Up to {{n}}/mo' });
+    const featured = tier.key === 'GROWTH';
 
     return (
         <article
-            className={`relative bg-white rounded-2xl border-2 p-6 shadow-xs flex flex-col ${HIGHLIGHT[tier.key]}`}
+            className={`bg-white flex flex-col p-7 ${featured ? 'md:bg-subtle' : ''}`}
             aria-label={`${tierLabel}, ${monthlyPrice.toLocaleString()} ${currency} ${t('pricing.perMonth', 'per month')}`}
         >
-            {badgeKey && badgeColor && (
-                <span aria-hidden="true" className={`absolute -top-3 left-6 px-3 py-1 rounded-full text-xs font-bold ${badgeColor}`}>
-                    {t(badgeKey)}
-                </span>
-            )}
-            <h3 className="text-2xl font-black text-gray-900">{tierLabel}</h3>
-            <p className="text-sm text-gray-500 mt-1">{tierTarget}</p>
-            <div className="mt-6">
-                <div className="flex items-baseline gap-2 flex-wrap">
-                    <span className="text-4xl font-black text-gray-900">{totalBilled.toLocaleString()}</span>
-                    <span className="text-gray-500 font-medium">{currency} / {period.months} {t('pricing.months', 'months')}</span>
-                    {savingsPct > 0 && (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">
-                            Save {savingsPct}%
-                        </span>
-                    )}
-                </div>
-                <p className="mt-1 text-xs text-gray-400">
-                    {monthlyPrice.toLocaleString()} {currency} / {month}
-                </p>
-            </div>
-            <ul className="mt-6 flex-1" aria-label={`${tierLabel} ${t('pricing.planFeatures', 'plan features')}`}>
-                <FeatureRow label={t('pricing.staff', 'Staff')} value={formatLimit(tier.maxStaff, unlimitedLabel)} />
-                <FeatureRow label={t('pricing.services', 'Services (rooms)')} value={formatLimit(tier.maxServices, unlimitedLabel)} />
-                <FeatureRow label={t('pricing.branches', 'Branches')} value={formatLimit(tier.maxBranches, unlimitedLabel)} />
-                <FeatureRow label={t('pricing.monthlyAppts', 'Patients a month')} value={formatLimit(tier.monthlyAppointments, unlimitedLabel)} />
-                <FeatureRow label={t('pricing.telegram', 'Telegram Mini App')} value={tier.telegramMiniApp ? <Check /> : <Dash />} />
-                <FeatureRow label={t('pricing.confirmationSms', 'SMS booking confirmation')} value={tier.confirmationSms ? <Check /> : <Dash />} />
-                <FeatureRow label={t('pricing.priorityReminders', '"Your turn is near" SMS')} value={reminderValue} />
-                <FeatureRow label={t('pricing.analytics', 'Analytics')} value={analyticsLabel} />
-                <FeatureRow label={t('pricing.support', 'Support')} value={supportLabel} />
-            </ul>
+            <h3 className="text-[20px] font-semibold text-ink">{tierLabel}</h3>
+            <p className="mt-1 text-[15px] text-muted min-h-[3em]">{tierTarget}</p>
+            <p className="mt-6 flex items-baseline gap-2">
+                <span className="text-[40px] leading-none font-semibold text-ink tabular-nums tracking-[-0.02em]">{monthlyPrice.toLocaleString()}</span>
+                <span className="text-[15px] text-muted">{currency} {t('pricing.perMonthShort', 'a month')}</span>
+            </p>
+            <p className="mt-2 text-[14px] text-muted">
+                {t('pricing.billedAs', { total: totalBilled.toLocaleString(), months: period.months, defaultValue: '{{total}} ETB every {{months}} months' })}
+            </p>
             <Link
                 to={ctaHref}
                 aria-label={`${ctaLabel}, ${tierLabel}`}
-                className={`mt-6 w-full text-center py-3 rounded-xl font-bold transition ${
-                    tier.key === 'GROWTH'
-                        ? 'bg-blue-600 text-white hover:bg-blue-700'
-                        : 'border-2 border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white'
+                className={`mt-7 text-center py-3 rounded-full font-semibold text-[15px] ${
+                    featured ? 'bg-brand text-white hover:bg-brand-dark' : 'border border-brand text-brand hover:bg-emerald-50'
                 }`}
             >
                 {ctaLabel}
             </Link>
-            <a
-                href="mailto:info@easymaz.com?subject=Demo Request"
-                className="mt-2 w-full text-center text-sm text-gray-500 hover:text-gray-700 transition py-1"
-            >
-                {t('pricing.bookDemo', 'or book a free demo →')}
-            </a>
         </article>
     );
 }
 
-function EnterpriseCard() {
+/** The plans side by side, one row per limit or feature. */
+function ComparisonTable({ tiers }: { tiers: Tier[] }) {
     const { t } = useTranslation();
-    const tierLabel = t('pricing.tier_ENTERPRISE_label', 'Enterprise');
-    const perks = [
-        t('pricing.entMultibranch', 'Multi-branch rollup dashboard'),
-        t('pricing.entAM', 'Dedicated account manager with direct phone line'),
-        t('pricing.entOnsite', 'On-site onboarding and staff training'),
-        t('pricing.entSLA', '99.9% uptime SLA with credits'),
-        t('pricing.entExport', 'Data export and API access'),
-        t('pricing.entContract', 'Custom contract terms, annual invoicing'),
+    const unlimited = t('common.unlimited');
+    const reminder = (tier: Tier) => !tier.priorityReminders
+        ? <Dash />
+        : isUnlimited(tier.reminderSmsPerMonth)
+            ? <Check />
+            : t('pricing.reminderSmsValue', { n: tier.reminderSmsPerMonth.toLocaleString(), defaultValue: 'Up to {{n}}/mo' });
+    const rows: [string, (tier: Tier) => ReactNode][] = [
+        [t('pricing.staff', 'Staff'), tier => formatLimit(tier.maxStaff, unlimited)],
+        [t('pricing.services', 'Services (rooms)'), tier => formatLimit(tier.maxServices, unlimited)],
+        [t('pricing.branches', 'Branches'), tier => formatLimit(tier.maxBranches, unlimited)],
+        [t('pricing.monthlyAppts', 'Patients a month'), tier => formatLimit(tier.monthlyAppointments, unlimited)],
+        [t('pricing.boardVoice', 'TV board with Amharic voice'), () => <Check />],
+        [t('pricing.confirmationSms', 'SMS booking confirmation'), tier => (tier.confirmationSms ? <Check /> : <Dash />)],
+        [t('pricing.priorityReminders', '"Your turn is near" SMS'), reminder],
+        [t('pricing.telegram', 'Telegram Mini App'), tier => (tier.telegramMiniApp ? <Check /> : <Dash />)],
+        [t('pricing.analytics', 'Analytics'), tier => t(`pricing.analytics_${tier.analyticsLevel}`, tier.analyticsLevel)],
+        [t('pricing.support', 'Support'), tier => t(`pricing.support_${tier.supportLevel}`, tier.supportLevel.replace('_', ' '))],
     ];
     return (
-        <article
-            className="relative bg-gray-900 rounded-2xl border-2 border-gray-900 p-6 shadow-xs flex flex-col text-white"
-            aria-label={`${tierLabel}, ${t('pricing.custom', 'Custom')} pricing`}
-        >
-            <span aria-hidden="true" className="absolute -top-3 left-6 px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-gray-900">
-                {t('pricing.badgeEnterprise', 'Hospitals & networks')}
-            </span>
-            <h3 className="text-2xl font-black">{tierLabel}</h3>
-            <p className="text-sm text-gray-300 mt-1">{t('pricing.tier_ENTERPRISE_target', 'Hospitals and national health networks')}</p>
-            <div className="mt-6">
-                <span className="text-4xl font-black">{t('pricing.custom', 'Custom')}</span>
-                <div className="text-gray-300 font-medium mt-1 text-sm">{t('pricing.enterpriseContactNote', 'Priced by size and needs, contact us')}</div>
-                <div className="mt-1 text-xs text-amber-400 font-semibold">{t('pricing.enterprisePriceFloor', 'Implementations from 75,000 ETB/month')}</div>
-            </div>
-            <p className="text-sm text-gray-200 mt-6 font-semibold">{t('pricing.entEverythingInPro', 'Everything in Multi-Branch, plus:')}</p>
-            <ul className="mt-3 flex-1 space-y-2 text-sm text-gray-100" aria-label={`${tierLabel} ${t('pricing.planFeatures', 'plan features')}`}>
-                {perks.map(p => (
-                    <li key={p} className="flex items-start gap-2">
-                        <CheckIcon className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" aria-hidden="true" />
-                        <span>{p}</span>
-                    </li>
-                ))}
-            </ul>
-            <a
-                href="mailto:info@easymaz.com"
-                aria-label={t('pricing.talkToSalesAria', 'Contact sales about Enterprise pricing')}
-                className="mt-6 w-full text-center py-3 rounded-xl font-bold transition bg-amber-400 text-gray-900 hover:bg-amber-300"
-            >
-                {t('pricing.talkToSales', 'Talk to sales')}
-            </a>
-        </article>
+        <>
+        {/* Phones: one plan after another */}
+        <div className="md:hidden divide-y divide-line">
+            {tiers.map(tier => (
+                <section key={tier.key} className="py-4">
+                    <h3 className="text-[17px] font-semibold text-ink">{t(`pricing.tier_${tier.key}_label`, tier.label)}</h3>
+                    <dl className="mt-2 text-[15px]">
+                        {rows.map(([label, cell]) => (
+                            <div key={label} className="flex justify-between gap-4 py-1.5">
+                                <dt className="text-body">{label}</dt>
+                                <dd className="text-ink text-right">{cell(tier)}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                </section>
+            ))}
+        </div>
+        <div className="hidden md:block">
+            <table className="w-full text-[15px] border-collapse">
+                <caption className="sr-only">{t('pricing.compareCaption', 'What each plan includes')}</caption>
+                <thead>
+                    <tr className="border-b-2 border-ink">
+                        <th scope="col" className="text-left font-medium text-muted py-3 pr-4 w-[34%]">{t('pricing.compareFeature', 'Included')}</th>
+                        {tiers.map(tier => (
+                            <th key={tier.key} scope="col" className="text-left font-semibold text-ink py-3 px-4">
+                                {t(`pricing.tier_${tier.key}_label`, tier.label)}
+                            </th>
+                        ))}
+                    </tr>
+                </thead>
+                <tbody>
+                    {rows.map(([label, cell]) => (
+                        <tr key={label} className="border-b border-line">
+                            <th scope="row" className="text-left font-normal text-body py-3 pr-4">{label}</th>
+                            {tiers.map(tier => <td key={tier.key} className="py-3 px-4 text-ink">{cell(tier)}</td>)}
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+        </>
     );
 }
 
@@ -311,7 +254,7 @@ export default function Pricing() {
         structuredData: [PRICING_SCHEMA, FAQ_SCHEMA],
     });
     const { t } = useTranslation();
-    const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>('ANNUAL');
+    const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>('QUARTERLY');
     const tiers = listTiers();
 
     const faqs = [
@@ -342,50 +285,67 @@ export default function Pricing() {
     ];
 
     return (
-        <Layout>
-            <main>
-                <div className="max-w-7xl mx-auto px-4 py-12">
-                    <header className="text-center mb-10">
-                        <h1 className="text-4xl md:text-5xl font-black text-gray-900">
-                            {t('pricing.title', 'Simple, predictable pricing for clinics')}
-                        </h1>
-                        <p className="mt-4 text-lg text-gray-600 max-w-2xl mx-auto">
-                            {t('pricing.subtitle', 'Booking is free for your patients. You pay one flat monthly fee, no per-booking fees, no commissions.')}
-                        </p>
-                    </header>
-
-                    <div className="flex flex-col items-center gap-2 mb-8">
-                        <p className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
-                            {t('pricing.billingToggleLabel', 'Billing period')}
-                        </p>
+        <Layout bare>
+            <div className="text-ink">
+                <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-12">
+                    <h1 className="text-[36px] sm:text-[48px] leading-[1.1] font-semibold tracking-[-0.02em] max-w-[20ch]">
+                        {t('pricing.title', 'Pricing for clinics')}
+                    </h1>
+                    <p className="mt-4 text-[18px] leading-[1.6] text-body max-w-[60ch]">
+                        {t('pricing.subtitle', 'One flat monthly fee, paid every 3 months. No per-booking fees, no commissions, and patients never pay.')}
+                    </p>
+                    <div className="mt-8">
                         <BillingToggle value={billingPeriod} onChange={setBillingPeriod} />
                     </div>
 
-                    <section aria-label={t('pricing.plansLabel', 'Pricing plans')}>
-                        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-                            {tiers.map(tier => <PlanCard key={tier.key} tier={tier} billingPeriod={billingPeriod} />)}
-                            <EnterpriseCard />
-                        </div>
-                        <p className="mt-8 text-center text-sm text-gray-500">
-                            {t('pricing.footer', 'All prices in ETB. Paid via Chapa. Cancel anytime, keeps running through the period you already paid for.')}
-                        </p>
-                    </section>
+                    <div aria-label={t('pricing.plansLabel', 'Pricing plans')} className="mt-8 grid md:grid-cols-3 border border-line rounded-lg overflow-hidden divide-y md:divide-y-0 md:divide-x divide-line">
+                        {tiers.map(tier => <PlanCard key={tier.key} tier={tier} billingPeriod={billingPeriod} />)}
+                    </div>
+                    <p className="mt-4 text-[14px] text-muted">
+                        {t('pricing.footer', 'All prices in ETB, paid through Chapa with telebirr, CBE Birr or a bank card. Cancel any time; your plan runs to the end of the period you paid for.')}
+                    </p>
 
-                    <section aria-labelledby="pricing-faq-heading" className="mt-20 max-w-3xl mx-auto">
-                        <h2 id="pricing-faq-heading" className="text-2xl font-black text-gray-900 mb-8 text-center">
-                            {t('pricing.faqHeading', 'Common questions about Teraye pricing')}
+                    <div className="mt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-line rounded-lg px-7 py-6">
+                        <div>
+                            <h2 className="text-[18px] font-semibold">{t('pricing.tier_ENTERPRISE_label', 'Enterprise')}</h2>
+                            <p className="mt-1 text-[15px] text-body max-w-[60ch]">
+                                {t('pricing.enterpriseLine', 'For hospitals and health networks: priced to your size, with on-site onboarding, a named account manager and a service-level agreement.')}
+                            </p>
+                        </div>
+                        <a href={DEMO_LINK} target="_blank" rel="noopener noreferrer" className="shrink-0 text-center px-5 py-3 rounded-full border border-brand text-brand font-semibold text-[15px] hover:bg-emerald-50">
+                            {t('pricing.talkToSales', 'Talk to us')}
+                        </a>
+                    </div>
+                </section>
+
+                <section aria-labelledby="pricing-compare-heading" className="bg-subtle border-y border-line">
+                    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14">
+                        <h2 id="pricing-compare-heading" className="text-[28px] font-semibold tracking-[-0.01em] mb-6">
+                            {t('pricing.compareHeading', 'Compare plans')}
                         </h2>
-                        <dl className="space-y-6">
-                            {faqs.map((faq, i) => (
-                                <div key={i} className="border-b border-gray-200 pb-6 last:border-0">
-                                    <dt className="font-semibold text-gray-900 mb-2">{faq.q}</dt>
-                                    <dd className="text-gray-600 leading-relaxed">{faq.a}</dd>
-                                </div>
-                            ))}
-                        </dl>
-                    </section>
-                </div>
-            </main>
+                        <div className="bg-white border border-line rounded-lg px-5 sm:px-7 py-2">
+                            <ComparisonTable tiers={tiers} />
+                        </div>
+                    </div>
+                </section>
+
+                <section aria-labelledby="pricing-faq-heading" className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
+                    <h2 id="pricing-faq-heading" className="text-[28px] font-semibold tracking-[-0.01em]">
+                        {t('pricing.faqHeading', 'Questions about pricing')}
+                    </h2>
+                    <div className="mt-6 border-t border-line">
+                        {faqs.map(faq => (
+                            <details key={faq.q} className="group border-b border-line py-5">
+                                <summary className="cursor-pointer list-none flex justify-between gap-6 text-[17px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand">
+                                    {faq.q}
+                                    <span aria-hidden="true" className="text-brand text-[22px] leading-none transition-transform group-open:rotate-45">+</span>
+                                </summary>
+                                <p className="mt-3 text-[16px] leading-[1.65] text-body max-w-[65ch]">{faq.a}</p>
+                            </details>
+                        ))}
+                    </div>
+                </section>
+            </div>
         </Layout>
     );
 }

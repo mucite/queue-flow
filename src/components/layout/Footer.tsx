@@ -74,21 +74,21 @@ const Footer = memo(function Footer() {
             { to: '/pricing', label: t('footer.pricing', 'Pricing for clinics') },
         ];
 
-    const linkClass = 'text-sm text-gray-400 hover:text-white transition-colors';
+    const linkClass = 'text-[15px] text-body hover:text-brand hover:underline underline-offset-4';
 
     return (
-        <footer className="bg-gray-900 text-gray-400 py-10 px-4">
-            <div className="max-w-7xl mx-auto">
+        <footer className="bg-subtle text-body border-t border-line pt-12 pb-8 px-4 sm:px-6">
+            <div className="max-w-6xl mx-auto">
                 {!isAuthenticated && (
                     <nav
                         aria-label={t('footer.navLabel', 'Site links')}
-                        className="grid gap-8 sm:grid-cols-2 md:grid-cols-4 pb-8 mb-8 border-b border-gray-800"
+                        className="grid gap-8 sm:grid-cols-2 md:grid-cols-4 pb-10 mb-8 border-b border-line"
                     >
                         <div>
-                            <h2 className="text-white font-semibold text-sm mb-3">
+                            <h2 className="font-sans text-ink font-semibold text-[15px] mb-3">
                                 {t('footer.forCustomers', 'For patients')}
                             </h2>
-                            <ul className="space-y-2 list-none p-0">
+                            <ul className="space-y-2.5 list-none p-0">
                                 {customerLinks.map(link => (
                                     <li key={link.to}>
                                         <Link to={link.to} className={linkClass}>{link.label}</Link>
@@ -98,10 +98,10 @@ const Footer = memo(function Footer() {
                         </div>
 
                         <div>
-                            <h2 className="text-white font-semibold text-sm mb-3">
+                            <h2 className="font-sans text-ink font-semibold text-[15px] mb-3">
                                 {t('footer.forBusiness', 'For clinics')}
                             </h2>
-                            <ul className="space-y-2 list-none p-0">
+                            <ul className="space-y-2.5 list-none p-0">
                                 {businessLinks.map(link => (
                                     <li key={link.to}>
                                         <Link to={link.to} className={linkClass}>{link.label}</Link>
@@ -111,10 +111,10 @@ const Footer = memo(function Footer() {
                         </div>
 
                         <div>
-                            <h2 className="text-white font-semibold text-sm mb-3">
+                            <h2 className="font-sans text-ink font-semibold text-[15px] mb-3">
                                 {t('footer.language', 'Language')}
                             </h2>
-                            <ul className="space-y-2 list-none p-0">
+                            <ul className="space-y-2.5 list-none p-0">
                                 {/* Points at the other language's home page, which is
                                     a separate indexable URL, not a toggle. */}
                                 <li>
@@ -131,10 +131,10 @@ const Footer = memo(function Footer() {
                         </div>
 
                         <div>
-                            <h2 className="text-white font-semibold text-sm mb-3">
+                            <h2 className="font-sans text-ink font-semibold text-[15px] mb-3">
                                 {t('footer.contact', 'Contact')}
                             </h2>
-                            <ul className="space-y-2 list-none p-0">
+                            <ul className="space-y-2.5 list-none p-0">
                                 <li>
                                     <TelegramLink className={linkClass}>Telegram: @easymaz</TelegramLink>
                                 </li>
@@ -163,7 +163,7 @@ const Footer = memo(function Footer() {
                         </Link>
                     )}
 
-                    <div className="flex flex-col items-center gap-1 text-sm text-center">
+                    <div className="flex flex-col items-center gap-1 text-sm text-center text-muted">
                         <span>{t('landing.footer', 'Smart appointment booking for Ethiopia')}</span>
                         {/* Signed-in users get no link columns, so their contact
                             links live here instead. */}
@@ -178,7 +178,7 @@ const Footer = memo(function Footer() {
                         )}
                     </div>
 
-                    <div className="text-sm flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+                    <div className="text-sm text-muted flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
                         <span>{t('layout.footer', { year: new Date().getFullYear() })}</span>
                         <Link to={isAmharic ? '/am/privacy' : '/privacy'} className={linkClass}>{isAmharic ? 'ግላዊነት' : t('footer.privacy', 'Privacy')}</Link>
                         <Link to={isAmharic ? '/am/terms' : '/terms'} className={linkClass}>{isAmharic ? 'ደንቦች' : t('footer.terms', 'Terms')}</Link>
@@ -200,7 +200,7 @@ function TelegramLink({ className, children }: { className: string; children: Re
 function FooterMark() {
     // One ተ, not two. The badge glyph sat immediately left of a wordmark that
     // already starts with the same character, so the lockup read "ተ ተራዬ".
-    return <span className="text-white font-bold text-lg">ተራዬ - Teraye</span>;
+    return <span className="text-ink font-semibold text-[17px]">ተራዬ Teraye</span>;
 }
 
 export default Footer;

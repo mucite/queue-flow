@@ -19,6 +19,9 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+// The home page's own words, so its search title, description and FAQ markup
+// are exactly what the page shows (Node strips the types from the .ts file)
+import { CLINIC_COPY } from '../src/pages/landing/clinicContent.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.join(__dirname, '..', 'dist');
@@ -38,10 +41,7 @@ const locale = lang =>
     JSON.parse(fs.readFileSync(path.join(localeDir, `${lang}.json`), 'utf-8'));
 
 const faqSchema = lang => {
-    const l = locale(lang).landing ?? {};
-    const entries = [1, 2, 3, 4, 5]
-        .map(n => ({ q: l[`faq${n}Q`], a: l[`faq${n}A`] }))
-        .filter(e => e.q && e.a);
+    const entries = CLINIC_COPY[lang].faq;
     if (!entries.length) return null;
     return {
         '@context': 'https://schema.org',
@@ -60,12 +60,11 @@ const faqSchema = lang => {
 const ROUTES = [
     {
         route: '/',
-        // Title and description already come from index.html for the landing
-        // page, so only the canonical needs adding here.
-        heading: 'Your time is too valuable',
-        intro: 'Reserve your turn at the clinic from home. Free online appointment booking for clinics, hospital outpatient departments, dental and eye clinics and labs across Ethiopia, with numbers called on the clinic\'s own TV in Amharic.',
-        // The shell's hand-written FAQ had drifted (it still quoted the old
-        // Starter/Pro prices), so the landing page takes it from en.json too.
+        // The home page is for clinics; patients book from /book
+        title: CLINIC_COPY.en.metaTitle,
+        description: CLINIC_COPY.en.metaDescription,
+        heading: CLINIC_COPY.en.heroTitle,
+        intro: CLINIC_COPY.en.heroBody,
         schemas: [faqSchema('en')],
     },
     {
@@ -157,10 +156,10 @@ const ROUTES = [
 const AM_ROUTES = [
     {
         route: '/am',
-        title: 'ተራዬ · የክሊኒክ ቀጠሮ በኢትዮጵያ | ሰልፍ አይጠብቁ',
-        description: 'በክሊኒክ፣ በሆስፒታል፣ በጥርስና በዓይን ክሊኒክ እንዲሁም በላብራቶሪ ቀጠሮ ከቤትዎ ሆነው ያስይዙ። ቁጥሮች በክሊኒኩ ቲቪ ላይ በአማርኛ ይጠራሉ። ለታካሚዎች ነጻ ነው።',
-        heading: 'ጊዜዎ ክቡር ነው',
-        intro: 'የክሊኒክ ተራዎን ከቤትዎ ያዙ። ለክሊኒኮች፣ ለሆስፒታል ተመላላሽ ሕክምና ክፍሎች፣ ለጥርስና ለዓይን ክሊኒኮች እና ለላብራቶሪዎች ነጻ የቀጠሮ አገልግሎት።',
+        title: CLINIC_COPY.am.metaTitle,
+        description: CLINIC_COPY.am.metaDescription,
+        heading: CLINIC_COPY.am.heroTitle,
+        intro: CLINIC_COPY.am.heroBody,
         // Only the FAQ differs: the shell's copy is in English.
         schemas: [faqSchema('am')],
     },

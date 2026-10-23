@@ -9,12 +9,12 @@ import { getDefaultRoute } from '../../utils/auth';
 function NavbarMark() {
     return (
         <>
-            <div aria-hidden="true" className="w-10 h-10 sm:w-11 sm:h-11 bg-linear-to-br from-emerald-600 to-emerald-500 rounded-xl flex items-center justify-center shadow-xs group-hover:shadow-md transition-shadow">
-                <span className="text-white font-bold text-xl sm:text-2xl">ተ</span>
+            <div aria-hidden="true" className="w-9 h-9 bg-brand rounded-md flex items-center justify-center">
+                <span className="text-white font-semibold text-lg leading-none">ተ</span>
             </div>
             <div className="flex flex-col leading-none text-left">
-                <span className="font-bold text-gray-900 text-lg sm:text-xl">Teraye</span>
-                <span className="text-[10px] sm:text-[11px] text-emerald-600 font-medium mt-0.5">by Easymaz</span>
+                <span className="font-semibold text-ink text-[19px] tracking-[-0.01em]">Teraye</span>
+                <span className="text-[11px] text-muted mt-0.5">by Easymaz</span>
             </div>
         </>
     );
@@ -201,7 +201,7 @@ const Navbar = memo(function Navbar() {
             {/* Mobile Menu Drawer */}
             <div
                 className={`fixed top-16 right-0 bottom-0 w-[280px] bg-white shadow-lg z-40 transition-transform duration-300 ease-out md:hidden ${
-                    mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
+                    mobileMenuOpen ? 'translate-x-0' : 'translate-x-full invisible'
                 }`}
             >
                 <div className="flex flex-col h-full">

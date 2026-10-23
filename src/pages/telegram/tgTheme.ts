@@ -12,8 +12,8 @@ import type { CSSProperties } from 'react';
  * Each screen used to declare these separately, which is how they drifted.
  */
 
-export const ACCENT = '#059669';
-export const ACCENT_DEEP = '#047857';
+export const ACCENT = '#0B4F9F';
+export const ACCENT_DEEP = '#083F80';
 
 export const surface = 'var(--tg-theme-bg-color, #ffffff)';
 export const ink = 'var(--tg-theme-text-color, #0f172a)';

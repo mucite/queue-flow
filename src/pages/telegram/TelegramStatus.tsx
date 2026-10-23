@@ -236,7 +236,7 @@ export default function TelegramStatus() {
                     aria-hidden="true"
                     style={{
                         width: 56, height: 56, borderRadius: 16,
-                        background: `linear-gradient(135deg, ${tg.ACCENT_DEEP}, #10b981)`,
+                        background: `${tg.ACCENT_DEEP}`,
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         color: '#ffffff', fontSize: 31, fontWeight: 700, lineHeight: 1,
                     }}

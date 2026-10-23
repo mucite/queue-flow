@@ -4,6 +4,41 @@
 @source inline("opacity-25 opacity-75 animate-spin text-white text-gray-{500,600,700} bg-gray-{50,100} bg-emerald-{50,100} bg-red-{50,100} border-emerald-{200,600} border-gray-200 text-emerald-700 text-red-700 hover:bg-gray-{100,200} hover:bg-red-100 hover:text-emerald-600 rounded-full rounded-lg rounded-md shadow-xs border-2 border-t-emerald-600 fill-none stroke-current fill-current");
 
 @theme {
+  /* One brand colour, a deep clinical blue. The pages were written with
+     emerald and teal; both now resolve to it, so every page matches. Green
+     stays green for success states. */
+  --color-emerald-50: #EEF4FB;
+  --color-emerald-100: #D9E6F6;
+  --color-emerald-200: #B3CDEC;
+  --color-emerald-300: #82ACDD;
+  --color-emerald-400: #4E85CA;
+  --color-emerald-500: #2563B5;
+  --color-emerald-600: #0B4F9F;
+  --color-emerald-700: #083F80;
+  --color-emerald-800: #073366;
+  --color-emerald-900: #062A52;
+  --color-emerald-950: #041A33;
+  --color-teal-50: #EEF4FB;
+  --color-teal-100: #D9E6F6;
+  --color-teal-200: #B3CDEC;
+  --color-teal-300: #82ACDD;
+  --color-teal-400: #4E85CA;
+  --color-teal-500: #2563B5;
+  --color-teal-600: #0B4F9F;
+  --color-teal-700: #083F80;
+  --color-teal-800: #073366;
+  --color-teal-900: #062A52;
+  --color-teal-950: #041A33;
+  --color-brand: #0B4F9F;
+  --color-brand-dark: #083F80;
+  --color-ink: #111418;
+  --color-body: #3C4148;
+  --color-muted: #5F6670;
+  --color-line: #DDE1E6;
+  --color-subtle: #F4F6F8;
+  --font-sans: 'Figtree', 'Noto Sans Ethiopic', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Source Serif 4', 'Noto Serif Ethiopic', Georgia, serif;
+
   --animate-slide-up: slideUp 0.3s ease-out;
   --animate-bounce-slow: bounce 3s infinite;
   --animate-float: float 6s ease-in-out infinite;
@@ -52,17 +87,31 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+
+  /* Headlines in the serif, like a hospital's own site: calm and editorial.
+     Text, labels and numbers stay in the sans. In the base layer, so a
+     font-sans class on a heading still wins. */
+  h1, h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
 }
 
 :root {
-  --brand-ink: #0b1220;
+  --brand-ink: #111418;
   --brand-surface: #ffffff;
-  --brand-soft: #f6f4ef;
-  --brand-primary: #0f766e;
-  --brand-accent: #f59e0b;
-  --brand-ring: rgba(15, 118, 110, 0.25);
-  --font-sans: 'Manrope', 'Segoe UI', sans-serif;
-  --font-display: 'Fraunces', 'Georgia', serif;
+  --brand-soft: #ffffff;
+  --brand-primary: #0B4F9F;
+  --brand-accent: #F2B544;
+  --brand-ring: rgba(11, 79, 159, 0.25);
+  --font-sans: 'Figtree', 'Noto Sans Ethiopic', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Source Serif 4', 'Noto Serif Ethiopic', Georgia, serif;
+}
+
+/* Nothing scrolls the page sideways; the off-screen menu drawer included */
+html, body {
+  overflow-x: clip;
 }
 
 body {
@@ -70,9 +119,8 @@ body {
   color: var(--brand-ink);
   font-size: 16px;
   line-height: 1.6;
-  background: radial-gradient(1200px 600px at 90% -10%, rgba(245, 158, 11, 0.12), transparent 60%),
-    radial-gradient(800px 400px at 0% 0%, rgba(15, 118, 110, 0.12), transparent 55%),
-    var(--brand-soft);
+  background: #ffffff;
+  -webkit-font-smoothing: antialiased;
 }
 
 @media (min-width: 768px) {
@@ -81,9 +129,10 @@ body {
   }
 }
 
+
 .brand-title {
   font-family: var(--font-display);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 
 .brand-tagline {
@@ -97,8 +146,8 @@ body {
 }
 
 .brand-panel {
-  background: linear-gradient(120deg, rgba(15, 118, 110, 0.08), rgba(245, 158, 11, 0.08));
-  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: #F4F6F8;
+  border: 1px solid #DDE1E6;
 }
 
 /* Mobile Optimizations */

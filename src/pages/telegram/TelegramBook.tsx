@@ -635,8 +635,8 @@ export default function TelegramBook() {
                                     <span style={{
                                         fontSize: 11, fontWeight: 700, flexShrink: 0,
                                         padding: '3px 8px', borderRadius: 8,
-                                        backgroundColor: '#10b98122',
-                                        color: '#10b981',
+                                        backgroundColor: '#0B4F9F22',
+                                        color: '#0B4F9F',
                                     }}>
                                         {s.free}
                                     </span>

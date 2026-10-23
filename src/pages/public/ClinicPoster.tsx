@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 /**
  * A printable A4 poster for a clinic's reception: its name and a large QR code
@@ -23,9 +24,12 @@ export default function ClinicPoster() {
     const [service, setService] = useState<PublicService | null>(null);
     const [missing, setMissing] = useState(false);
 
-    // Same type as the clinic landing page; loaded once
+    // A print sheet, not a page to find in search
+    usePageMeta({ title: 'QR poster | Teraye', description: 'Printable reception poster', robots: 'noindex, nofollow' });
+
+    // The site's type, loaded here too because the poster is printed on its own
     useEffect(() => {
-        const href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap';
+        const href = 'https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600&family=Noto+Sans+Ethiopic:wght@400;600;700&family=Noto+Serif+Ethiopic:wght@600&display=swap';
         if (document.querySelector(`link[href="${href}"]`)) return;
         const link = document.createElement('link');
         link.rel = 'stylesheet';
@@ -56,23 +60,23 @@ export default function ClinicPoster() {
             <button
                 type="button"
                 onClick={() => window.print()}
-                className="mb-6 print:hidden rounded-lg bg-[#0E5C57] text-white px-6 py-3 font-semibold hover:bg-[#0A4642]"
+                className="mb-6 print:hidden rounded-lg bg-[#0B4F9F] text-white px-6 py-3 font-semibold hover:bg-[#083F80]"
             >
                 Print poster
             </button>
 
             <article
-                className="bg-white w-[210mm] h-[297mm] shadow-lg print:shadow-none flex flex-col items-center text-center px-[18mm] pt-[22mm] pb-[16mm] text-[#122321]"
-                style={{ fontFamily: 'Inter, "Noto Sans Ethiopic", system-ui, sans-serif' }}
+                className="bg-white w-[210mm] h-[297mm] shadow-lg print:shadow-none flex flex-col items-center text-center px-[18mm] pt-[22mm] pb-[16mm] text-[#111418]"
+                style={{ fontFamily: 'Figtree, "Noto Sans Ethiopic", system-ui, sans-serif' }}
             >
                 <h1 className="text-[34pt] leading-tight font-bold">{title}</h1>
-                {subtitle && <p className="mt-2 text-[16pt] text-[#5A6B68]">{subtitle}</p>}
+                {subtitle && <p className="mt-2 text-[16pt] text-[#4A5058]">{subtitle}</p>}
 
                 <p className="mt-[14mm] text-[26pt] font-bold leading-snug">ተራዎን በስልክዎ ይያዙ እና ይከታተሉ</p>
-                <p className="mt-2 text-[16pt] text-[#5A6B68]">Scan to book or follow your turn</p>
+                <p className="mt-2 text-[16pt] text-[#4A5058]">Scan to book or follow your turn</p>
 
-                <div className="mt-[12mm] p-[6mm] rounded-2xl border-[3px] border-[#0E5C57]">
-                    <QRCodeSVG value={link} size={360} level="M" marginSize={0} fgColor="#122321" />
+                <div className="mt-[12mm] p-[6mm] rounded-2xl border-[3px] border-[#0B4F9F]">
+                    <QRCodeSVG value={link} size={360} level="M" marginSize={0} fgColor="#111418" />
                 </div>
 
                 <ol className="mt-[12mm] text-left text-[14pt] leading-relaxed space-y-1 list-decimal pl-8">
@@ -81,8 +85,8 @@ export default function ClinicPoster() {
                     <li>ቀጠሮ ይያዙ ወይም ተራዎን ይከታተሉ · Book, or follow your turn</li>
                 </ol>
 
-                <p className="mt-auto text-[12pt] text-[#5A6B68]">{link.replace(/^https?:\/\//, '')}</p>
-                <p className="mt-1 text-[11pt] text-[#5A6B68]">ተራዬ · Teraye</p>
+                <p className="mt-auto text-[12pt] text-[#4A5058]">{link.replace(/^https?:\/\//, '')}</p>
+                <p className="mt-1 text-[11pt] text-[#4A5058]">ተራዬ · Teraye</p>
             </article>
         </div>
     );

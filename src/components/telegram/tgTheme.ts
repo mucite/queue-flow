@@ -16,7 +16,7 @@ export const TG = {
     text: 'var(--tg-theme-text-color, #0f172a)',
     hint: 'var(--tg-theme-hint-color, #64748b)',
     card: 'var(--tg-theme-secondary-bg-color, #f4f4f5)',
-    accent: '#059669',
+    accent: '#0B4F9F',
     danger: '#e53935',
 } as const;
 

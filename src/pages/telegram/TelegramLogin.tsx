@@ -285,7 +285,7 @@ export default function TelegramLogin() {
     const text = 'var(--tg-theme-text-color, #0f172a)';
     const hint = 'var(--tg-theme-hint-color, #64748b)';
     const card = 'var(--tg-theme-secondary-bg-color, #f4f4f5)';
-    const accent = '#059669';
+    const accent = '#0B4F9F';
 
 
     // Telegram draws its own MainButton; only a plain browser needs one here.
@@ -347,7 +347,7 @@ export default function TelegramLogin() {
                         aria-hidden="true"
                         style={{
                             width: 64, height: 64, margin: '0 auto 16px', borderRadius: 18,
-                            background: 'linear-gradient(135deg, #047857, #10b981)',
+                            background: '#0B4F9F',
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                             color: '#ffffff', fontSize: 36, fontWeight: 700, lineHeight: 1,
                             boxShadow: '0 8px 24px rgba(5,150,105,0.28)',
