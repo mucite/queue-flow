@@ -106,16 +106,16 @@ export default function ClinicLanding() {
                             </p>
                             <div className="mt-9 flex flex-wrap justify-center gap-3">
                                 <Link
-                                    to={`${base}/book`}
+                                    to="/provider/register"
                                     className="inline-flex items-center rounded-full bg-[var(--brand)] text-white px-7 py-3.5 text-[16px] font-semibold hover:bg-[var(--brand-deep)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
                                 >
-                                    {copy.patientLink}
+                                    {copy.registerCta}
                                 </Link>
                                 <Link
-                                    to="/provider/register"
+                                    to={`${base}/book`}
                                     className="inline-flex items-center rounded-full border border-[var(--brand)] text-[var(--brand)] px-7 py-3.5 text-[16px] font-semibold hover:bg-[var(--band)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
                                 >
-                                    {copy.registerCta}
+                                    {copy.patientLink}
                                 </Link>
                             </div>
                             <div className="mt-6">
