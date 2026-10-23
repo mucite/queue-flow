@@ -68,10 +68,12 @@ const Footer = memo(function Footer() {
         ? [
             { to: '/business/login', label: 'የክሊኒክ መግቢያ' },
             { to: '/am/pricing', label: 'ዋጋ' },
+            { to: '/am/clinic-queue-system', label: 'የክሊኒክ ወረፋ ሥርዓት' },
         ]
         : [
             { to: '/business/login', label: t('footer.businessLogin', 'Clinic login') },
             { to: '/pricing', label: t('footer.pricing', 'Pricing for clinics') },
+            { to: '/clinic-queue-system', label: t('footer.queueGuide', 'Clinic queue system') },
         ];
 
     const linkClass = 'text-[15px] text-body hover:text-brand hover:underline underline-offset-4';

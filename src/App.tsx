@@ -19,6 +19,7 @@ const QueueStatus = lazy(() => import('./pages/customer/QueueStatus'));
 
 // Marketing / subscription pages
 const Pricing = lazy(() => import('./pages/pricing/Pricing'));
+const QueueGuide = lazy(() => import('./pages/landing/QueueGuide'));
 const Legal = lazy(() => import('./pages/legal/Legal'));
 const Subscribe = lazy(() => import('./pages/business/Subscribe'));
 const ProviderApplicationStatus = lazy(() => import('./pages/business/ProviderApplicationStatus'));
@@ -141,6 +142,7 @@ function App() {
                     <Route path="/provider/register" element={<ProviderRegister />} />
                     <Route path="/business/status" element={<ProviderApplicationStatus />} />
                     <Route path="/pricing" element={<Pricing />} />
+                    <Route path="/clinic-queue-system" element={<QueueGuide />} />
                     <Route path="/privacy" element={<Legal kind="privacy" />} />
                     <Route path="/terms" element={<Legal kind="terms" />} />
                     <Route path="/book/clinics" element={<ClinicBooking />} />
@@ -154,6 +156,7 @@ function App() {
                     <Route path="/am/book" element={<AmharicRoute><BookLanding /></AmharicRoute>} />
                     <Route path="/am/book/clinics" element={<AmharicRoute><ClinicBooking /></AmharicRoute>} />
                     <Route path="/am/pricing" element={<AmharicRoute><Pricing /></AmharicRoute>} />
+                    <Route path="/am/clinic-queue-system" element={<AmharicRoute><QueueGuide /></AmharicRoute>} />
                     <Route path="/am/privacy" element={<AmharicRoute><Legal kind="privacy" /></AmharicRoute>} />
                     <Route path="/am/terms" element={<AmharicRoute><Legal kind="terms" /></AmharicRoute>} />
                     <Route path="/am/provider/register" element={<AmharicRoute><ProviderRegister /></AmharicRoute>} />

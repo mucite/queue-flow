@@ -22,6 +22,7 @@ import { fileURLToPath } from 'url';
 // The home page's own words, so its search title, description and FAQ markup
 // are exactly what the page shows (Node strips the types from the .ts file)
 import { CLINIC_COPY } from '../src/pages/landing/clinicContent.ts';
+import { GUIDE_COPY } from '../src/pages/landing/queueGuideContent.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.join(__dirname, '..', 'dist');
@@ -115,6 +116,16 @@ const ROUTES = [
         intro: 'Clinic 2,500 ETB, Clinic Plus 4,500 ETB and Multi-Branch 6,500 ETB per month, at least 3 months upfront. No commissions and no per-booking fees. Booking is always free for your patients.',
     },
     {
+        route: '/clinic-queue-system',
+        // The guide ships its whole text, not just a heading: it exists to rank
+        // for what clinic owners type, and Bingbot runs little JavaScript.
+        title: GUIDE_COPY.en.metaTitle,
+        description: GUIDE_COPY.en.metaDescription,
+        heading: GUIDE_COPY.en.title,
+        intro: GUIDE_COPY.en.intro,
+        sections: GUIDE_COPY.en.sections,
+    },
+    {
         route: '/book/clinics',
         // Search Console and Bing show patients searching "online hospital
         // ticket", "opd appointment", "appointment health card", "nearest clinic
@@ -183,6 +194,14 @@ const AM_ROUTES = [
         description: 'የተራዬ ዋጋ ለክሊኒኮች በወር ከ2,500 ብር ይጀምራል። ለ6 ወይም ለ12 ወር አስቀድመው ሲከፍሉ እስከ 15% ይቆጥባሉ። ኮሚሽን የለም። ለታካሚዎች ነጻ።',
         heading: 'ለክሊኒኮች ቀላል እና ግልጽ ዋጋ',
         intro: 'ክሊኒክ 2,500 ብር፣ ክሊኒክ ፕላስ 4,500 ብር፣ ባለብዙ ቅርንጫፍ 6,500 ብር በወር፤ ቢያንስ ለ3 ወር አስቀድሞ ይከፈላል። ኮሚሽን የለም፣ በእያንዳንዱ ቀጠሮ ክፍያ የለም። ለታካሚዎችዎ ሁሌም ነጻ ነው።',
+    },
+    {
+        route: '/am/clinic-queue-system',
+        title: GUIDE_COPY.am.metaTitle,
+        description: GUIDE_COPY.am.metaDescription,
+        heading: GUIDE_COPY.am.title,
+        intro: GUIDE_COPY.am.intro,
+        sections: GUIDE_COPY.am.sections,
     },
     {
         route: '/am/provider/register',
@@ -387,8 +406,26 @@ const canonicalFor = route => (route === '/' ? `${ORIGIN}/` : `${ORIGIN}${route}
  * The id is what index.html hides on (html[data-js] #seo-stub) so a visitor with
  * JavaScript never sees it flash before React takes over; keep the two in sync.
  */
-const setRootStub = (html, heading, intro, links = []) => {
+const setRootStub = (html, heading, intro, links = [], sections = []) => {
     if (!heading) return html;
+
+    const para = text => `<p style="font-size:17px;line-height:1.6;color:#333;margin:12px 0 0">${escapeText(text)}</p>`;
+    const body = sections
+        .map(sec =>
+            `<h2 style="font-size:22px;font-weight:700;color:#111;margin:32px 0 0">${escapeText(sec.heading)}</h2>` +
+            (sec.paragraphs ?? []).map(para).join('') +
+            (sec.steps?.length
+                ? `<ol style="font-size:17px;line-height:1.6;margin:12px 0 0;padding-left:20px">` +
+                  sec.steps.map(st => `<li><strong>${escapeText(st.title)}.</strong> ${escapeText(st.body)}</li>`).join('') +
+                  `</ol>`
+                : '') +
+            (sec.bullets?.length
+                ? `<ul style="font-size:17px;line-height:1.6;margin:12px 0 0;padding-left:20px">` +
+                  sec.bullets.map(b => `<li>${escapeText(b)}</li>`).join('') +
+                  `</ul>`
+                : '')
+        )
+        .join('');
 
     // Provider pages are otherwise reachable only through the sitemap and the
     // SPA; a plain link from the directory pages passes them crawlable weight.
@@ -404,6 +441,7 @@ const setRootStub = (html, heading, intro, links = []) => {
         `<div id="seo-stub" style="max-width:680px;margin:0 auto;padding:48px 24px;font-family:Manrope,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">` +
         `<h1 style="font-size:32px;font-weight:800;color:#111;margin:0 0 16px">${escapeText(heading)}</h1>` +
         `<p style="font-size:17px;line-height:1.6;color:#555;margin:0">${escapeText(intro)}</p>` +
+        body +
         list +
         `</div>`;
 
@@ -554,7 +592,7 @@ ${urls}
     console.log(`\n   ✓ sitemap.xml (${routes.length} URLs)`);
 };
 
-const TRANSLATED = new Set(['/', '/book', '/book/clinics', '/pricing', '/provider/register', '/privacy', '/terms']);
+const TRANSLATED = new Set(['/', '/book', '/book/clinics', '/pricing', '/clinic-queue-system', '/provider/register', '/privacy', '/terms']);
 
 const main = async () => {
     const shellPath = path.join(distDir, 'index.html');
@@ -579,7 +617,7 @@ const main = async () => {
         return [];
     };
 
-    for (const { route, title, description, heading, intro, noindex, lang, schemas = [], drop = [] } of [
+    for (const { route, title, description, heading, intro, sections = [], noindex, lang, schemas = [], drop = [] } of [
         ...ROUTES,
         ...AM_ROUTES,
         ...providers.map(providerRoute),
@@ -596,7 +634,7 @@ const main = async () => {
         html = setSocial(html, title, description, lang);
         html = setOgUrl(html, canonical);
         html = setCanonical(html, canonical);
-        html = setRootStub(html, heading, intro, linksFor(route));
+        html = setRootStub(html, heading, intro, linksFor(route), sections);
         html = setRobots(html, noindex);
         html = setSchema(html, schemas, dropTypes);
         if (lang) html = setHtmlLang(html, lang);

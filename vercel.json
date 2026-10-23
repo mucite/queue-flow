@@ -78,6 +78,14 @@
       "destination": "/pricing/index.html"
     },
     {
+      "source": "/clinic-queue-system",
+      "destination": "/clinic-queue-system/index.html"
+    },
+    {
+      "source": "/am/clinic-queue-system",
+      "destination": "/am/clinic-queue-system/index.html"
+    },
+    {
       "source": "/provider/register",
       "destination": "/provider/register/index.html"
     },
