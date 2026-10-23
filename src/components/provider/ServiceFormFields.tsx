@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import EthiopianTimeInput from '../ui/EthiopianTimeInput';
 import Select from '../ui/Select';
@@ -27,7 +28,7 @@ interface BreakPeriod {
     daysOfWeek?: number[];
 }
 
-export default function ServiceFormFields({ mode }: { mode: 'add' | 'edit' }) {
+export default function ServiceFormFields({ mode, showBranch = false }: { mode: 'add' | 'edit'; showBranch?: boolean }) {
     const { t, i18n } = useTranslation();
     const lang = (i18n.language?.startsWith('am') ? 'am' : 'en') as 'am' | 'en';
     const isEdit = mode === 'edit';
@@ -79,73 +80,40 @@ export default function ServiceFormFields({ mode }: { mode: 'add' | 'edit' }) {
                 : 'bg-white text-body border-line hover:bg-subtle'
         }`;
 
+    // A new room is usually in the same building: start from the clinic's address
+    const prefilled = useRef(false);
+    useEffect(() => {
+        if (isEdit || prefilled.current || form.address) return;
+        prefilled.current = true;
+        const known = services.find(sv => sv.address);
+        if (known?.address) onChange('address', known.address);
+        if (known?.mapUrl && !form.mapUrl) onChange('mapUrl', known.mapUrl);
+    }, [isEdit, form.address, form.mapUrl, services, onChange]);
+
+    // Shown only when already in use, so an owner can still turn them off;
+    // a new room never asks
+    const [legacyArea] = useState(() => Boolean(form.area || form.landmark));
+    const legacyWalkIn = !form.walkInBookingEnabled || Boolean(form.maxWalkInsPerDay);
+    const legacyId = form.requireIdVerification;
+
     return (
         <>
             <Field
                 label={t('providerDashboard.serviceName')}
+                hint={t('providerDashboard.serviceNameHint', 'For example Card room, Doctor, Laboratory, Pharmacy.')}
                 value={form.name}
                 onChange={e => onChange('name', e.target.value)}
                 required
             />
             <Field
-                label={t('providerDashboard.address')}
-                value={form.address}
-                onChange={e => onChange('address', e.target.value)}
+                label={t('providerDashboard.placeCount', { places: placeWord(sector, lang, true) })}
+                type="number"
+                min="1"
+                inputMode="numeric"
+                value={form.deskCount}
+                onChange={e => onChange('deskCount', e.target.value)}
                 required
             />
-            <div className="grid sm:grid-cols-2 gap-3">
-                <Field
-                    label={t('providerDashboard.areaLabel', 'Area')}
-                    optional
-                    placeholder={t('providerDashboard.areaPlaceholder')}
-                    value={form.area}
-                    onChange={e => onChange('area', e.target.value)}
-                />
-                <Field
-                    label={t('providerDashboard.landmarkLabel', 'Landmark')}
-                    optional
-                    placeholder={t('providerDashboard.landmarkPlaceholder')}
-                    value={form.landmark}
-                    onChange={e => onChange('landmark', e.target.value)}
-                />
-            </div>
-            <Field
-                label={t('providerDashboard.branchLabel', 'Branch')}
-                optional
-                hint={t('providerDashboard.branchHelper')}
-                placeholder={t('providerDashboard.branchPlaceholder')}
-                value={form.branch}
-                onChange={e => onChange('branch', e.target.value)}
-                list={existingBranches.length > 0 ? 'existing-branches' : undefined}
-            />
-            <Field
-                label={t('providerDashboard.mapUrlLabel', 'Map link')}
-                optional
-                type="url"
-                inputMode="url"
-                placeholder={t('providerDashboard.mapUrlPlaceholder')}
-                value={form.mapUrl}
-                onChange={e => onChange('mapUrl', e.target.value)}
-            />
-            <div className="grid sm:grid-cols-2 gap-4">
-                <Field
-                    label={t('providerDashboard.placeCount', { places: placeWord(services.find(sv => sv.category)?.category, lang, true) })}
-                    type="number"
-                    min="1"
-                    inputMode="numeric"
-                    value={form.deskCount}
-                    onChange={e => onChange('deskCount', e.target.value)}
-                    required
-                />
-                <FieldShell label={t('providerDashboard.slotIntervalLabel', 'Minutes per appointment')}>
-                    <Select
-                        value={form.slotInterval}
-                        onChange={val => onChange('slotInterval', val)}
-                        options={slotIntervalOptions}
-                        placeholder={t('providerDashboard.selectSlotInterval')}
-                    />
-                </FieldShell>
-            </div>
 
             {/* Own names for the rooms or chairs, when there are several: a
                 clinic's receptionist sends patients to "Room 204", not "Room 2".
@@ -179,56 +147,6 @@ export default function ServiceFormFields({ mode }: { mode: 'add' | 'edit' }) {
                 </div>
             )}
 
-            {/* Walk-ins and online booking */}
-            <div className="rounded-lg border border-line bg-subtle p-4 space-y-3">
-                <label className="flex items-start gap-2 cursor-pointer">
-                    <input
-                        type="checkbox"
-                        className="mt-1 h-4 w-4 rounded-sm border-gray-400 text-brand focus:ring-emerald-100"
-                        checked={form.onlineBookingEnabled}
-                        onChange={e => onChange('onlineBookingEnabled', e.target.checked)}
-                    />
-                    <span className="text-sm">
-                        <span className="font-medium text-ink">{t('providerDashboard.onlineBookingLabel', 'Patients can book this service online')}</span>
-                        <span className="block text-sm text-muted">{t('providerDashboard.onlineBookingHelp', 'Turn off for a doctor, lab or pharmacy that patients reach through the card room: staff send them on, keeping their number.')}</span>
-                    </span>
-                </label>
-                <label className="flex items-start gap-2 cursor-pointer">
-                    <input
-                        type="checkbox"
-                        className="mt-1 h-4 w-4 rounded-sm border-gray-400 text-brand focus:ring-emerald-100"
-                        checked={form.walkInBookingEnabled}
-                        onChange={e => onChange('walkInBookingEnabled', e.target.checked)}
-                    />
-                    <span className="text-sm">
-                        <span className="font-medium text-ink">{t('providerDashboard.walkInEnabledLabel')}</span>
-                        <span className="block text-sm text-muted">{t('providerDashboard.walkInEnabledHelp')}</span>
-                    </span>
-                </label>
-                {form.walkInBookingEnabled && (
-                    <Field
-                        label={t('providerDashboard.walkInCapLabel')}
-                        hint={t('providerDashboard.walkInCapHint')}
-                        type="number"
-                        min="0"
-                        inputMode="numeric"
-                        placeholder="20"
-                        value={form.maxWalkInsPerDay}
-                        onChange={e => onChange('maxWalkInsPerDay', e.target.value)}
-                    />
-                )}
-                <Field
-                    label={t('providerDashboard.onlineCapLabel', 'Online bookings per day (max)')}
-                    hint={t('providerDashboard.onlineCapHint', 'Leave empty for no limit. The rest of the day stays free for walk-ins.')}
-                    type="number"
-                    min="0"
-                    inputMode="numeric"
-                    placeholder="-"
-                    value={form.maxOnlinePerDay}
-                    onChange={e => onChange('maxOnlinePerDay', e.target.value)}
-                />
-            </div>
-
             {/* Opening days */}
             <FieldShell label={t('providerDashboard.availableDays')}>
                 <div className="flex flex-wrap gap-2">
@@ -259,123 +177,224 @@ export default function ServiceFormFields({ mode }: { mode: 'add' | 'edit' }) {
                 />
             </div>
 
-            {/* Break periods */}
-            <div>
-                <div className="flex items-center justify-between mb-2">
-                    <div className="text-sm font-medium text-body">{t('providerDashboard.breakPeriods')}</div>
-                    <button
-                        type="button"
-                        onClick={() => addBreakPeriod(isEdit)}
-                        className="inline-flex items-center justify-center rounded-full border border-line bg-white hover:bg-subtle text-ink text-sm font-semibold px-4 py-1.5 transition-colors"
-                    >
-                        {t('providerDashboard.addBreak')}
-                    </button>
-                </div>
-                {form.breakPeriods && form.breakPeriods.length > 0 && (
-                    <div className="space-y-3">
-                        {form.breakPeriods.map((bp: BreakPeriod, index: number) => (
-                            <div key={index} className="border border-line rounded-lg p-3 space-y-2">
-                                <div className="grid grid-cols-2 gap-2">
-                                    <FieldShell label={t('providerDashboard.breakTypeLabel', 'Type')}>
-                                        <Select
-                                            value={bp.type}
-                                            onChange={val => updateBreakPeriod(index, 'type', val, isEdit)}
-                                            options={[
-                                                { value: 'lunch', label: t('providerDashboard.breakTypeLunch') },
-                                                { value: 'coffee', label: t('providerDashboard.breakTypeCoffee') },
-                                                { value: 'meeting', label: t('providerDashboard.breakTypeMeeting') },
-                                                { value: 'custom', label: t('providerDashboard.breakTypeCustom') },
-                                            ]}
-                                        />
-                                    </FieldShell>
-                                    <Field
-                                        label={t('providerDashboard.breakLabel')}
-                                        optional
-                                        value={bp.label || ''}
-                                        onChange={e => updateBreakPeriod(index, 'label', e.target.value, isEdit)}
-                                    />
-                                </div>
-                                <div className="grid grid-cols-2 gap-2">
-                                    <EthiopianTimeInput
-                                        value={bp.startTime}
-                                        onChange={val => updateBreakPeriod(index, 'startTime', val, isEdit)}
-                                        label={t('providerDashboard.breakStartTime')}
-                                    />
-                                    <EthiopianTimeInput
-                                        value={bp.endTime}
-                                        onChange={val => updateBreakPeriod(index, 'endTime', val, isEdit)}
-                                        label={t('providerDashboard.breakEndTime')}
-                                    />
-                                </div>
-                                <FieldShell label={t('providerDashboard.breakApplyOn')}>
-                                    <div className="flex flex-wrap gap-1">
-                                        {dayOptions.map(day => (
-                                            <button
-                                                key={day.value}
-                                                type="button"
-                                                aria-pressed={(bp.daysOfWeek || []).includes(day.value)}
-                                                onClick={() => updateBreakPeriod(index, 'daysOfWeek', toggleDaySelection(bp.daysOfWeek || [], day.value), isEdit)}
-                                                className={chip((bp.daysOfWeek || []).includes(day.value))}
-                                            >
-                                                {day.label.substring(0, 3)}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </FieldShell>
-                                <button
-                                    type="button"
-                                    onClick={() => removeBreakPeriod(index, isEdit)}
-                                    className="w-full text-sm text-red-700 hover:text-red-800 font-medium py-1.5"
-                                >
-                                    {t('providerDashboard.removeBreak')}
-                                </button>
-                            </div>
-                        ))}
+
+            {/* The one real choice for a room: do patients book a time, or just get a number? */}
+            <div className="rounded-lg border border-line bg-subtle p-4 space-y-3">
+                <label className="flex items-start gap-2 cursor-pointer">
+                    <input
+                        type="checkbox"
+                        className="mt-1 h-4 w-4 rounded-sm border-gray-400 text-brand focus:ring-emerald-100"
+                        checked={form.onlineBookingEnabled}
+                        onChange={e => onChange('onlineBookingEnabled', e.target.checked)}
+                    />
+                    <span className="text-sm">
+                        <span className="font-medium text-ink">{t('providerDashboard.takesAppointmentsLabel', 'Patients can book a time for this room')}</span>
+                        <span className="block text-sm text-muted">{t('providerDashboard.takesAppointmentsHelp', 'Usually on for doctors, off for the card room, lab and pharmacy, where patients just get a number.')}</span>
+                    </span>
+                </label>
+                {form.onlineBookingEnabled && (
+                    <div className="grid sm:grid-cols-2 gap-4">
+                        <FieldShell label={t('providerDashboard.slotIntervalLabel', 'Minutes per appointment')}>
+                            <Select
+                                value={form.slotInterval}
+                                onChange={val => onChange('slotInterval', val)}
+                                options={slotIntervalOptions}
+                                placeholder={t('providerDashboard.selectSlotInterval')}
+                            />
+                        </FieldShell>
+                        <Field
+                            label={t('providerDashboard.onlineCapLabel', 'Online bookings per day (max)')}
+                            hint={t('providerDashboard.onlineCapHint', 'Leave empty for no limit. The rest of the day stays free for walk-ins.')}
+                            type="number"
+                            min="0"
+                            inputMode="numeric"
+                            placeholder="-"
+                            value={form.maxOnlinePerDay}
+                            onChange={e => onChange('maxOnlinePerDay', e.target.value)}
+                        />
                     </div>
+                )}
+                {form.onlineBookingEnabled && (
+                <div>
+                    <div className="flex items-center justify-between mb-2">
+                        <div className="text-sm font-medium text-body">{t('providerDashboard.breakPeriods')}</div>
+                        <button
+                            type="button"
+                            onClick={() => addBreakPeriod(isEdit)}
+                            className="inline-flex items-center justify-center rounded-full border border-line bg-white hover:bg-subtle text-ink text-sm font-semibold px-4 py-1.5 transition-colors"
+                        >
+                            {t('providerDashboard.addBreak')}
+                        </button>
+                    </div>
+                    {form.breakPeriods && form.breakPeriods.length > 0 && (
+                        <div className="space-y-3">
+                            {form.breakPeriods.map((bp: BreakPeriod, index: number) => (
+                                <div key={index} className="border border-line rounded-lg p-3 space-y-2">
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <FieldShell label={t('providerDashboard.breakTypeLabel', 'Type')}>
+                                            <Select
+                                                value={bp.type}
+                                                onChange={val => updateBreakPeriod(index, 'type', val, isEdit)}
+                                                options={[
+                                                    { value: 'lunch', label: t('providerDashboard.breakTypeLunch') },
+                                                    { value: 'coffee', label: t('providerDashboard.breakTypeCoffee') },
+                                                    { value: 'meeting', label: t('providerDashboard.breakTypeMeeting') },
+                                                    { value: 'custom', label: t('providerDashboard.breakTypeCustom') },
+                                                ]}
+                                            />
+                                        </FieldShell>
+                                        <Field
+                                            label={t('providerDashboard.breakLabel')}
+                                            optional
+                                            value={bp.label || ''}
+                                            onChange={e => updateBreakPeriod(index, 'label', e.target.value, isEdit)}
+                                        />
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <EthiopianTimeInput
+                                            value={bp.startTime}
+                                            onChange={val => updateBreakPeriod(index, 'startTime', val, isEdit)}
+                                            label={t('providerDashboard.breakStartTime')}
+                                        />
+                                        <EthiopianTimeInput
+                                            value={bp.endTime}
+                                            onChange={val => updateBreakPeriod(index, 'endTime', val, isEdit)}
+                                            label={t('providerDashboard.breakEndTime')}
+                                        />
+                                    </div>
+                                    <FieldShell label={t('providerDashboard.breakApplyOn')}>
+                                        <div className="flex flex-wrap gap-1">
+                                            {dayOptions.map(day => (
+                                                <button
+                                                    key={day.value}
+                                                    type="button"
+                                                    aria-pressed={(bp.daysOfWeek || []).includes(day.value)}
+                                                    onClick={() => updateBreakPeriod(index, 'daysOfWeek', toggleDaySelection(bp.daysOfWeek || [], day.value), isEdit)}
+                                                    className={chip((bp.daysOfWeek || []).includes(day.value))}
+                                                >
+                                                    {day.label.substring(0, 3)}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </FieldShell>
+                                    <button
+                                        type="button"
+                                        onClick={() => removeBreakPeriod(index, isEdit)}
+                                        className="w-full text-sm text-red-700 hover:text-red-800 font-medium py-1.5"
+                                    >
+                                        {t('providerDashboard.removeBreak')}
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+                )}
+                {legacyWalkIn && (
+                    <label className="flex items-start gap-2 cursor-pointer">
+                        <input
+                            type="checkbox"
+                            className="mt-1 h-4 w-4 rounded-sm border-gray-400 text-brand focus:ring-emerald-100"
+                            checked={form.walkInBookingEnabled}
+                            onChange={e => {
+                                onChange('walkInBookingEnabled', e.target.checked);
+                                if (e.target.checked) onChange('maxWalkInsPerDay', '');
+                            }}
+                        />
+                        <span className="text-sm">
+                            <span className="font-medium text-ink">{t('providerDashboard.walkInEnabledLabel')}</span>
+                            <span className="block text-sm text-muted">{t('providerDashboard.walkInEnabledHelp')}</span>
+                        </span>
+                    </label>
                 )}
             </div>
 
-            {/* ID at check-in */}
-            <div className="border border-line rounded-lg p-4 bg-subtle">
-                <label className="flex items-start gap-3 cursor-pointer">
-                    <input
-                        type="checkbox"
-                        checked={form.requireIdVerification}
-                        onChange={e => onChange('requireIdVerification', e.target.checked)}
-                        className="mt-1 h-4 w-4 rounded-sm border-gray-400 text-brand focus:ring-emerald-100"
+            {/* Where: filled from the clinic for a new room */}
+            <Field
+                label={t('providerDashboard.address')}
+                value={form.address}
+                onChange={e => onChange('address', e.target.value)}
+                required
+            />
+            {(showBranch || Boolean(form.branch)) && (
+                <Field
+                    label={t('providerDashboard.branchLabel', 'Branch')}
+                    optional
+                    hint={t('providerDashboard.branchHelper')}
+                    placeholder={t('providerDashboard.branchPlaceholder')}
+                    value={form.branch}
+                    onChange={e => onChange('branch', e.target.value)}
+                    list={existingBranches.length > 0 ? 'existing-branches' : undefined}
+                />
+            )}
+            <Field
+                label={t('providerDashboard.mapUrlLabel', 'Map link')}
+                optional
+                type="url"
+                inputMode="url"
+                placeholder={t('providerDashboard.mapUrlPlaceholder')}
+                value={form.mapUrl}
+                onChange={e => onChange('mapUrl', e.target.value)}
+            />
+            {legacyArea && (
+                <div className="grid sm:grid-cols-2 gap-3">
+                    <Field
+                        label={t('providerDashboard.areaLabel', 'Area')}
+                        optional
+                        value={form.area}
+                        onChange={e => onChange('area', e.target.value)}
                     />
-                    <span>
-                        <div className="text-sm font-medium text-ink">
-                            {t('providerDashboard.requireIdTitle', 'Require ID at check-in')}
-                        </div>
-                        <div className="text-sm text-muted mt-0.5">
-                            {t('providerDashboard.requireIdHelp', 'Customer must present a matching ID when they arrive. Blocks bots and resale scams.')}
-                        </div>
-                    </span>
-                </label>
-                {form.requireIdVerification && (
-                    <div className="mt-3 ml-7">
-                        <FieldShell label={t('providerDashboard.acceptedIdsLabel', 'Accepted IDs')}>
-                            <div className="flex flex-wrap gap-2">
-                                {allIdTypes.map((idType: IdType) => {
-                                    const selected = form.acceptedIdTypes.includes(idType);
-                                    return (
-                                        <button
-                                            key={idType}
-                                            type="button"
-                                            aria-pressed={selected}
-                                            onClick={() => onChange('acceptedIdTypes', toggleAcceptedIdType(form.acceptedIdTypes, idType))}
-                                            className={chip(selected)}
-                                        >
-                                            {ID_TYPE_LABELS[idType][lang]}
-                                        </button>
-                                    );
-                                })}
+                    <Field
+                        label={t('providerDashboard.landmarkLabel', 'Landmark')}
+                        optional
+                        value={form.landmark}
+                        onChange={e => onChange('landmark', e.target.value)}
+                    />
+                </div>
+            )}
+
+            {legacyId && (
+                <div className="border border-line rounded-lg p-4 bg-subtle">
+                    <label className="flex items-start gap-3 cursor-pointer">
+                        <input
+                            type="checkbox"
+                            checked={form.requireIdVerification}
+                            onChange={e => onChange('requireIdVerification', e.target.checked)}
+                            className="mt-1 h-4 w-4 rounded-sm border-gray-400 text-brand focus:ring-emerald-100"
+                        />
+                        <span>
+                            <div className="text-sm font-medium text-ink">
+                                {t('providerDashboard.requireIdTitle', 'Require ID at check-in')}
                             </div>
-                        </FieldShell>
-                    </div>
-                )}
-            </div>
+                            <div className="text-sm text-muted mt-0.5">
+                                {t('providerDashboard.requireIdHelp', 'Customer must present a matching ID when they arrive. Blocks bots and resale scams.')}
+                            </div>
+                        </span>
+                    </label>
+                    {form.requireIdVerification && (
+                        <div className="mt-3 ml-7">
+                            <FieldShell label={t('providerDashboard.acceptedIdsLabel', 'Accepted IDs')}>
+                                <div className="flex flex-wrap gap-2">
+                                    {allIdTypes.map((idType: IdType) => {
+                                        const selected = form.acceptedIdTypes.includes(idType);
+                                        return (
+                                            <button
+                                                key={idType}
+                                                type="button"
+                                                aria-pressed={selected}
+                                                onClick={() => onChange('acceptedIdTypes', toggleAcceptedIdType(form.acceptedIdTypes, idType))}
+                                                className={chip(selected)}
+                                            >
+                                                {ID_TYPE_LABELS[idType][lang]}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </FieldShell>
+                        </div>
+                    )}
+                </div>
+            )}
         </>
     );
 }

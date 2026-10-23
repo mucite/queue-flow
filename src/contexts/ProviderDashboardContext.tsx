@@ -258,7 +258,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
         deskLabels: [] as string[],
         slotInterval: '',
         walkInBookingEnabled: true,
-        onlineBookingEnabled: true,
+        onlineBookingEnabled: false, // most clinic rooms just give numbers
         maxWalkInsPerDay: '',
         maxOnlinePerDay: '',
         address: '',
@@ -602,7 +602,7 @@ export function ProviderDashboardProvider({ children }: { children: ReactNode })
                 deskLabels: [],
                 slotInterval: '',
                 walkInBookingEnabled: true,
-                onlineBookingEnabled: true,
+                onlineBookingEnabled: false,
                 maxWalkInsPerDay: '',
                 maxOnlinePerDay: '',
                 address: '',

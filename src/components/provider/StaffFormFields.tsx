@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Select from '../ui/Select';
 import { Field, FieldShell } from '../ui/Field';
@@ -39,10 +40,13 @@ export default function StaffFormFields({
     placeTitle: string;
 }) {
     const { t } = useTranslation();
+    // Fixed when the form opens, so clearing one does not make it vanish mid-edit
+    const [hadGrandfather] = useState(() => Boolean(form.grandfatherName));
+    const [hadRoleTitle] = useState(() => Boolean(form.roleTitle));
 
     return (
         <>
-            <div className="grid sm:grid-cols-3 gap-4">
+            <div className={`grid gap-4 ${hadGrandfather ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
                 <Field
                     label={t('providerDashboard.firstName')}
                     value={form.firstName}
@@ -57,15 +61,16 @@ export default function StaffFormFields({
                     autoComplete="off"
                     required
                 />
-                {/* The model defaults this to '' and no endpoint validates it.
-                    It was required by these two forms alone. */}
-                <Field
-                    label={t('providerDashboard.grandfatherName')}
-                    optional
-                    value={form.grandfatherName}
-                    onChange={e => onChange('grandfatherName', e.target.value)}
-                    autoComplete="off"
-                />
+                {/* Not asked any more; kept visible where one was entered before */}
+                {hadGrandfather && (
+                    <Field
+                        label={t('providerDashboard.grandfatherName')}
+                        optional
+                        value={form.grandfatherName}
+                        onChange={e => onChange('grandfatherName', e.target.value)}
+                        autoComplete="off"
+                    />
+                )}
             </div>
             <Field
                 label={t('providerDashboard.phone')}
@@ -76,12 +81,14 @@ export default function StaffFormFields({
                 error={phoneError}
                 required
             />
-            <Field
-                label={t('providerDashboard.roleTitle')}
-                optional
-                value={form.roleTitle}
-                onChange={e => onChange('roleTitle', e.target.value)}
-            />
+            {hadRoleTitle && (
+                <Field
+                    label={t('providerDashboard.roleTitle')}
+                    optional
+                    value={form.roleTitle}
+                    onChange={e => onChange('roleTitle', e.target.value)}
+                />
+            )}
             {/* No list when no service has more than one desk: there is no window to pick */}
             {deskOptions.length > 0 && (
                 <FieldShell label={placeTitle} optional>

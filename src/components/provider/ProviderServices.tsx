@@ -1,10 +1,10 @@
 import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Building2, IdCard, MapPin, Plus } from 'lucide-react';
+import { Building2, Plus } from 'lucide-react';
 import ServiceFormFields from './ServiceFormFields';
 import ShareQueuePanel from './ShareQueuePanel';
 import Modal from '../ui/Modal';
-import { useProviderDashboard, ID_TYPE_LABELS, type IdType } from '../../contexts/providerDashboardShared';
+import { useProviderDashboard } from '../../contexts/providerDashboardShared';
 import axiosInstance from '../../api/axios';
 import { TIERS, isUnlimited, type TierKey } from '../../config/pricing';
 import { placeWord } from '../../data/categories';
@@ -23,16 +23,6 @@ const ProviderServices = memo(function ProviderServices() {
         openConfirm,
         setEditingServiceId,
     } = useProviderDashboard();
-
-    const dayOptions = [
-        { value: 1, label: t('providerDashboard.monday') },
-        { value: 2, label: t('providerDashboard.tuesday') },
-        { value: 3, label: t('providerDashboard.wednesday') },
-        { value: 4, label: t('providerDashboard.thursday') },
-        { value: 5, label: t('providerDashboard.friday') },
-        { value: 6, label: t('providerDashboard.saturday') },
-        { value: 0, label: t('providerDashboard.sunday') }
-    ];
 
     const existingBranches = Array.from(
         new Set(
@@ -55,6 +45,8 @@ const ProviderServices = memo(function ProviderServices() {
             .catch(() => setTierKey('STARTER'));
     }, []);
     const tier = TIERS[tierKey];
+    // Branches only mean something on a plan with more than one
+    const multiBranch = isUnlimited(tier.maxBranches) || tier.maxBranches > 1;
     const branchCapLabel = isUnlimited(tier.maxBranches)
         ? t('common.unlimited', 'Unlimited')
         : String(tier.maxBranches);
@@ -108,8 +100,6 @@ const ProviderServices = memo(function ProviderServices() {
 
                 {services.map(service => {
                     const badge = statusBadge(service.status);
-                    const address = [service.buildingName, service.address, service.area, service.landmark, service.woreda && `${t('profile.woreda')} ${service.woreda}`, service.subCity]
-                        .filter(Boolean).join(', ');
                     return (
                     <div key={service._id} className="border border-line rounded-lg p-4">
                             <div>
@@ -117,24 +107,14 @@ const ProviderServices = memo(function ProviderServices() {
                                     <div className="min-w-0">
                                         <h4 className="font-semibold text-ink">
                                             {service.name}
-                                            {service.branch && <span className="ml-2 text-xs font-medium text-brand"><Building2 className="w-3 h-3 inline-block -mt-0.5 mr-0.5" aria-hidden="true" />{service.branch}</span>}
+                                            {multiBranch && service.branch && <span className="ml-2 text-xs font-medium text-brand"><Building2 className="w-3 h-3 inline-block -mt-0.5 mr-0.5" aria-hidden="true" />{service.branch}</span>}
                                         </h4>
-                                        {address && <p className="text-sm text-muted mt-0.5">{address}</p>}
-                                        <p className="text-xs text-muted mt-1">
-                                            {service.deskCount || 1} {placeWord(service.category, lang, true)} · {service.slotInterval || 30} {t('providerDashboard.minutes')}
-                                            {service.walkInBookingEnabled === false
-                                                ? ` · ${t('providerDashboard.walkInDisabledTag')}`
-                                                : service.maxWalkInsPerDay != null && ` · ${t('providerDashboard.walkInCapTag', { cap: service.maxWalkInsPerDay })}`}
-                                            {service.breakPeriods && service.breakPeriods.length > 0 && (
-                                                ` · ${t('providerDashboard.breakPeriodsLabel')}: ${service.breakPeriods.map(bp => `${bp.startTime}–${bp.endTime}${bp.daysOfWeek?.length ? ` (${bp.daysOfWeek.map(d => dayOptions.find(opt => opt.value === d)?.label.substring(0, 3)).join(', ')})` : ''}`).join(', ')}`
-                                            )}
+                                        {/* What reception needs to know: how many, and booked times or just numbers */}
+                                        <p className="text-sm text-muted mt-0.5">
+                                            {service.deskCount || 1} {placeWord(service.category, lang, (service.deskCount || 1) > 1)} · {service.onlineBookingEnabled !== false
+                                                ? t('providerDashboard.booksTimes', { minutes: service.slotInterval || 30, defaultValue: 'Books times, {{minutes}} min' })
+                                                : t('providerDashboard.numbersOnly', 'Numbers only')}
                                         </p>
-                                        {service.requireIdVerification && (
-                                            <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-emerald-50 rounded-full text-xs font-medium text-emerald-700">
-                                                <IdCard className="w-3.5 h-3.5" aria-hidden="true" />
-                                                {t('providerDashboard.requiresIdBadge', 'Requires ID')}: {(service.acceptedIdTypes || []).map(idType => ID_TYPE_LABELS[idType as IdType]?.[lang]).filter(Boolean).join(' · ')}
-                                            </div>
-                                        )}
                                     </div>
                                     <span className={`shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${badge.cls}`}>{badge.label}</span>
                                 </div>
@@ -143,11 +123,6 @@ const ProviderServices = memo(function ProviderServices() {
                                     <button onClick={() => openEditService(service)} className="inline-flex items-center justify-center rounded-full border border-line bg-white hover:bg-subtle text-ink text-sm font-semibold px-4 py-1.5 transition-colors">
                                         {t('common.edit', 'Edit')}
                                     </button>
-                                    {service.mapUrl && (
-                                        <a href={service.mapUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:text-brand-dark">
-                                            <MapPin className="w-3.5 h-3.5" aria-hidden="true" />{t('providerDashboard.openInMaps')}
-                                        </a>
-                                    )}
                                     <button
                                         onClick={() => openConfirm('DELETE_SERVICE', { id: service._id, name: service.name })}
                                         className="ml-auto text-sm font-medium text-muted hover:text-red-700 transition-colors"
@@ -174,14 +149,14 @@ const ProviderServices = memo(function ProviderServices() {
                     </div>
                 )}
 
-                {services.length > 0 && (
+                {services.length > 0 && multiBranch && (
                     <div className="border-t border-line pt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                         <span className="text-muted">
                             {t('providerDashboard.branchesUsed', 'Branches')}: {branchesUsedCount} / {branchCapLabel}
                         </span>
                     </div>
                 )}
-                {!isUnlimited(tier.maxBranches) && branchesUsedCount >= tier.maxBranches && (
+                {multiBranch && !isUnlimited(tier.maxBranches) && branchesUsedCount >= tier.maxBranches && (
                     <p className="text-sm text-amber-800">
                         {t('providerDashboard.branchCapHit', 'You have reached your branch limit. Upgrade your plan to add more.')}
                     </p>
@@ -200,7 +175,7 @@ const ProviderServices = memo(function ProviderServices() {
                     {serviceError && (
                         <div className="rounded-lg border px-4 py-3 text-sm bg-red-50 border-red-200 text-red-800">{serviceError}</div>
                     )}
-                    <ServiceFormFields mode="add" />
+                    <ServiceFormFields mode="add" showBranch={multiBranch} />
                     <div className="sticky bottom-0 -mx-6 px-6 py-3 bg-white border-t border-line flex gap-2">
                         <button type="submit" className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-brand hover:bg-brand-dark text-white text-sm font-semibold px-5 py-3 transition-colors">
                             {t('providerDashboard.addService')}
@@ -223,7 +198,7 @@ const ProviderServices = memo(function ProviderServices() {
                     {serviceError && (
                         <div className="rounded-lg border px-4 py-3 text-sm bg-red-50 border-red-200 text-red-800">{serviceError}</div>
                     )}
-                    <ServiceFormFields mode="edit" />
+                    <ServiceFormFields mode="edit" showBranch={multiBranch} />
                     <div className="sticky bottom-0 -mx-6 px-6 py-3 bg-white border-t border-line flex gap-2">
                         <button type="submit" className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-brand hover:bg-brand-dark text-white text-sm font-semibold px-5 py-3 transition-colors">
                             {t('providerDashboard.saveChanges')}
