@@ -72,6 +72,8 @@ interface StaffProfile {
     assignedDeskNumber?: number;
     assignedServiceIds?: Array<{ _id?: string; name?: string; publicSlug?: string; deskCount?: number; deskLabels?: string[]; category?: string }>;
     assignedServiceId?: { _id?: string; name?: string; publicSlug?: string };
+    // Every room of the clinic, for the one waiting-room TV
+    clinicServices?: Array<{ name?: string; publicSlug?: string }>;
     staffRoleTitle?: string;
 }
 
@@ -115,7 +117,9 @@ export default function StaffQueue() {
         if (staffProfile?.assignedServiceId) return [staffProfile.assignedServiceId];
         return [];
     }, [staffProfile]);
-    const queueSlugs = assignedServices.map(service => service.publicSlug).filter(Boolean) as string[];
+    // The TV board covers the whole clinic: one screen in the waiting room
+    const boardServices = staffProfile?.clinicServices?.length ? staffProfile.clinicServices : assignedServices;
+    const queueSlugs = boardServices.map(service => service.publicSlug).filter(Boolean) as string[];
     const combinedSlug = queueSlugs.join(',');
     const queueDisplayUrl = combinedSlug ? `${displayBaseUrl}/display/${combinedSlug}` : '';
     const queueKioskUrl = combinedSlug ? `${queueDisplayUrl}?kiosk=1` : '';
@@ -640,8 +644,8 @@ export default function StaffQueue() {
                                     copyLabel={t('staffQueue.copy')}
                                     copiedLabel={t('staffQueue.copied', 'Copied!')}
                                 />
-                                {assignedServiceNames.length > 0 && (
-                                    <div className="text-sm text-muted">{t('staffQueue.includes', { services: assignedServiceNames.join(', ') })}</div>
+                                {boardServices.length > 0 && (
+                                    <div className="text-sm text-muted">{t('staffQueue.includes', { services: boardServices.map(sv => sv.name).filter(Boolean).join(', ') })}</div>
                                 )}
                                 <div className="text-sm text-muted">{t('staffQueue.kioskNote')}</div>
                             </div>
