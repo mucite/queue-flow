@@ -6,6 +6,8 @@ declare module 'axios' {
     interface AxiosRequestConfig {
         /** Background refresh: don't cover the page with the loading overlay */
         silent?: boolean;
+        /** The request that asks whether the session is still alive */
+        sessionCheck?: boolean;
     }
 }
 
@@ -15,6 +17,33 @@ const instance = axios.create({
     withCredentials: true,
     timeout: 30000
 });
+
+// One endpoint refusing a request (a 401) used to sign the person out on the
+// spot, even with a perfectly good session. Ask the server once whether the
+// session is really over; requests failing together share the answer.
+let sessionCheck: Promise<boolean> | null = null;
+const sessionIsOver = (failedUrl?: string): Promise<boolean> => {
+    if (failedUrl?.endsWith('/users/me')) return Promise.resolve(true);
+    sessionCheck ??= instance.get('/users/me', { silent: true, sessionCheck: true })
+        // No answer (offline, a deploy restarting the API) is not a sign-out
+        .then(() => false, err => err?.response?.status === 401)
+        .finally(() => { window.setTimeout(() => { sessionCheck = null; }, 5000); });
+    return sessionCheck;
+};
+
+const endSession = () => {
+    // Clear ALL auth-related local storage
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    localStorage.removeItem('role');
+    localStorage.removeItem('must_change_password');
+
+    // Dispatch auth change event to update app state
+    window.dispatchEvent(new Event('auth-change'));
+
+    // Redirect to login with session expired message
+    window.location.href = '/login?sessionExpired=true';
+};
 
 let pendingRequests = 0;
 const notifyLoading = () => {
@@ -59,7 +88,7 @@ instance.interceptors.response.use(response => {
     // Log errors for debugging
     if (error.code === 'ECONNABORTED') {
         console.error('Request timeout:', error.config?.url);
-    } else if (error.response?.status === 401 && error.response?.data?.error !== 'WRONG_PASSWORD') {
+    } else if (error.response?.status === 401 && error.response?.data?.error !== 'WRONG_PASSWORD' && !error.config?.sessionCheck) {
         // (A mistyped current password on the change-password form is a 401
         // too, but the session is fine: let the form show it.)
         console.warn('401 Unauthorized - Session expired:', error.config?.url);
@@ -83,18 +112,10 @@ instance.interceptors.response.use(response => {
             }
 
             if (!isOnAuthPage && !alreadyRedirecting && !isOnTelegramPath) {
-                // Clear ALL auth-related local storage
-                localStorage.removeItem('token');
-                localStorage.removeItem('user');
-                localStorage.removeItem('role');
-                localStorage.removeItem('must_change_password');
-
-                // Dispatch auth change event to update app state
-                window.dispatchEvent(new Event('auth-change'));
-
-                // Redirect to login with session expired message
-                window.location.href = '/login?sessionExpired=true';
-                return Promise.reject(error);
+                return sessionIsOver(error.config?.url).then(over => {
+                    if (over) endSession();
+                    return Promise.reject(error);
+                });
             }
         }
     } else if (!error.response) {

@@ -7,41 +7,15 @@ import './index.css'
 import './i18n'
 import App from './App.tsx'
 import { registerServiceWorker } from './utils/serviceWorkerRegistration'
+import { armStaleChunkGuardReset, recoverFromStaleChunk } from './utils/staleChunk'
+import AppErrorBoundary from './components/AppErrorBoundary'
 
-// Recover from a failed chunk load instead of rendering nothing.
-//
-// A lazy route whose chunk 404s leaves its Suspense boundary unresolved, so the
-// page just stays blank with no indication anything is wrong. That happens
-// whenever the loaded app shell is older than the current deploy. Reload once to
-// pick up fresh HTML pointing at chunks that exist; the sessionStorage guard
-// stops this becoming a reload loop if the chunk is genuinely unavailable.
-const CHUNK_RELOAD_KEY = 'chunkReloadAttempted';
-
-const recoverFromStaleChunk = () => {
-    try {
-        if (sessionStorage.getItem(CHUNK_RELOAD_KEY)) return;
-        sessionStorage.setItem(CHUNK_RELOAD_KEY, '1');
-    } catch {
-        return; // no storage means no loop guard, so do not reload at all
-    }
-    window.location.reload();
-};
-
+// A deploy since this page loaded: its older code files are gone, so reload once
 window.addEventListener('vite:preloadError', event => {
     event.preventDefault();
     recoverFromStaleChunk();
 });
-
-// Clear the guard only once the app has actually survived a while. Clearing it
-// on load would re-arm the reload immediately, so a chunk that is genuinely gone
-// would reload, clear, fail, and reload again without end.
-window.addEventListener('load', () => {
-    window.setTimeout(() => {
-        try {
-            sessionStorage.removeItem(CHUNK_RELOAD_KEY);
-        } catch { /* nothing to clear */ }
-    }, 10_000);
-});
+armStaleChunkGuardReset();
 
 // Register a service worker for offline support
 if (import.meta.env.PROD) {
@@ -67,7 +41,9 @@ const queryClient = new QueryClient({
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <App />
+      <AppErrorBoundary>
+        <App />
+      </AppErrorBoundary>
       <SpeedInsights />
     </QueryClientProvider>
   </StrictMode>,
