@@ -454,16 +454,10 @@
   "staffBooking": {
     "title": "በአካል ቀጠሮ",
     "subtitle": "መተግበሪያውን መጠቀም ለማይችሉ ዜጎች በቦታው ላይ የሚሰጥ ቀጠሮ",
-    "freeBanner": "በመስመር ላይ መያዝ ለማይችሉ ዜጎች። ሲቻል መተግበሪያውን እንዲጠቀሙ ይርዷቸው።",
-    "needsAssistanceLabel": "ዜጋው ስማርት ስልክ የለውም / እገዛ ያስፈልገዋል",
-    "needsAssistanceHelp": "የበአካል ቀጠሮ መጠቀምን ለመከታተል ይረዳናል።",
     "duplicateBooking": "የድግግሞሽ ቀጠሮ",
     "duplicateMessage": "ይህ ዜጋ ለዚህ አገልግሎት ቀድሞውንም ንቁ ቀጠሮ አለው",
     "checkingUser": "ተጠቃሚን በማረጋገጥ ላይ...",
     "phoneValidation": "በ09 ወይም 07 የሚጀምር 10 አኃዝ መሆን አለበት",
-    "existingUser": "ቀድሞ የተመዘገበ ({{type}})",
-    "online": "በመስመር ላይ",
-    "assisted": "በእገዛ",
     "autoFilled": "በራስ-ሰር የተሞላ",
     "selectDate": "ቀን ይምረጡ",
     "selectTime": "ሰዓት ይምረጡ...",
@@ -482,8 +476,6 @@
       "service": "አገልግሎት",
       "date": "ቀን",
       "time": "ሰዓት",
-      "notes": "ማስታወሻዎች (አማራጭ)",
-      "notesPlaceholder": "የእግረኛ ዜጋ፣ በሰራተኛ የተረዳ...",
       "patientName": "ታካሚ (የስልኩ ባለቤት ካልሆኑ)",
       "patientNamePlaceholder": "ለምሳሌ ልጅ ወይም ወላጅ",
       "cardPlaceholder": "ባዶ ከሆነ ካለፈው ጉብኝት ይሞላል"
@@ -491,7 +483,6 @@
     "walkInCapReached": "የዕለቱ የበአካል ቀጠሮ ገደብ {{limit}} ደርሷል። ዜጋው በመስመር ላይ እንዲያዝ ይጠይቁ።",
     "walkInDisabled": "ይህ አገልግሎት በአካል ቀጠሮ አይቀበልም። ዜጋው በመስመር ላይ እንዲያዝ ይጠይቁ።",
     "writeOnPaper": "እነዚህን ዝርዝሮች ለዜጋው በወረቀት ይጻፉ፡",
-    "noSms": "ምንም ኤስኤምኤስ አልተላከም (ወጪን ለመቀነስ)። የወረፋ ቁጥር፣ ቀን፣ ሰዓት፣ አገልግሎትን በወረቀት ይጻፉ።",
     "idRequiredBanner": "ይህ አገልግሎት የዜጋውን መታወቂያ መመዝገብ ይጠይቃል።",
     "idTypeLabel": "የመታወቂያ አይነት",
     "idTypePlaceholder": "የመታወቂያ አይነት ይምረጡ",
@@ -508,7 +499,9 @@
     "selectServicePlaceholder": "አገልግሎት ይምረጡ...",
     "nameRequired": "የደንበኛውን ስም እና የአባት ስም ያስገቡ።",
     "noPhone": "ታካሚው ስልክ የለውም (በስም ይመዝገቡ፣ የወረቀት ቲኬት ይስጡ)",
-    "noPhoneNameRequired": "የታካሚውን ሙሉ ስም ያስገቡ።"
+    "noPhoneNameRequired": "የታካሚውን ሙሉ ስም ያስገቡ።",
+    "knownPatient": "ከዚህ በፊት መጥተዋል",
+    "cardFromLastVisit": "ካለፈው ጉብኝት"
   },
   "queueStatus": {
     "upcomingTab": "የሚመጡ",

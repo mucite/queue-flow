@@ -454,16 +454,10 @@
   "staffBooking": {
     "title": "Walk-in Booking",
     "subtitle": "On-site booking for citizens without access to the app",
-    "freeBanner": "For citizens who cannot book online. Please use the app whenever possible.",
-    "needsAssistanceLabel": "Citizen has no smartphone / needs assistance",
-    "needsAssistanceHelp": "Helps us audit when the walk-in path is used.",
     "duplicateBooking": "Duplicate Booking",
     "duplicateMessage": "This citizen already has an active appointment for this service",
     "checkingUser": "Checking user...",
     "phoneValidation": "Must be 10 digits starting with 09 or 07",
-    "existingUser": "Existing user ({{type}})",
-    "online": "Online",
-    "assisted": "Assisted",
     "autoFilled": "auto-filled",
     "selectDate": "Select date",
     "selectTime": "Select time...",
@@ -482,8 +476,6 @@
       "service": "Service",
       "date": "Date",
       "time": "Time",
-      "notes": "Notes (optional)",
-      "notesPlaceholder": "Walk-in citizen, assisted by staff...",
       "patientName": "Patient (if not the phone owner)",
       "patientNamePlaceholder": "e.g. child or parent",
       "cardPlaceholder": "Filled from last visit if blank"
@@ -491,7 +483,6 @@
     "walkInCapReached": "Daily walk-in limit of {{limit}} reached. Please ask the citizen to book online.",
     "walkInDisabled": "This service does not accept walk-in bookings. Please ask the citizen to book online.",
     "writeOnPaper": "Write these details on paper for citizen:",
-    "noSms": "No SMS sent (cost saving). Write the queue number, date, time and service on paper.",
     "idRequiredBanner": "This service requires the citizen's ID to be recorded.",
     "idTypeLabel": "ID Type",
     "idTypePlaceholder": "Select ID type",
@@ -508,7 +499,9 @@
     "selectServicePlaceholder": "Select service...",
     "nameRequired": "Enter the customer's first name and father name.",
     "noPhone": "Patient has no phone (book by name, give the paper ticket)",
-    "noPhoneNameRequired": "Enter the patient's full name."
+    "noPhoneNameRequired": "Enter the patient's full name.",
+    "knownPatient": "Been here before",
+    "cardFromLastVisit": "from last visit"
   },
   "queueStatus": {
     "upcomingTab": "Upcoming",

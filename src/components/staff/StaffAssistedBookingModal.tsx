@@ -4,7 +4,7 @@ import axiosInstance from '../../api/axios';
 import Modal from '../ui/Modal';
 import EthiopianDateInput from '../ui/EthiopianDateInput';
 import Select from '../ui/Select';
-import { Field, FieldShell, TextAreaField } from '../ui/Field';
+import { Field, FieldShell } from '../ui/Field';
 import { generateEthiopianTimeSlots, getCurrentEthiopianTime, formatEthiopianTimeWithPeriod, formatEthiopianDateOnly, standardToEthiopianTime } from '../../utils/ethiopian';
 import { formatPhoneInput, isValidEthiopianPhone } from '../../utils/phoneValidation';
 import { useTranslation } from 'react-i18next';
@@ -37,6 +37,22 @@ interface Service {
     acceptedIdTypes?: IdType[];
     walkInBookingEnabled?: boolean;
 }
+
+const EMPTY_FORM = {
+    citizenPhone: '',
+    citizenFirstName: '',
+    citizenFatherName: '',
+    serviceId: '',
+    appointmentDate: '',
+    appointmentTime: '',
+    patientName: '',
+    cardNumber: '',
+    priority: '' as '' | Priority,
+    noPhone: false,
+    idType: '' as '' | IdType,
+    idNumber: '',
+    idHolderName: ''
+};
 
 interface StaffBookingErrorBody {
     error?: string;
@@ -73,26 +89,13 @@ export default function StaffAssistedBookingModal({
     const [bookedSlotsByDate, setBookedSlotsByDate] = useState<Record<string, Record<string, number>>>({});
     const [clockTick, setClockTick] = useState(0); // ticks every minute to expire past slots
     const [availabilityRefreshTick, setAvailabilityRefreshTick] = useState(0); // force-refresh after booking
-    const [existingUser, setExistingUser] = useState<{ firstName: string; fatherName: string; isOnlineUser: boolean } | null>(null);
+    const [existingUser, setExistingUser] = useState<{ firstName: string; fatherName: string } | null>(null);
     const [checkingUser, setCheckingUser] = useState(false);
+    // The card number this clinic gave the phone owner last time, shown so
+    // reception can pull the file without asking
+    const [cardOnFile, setCardOnFile] = useState('');
 
-    const [formData, setFormData] = useState({
-        citizenPhone: '',
-        citizenFirstName: '',
-        citizenFatherName: '',
-        serviceId: '',
-        appointmentDate: '',
-        appointmentTime: '',
-        notes: '',
-        needsAssistance: false,
-        patientName: '',
-        cardNumber: '',
-        priority: '' as '' | Priority,
-        noPhone: false,
-        idType: '' as '' | IdType,
-        idNumber: '',
-        idHolderName: ''
-    });
+    const [formData, setFormData] = useState(EMPTY_FORM);
 
     // Fetch services on mount
     useEffect(() => {
@@ -188,30 +191,35 @@ export default function StaffAssistedBookingModal({
         };
     }, [formData.serviceId, formData.appointmentDate, availabilityRefreshTick]);
 
-    // Check if user exists when phone is entered (debounced)
+    // Look the phone up (debounced): a known patient brings their name and,
+    // once the service is known, the card number from their last visit
     useEffect(() => {
         // Clearing a previously auto-filled user happens in handleInputChange
-        if (!formData.citizenPhone || formData.citizenPhone.length < 10) return;
+        if (formData.noPhone || formData.citizenPhone.length < 10) return;
 
         const timeoutId = setTimeout(async () => {
             setCheckingUser(true);
             try {
-                const res = await axiosInstance.get(`/users/check-phone?phone=${formData.citizenPhone}`);
+                const res = await axiosInstance.get('/users/check-phone', {
+                    params: { phone: formData.citizenPhone, serviceId: formData.serviceId || undefined },
+                });
                 if (res.data.exists) {
-                    setExistingUser({
-                        firstName: res.data.user.firstName,
-                        fatherName: res.data.user.fatherName,
-                        isOnlineUser: res.data.user.isOnlineUser
-                    });
-                    // Auto-fill name fields
+                    const { firstName, fatherName } = res.data.user;
+                    const card: string = res.data.cardNumber || '';
+                    setExistingUser({ firstName, fatherName });
+                    setCardOnFile(card);
                     setFormData(prev => ({
                         ...prev,
-                        citizenFirstName: res.data.user.firstName,
-                        citizenFatherName: res.data.user.fatherName
+                        citizenFirstName: firstName,
+                        citizenFatherName: fatherName,
+                        // Never overwrite a typed card, and leave a family member's to the server
+                        cardNumber: prev.patientName.trim() || (prev.cardNumber && prev.cardNumber !== cardOnFile)
+                            ? prev.cardNumber
+                            : card,
                     }));
                 } else {
                     setExistingUser(null);
-                    // Don't clear name fields here - user might be manually entering
+                    setCardOnFile('');
                 }
             } catch (err) {
                 console.error('Error checking user:', err);
@@ -219,37 +227,23 @@ export default function StaffAssistedBookingModal({
             } finally {
                 setCheckingUser(false);
             }
-        }, 500); // 500ms debounce
+        }, 500);
 
         return () => clearTimeout(timeoutId);
-    }, [formData.citizenPhone]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- cardOnFile is read only to tell a typed card from a filled one
+    }, [formData.citizenPhone, formData.serviceId, formData.noPhone]);
 
     // Reset form when modal closes (and again if services arrive while closed)
     const [resetDeps, setResetDeps] = useState({ open, services });
     if (resetDeps.open !== open || resetDeps.services !== services) {
         setResetDeps({ open, services });
         if (!open) {
-            setFormData({
-                citizenPhone: '',
-                citizenFirstName: '',
-                citizenFatherName: '',
-                serviceId: services.length === 1 ? services[0]._id : '',
-                appointmentDate: '',
-                appointmentTime: '',
-                notes: '',
-                needsAssistance: false,
-                patientName: '',
-                cardNumber: '',
-                priority: '',
-                noPhone: false,
-                idType: '',
-                idNumber: '',
-                idHolderName: ''
-            });
+            setFormData({ ...EMPTY_FORM, serviceId: services.length === 1 ? services[0]._id : '' });
             setError('');
             setSuccess('');
             setBookedSlotsByDate({});
             setExistingUser(null);
+            setCardOnFile('');
             setAvailabilityRefreshTick(0);
         }
     }
@@ -399,8 +393,6 @@ export default function StaffAssistedBookingModal({
                 serviceId: formData.serviceId,
                 appointmentDate: formData.appointmentDate,
                 appointmentTime: formData.appointmentTime,
-                notes: formData.notes || undefined,
-                needsAssistance: formData.needsAssistance,
                 patientName: formData.patientName.trim() || undefined,
                 cardNumber: formData.cardNumber.trim() || undefined,
                 priority: formData.priority || undefined,
@@ -486,7 +478,14 @@ export default function StaffAssistedBookingModal({
             // Too short to look up: drop a previously found user and the names it auto-filled
             if ((!formatted || formatted.length < 10) && existingUser) {
                 setExistingUser(null);
-                setFormData(prev => ({ ...prev, [field]: formatted, citizenFirstName: '', citizenFatherName: '' }));
+                setCardOnFile('');
+                setFormData(prev => ({
+                    ...prev,
+                    [field]: formatted,
+                    citizenFirstName: '',
+                    citizenFatherName: '',
+                    cardNumber: prev.cardNumber === cardOnFile ? '' : prev.cardNumber,
+                }));
                 return;
             }
             setFormData(prev => ({ ...prev, [field]: formatted }));
@@ -541,10 +540,6 @@ export default function StaffAssistedBookingModal({
             onClose={onClose}
             hideActions
         >
-            <div className="mb-4 bg-emerald-50 border border-emerald-200 rounded-lg px-4 py-3">
-                <p className="text-sm text-emerald-800">{t('staffBooking.freeBanner')}</p>
-            </div>
-
             <form onSubmit={handleSubmit} className="space-y-4">
                 {/* Phone Number — the whole form hangs off this one answer, so it
                     is asked first and on its own. A match fills the name in and
@@ -578,12 +573,8 @@ export default function StaffAssistedBookingModal({
                         <div className="mt-1 text-xs text-muted">{t('staffBooking.checkingUser')}</div>
                     )}
                     {existingUser && (
-                        <div className={`mt-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                            existingUser.isOnlineUser
-                                ? 'bg-emerald-50 text-emerald-700'
-                                : 'bg-subtle text-body'
-                        }`}>
-                            {t('staffBooking.existingUser', { type: existingUser.isOnlineUser ? t('staffBooking.online') : t('staffBooking.assisted') })}
+                        <div className="mt-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700">
+                            {t('staffBooking.knownPatient', 'Been here before')}
                         </div>
                     )}
                 </div>
@@ -621,13 +612,19 @@ export default function StaffAssistedBookingModal({
                             : t('staffBooking.fields.patientName', 'Patient (if not the phone owner)')}
                         required={formData.noPhone}
                         value={formData.patientName}
-                        onChange={(e) => setFormData(prev => ({ ...prev, patientName: e.target.value }))}
+                        // The card on file is the phone owner's; another family member has their own
+                        onChange={(e) => setFormData(prev => ({
+                            ...prev,
+                            patientName: e.target.value,
+                            cardNumber: cardOnFile && prev.cardNumber === cardOnFile && e.target.value.trim() ? '' : prev.cardNumber,
+                        }))}
                         placeholder={t('staffBooking.fields.patientNamePlaceholder', 'e.g. child or parent')}
                         maxLength={80}
                         autoComplete="off"
                     />
                     <Field
                         label={t('staffQueue.clinic.cardNumber', 'Card / record no.')}
+                        hint={cardOnFile && formData.cardNumber === cardOnFile ? t('staffBooking.cardFromLastVisit', 'from last visit') : undefined}
                         value={formData.cardNumber}
                         onChange={(e) => setFormData(prev => ({ ...prev, cardNumber: e.target.value }))}
                         placeholder={t('staffBooking.fields.cardPlaceholder', 'Filled from last visit if blank')}
@@ -754,31 +751,6 @@ export default function StaffAssistedBookingModal({
                     </FieldShell>
                 </div>
 
-                {/* Notes */}
-                <TextAreaField
-                    label={t('staffBooking.fields.notes')}
-                    optional
-                    value={formData.notes}
-                    onChange={(e) => handleInputChange('notes', e.target.value)}
-                    placeholder={t('staffBooking.fields.notesPlaceholder')}
-                    rows={2}
-                />
-
-                {/* Needs Assistance checkbox */}
-                <div className="flex items-start gap-2">
-                    <input
-                        id="needsAssistance"
-                        type="checkbox"
-                        checked={formData.needsAssistance}
-                        onChange={(e) => setFormData(prev => ({ ...prev, needsAssistance: e.target.checked }))}
-                        className="mt-0.5 h-5 w-5 shrink-0 rounded-sm border-gray-400 accent-brand"
-                    />
-                    <label htmlFor="needsAssistance" className="text-sm text-body cursor-pointer">
-                        <span className="font-medium">{t('staffBooking.needsAssistanceLabel')}</span>
-                        <span className="block text-xs text-muted">{t('staffBooking.needsAssistanceHelp')}</span>
-                    </label>
-                </div>
-
                 {/* Duplicate Booking Warning */}
                 {duplicateBooking && (
                     <div className="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3">
@@ -833,11 +805,6 @@ export default function StaffAssistedBookingModal({
                     >
                         {loading ? t('staffBooking.booking') : t('staffBooking.bookButton')}
                     </button>
-                </div>
-
-                {/* Info Box */}
-                <div className="bg-subtle border border-line rounded-lg px-4 py-3 text-xs text-muted">
-                    {t('staffBooking.noSms')}
                 </div>
             </form>
         </Modal>
