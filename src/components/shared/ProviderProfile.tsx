@@ -5,6 +5,7 @@ import axiosInstance from '../../api/axios';
 import Select from '../ui/Select';
 import { Field, FieldShell, StaticValue } from '../ui/Field';
 import { WOREDA_OPTIONS } from '../../data/locations';
+import { extractEthiopianDate, toDateObject, type BackendDateResponse } from '../../utils/dateResponse';
 import { getSubCityOptions } from '../../data/subcities';
 
 interface ProviderProfileData {
@@ -20,7 +21,8 @@ interface ProviderProfileData {
     providerSubCity?: string;
     providerWoreda?: string;
     telegramChatId?: string;
-    telegramLinkedAt?: string;
+    // The API sends dates as { iso, ethiopian } (date middleware)
+    telegramLinkedAt?: BackendDateResponse | string;
 }
 
 
@@ -103,7 +105,7 @@ export default function ProviderProfile() {
             setError('');
             setSuccess('');
             const { data } = await axiosInstance.post('/telegram/provider/link-code');
-            setPendingLink({ deepLink: data.deepLink, expiresAt: new Date(data.expiresAt).getTime() });
+            setPendingLink({ deepLink: data.deepLink, expiresAt: toDateObject(data.expiresAt)?.getTime() ?? Date.now() });
         } catch (err: unknown) {
             const message = err instanceof Error && 'response' in err
                 ? ((err as { response?: { data?: { message?: string } } }).response?.data?.message || t('profile.telegramLinkError', 'Failed to start Telegram linking'))
@@ -309,7 +311,7 @@ export default function ProviderProfile() {
                         {profile.telegramLinkedAt && (
                             <span className="text-sm text-gray-500">
                                 {t('profile.telegramLinkedOn', 'since {{date}}', {
-                                    date: new Date(profile.telegramLinkedAt).toLocaleDateString(currentLanguage === 'am' ? 'am-ET' : 'en-GB'),
+                                    date: extractEthiopianDate(profile.telegramLinkedAt, currentLanguage === 'am' ? 'am' : 'en'),
                                 })}
                             </span>
                         )}
