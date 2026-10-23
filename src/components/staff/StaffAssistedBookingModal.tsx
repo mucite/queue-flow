@@ -432,7 +432,7 @@ export default function StaffAssistedBookingModal({
 
                 // Simple, minimal success message with key info to write on paper
                 setSuccess(
-                    `${appointment.citizen.name}\n` +
+                    `${formData.patientName.trim() || appointment.citizen.name}\n` +
                     `Queue ${formatTicket(appointment.queueNumber)}\n` +
                     `${ethDate}\n` +
                     `${ethTimeStr}\n` +
