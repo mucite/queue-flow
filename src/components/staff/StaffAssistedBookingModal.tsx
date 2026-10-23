@@ -202,8 +202,8 @@ export default function StaffAssistedBookingModal({
         };
     }, [formData.serviceId, formData.appointmentDate, availabilityRefreshTick]);
 
-    // Look the phone up (debounced): a known patient brings their name and,
-    // once the service is known, the card number from their last visit
+    // Look the phone up (debounced): a known patient brings their name, the
+    // card number from their last visit and the family booked on that phone
     useEffect(() => {
         // Clearing a previously auto-filled user happens in handleInputChange
         if (formData.noPhone || formData.citizenPhone.length < 10) return;
