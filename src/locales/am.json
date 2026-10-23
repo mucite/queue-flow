@@ -710,7 +710,15 @@
     },
     "noPhone": "ስልክ የለም",
     "walkInShort": "በአካል የመጣ",
-    "backToToday": "ወደ ዛሬ ይመለሱ"
+    "backToToday": "ወደ ዛሬ ይመለሱ",
+    "sentOn": {
+      "title": "ዛሬ የተላኩ",
+      "waiting": "እየጠበቁ",
+      "serving": "እየታዩ ነው",
+      "servingAt": "እየታዩ ነው · {{place}}",
+      "done": "ተጠናቋል",
+      "missed": "አልመጡም"
+    }
   },
   "queueDisplay": {
     "loadError": "ወረፋ መጫን አልተሳካም።"

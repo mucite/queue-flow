@@ -65,6 +65,17 @@ interface Appointment {
 const priorityRank = (a: Appointment) => (a.priority === 'EMERGENCY' ? 0 : a.priority ? 1 : 2);
 const lineOrder = (a: Appointment, b: Appointment) => priorityRank(a) - priorityRank(b) || a.queueNumber - b.queueNumber;
 
+// A patient sent from one of this person's rooms to a room they don't see
+interface SentOn {
+    _id: string;
+    queueNumber: number;
+    name: string;
+    cardNumber?: string;
+    status: string;
+    service: { name?: string; category?: string; deskLabels?: string[] } | null;
+    assignedDeskNumber?: number;
+}
+
 interface StaffProfile {
     firstName: string;
     fatherName: string;
@@ -100,6 +111,8 @@ export default function StaffQueue() {
     const [clockOffset, setClockOffset] = useState<number | null>(null);
     const [showCompleted, setShowCompleted] = useState(false);
     const [showMissed, setShowMissed] = useState(false);
+    const [sentOn, setSentOn] = useState<SentOn[]>([]);
+    const [showSentOn, setShowSentOn] = useState(true);
     const [showBookingModal, setShowBookingModal] = useState(false);
     const [showCalendar, setShowCalendar] = useState(false);
     const [selectedDate, setSelectedDate] = useState(today);
@@ -145,6 +158,14 @@ export default function StaffQueue() {
                 : (Array.isArray(res.data?.items) ? res.data.items : []);
 
             setAppointments(data);
+            // Where the patients sent on from here are now; refreshed with the queue
+            if (selectedDate === getAddisToday()) {
+                axiosInstance.get('/appointments/sent-on', { silent: true })
+                    .then(r => setSentOn(Array.isArray(r.data) ? r.data : []))
+                    .catch(() => { /* keep the last list */ });
+            } else {
+                setSentOn([]);
+            }
 
             // Store in localStorage for offline access
             const now = new Date();
@@ -866,6 +887,51 @@ export default function StaffQueue() {
                                 )}
                             </section>
                         </div>
+
+                        {/* Sent to rooms this screen doesn't show: is the patient still
+                            waiting there, being seen, or done? */}
+                        {sentOn.length > 0 && (
+                            <div className="rounded-lg bg-white border border-line overflow-hidden">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowSentOn(!showSentOn)}
+                                    aria-expanded={showSentOn}
+                                    className="w-full min-h-[48px] px-5 py-3 flex items-center justify-between text-sm font-semibold text-ink hover:bg-subtle transition-colors"
+                                >
+                                    <span>{t('staffQueue.sentOn.title', 'Sent on today')} <span className="text-muted font-medium tabular-nums">{sentOn.length}</span></span>
+                                    <span className="text-muted text-lg leading-none" aria-hidden="true">{showSentOn ? '−' : '+'}</span>
+                                </button>
+                                {showSentOn && (
+                                    <ul className="divide-y divide-line border-t border-line">
+                                        {sentOn.map(a => {
+                                            const where = a.status === 'SERVING'
+                                                ? (a.assignedDeskNumber
+                                                    ? t('staffQueue.sentOn.servingAt', { place: placeLabel(a.service?.category ?? sector, i18n.language, a.assignedDeskNumber, a.service?.deskLabels), defaultValue: 'Being seen · {{place}}' })
+                                                    : t('staffQueue.sentOn.serving', 'Being seen'))
+                                                : a.status === 'COMPLETED' ? t('staffQueue.sentOn.done', 'Done')
+                                                : a.status === 'WAITING' ? t('staffQueue.sentOn.waiting', 'Waiting')
+                                                : t('staffQueue.sentOn.missed', 'Missed');
+                                            const tone = a.status === 'SERVING' ? 'bg-emerald-50 text-emerald-800'
+                                                : a.status === 'COMPLETED' ? 'bg-subtle text-muted'
+                                                : a.status === 'WAITING' ? 'bg-amber-50 text-amber-800'
+                                                : 'bg-red-50 text-red-700';
+                                            return (
+                                                <li key={a._id} className="flex items-center gap-3 px-5 py-2.5">
+                                                    <span className="w-14 shrink-0 text-center font-semibold tabular-nums text-ink">{formatTicket(a.queueNumber)}</span>
+                                                    <div className="min-w-0 flex-1">
+                                                        <div className="text-sm font-semibold text-ink truncate">{a.name}</div>
+                                                        <div className="text-xs text-muted truncate">
+                                                            → {[a.service?.name, a.cardNumber && t('staffQueue.clinic.cardShort', { number: a.cardNumber, defaultValue: 'Card {{number}}' })].filter(Boolean).join(' · ')}
+                                                        </div>
+                                                    </div>
+                                                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${tone}`}>{where}</span>
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                )}
+                            </div>
+                        )}
 
                         {/* Done and missed, folded away */}
                         {([

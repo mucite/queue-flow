@@ -710,7 +710,15 @@
     },
     "noPhone": "No phone",
     "walkInShort": "Walk-in",
-    "backToToday": "Back to today"
+    "backToToday": "Back to today",
+    "sentOn": {
+      "title": "Sent on today",
+      "waiting": "Waiting",
+      "serving": "Being seen",
+      "servingAt": "Being seen · {{place}}",
+      "done": "Done",
+      "missed": "Missed"
+    }
   },
   "queueDisplay": {
     "loadError": "Failed to load queue."
