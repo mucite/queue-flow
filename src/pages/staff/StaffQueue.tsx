@@ -7,6 +7,7 @@ import Select from '../../components/ui/Select';
 import { FieldShell } from '../../components/ui/Field';
 import QueueRowActions from '../../components/staff/QueueRowActions';
 import ClinicTools from '../../components/staff/ClinicTools';
+import FollowUpModal, { type FollowUpPatient } from '../../components/staff/FollowUpModal';
 import type { Priority } from '../../data/priorities';
 import axiosInstance from '../../api/axios';
 import axios from 'axios';
@@ -58,6 +59,7 @@ interface Appointment {
     assistedByStaff?: string; // set when staff booked it at the desk
     cardNumber?: string;
     priority?: Priority;
+    followUpOf?: string;    // booked by the doctor at an earlier visit
 }
 
 // Emergencies, then other priority patients, then the rest, by number within
@@ -105,6 +107,13 @@ export default function StaffQueue() {
     const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
     // The patient whose details (send on, priority, card) are open
     const [detailsId, setDetailsId] = useState<string | null>(null);
+    const [followUpFor, setFollowUpFor] = useState<FollowUpPatient | null>(null);
+    const openFollowUp = (a: Appointment) => setFollowUpFor({
+        _id: a._id,
+        queueNumber: a.queueNumber,
+        name: a.patientName ?? `${a.userId?.firstName ?? ''} ${a.userId?.fatherName ?? ''}`.trim(),
+        serviceId: a.serviceId ? { _id: a.serviceId._id, name: a.serviceId.name } : undefined,
+    });
     const [menuOpen, setMenuOpen] = useState(false);
     const { isOnline } = useNetworkStatus();
     // Server clock minus this PC's, so the "not here yet" timer counts from the call
@@ -768,6 +777,15 @@ export default function StaffQueue() {
                                             onCancel={openCancelModal}
                                         />
                                         {isViewingToday && <ClinicTools appointment={serving} tone="dark" onChanged={() => fetchAppointments(true)} />}
+                                        {isViewingToday && (
+                                            <button
+                                                type="button"
+                                                onClick={() => openFollowUp(serving)}
+                                                className="self-start inline-flex items-center gap-1 py-1 text-sm font-medium text-emerald-200 hover:text-white underline-offset-2 hover:underline"
+                                            >
+                                                {t('followUp.open', 'Book follow-up visit')}
+                                            </button>
+                                        )}
                                     </>
                                 ) : (
                                     <div className="flex-1 flex flex-col items-center justify-center text-center gap-5">
@@ -823,10 +841,11 @@ export default function StaffQueue() {
                                                     <span className="w-12 shrink-0 text-center text-xl font-semibold tabular-nums text-brand">{formatTicket(a.queueNumber)}</span>
                                                     <div className="min-w-0 flex-1">
                                                         <div className="font-semibold text-ink truncate">{a.patientName ?? `${a.userId?.firstName ?? ''} ${a.userId?.fatherName ?? ''}`}</div>
-                                                        {(a.priority || multiService) && (
+                                                        {(a.priority || multiService || a.followUpOf) && (
                                                             // Under the name, so a badge never cuts it short on a phone
                                                             <div className="flex items-center gap-2 min-w-0 text-xs text-muted">
                                                                 {a.priority && <PriorityBadge priority={a.priority} />}
+                                                                {a.followUpOf && <span className="shrink-0 rounded-full bg-blue-50 px-2 py-0.5 font-semibold text-brand">{t('followUp.tag', 'Follow-up')}</span>}
                                                                 {multiService && <span className="truncate">{a.serviceId?.name}</span>}
                                                             </div>
                                                         )}
@@ -999,10 +1018,19 @@ export default function StaffQueue() {
                                 ].filter(Boolean).join(' · ')}
                             </div>
                             <ClinicTools appointment={d} expanded onChanged={async () => { await fetchAppointments(true); }} />
+                            <button
+                                type="button"
+                                onClick={() => { setDetailsId(null); openFollowUp(d); }}
+                                className="rounded-full border border-line bg-white hover:bg-subtle text-brand text-sm font-semibold px-4 py-2"
+                            >
+                                {t('followUp.open', 'Book follow-up visit')}
+                            </button>
                         </div>
                     </Modal>
                 );
             })()}
+
+            {followUpFor && <FollowUpModal patient={followUpFor} onClose={() => setFollowUpFor(null)} />}
 
             {/* Staff-Assisted Booking Modal */}
             <StaffAssistedBookingModal

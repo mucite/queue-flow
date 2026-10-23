@@ -1545,5 +1545,31 @@
     "PROVIDER": "clinic owner",
     "STAFF": "staff",
     "CUSTOMER": "patient"
+  },
+  "followUp": {
+    "tag": "Follow-up",
+    "open": "Book follow-up visit",
+    "title": "Follow-up · {{ticket}} {{name}}",
+    "when": "Come back in",
+    "quick": {
+      "week": "1 week",
+      "twoWeeks": "2 weeks",
+      "month": "1 month",
+      "date": "Pick a date"
+    },
+    "pickDate": "Pick a date",
+    "room": "Room",
+    "time": "Time",
+    "atOpening": "From opening, in number order",
+    "book": "Book follow-up",
+    "booking": "Booking...",
+    "done": "Done",
+    "writeOnCard": "Booked. Write this on the patient's card:",
+    "number": "Number {{number}}",
+    "reminderNote": "They get a reminder the evening before: by Telegram, or by SMS if your plan includes reminders.",
+    "alreadyBooked": "This patient already has a visit that day (number {{number}}).",
+    "slotFull": "That time is taken. Pick another, or leave the time open.",
+    "closedDay": "The room is closed that day. Pick another day.",
+    "failed": "Could not book. Try again."
   }
 }
