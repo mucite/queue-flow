@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { NO_SHOW_MS, QueueCache, localCallTime, serverClockOffset, type QueuePayload, type QueuePerson } from '../../utils/queueCache';
@@ -39,7 +39,7 @@ const TABLE_HEAD_H = 64;
 const ROW_H = 112;
 // Ticket and place read as one line of the board, so they share a size
 const ROW = { number: 80, place: 80, sub: 26, badge: 24 };
-const BADGE_W = 250;         // the "Waiting for you" pill at the row's end
+const BADGE_W = 250;         // the "እየጠበቅንዎ ነው" pill at the row's end
 const NUMBER_HEAD_W = 300;   // the "ቁጥር · Number" heading
 const CELL_X = 40;           // side padding inside the board
 const COLUMN_GAP = 28;       // between the two boards of a split screen
@@ -146,16 +146,16 @@ const REPEAT_AFTER_MS = 800;
  */
 function autoplaySteps(ua: string): string {
     // TVs first: their browsers call themselves Chrome or Safari too.
-    // Just the menu path, in the device's own (English) words.
+    // Just the menu path, in the device's own (English) words, so it can be followed.
     if (/Tizen|Web0S|webOS|VIDAA|SMART-TV|SmartTV/i.test(ua)) return 'Android TV stick + Fully Kiosk → Autoplay Videos';
     if (/Android/.test(ua) && (/; wv\)|\bTV\b|AFT|BRAVIA|GoogleTV|AndroidTV/i.test(ua) || !/Chrome\//.test(ua))) return 'Fully Kiosk → Web Content Settings → Autoplay Videos';
     if (/Android/.test(ua)) return 'Chrome ⋮ → Add to Home screen';
     if (/Edg\//.test(ua)) return 'Edge Settings → Media autoplay → Allow';
-    if (/Firefox\//.test(ua)) return 'lock icon → Autoplay → Allow Audio and Video';
-    if (/OPR\/|SamsungBrowser/.test(ua)) return 'browser settings → allow autoplay for this site';
+    if (/Firefox\//.test(ua)) return '🔒 → Autoplay → Allow Audio and Video';
+    if (/OPR\/|SamsungBrowser/.test(ua)) return 'የአሳሹ settings → autoplay ይፍቀዱ';
     if (/Chrome\//.test(ua)) return 'Chrome ⋮ → Cast, save and share → Install page as app';
     if (/Safari\//.test(ua)) return 'Safari → Settings for this website → Auto-Play → Allow All';
-    return 'browser settings → allow autoplay for this site';
+    return 'የአሳሹ settings → autoplay ይፍቀዱ';
 }
 const AUTOPLAY_STEPS = autoplaySteps(navigator.userAgent);
 
@@ -196,8 +196,6 @@ function addisClock(now: number) {
     };
 }
 
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-
 /** Roughly how wide a line of the bold display font is, in em: Ethiopic is wide, spaces narrow. */
 const textEm = (text: string) =>
     [...text].reduce((em, ch) => em + (/[\u1200-\u139F]/.test(ch) ? 0.9 : ch === ' ' ? 0.3 : 0.6), 0) * 1.05;
@@ -228,19 +226,11 @@ const CALL_VOLUME = 1;                // full; the TV's own volume sets how loud
 const CALL_CHIME = [659.25, 523.25];  // E5 → C5, if the recording can't load
 const REMIND_CHIME = [523.25];        // one soft lower note
 
-/** Amharic line with its English under it. */
-function Label({ am, en, amSize, enSize, className = '' }: { am: ReactNode; en: ReactNode; amSize: number; enSize: number; className?: string }) {
-    return (
-        <div className={className}>
-            {/* A long service name ends in "…" rather than being cut mid-letter */}
-            <div className="font-black truncate" style={{ fontSize: amSize, lineHeight: 1.2 }}>{am}</div>
-            <div className="font-semibold text-slate-300 truncate" style={{ fontSize: enSize, lineHeight: 1.2 }}>{en}</div>
-        </div>
-    );
-}
 
 export default function QueueDisplay() {
-    const { t } = useTranslation();
+    // The board is for the waiting room, so it is in Amharic whatever the
+    // browser that opened it was set to
+    const { t } = useTranslation(undefined, { lng: 'am' });
     const { serviceId: slug } = useParams<{ serviceId: string }>();
     const { isOnline } = useNetworkStatus();
     const stage = useStage();
@@ -343,7 +333,7 @@ export default function QueueDisplay() {
             if (cached) {
                 applyQueue(cached);
                 const minutes = Math.round((QueueCache.getAge(slug) ?? 0) / 60_000);
-                setError(`${message} (Cached ${minutes}m ago)`);
+                setError(`${message} (ከ${minutes} ደቂቃ በፊት የነበረው)`);
             } else {
                 setError(message);
             }
@@ -517,9 +507,9 @@ export default function QueueDisplay() {
     const gridColumns = `${numberW}px minmax(0, 1fr) auto`;
     const columnWidth = twoColumns ? (stage.width - SAFE_X * 2 - COLUMN_GAP) / 2 : stage.width - SAFE_X * 2;
     // Written out, never a bare number, so it can't be mistaken for a ticket
-    const waitingText = `${totalWaiting} ሰው ይጠብቃሉ · ${totalWaiting} waiting`;
+    const waitingText = `${totalWaiting} ሰው ይጠብቃሉ`;
 
-    // A row: the ticket, then where to go, in Amharic with the English under it
+    // A row: the ticket, then where to go, with the service under it when the board shows several
     const renderRow = (person: QueuePerson, index: number) => {
         const point = pointFor(person);
         const desk = person.assignedDeskNumber ? deskName(serviceOf(person.serviceId)?.deskLabels, person.assignedDeskNumber) : '';
@@ -528,9 +518,9 @@ export default function QueueDisplay() {
         // No number when the place has one desk (or none was picked): still
         // say where, in the sector's word, "go to the room"
         const main = !desk ? `ወደ ${point.amThe} ${point.amVerb}` : boardPoint ? desk : `${point.am} ${desk}`;
-        const sub = [!desk ? `Please go to the ${point.en}` : boardPoint ? '' : `${capitalize(point.en)} ${desk}`, service].filter(Boolean).join(' · ');
+        const sub = service || '';
         // A place is never cut: it shrinks a little to fit on one line, and
-        // failing that wraps onto two, smaller, with the English making way
+        // failing that wraps onto two, smaller, with the service line making way
         const placeRoom = columnWidth - CELL_X * 2 - numberW - (overdue ? row.badgeW : 0);
         const oneLine = Math.min(row.place, Math.floor(placeRoom / textEm(main)));
         const wraps = oneLine < Math.round(ROW.place * 0.75);
@@ -540,7 +530,7 @@ export default function QueueDisplay() {
         // word: otherwise "Window" ran into the "Waiting for you" badge
         const longestWord = Math.max(...main.split(' ').map(textEm));
         const placeSize = wraps ? Math.max(24, Math.min(Math.round(row.place * 0.77), twoLinesMax, Math.floor((2 * placeRoom) / (textEm(main) * 1.15)), Math.floor(placeRoom / longestWord))) : oneLine;
-        // The English / service line shrinks to fit the width rather than
+        // The service line shrinks to fit the width rather than
         // vanishing (a phone held upright), down to a size still readable
         const subSize = sub && !wraps ? Math.min(row.sub, Math.floor(placeRoom / textEm(sub))) : 0;
         const subFits = subSize >= 16;
@@ -566,8 +556,7 @@ export default function QueueDisplay() {
                 </div>
                 {overdue ? (
                     <div className="rounded-full bg-red-600 text-white font-bold text-center whitespace-nowrap" style={{ fontSize: row.badge, lineHeight: 1.2, padding: '8px 22px' }}>
-                        <div>እየጠበቅንዎ ነው</div>
-                        <div className="font-semibold text-red-100" style={{ fontSize: Math.round(row.badge * 0.8) }}>Waiting for you</div>
+                        እየጠበቅንዎ ነው
                     </div>
                 ) : <div />}
             </div>
@@ -575,22 +564,16 @@ export default function QueueDisplay() {
     };
 
     // The board's heading, on the rows' own columns; one per board
-    const headLabel = (am: string, en: string) => twoColumns ? (
-        <div className="whitespace-nowrap" style={{ fontSize: 26, lineHeight: 1.05 }}>
-            {am}<div className="text-slate-400 font-bold" style={{ fontSize: 20 }}>{en}</div>
-        </div>
-    ) : (
-        <div className="whitespace-nowrap" style={{ fontSize: 32 }}>
-            {am} <span className="text-slate-400 font-bold" style={{ fontSize: 24 }}>· {en}</span>
-        </div>
+    const headLabel = (am: string) => (
+        <div className="whitespace-nowrap" style={{ fontSize: twoColumns ? 26 : 32 }}>{am}</div>
     );
     const renderHead = () => (
         <div
             className="grid items-center font-black text-slate-100 bg-white/6"
             style={{ height: TABLE_HEAD_H, gridTemplateColumns: gridColumns, padding: `0 ${CELL_X}px` }}
         >
-            {headLabel('ቁጥር', 'Number')}
-            {boardPoint ? headLabel(boardPoint.am, capitalize(boardPoint.en)) : headLabel('ወደ', 'Go to')}
+            {headLabel('ቁጥር')}
+            {headLabel(boardPoint ? boardPoint.am : 'ወደ')}
             <div />
         </div>
     );
@@ -620,7 +603,7 @@ export default function QueueDisplay() {
                             <button
                                 type="button"
                                 onClick={toggleFullScreen}
-                                aria-label={isFullScreen ? 'Exit full screen' : 'Full screen'}
+                                aria-label={isFullScreen ? 'ከሙሉ ማያ ውጣ' : 'ሙሉ ማያ'}
                                 className="rounded-2xl bg-white/5 hover:bg-white/10 p-3 text-slate-300"
                             >
                                 {isFullScreen ? <Minimize className="w-7 h-7" aria-hidden="true" /> : <Maximize className="w-7 h-7" aria-hidden="true" />}
@@ -632,15 +615,9 @@ export default function QueueDisplay() {
                 <main className="flex-1 min-h-0 flex flex-col overflow-hidden" style={{ padding: `${MAIN_PAD_Y}px ${SAFE_X}px` }}>
                     {called.length === 0 ? (
                         <div className="flex-1 flex flex-col items-center justify-center text-center">
-                            <Label className="text-slate-200" am="እንኳን ደህና መጡ" en="Welcome" amSize={88} enSize={40} />
+                            <div className="font-black text-slate-200" style={{ fontSize: 88, lineHeight: 1.2 }}>እንኳን ደህና መጡ</div>
                             {totalWaiting > 0 && (
-                                <Label
-                                    className="mt-8 text-slate-400"
-                                    am="ቁጥርዎ ሲጠራ እዚህ ይታያል"
-                                    en="Your number will appear here when it is called"
-                                    amSize={40}
-                                    enSize={28}
-                                />
+                                <div className="mt-8 font-black text-slate-400" style={{ fontSize: 40, lineHeight: 1.2 }}>ቁጥርዎ ሲጠራ እዚህ ይታያል</div>
                             )}
                         </div>
                     ) : (
@@ -658,7 +635,7 @@ export default function QueueDisplay() {
                             {(totalWaiting > 0 || hiddenCount > 0) && (
                                 <div className="flex justify-center gap-10 text-slate-300 font-bold whitespace-nowrap" style={{ fontSize: 26 }}>
                                     {totalWaiting > 0 && <span>{waitingText}</span>}
-                                    {hiddenCount > 0 && <span className="text-slate-400">+ {hiddenCount} ተጨማሪ · more called</span>}
+                                    {hiddenCount > 0 && <span className="text-slate-400">+ {hiddenCount} ተጨማሪ ተጠርተዋል</span>}
                                 </div>
                             )}
                         </div>
@@ -676,10 +653,10 @@ export default function QueueDisplay() {
                         <Volume2 className="w-8 h-8 shrink-0 text-emerald-400" aria-hidden="true" />
                         <div className="min-w-0">
                             <div className="font-bold whitespace-nowrap" style={{ fontSize: 22 }}>
-                                ድምፅ ለማብራት ማያውን ይንኩ ወይም OK ይጫኑ <span className="text-slate-400">· Tap the screen or press OK to turn on sound</span>
+                                ድምፅ ለማብራት ማያውን ይንኩ ወይም OK ይጫኑ
                             </div>
                             <div className="text-slate-400 truncate" style={{ fontSize: 17 }}>
-                                <span className="font-bold text-slate-300">ራስ-ሰር ድምፅ · Automatic sound:</span> {AUTOPLAY_STEPS}
+                                <span className="font-bold text-slate-300">ራስ-ሰር ድምፅ ለማድረግ:</span> {AUTOPLAY_STEPS}
                             </div>
                         </div>
                     </div>
