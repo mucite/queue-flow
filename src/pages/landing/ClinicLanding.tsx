@@ -175,11 +175,19 @@ export default function ClinicLanding() {
                         <div className="mt-14 sm:mt-20">
                             <CallBoard copy={copy} />
                         </div>
-                        <p className="mt-10 text-center text-[15px]">
-                            <Link to={`${base}/book`} className="text-[var(--soft)] underline decoration-[var(--rule)] underline-offset-4 hover:text-[var(--ink)]">
+                        {/* For the patient who landed here looking to book */}
+                        <div className="mt-14 mx-auto max-w-5xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-lg border border-[var(--rule)] px-6 py-5">
+                            <div>
+                                <p className="text-[17px] font-semibold text-[var(--ink)]">{copy.patientTitle}</p>
+                                <p className="mt-1 text-[15px] text-[var(--soft)]">{copy.patientBody}</p>
+                            </div>
+                            <Link
+                                to={`${base}/book`}
+                                className="shrink-0 text-center rounded-full border border-[var(--ink)] text-[var(--ink)] px-5 py-2.5 text-[15px] font-semibold hover:bg-[var(--ink)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
+                            >
                                 {copy.patientLink}
                             </Link>
-                        </p>
+                        </div>
                     </div>
                 </section>
 
@@ -284,14 +292,15 @@ export default function ClinicLanding() {
                             <h2 className="text-[28px] sm:text-[36px] font-semibold tracking-[-0.01em]">{copy.closeTitle}</h2>
                             <p className="mt-3 text-[17px] leading-[1.6] text-white/80 max-w-[52ch]">{copy.closeBody}</p>
                         </div>
-                        <div className="md:justify-self-end">
-                            <a
-                                href={DEMO_LINK}
-                                target="_blank"
-                                rel="noopener noreferrer"
+                        <div className="md:justify-self-end flex flex-col items-start md:items-end gap-3">
+                            <Link
+                                to="/provider/register"
                                 className="inline-flex items-center rounded-full bg-white text-[var(--brand-deep)] px-6 py-3.5 text-[16px] font-semibold hover:bg-[var(--scrub)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                             >
-                                {copy.demoCta}
+                                {copy.registerCta}
+                            </Link>
+                            <a href={DEMO_LINK} target="_blank" rel="noopener noreferrer" className="text-[15px] text-white/85 underline underline-offset-4 hover:text-white">
+                                {copy.talkLink}
                             </a>
                         </div>
                     </div>

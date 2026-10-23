@@ -11,6 +11,9 @@ export interface ClinicCopy {
     demoCta: string;
     registerCta: string;
     patientLink: string;
+    patientTitle: string;
+    patientBody: string;
+    talkLink: string;
     proof: string[];
     boardClinic: string;
     boardRooms: { name: string; n: string }[];
@@ -46,7 +49,10 @@ export const CLINIC_COPY: Record<'en' | 'am', ClinicCopy> = {
         heroBody: 'Patients take a number at reception and sit down. When the doctor is ready, your TV calls them in, out loud in Amharic. Your staff stop shouting names, and patients stop asking if it is their turn.',
         demoCta: 'Book a demo at your clinic',
         registerCta: 'Register your clinic',
-        patientLink: 'Booking as a patient? Find your clinic',
+        patientLink: 'Find your clinic',
+        patientTitle: 'Coming to a clinic as a patient?',
+        patientBody: 'Book your appointment and follow your turn from your phone. Always free.',
+        talkLink: 'Or talk to us on Telegram',
         proof: ['Set up in one visit', 'Runs on the TV you have', 'From 2,500 birr a month'],
         boardClinic: 'Waiting room',
         boardRooms: [{ name: 'Card room', n: '14' }, { name: 'Room 1', n: '09' }, { name: 'Laboratory', n: '07' }],
@@ -91,8 +97,8 @@ export const CLINIC_COPY: Record<'en' | 'am', ClinicCopy> = {
             { q: 'How long does it take to start?', a: 'One visit. We set up your rooms and the TV the same day and stay for the first morning.' },
             { q: 'Can patients book from home?', a: 'Yes, when you are ready. Online booking has a daily limit you set, so walk-ins always have room.' },
         ],
-        closeTitle: 'Book a demo',
-        closeBody: 'We visit your clinic, set up one room on your TV and run it with your staff for the morning.',
+        closeTitle: 'Start with one room',
+        closeBody: 'Register your clinic, set up your card room or first doctor’s room, and put the board on your waiting-room TV. Add rooms when you are ready.',
     },
     am: {
         metaTitle: 'ተራዬ | ለኢትዮጵያ ክሊኒኮች የታካሚ ወረፋ ሥርዓት',
@@ -101,7 +107,10 @@ export const CLINIC_COPY: Record<'en' | 'am', ClinicCopy> = {
         heroBody: 'ታካሚዎች በመቀበያ ቁጥር ወስደው ይቀመጣሉ። ሐኪሙ ዝግጁ ሲሆን ቴሌቪዥንዎ በአማርኛ ድምፅ ይጠራቸዋል። ሰራተኞችዎ ስም መጮህ ያቆማሉ፤ ታካሚዎችም «ተራዬ ደረሰ?» ብለው መጠየቅ ያቆማሉ።',
         demoCta: 'በክሊኒክዎ ማሳያ ይያዙ',
         registerCta: 'ክሊኒክዎን ይመዝግቡ',
-        patientLink: 'ታካሚ ነዎት? ክሊኒክዎን ያግኙ',
+        patientLink: 'ክሊኒክዎን ያግኙ',
+        patientTitle: 'ወደ ክሊኒክ የሚሄዱ ታካሚ ነዎት?',
+        patientBody: 'ቀጠሮ ይያዙ፣ ተራዎንም በስልክዎ ይከታተሉ። ሁሌም ነጻ ነው።',
+        talkLink: 'ወይም በቴሌግራም ያነጋግሩን',
         proof: ['በአንድ ጉብኝት ይጀምራል', 'ባለዎት ቴሌቪዥን ይሰራል', 'ከ2,500 ብር በወር'],
         boardClinic: 'የመጠበቂያ ክፍል',
         boardRooms: [{ name: 'የካርድ ክፍል', n: '14' }, { name: 'ክፍል 1', n: '09' }, { name: 'ላቦራቶሪ', n: '07' }],
@@ -146,7 +155,7 @@ export const CLINIC_COPY: Record<'en' | 'am', ClinicCopy> = {
             { q: 'ለመጀመር ምን ያህል ጊዜ ይወስዳል?', a: 'አንድ ጉብኝት። ክፍሎችዎንና ቴሌቪዥኑን በዚያው ቀን እናዘጋጃለን፣ የመጀመሪያውን ጠዋትም አብረን እንቆያለን።' },
             { q: 'ታካሚዎች ከቤት ቀጠሮ መያዝ ይችላሉ?', a: 'አዎ፣ ሲዘጋጁ። የመስመር ላይ ቀጠሮ እርስዎ የሚወስኑት የቀን ገደብ አለው፤ ስለዚህ በእግር ለሚመጡ ሁሌም ቦታ አለ።' },
         ],
-        closeTitle: 'ማሳያ ይያዙ',
-        closeBody: 'ክሊኒክዎን እንጎበኛለን፣ አንድ ክፍል በቴሌቪዥንዎ ላይ እናዘጋጃለን፣ የመጀመሪያውን ጠዋትም ከሰራተኞችዎ ጋር አብረን እንሰራለን።',
+        closeTitle: 'በአንድ ክፍል ይጀምሩ',
+        closeBody: 'ክሊኒክዎን ይመዝግቡ፣ የካርድ ክፍልዎን ወይም የመጀመሪያውን የሐኪም ክፍል ያዘጋጁ፣ ሰሌዳውን በመጠበቂያው ቴሌቪዥን ላይ ያድርጉ። ሲዘጋጁ ክፍሎችን ይጨምሩ።',
     },
 };
