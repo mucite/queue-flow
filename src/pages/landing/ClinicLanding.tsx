@@ -63,11 +63,45 @@ function HearCall({ copy }: { copy: (typeof CLINIC_COPY)['en'] }) {
             onClick={hear}
             disabled={calling || unavailable}
             title={copy.hearNote}
-            className="inline-flex items-center gap-2 text-[15px] font-medium text-[var(--ink)] underline underline-offset-4 decoration-[var(--rule)] hover:decoration-[var(--ink)] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--brand)]"
+            className="inline-flex items-center gap-2 text-[15px] font-medium text-white underline underline-offset-4 decoration-white/40 hover:decoration-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
         >
             <Volume2 className="w-4 h-4" aria-hidden="true" />
             {calling ? copy.hearing : copy.hear}
         </button>
+    );
+}
+
+/**
+ * A slow walk into a quiet consulting room, dimmed in navy so the headline
+ * reads on top. Stock footage until there is film of a Teraye clinic. The
+ * still is shown first and stays alone for anyone who has asked for less
+ * motion or less data.
+ */
+function HeroBackdrop() {
+    const [still] = useState(() => {
+        if (typeof window === 'undefined') return true;
+        const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+        return Boolean(reduce || saveData);
+    });
+    return (
+        <div aria-hidden="true" className="absolute inset-0 -z-10">
+            {still ? (
+                <img src="/media/hero-clinic.jpg" alt="" className="h-full w-full object-cover" />
+            ) : (
+                <video
+                    className="h-full w-full object-cover"
+                    src="/media/hero-clinic.mp4"
+                    poster="/media/hero-clinic.jpg"
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="auto"
+                />
+            )}
+            <div className="absolute inset-0 bg-[#0A1A30]/65" />
+        </div>
     );
 }
 
@@ -94,26 +128,27 @@ export default function ClinicLanding() {
             <Header />
 
             <main>
-                {/* Hero: the promise, then the screen that keeps it */}
-                <section className="px-4 sm:px-6 pt-28 sm:pt-36 pb-16 sm:pb-24">
-                    <div className="max-w-6xl mx-auto">
-                        <div className="mx-auto max-w-3xl text-center">
+                {/* Hero over a quiet clinic room: video where it helps, a still where it doesn't */}
+                <section className="relative isolate overflow-hidden pt-16">
+                    <HeroBackdrop />
+                    <div className="px-4 sm:px-6 pt-20 sm:pt-28 pb-20 sm:pb-28 min-h-[78vh] flex items-center">
+                        <div className="mx-auto max-w-3xl text-center text-white">
                             <h1 className="text-[42px] leading-[1.08] sm:text-[68px] sm:leading-[1.02] font-normal tracking-[-0.02em] text-balance">
                                 {copy.heroTitle}
                             </h1>
-                            <p className="mt-6 mx-auto text-[18px] sm:text-[20px] leading-[1.6] text-[var(--soft)] max-w-[52ch] text-pretty">
+                            <p className="mt-6 mx-auto text-[18px] sm:text-[20px] leading-[1.6] text-white/85 max-w-[52ch] text-pretty">
                                 {copy.heroBody}
                             </p>
                             <div className="mt-9 flex flex-wrap justify-center gap-3">
                                 <Link
                                     to="/provider/register"
-                                    className="inline-flex items-center rounded-full bg-[var(--brand)] text-white px-7 py-3.5 text-[16px] font-semibold hover:bg-[var(--brand-deep)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
+                                    className="inline-flex items-center rounded-full bg-white text-[var(--brand-deep)] px-7 py-3.5 text-[16px] font-semibold hover:bg-[var(--scrub)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                                 >
                                     {copy.registerCta}
                                 </Link>
                                 <Link
                                     to={`${base}/book`}
-                                    className="inline-flex items-center rounded-full border border-[var(--brand)] text-[var(--brand)] px-7 py-3.5 text-[16px] font-semibold hover:bg-[var(--band)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
+                                    className="inline-flex items-center rounded-full border border-white/80 text-white px-7 py-3.5 text-[16px] font-semibold hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                                 >
                                     {copy.patientLink}
                                 </Link>
@@ -121,10 +156,10 @@ export default function ClinicLanding() {
                             <div className="mt-6">
                                 <HearCall copy={copy} />
                             </div>
-                            <ul className="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-2 list-none p-0 text-[15px] text-[var(--soft)]">
+                            <ul className="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-2 list-none p-0 text-[15px] text-white/85">
                                 {copy.proof.map(p => (
                                     <li key={p} className="flex items-center gap-2">
-                                        <Check className="w-4 h-4 text-[var(--brand)]" aria-hidden="true" />
+                                        <Check className="w-4 h-4 text-white" aria-hidden="true" />
                                         {p}
                                     </li>
                                 ))}
