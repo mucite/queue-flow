@@ -110,7 +110,7 @@ const ROUTES = [
         route: '/pricing',
         // Keep in sync with usePageMeta in Pricing.tsx and src/config/pricing.ts.
         title: 'ዋጋ · Pricing | ተራዬ Teraye | Queue and appointments for clinics',
-        description: 'Teraye plans for clinics in Ethiopia start at 2,500 ETB/month. Prepay 6 or 12 months and save up to 15%. TV queue board with Amharic voice calls, SMS reminders. No commissions. Free for patients.',
+        description: 'Clinic plans from 2,500 ETB a month: a TV board that calls patients in Amharic, card numbers, follow-ups and SMS. No commission. Free for patients.',
         heading: 'Simple, predictable pricing for clinics',
         intro: 'Clinic 2,500 ETB, Clinic Plus 4,500 ETB and Multi-Branch 9,500 ETB per month, at least 3 months upfront. No commissions and no per-booking fees. Booking is always free for your patients.',
     },
@@ -121,14 +121,14 @@ const ROUTES = [
         // near me" and lab or medical-exam bookings, so the snippet uses their
         // words. Keep in sync with usePageMeta in ClinicBooking.tsx.
         title: 'Online Hospital, Clinic & OPD Appointment in Ethiopia | ተራዬ Teraye',
-        description: 'Book your hospital OPD card, clinic visit, lab test or medical exam online and skip the queue. Find a clinic near you in Addis Ababa and see how many patients are ahead of you. Free for patients · SMS reminders.',
+        description: 'Book a clinic visit, hospital OPD card or lab test online in Addis Ababa, and see how many patients are ahead of you. Free for patients.',
         heading: 'Book a hospital or clinic appointment online in Ethiopia',
         intro: 'Get your OPD card or appointment at hospitals, clinics, labs and dental offices across Addis Ababa and Ethiopia, including lab tests and medical examinations. See how many people are ahead of you before you leave home.',
     },
     {
         route: '/provider/register',
         title: 'ክሊኒክዎን ያስመዝግቡ · List Your Clinic on ተራዬ Teraye | Ethiopia',
-        description: 'Register your clinic, dental or eye clinic, lab or hospital OPD on Teraye: online appointments, queues from the card room to every room, and numbers called on your TV in Amharic. Flat monthly pricing, no commissions.',
+        description: 'Register your clinic, dental or eye clinic, lab or OPD: one queue from the card room to every room, called on your TV in Amharic. No commission.',
         heading: 'Register your clinic',
         intro: 'List your clinic, dental or eye clinic, lab or hospital outpatient department on Teraye and start taking online appointments across Ethiopia.',
     },
@@ -187,7 +187,7 @@ const AM_ROUTES = [
     {
         route: '/am/provider/register',
         title: 'ክሊኒክዎን ያስመዝግቡ · ተራዬ | ለክሊኒኮች የወረፋና የቀጠሮ ስርዓት',
-        description: 'ክሊኒክዎን፣ የጥርስ ወይም የዓይን ክሊኒክዎን፣ ላብራቶሪዎን ወይም የሆስፒታል OPDዎን በተራዬ ያስመዝግቡ፤ በኦንላይን ቀጠሮ ይቀበሉ፣ ቁጥሮችንም በቲቪዎ ላይ በአማርኛ ይጥሩ።',
+        description: 'ክሊኒክዎን፣ የጥርስ ወይም የዓይን ክሊኒክዎን፣ ላብራቶሪዎን ወይም የሆስፒታል OPDዎን በተራዬ ያስመዝግቡ፤ በኦንላይን ቀጠሮ ይቀበሉ፣ ቁጥሮችንም በቲቪዎ ላይ ጮክ ብለው ያስጠሩ።',
         heading: 'ክሊኒክዎን ያስመዝግቡ',
         intro: 'ክሊኒክዎን፣ የጥርስ ወይም የዓይን ክሊኒክዎን፣ ላብራቶሪዎን ወይም የሆስፒታል ተመላላሽ ሕክምና ክፍልዎን በተራዬ ያስመዝግቡ እና በመላው ኢትዮጵያ በኦንላይን ቀጠሮ መቀበል ይጀምሩ።',
     },
@@ -445,7 +445,9 @@ const fetchProviders = async () => {
             const res = await fetch(`${API}/api/public/providers?build=${Date.now()}`, { signal: AbortSignal.timeout(15000) });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
-            const items = Array.isArray(data?.items) ? data.items : [];
+            // The sales demo clinic is not a real clinic: keep it out of search
+            const items = (Array.isArray(data?.items) ? data.items : [])
+                .filter(item => !String(item?.publicSlug ?? item?.slug ?? '').startsWith('teraye-demo'));
             return { items, failed: false };
         } catch (err) {
             const last = attempt === attempts;

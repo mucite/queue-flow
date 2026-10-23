@@ -174,7 +174,7 @@ export default function ProviderApplicationStatus() {
                     </div>
 
                     <p className="text-xs text-gray-400 mt-6">
-                        {t('providerStatus.support', 'Questions about your application: info@easymaz.com')}
+                        {t('providerStatus.support', 'Questions about your application: info@easymaz.app')}
                     </p>
                 </div>
             </div>
