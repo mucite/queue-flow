@@ -73,7 +73,7 @@ export default function UpgradeAccount() {
 
         try {
             await axiosInstance.post('/auth/verify-otp', { phone, otp });
-            setSuccess(t('otp.codeReceivedSetPassword', 'Code received! Now set your password.'));
+            setSuccess(t('otp.codeReceivedSetPassword', 'Number confirmed. Now choose a password.'));
             setStep('password');
         } catch (err: unknown) {
             setError((axios.isAxiosError(err) ? err.response?.data?.message : undefined) || t('otp.verifyError', 'Invalid or expired verification code'));
@@ -96,7 +96,7 @@ export default function UpgradeAccount() {
         try {
             // Backend accepts recently verified OTPs (within 10 minutes)
             await axiosInstance.post('/auth/upgrade-to-online', { phone, otp, password });
-            setSuccess(t('otp.upgradeSuccess', 'Account upgraded successfully! Logging you in...'));
+            setSuccess(t('otp.upgradeSuccess', 'Password set. Signing you in...'));
             setTimeout(async () => {
                 try {
                     const res = await axiosInstance.post('/auth/login', { phone, password, role: 'CUSTOMER' });
@@ -104,7 +104,7 @@ export default function UpgradeAccount() {
                     window.dispatchEvent(new Event('auth-change'));
                     navigate('/book');
                 } catch {
-                    navigate('/login', { state: { phone, message: 'Account upgraded! Please login.' } });
+                    navigate('/login', { state: { phone, message: t('otp.passwordSetLogin', 'Password set. Sign in with your phone number and new password.') } });
                 }
             }, 1500);
         } catch (err: unknown) {
@@ -117,7 +117,7 @@ export default function UpgradeAccount() {
             });
 
             // Show specific error message
-            const errorMsg: string = response?.data?.message || t('otp.upgradeFailed', 'Failed to set password. Please try again.');
+            const errorMsg: string = response?.data?.message || t('otp.upgradeFailed', 'Could not set your password. Please try again.');
             setError(errorMsg);
 
             // If OTP expired, suggest going back to step 2
@@ -145,14 +145,14 @@ export default function UpgradeAccount() {
                             <IconBadge icon={Smartphone} tone="emerald" size="md" />
                         </div>
                         <h2 className="text-2xl sm:text-3xl text-ink">
-                            {step === 'phone' && t('otp.upgradeAccountTitle', 'Setup Online Account')}
+                            {step === 'phone' && t('otp.upgradeAccountTitle', 'Set up your account')}
                             {step === 'otp' && t('otp.title', 'Verify Your Phone')}
-                            {step === 'password' && t('otp.setPasswordTitle', 'Set Your Password')}
+                            {step === 'password' && t('otp.setPasswordTitle', 'Choose a password')}
                         </h2>
                         <p className="mt-2 text-body">
                             {step === 'phone' && t('otp.phoneRegisteredForStaffOnly')}
                             {step === 'otp' && `${t('otp.enterCode', 'Enter the code sent to')} ${phone}`}
-                            {step === 'password' && t('otp.setPasswordSubtitle', 'Create a password to complete your account setup')}
+                            {step === 'password' && t('otp.setPasswordSubtitle', 'You will use it with your phone number to sign in.')}
                         </p>
                     </div>
 
@@ -280,15 +280,14 @@ export default function UpgradeAccount() {
                                         : 'hover:bg-brand-dark'
                                 }`}
                             >
-                                {loading ? t('otp.settingUp', 'Setting up...') : t('otp.completeSetup', 'Complete Setup & Login')}
+                                {loading ? t('otp.settingUp', 'Saving...') : t('otp.completeSetup', 'Set password and sign in')}
                             </button>
                         </form>
                     )}
 
                     <div className="mt-6 rounded-lg border px-4 py-3 text-sm bg-emerald-50 border-emerald-200 text-emerald-800">
                         <p>
-                            <span className="font-semibold">{t('otp.note', 'Note:')}</span>{' '}
-                            {t('otp.upgradeNote', 'After setup, you can book appointments online anytime without visiting the office.')}
+                            {t('otp.upgradeNote', 'Your earlier visits stay on the same account.')}
                         </p>
                     </div>
                 </div>
