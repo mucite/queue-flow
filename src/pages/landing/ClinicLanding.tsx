@@ -105,14 +105,12 @@ export default function ClinicLanding() {
                                 {copy.heroBody}
                             </p>
                             <div className="mt-9 flex flex-wrap justify-center gap-3">
-                                <a
-                                    href={DEMO_LINK}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
+                                <Link
+                                    to={`${base}/book`}
                                     className="inline-flex items-center rounded-full bg-[var(--brand)] text-white px-7 py-3.5 text-[16px] font-semibold hover:bg-[var(--brand-deep)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
                                 >
-                                    {copy.demoCta}
-                                </a>
+                                    {copy.patientLink}
+                                </Link>
                                 <Link
                                     to="/provider/register"
                                     className="inline-flex items-center rounded-full border border-[var(--brand)] text-[var(--brand)] px-7 py-3.5 text-[16px] font-semibold hover:bg-[var(--band)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
@@ -131,19 +129,6 @@ export default function ClinicLanding() {
                                     </li>
                                 ))}
                             </ul>
-                        </div>
-                        {/* For the patient who landed here looking to book */}
-                        <div className="mt-14 mx-auto max-w-5xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-lg border border-[var(--rule)] px-6 py-5">
-                            <div>
-                                <p className="text-[17px] font-semibold text-[var(--ink)]">{copy.patientTitle}</p>
-                                <p className="mt-1 text-[15px] text-[var(--soft)]">{copy.patientBody}</p>
-                            </div>
-                            <Link
-                                to={`${base}/book`}
-                                className="shrink-0 text-center rounded-full border border-[var(--ink)] text-[var(--ink)] px-5 py-2.5 text-[15px] font-semibold hover:bg-[var(--ink)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
-                            >
-                                {copy.patientLink}
-                            </Link>
                         </div>
                     </div>
                 </section>

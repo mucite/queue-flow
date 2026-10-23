@@ -8,11 +8,8 @@ export interface ClinicCopy {
     metaDescription: string;
     heroTitle: string;
     heroBody: string;
-    demoCta: string;
     registerCta: string;
     patientLink: string;
-    patientTitle: string;
-    patientBody: string;
     talkLink: string;
     proof: string[];
     hear: string;
@@ -42,11 +39,8 @@ export const CLINIC_COPY: Record<'en' | 'am', ClinicCopy> = {
         metaDescription: 'Patients get a number at reception and are called on your TV, out loud in Amharic. Built for private clinics, dental and eye clinics, and labs.',
         heroTitle: 'End the crowd at your clinic door',
         heroBody: 'Patients get a number at reception, or book ahead online when you allow it, and sit down. When the doctor is ready, your TV calls them in, out loud in Amharic. Your staff stop shouting names, and patients stop asking if it is their turn.',
-        demoCta: 'Book a demo at your clinic',
         registerCta: 'Register your clinic',
         patientLink: 'Find your clinic',
-        patientTitle: 'Coming to a clinic as a patient?',
-        patientBody: 'Book your appointment and follow your turn from your phone. Always free.',
         talkLink: 'Or talk to us on Telegram',
         proof: ['Set up in one visit', 'Works on a smart TV or a TV stick', 'From 2,500 birr a month'],
         hear: 'Hear the call',
@@ -96,11 +90,8 @@ export const CLINIC_COPY: Record<'en' | 'am', ClinicCopy> = {
         metaDescription: 'ታካሚው በመቀበያ ቁጥር ይወስዳል፤ በቴሌቪዥንዎ ላይ በአማርኛ ድምፅ ይጠራል። ለግል ክሊኒኮች፣ ለጥርስና ለዓይን ክሊኒኮች እና ለላቦራቶሪዎች።',
         heroTitle: 'በክሊኒክዎ በር ላይ ያለውን ግርግር ያስቁሙ',
         heroBody: 'ታካሚዎች በመቀበያ ቁጥር ይወስዳሉ፣ ወይም ሲፈቅዱ በመስመር ላይ አስቀድመው ይይዛሉ፤ ከዚያም ይቀመጣሉ። ሐኪሙ ዝግጁ ሲሆን ቴሌቪዥንዎ በአማርኛ ድምፅ ይጠራቸዋል። ሰራተኞችዎ ስም መጮህ ያቆማሉ፤ ታካሚዎችም «ተራዬ ደረሰ?» ብለው መጠየቅ ያቆማሉ።',
-        demoCta: 'በክሊኒክዎ ማሳያ ይያዙ',
         registerCta: 'ክሊኒክዎን ይመዝግቡ',
         patientLink: 'ክሊኒክዎን ያግኙ',
-        patientTitle: 'ወደ ክሊኒክ የሚሄዱ ታካሚ ነዎት?',
-        patientBody: 'ቀጠሮ ይያዙ፣ ተራዎንም በስልክዎ ይከታተሉ። ሁሌም ነጻ ነው።',
         talkLink: 'ወይም በቴሌግራም ያነጋግሩን',
         proof: ['በአንድ ጉብኝት ይጀምራል', 'በስማርት ቴሌቪዥን ወይም በቲቪ ስቲክ ይሰራል', 'ከ2,500 ብር በወር'],
         hear: 'ጥሪውን ያዳምጡ',
