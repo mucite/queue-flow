@@ -49,7 +49,7 @@ const PRICING_SCHEMA = {
                 item: {
                     '@type': 'Offer',
                     name: 'Multi-Branch',
-                    description: 'Clinic groups and hospital outpatient departments: 3 branches included and 3,000 ETB a month for each more, with unlimited staff, rooms and patients. Everything in Clinic Plus, with 7,500 SMS to patients a month for 3 branches and 2,500 more for each branch added.',
+                    description: 'Clinic groups and hospital outpatient departments: includes 3 branches, with unlimited staff, rooms and patients. An extra branch is 3,000 ETB a month. Everything in Clinic Plus, with 7,500 SMS to patients a month. Each extra branch adds 2,500 SMS.',
                     price: '9500', priceCurrency: 'ETB',
                     priceSpecification: { '@type': 'UnitPriceSpecification', price: '9500', priceCurrency: 'ETB', unitText: 'MONTH' },
                     seller: { '@type': 'Organization', name: 'Teraye by Easymaz', url: 'https://teraye.com/' },
@@ -206,7 +206,7 @@ function ComparisonTable({ tiers }: { tiers: Tier[] }) {
         [t('pricing.staff', 'Staff'), tier => formatLimit(tier.maxStaff, unlimited)],
         [t('pricing.services', 'Services (rooms)'), tier => formatLimit(tier.maxServices, unlimited)],
         [t('pricing.branches', 'Branches'), tier => tier.extraBranchPriceEtb > 0
-            ? t('pricing.branchesExtra', { n: tier.maxBranches, price: tier.extraBranchPriceEtb.toLocaleString(), defaultValue: '{{n}} included · each more: {{price}} ETB a month' })
+            ? t('pricing.branchesExtra', { n: tier.maxBranches, price: tier.extraBranchPriceEtb.toLocaleString(), defaultValue: '{{n}} (extra: {{price}} ETB a month)' })
             : formatLimit(tier.maxBranches, unlimited)],
         [t('pricing.monthlyAppts', 'Patients a month'), tier => formatLimit(tier.monthlyAppointments, unlimited)],
         [t('pricing.boardVoice', 'TV board with Amharic voice'), yes],

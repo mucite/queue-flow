@@ -222,7 +222,7 @@ export default function Subscribe() {
                             </div>
                             <ul className="mt-3 text-sm text-body space-y-1">
                                 <li>{tr.extraBranchPriceEtb > 0
-                                    ? t('subscribe.branchesIncluded', { n: tr.maxBranches, price: tr.extraBranchPriceEtb.toLocaleString(), defaultValue: '{{n}} branches, {{price}} ETB a month for each more' })
+                                    ? t('subscribe.branchesIncluded', { n: tr.maxBranches, price: tr.extraBranchPriceEtb.toLocaleString(), defaultValue: 'Includes {{n}} branches. Extra branch: {{price}} ETB a month' })
                                     : t('subscribe.oneBranch', 'One branch')}</li>
                                 <li>{formatLimit(tr.maxStaff, unlimitedLabel)} {t('subscribe.staff', 'staff')}</li>
                                 <li>{formatLimit(tr.maxServices, unlimitedLabel)} {t('subscribe.services', 'services')}</li>
@@ -240,7 +240,7 @@ export default function Subscribe() {
                         <div className="mb-6 pb-6 border-b border-line flex flex-wrap items-center justify-between gap-4">
                             <div>
                                 <div className="text-sm font-medium text-muted">{t('subscribe.branchesLabel', 'Branches')}</div>
-                                <div className="text-sm text-body mt-1">{t('subscribe.branchesHelp', { n: tier.maxBranches, price: tier.extraBranchPriceEtb.toLocaleString(), defaultValue: '{{n}} included. Each more is {{price}} ETB a month.' })}</div>
+                                <div className="text-sm text-body mt-1">{t('subscribe.branchesHelp', { n: tier.maxBranches, price: tier.extraBranchPriceEtb.toLocaleString(), defaultValue: 'Includes {{n}}. Extra branch: {{price}} ETB a month.' })}</div>
                             </div>
                             <div className="flex items-center gap-3">
                                 <button type="button" aria-label="−" onClick={() => setBranches(b => Math.max(tier.maxBranches, b - 1))} disabled={branches <= tier.maxBranches} className="h-10 w-10 rounded-full border border-line text-lg font-semibold text-ink disabled:opacity-40">−</button>

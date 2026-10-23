@@ -1027,7 +1027,7 @@
       "amountHintEnterprise": "ለEnterprise ጥቅል ያስፈልጋል (ልዩ ዋጋ)",
       "amountPlaceholderCustom": "የተስማሙበትን መጠን ያስገቡ",
       "branches": "የተከፈለባቸው ቅርንጫፎች",
-      "branchesHint": "{{n}} ተካትተዋል፣ ለእያንዳንዱ ተጨማሪ በወር {{price}} ብር"
+      "branchesHint": "{{n}} ያካትታል። ተጨማሪ ቅርንጫፍ፦ በወር {{price}} ብር"
     },
     "audit": {
       "title": "ኦዲት",
@@ -1105,10 +1105,10 @@
     "savePct": "{{pct}}% ይቆጥቡ",
     "smsPerMonth": "SMS በወር",
     "turnNear": "«ተራዎ ቀርቧል» SMS",
-    "branchesIncluded": "{{n}} ቅርንጫፎች፣ ለእያንዳንዱ ተጨማሪ በወር {{price}} ብር",
+    "branchesIncluded": "{{n}} ቅርንጫፎችን ያካትታል። ተጨማሪ ቅርንጫፍ፦ በወር {{price}} ብር",
     "oneBranch": "አንድ ቅርንጫፍ",
     "branchesLabel": "ቅርንጫፎች",
-    "branchesHelp": "{{n}} ተካትተዋል። እያንዳንዱ ተጨማሪ በወር {{price}} ብር ነው።"
+    "branchesHelp": "{{n}} ያካትታል። ተጨማሪ ቅርንጫፍ፦ በወር {{price}} ብር።"
   },
   "pricing": {
     "title": "ለክሊኒኮች ዋጋ",
@@ -1178,7 +1178,7 @@
     "followUps": "የክትትል ቀጠሮ ከማስታወሻ ጋር",
     "reports": "ሪፖርቶች",
     "smsPerMonth": "በወር ለታካሚዎች SMS",
-    "branchesExtra": "{{n}} ተካትተዋል · እያንዳንዱ ተጨማሪ፦ በወር {{price}} ብር",
+    "branchesExtra": "{{n}} (ተጨማሪ፦ በወር {{price}} ብር)",
     "startHere": "ብዙ ክሊኒኮች እዚህ ይጀምራሉ"
   },
   "paymentSuccess": {
