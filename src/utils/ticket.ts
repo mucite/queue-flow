@@ -3,4 +3,4 @@
  * number (12). No "#", no zero padding.
  */
 export const formatTicket = (n: number | string | null | undefined): string =>
-    n === null || n === undefined || n === '' ? '—' : String(n);
+    n === null || n === undefined || n === '' ? '-' : String(n);

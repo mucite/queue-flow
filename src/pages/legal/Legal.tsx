@@ -12,7 +12,7 @@ export default function Legal({ kind }: { kind: LegalKind }) {
     const other = kind === 'privacy' ? 'terms' : 'privacy';
     const base = am ? '/am' : '';
 
-    usePageMeta({ title: `${doc.title} — ተራዬ Teraye`, description: doc.description });
+    usePageMeta({ title: `${doc.title} | ተራዬ Teraye`, description: doc.description });
 
     return (
         <Layout>

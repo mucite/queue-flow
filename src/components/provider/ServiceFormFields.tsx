@@ -225,7 +225,7 @@ export default function ServiceFormFields({ mode }: { mode: 'add' | 'edit' }) {
                     type="number"
                     min="0"
                     inputMode="numeric"
-                    placeholder="—"
+                    placeholder="-"
                     value={form.maxOnlinePerDay}
                     onChange={e => onChange('maxOnlinePerDay', e.target.value)}
                 />

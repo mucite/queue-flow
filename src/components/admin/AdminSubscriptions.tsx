@@ -3,7 +3,7 @@ import axios from 'axios';
 import Select from '../ui/Select';
 import { Field, FieldShell, TextAreaField } from '../ui/Field';
 import axiosInstance from '../../api/axios';
-import { TIERS, listAllTiers, type TierKey } from '../../config/pricing';
+import { TIERS, listAllTiers, computeBillingAmount, type TierKey } from '../../config/pricing';
 import { extractEthiopianDate, type BackendDateResponse } from '../../utils/dateResponse';
 import { useTranslation } from 'react-i18next';
 
@@ -49,7 +49,8 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
 
     const [manualFor, setManualFor] = useState<Subscription | null>(null);
     const [manualTier, setManualTier] = useState<TierKey>('GROWTH');
-    const [manualMonths, setManualMonths] = useState(1);
+    // The same terms as online checkout: 3, 6 or 12 months
+    const [manualMonths, setManualMonths] = useState(3);
     const [manualAmount, setManualAmount] = useState<number | ''>('');
     const [manualNotes, setManualNotes] = useState('');
 
@@ -191,15 +192,13 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
                                 />
                             </FieldShell>
 
-                            <Field
-                                label={t('adminDashboard.subscriptions.months')}
-                                type="number"
-                                inputMode="numeric"
-                                min={1}
-                                max={12}
-                                value={manualMonths}
-                                onChange={e => setManualMonths(Number(e.target.value))}
-                            />
+                            <FieldShell label={t('adminDashboard.subscriptions.months')}>
+                                <Select
+                                    value={String(manualMonths)}
+                                    onChange={val => setManualMonths(Number(val))}
+                                    options={[3, 6, 12].map(m => ({ value: String(m), label: String(m) }))}
+                                />
+                            </FieldShell>
 
                             <Field
                                 label={t('adminDashboard.subscriptions.amountLabel')}
@@ -212,7 +211,7 @@ const AdminSubscriptions = memo(function AdminSubscriptions({ onError, onSuccess
                                 value={manualAmount}
                                 onChange={e => setManualAmount(e.target.value === '' ? '' : Number(e.target.value))}
                                 placeholder={TIERS[manualTier].priceEtb > 0
-                                    ? `${TIERS[manualTier].priceEtb * manualMonths}`
+                                    ? `${computeBillingAmount(TIERS[manualTier].priceEtb, manualMonths)}`
                                     : t('adminDashboard.subscriptions.amountPlaceholderCustom')}
                             />
 

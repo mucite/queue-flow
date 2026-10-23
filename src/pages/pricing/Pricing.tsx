@@ -118,7 +118,7 @@ function Check() {
 }
 
 function Dash() {
-    return <><span aria-hidden="true">—</span><span className="sr-only">No</span></>;
+    return <><span aria-hidden="true">-</span><span className="sr-only">No</span></>;
 }
 
 function FeatureRow({ label, value }: { label: string; value: ReactNode }) {

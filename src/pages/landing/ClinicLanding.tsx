@@ -19,7 +19,7 @@ import { CLINIC_COPY } from './clinicContent';
  */
 
 const DEMO_LINK = 'https://t.me/easymaz';
-const FONT_HREF = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap';
+const FONT_HREF = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap';
 
 const palette = {
     '--paper': '#F6F9F8',
@@ -129,7 +129,7 @@ export default function ClinicLanding() {
 
     return (
         <div
-            style={{ ...palette, fontFamily: '"IBM Plex Sans", "Noto Sans Ethiopic", system-ui, sans-serif' }}
+            style={{ ...palette, fontFamily: 'Inter, "Noto Sans Ethiopic", system-ui, sans-serif' }}
             className="min-h-screen bg-[var(--paper)] text-[var(--ink)] antialiased"
         >
             <Header />

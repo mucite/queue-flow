@@ -900,7 +900,7 @@ export default function StaffQueue() {
                         {!isOnline && (
                             <p className="text-xs font-semibold text-amber-700">
                                 {t('staffQueue.offlineHint', {
-                                    time: lastUpdated ? (formatEthiopianDateTime(lastUpdated.toISOString(), i18n.language as 'en' | 'am').split(i18n.language === 'am' ? ' በ ' : ' at ')[1] || '') : '—',
+                                    time: lastUpdated ? (formatEthiopianDateTime(lastUpdated.toISOString(), i18n.language as 'en' | 'am').split(i18n.language === 'am' ? ' በ ' : ' at ')[1] || '') : '-',
                                     defaultValue: 'Saved on this device at {{time}}: if the internet drops, search still finds people; check anyone not listed against their booking confirmation.',
                                 })}
                             </p>

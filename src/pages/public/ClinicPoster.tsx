@@ -23,6 +23,16 @@ export default function ClinicPoster() {
     const [service, setService] = useState<PublicService | null>(null);
     const [missing, setMissing] = useState(false);
 
+    // Same type as the clinic landing page; loaded once
+    useEffect(() => {
+        const href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap';
+        if (document.querySelector(`link[href="${href}"]`)) return;
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = href;
+        document.head.appendChild(link);
+    }, []);
+
     useEffect(() => {
         fetch(`/api/public/providers/${encodeURIComponent(slug)}`)
             .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
@@ -53,7 +63,7 @@ export default function ClinicPoster() {
 
             <article
                 className="bg-white w-[210mm] h-[297mm] shadow-lg print:shadow-none flex flex-col items-center text-center px-[18mm] pt-[22mm] pb-[16mm] text-[#122321]"
-                style={{ fontFamily: '"Noto Sans Ethiopic", "IBM Plex Sans", system-ui, sans-serif' }}
+                style={{ fontFamily: 'Inter, "Noto Sans Ethiopic", system-ui, sans-serif' }}
             >
                 <h1 className="text-[34pt] leading-tight font-bold">{title}</h1>
                 {subtitle && <p className="mt-2 text-[16pt] text-[#5A6B68]">{subtitle}</p>}

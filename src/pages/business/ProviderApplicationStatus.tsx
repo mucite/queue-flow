@@ -105,7 +105,7 @@ export default function ProviderApplicationStatus() {
                                     <li key={service.id} className="p-4">
                                         <div className="flex items-start justify-between gap-3">
                                             <div>
-                                                <p className="font-medium text-gray-900">{service.name || '—'}</p>
+                                                <p className="font-medium text-gray-900">{service.name || '-'}</p>
                                                 <p className="text-sm text-gray-500">
                                                     {[service.subCity, service.woreda].filter(Boolean).join(', ') || ', '}
                                                 </p>

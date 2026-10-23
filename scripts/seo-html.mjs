@@ -70,14 +70,14 @@ const ROUTES = [
     },
     {
         route: '/register',
-        title: 'ይመዝገቡ · Create Your Free Account — ተራዬ Teraye',
+        title: 'ይመዝገቡ · Create Your Free Account | ተራዬ Teraye',
         description: 'Create a free Teraye account with your phone number and start booking appointments at clinics, hospitals, dental and eye clinics and labs across Ethiopia.',
         heading: 'Create your free account',
         intro: 'Sign up with your phone number and book clinic appointments across Ethiopia. Booking is always free for patients.',
     },
     {
         route: '/login',
-        title: 'ግባ · Sign In — ተራዬ Teraye',
+        title: 'ግባ · Sign In | ተራዬ Teraye',
         description: 'Sign in to your Teraye account to book appointments and check your place in the queue.',
         heading: 'Sign in to Teraye',
         intro: 'Sign in to book appointments and check your place in the queue.',
@@ -85,7 +85,7 @@ const ROUTES = [
     },
     {
         route: '/business/login',
-        title: 'የክሊኒክ መግቢያ · Clinic Sign In — ተራዬ Teraye',
+        title: 'የክሊኒክ መግቢያ · Clinic Sign In | ተራዬ Teraye',
         description: 'Sign in to your Teraye clinic account to manage appointments, queues, rooms and staff.',
         heading: 'Clinic sign in',
         intro: 'Sign in to manage your appointments, queues, rooms and staff on Teraye.',
@@ -93,7 +93,7 @@ const ROUTES = [
     },
     {
         route: '/forgot-password',
-        title: 'የይለፍ ቃል እርሳት · Reset Your Password — ተራዬ Teraye',
+        title: 'የይለፍ ቃል እርሳት · Reset Your Password | ተራዬ Teraye',
         description: 'Reset the password on your Teraye account.',
         heading: 'Reset your password',
         intro: 'Enter your phone number and we will help you back into your account.',
@@ -102,15 +102,15 @@ const ROUTES = [
     {
         route: '/book',
         // Keep in sync with usePageMeta in BookLanding.tsx.
-        title: 'ቀጠሮ ማስያዝ · Book a Clinic Appointment in Ethiopia — ተራዬ Teraye',
+        title: 'ቀጠሮ ማስያዝ · Book a Clinic Appointment in Ethiopia | ተራዬ Teraye',
         description: 'Book appointments at clinics, hospital OPDs, dental and eye clinics and labs across Ethiopia. Free for patients · SMS reminders · የክሊኒክ ቀጠሮ በአንድ ክሊክ።',
         heading: 'Book your clinic appointment and skip the queue',
-        intro: 'Reserve your turn at clinics, hospitals, dental and eye clinics and labs across Ethiopia — from home, in about 30 seconds.',
+        intro: 'Reserve your turn at clinics, hospitals, dental and eye clinics and labs across Ethiopia, from home, in about 30 seconds.',
     },
     {
         route: '/pricing',
         // Keep in sync with usePageMeta in Pricing.tsx and src/config/pricing.ts.
-        title: 'ዋጋ · Pricing — ተራዬ Teraye | Queue and appointments for clinics',
+        title: 'ዋጋ · Pricing | ተራዬ Teraye | Queue and appointments for clinics',
         description: 'Teraye plans for clinics in Ethiopia start at 2,500 ETB/month. Prepay 6 or 12 months and save up to 15%. TV queue board with Amharic voice calls, SMS reminders. No commissions. Free for patients.',
         heading: 'Simple, predictable pricing for clinics',
         intro: 'Clinic 2,500 ETB, Clinic Plus 4,500 ETB and Multi-Branch 9,500 ETB per month, at least 3 months upfront. No commissions and no per-booking fees. Booking is always free for your patients.',
@@ -121,7 +121,7 @@ const ROUTES = [
         // ticket", "opd appointment", "appointment health card", "nearest clinic
         // near me" and lab or medical-exam bookings, so the snippet uses their
         // words. Keep in sync with usePageMeta in ClinicBooking.tsx.
-        title: 'Online Hospital, Clinic & OPD Appointment in Ethiopia — ተራዬ Teraye',
+        title: 'Online Hospital, Clinic & OPD Appointment in Ethiopia | ተራዬ Teraye',
         description: 'Book your hospital OPD card, clinic visit, lab test or medical exam online and skip the queue. Find a clinic near you in Addis Ababa and see how many patients are ahead of you. Free for patients · SMS reminders.',
         heading: 'Book a hospital or clinic appointment online in Ethiopia',
         intro: 'Get your OPD card or appointment at hospitals, clinics, labs and dental offices across Addis Ababa and Ethiopia, including lab tests and medical examinations. See how many people are ahead of you before you leave home.',
@@ -135,14 +135,14 @@ const ROUTES = [
     },
     {
         route: '/privacy',
-        title: 'Privacy Policy — ተራዬ Teraye',
+        title: 'Privacy Policy | ተራዬ Teraye',
         description: 'How Teraye collects, uses, shares and protects your personal information when you book appointments and join queues.',
         heading: 'Privacy Policy',
         intro: 'What personal information Teraye collects, why, who it is shared with, how long it is kept, and your rights.',
     },
     {
         route: '/terms',
-        title: 'Terms of Use — ተራዬ Teraye',
+        title: 'Terms of Use | ተራዬ Teraye',
         description: 'The terms for using Teraye to book appointments and join queues, and for clinics that use Teraye.',
         heading: 'Terms of Use',
         intro: 'The terms for booking appointments and joining queues with Teraye, and for clinics that use it.',
@@ -173,7 +173,7 @@ const AM_ROUTES = [
     },
     {
         route: '/am/book/clinics',
-        title: 'ቀጠሮ ክሊኒክ · የሆስፒታል ካርድ እና የኦፒዲ ቀጠሮ በኦንላይን — ተራዬ',
+        title: 'ቀጠሮ ክሊኒክ · የሆስፒታል ካርድ እና የኦፒዲ ቀጠሮ በኦንላይን | ተራዬ',
         description: 'የሆስፒታል ካርድ፣ የኦፒዲ ቀጠሮ፣ የላብራቶሪ ምርመራ እና የሕክምና ምርመራ በኦንላይን ያስይዙ። በአዲስ አበባ እና በመላው ኢትዮጵያ በክሊኒኮች እና በሆስፒታሎች ሰልፍ አይጠብቁ። ለታካሚዎች ነጻ · በኤስኤምኤስ ማስታወሻ።',
         heading: 'በኢትዮጵያ የሆስፒታል እና የክሊኒክ ቀጠሮ በኦንላይን ያስይዙ',
         intro: 'በአዲስ አበባ እና በመላው ኢትዮጵያ በሚገኙ ሆስፒታሎች፣ ክሊኒኮች፣ ላብራቶሪዎች እና የጥርስ ሕክምና ቤቶች ካርድ ያውጡ ወይም ቀጠሮ ያስይዙ። ስንት ሰው እንደቀደመዎት ከቤትዎ ሆነው ያዩ።',
@@ -194,14 +194,14 @@ const AM_ROUTES = [
     },
     {
         route: '/am/privacy',
-        title: 'የግላዊነት ፖሊሲ — ተራዬ',
+        title: 'የግላዊነት ፖሊሲ | ተራዬ',
         description: 'ቀጠሮ ሲያስይዙና ወረፋ ሲይዙ ተራዬ የግል መረጃዎን እንዴት እንደሚሰበስብ፣ እንደሚጠቀም፣ እንደሚያጋራና እንደሚጠብቅ።',
         heading: 'የግላዊነት ፖሊሲ',
         intro: 'ተራዬ ምን የግል መረጃ እንደሚሰበስብ፣ ለምን፣ ከማን ጋር እንደሚያጋራው፣ ለምን ያህል ጊዜ እንደሚያስቀምጠውና መብቶችዎ።',
     },
     {
         route: '/am/terms',
-        title: 'የአጠቃቀም ደንቦች — ተራዬ',
+        title: 'የአጠቃቀም ደንቦች | ተራዬ',
         description: 'ቀጠሮ ለማስያዝና ወረፋ ለመያዝ ተራዬን ለመጠቀም፣ እንዲሁም ተራዬን ለሚጠቀሙ ክሊኒኮች የሚያገለግሉ ደንቦች።',
         heading: 'የአጠቃቀም ደንቦች',
         intro: 'በተራዬ ቀጠሮ ለማስያዝና ወረፋ ለመያዝ፣ እንዲሁም ተራዬን ለሚጠቀሙ ክሊኒኮች የሚያገለግሉ ደንቦች።',
@@ -477,7 +477,7 @@ const displayNameOf = provider => {
     const unique = names.filter(
         (n, i) => names.findIndex(m => m.trim().toLowerCase() === n.trim().toLowerCase()) === i
     );
-    return unique.join(' — ');
+    return unique.join(' · ');
 };
 
 const providerSchema = (provider, displayName, url) => {
@@ -516,7 +516,7 @@ const providerRoute = provider => {
         // The shell's SoftwareApplication and FAQ describe Teraye, not this venue.
         schemas: [providerSchema(provider, displayName, canonicalFor(route))],
         drop: ['SoftwareApplication'],
-        title: `${displayName} — Book Online · ተራዬ Teraye`.slice(0, 70),
+        title: `${displayName} | Book Online · ተራዬ Teraye`.slice(0, 70),
         description: `Book an appointment at ${displayName}${where ? `, ${where}` : ''}. Free for patients, with SMS reminders and live queue position on Teraye.`,
         heading: displayName,
         intro: where

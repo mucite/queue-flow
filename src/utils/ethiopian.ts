@@ -247,7 +247,7 @@ export function formatEthiopianDateOnly(isoString: string, language: 'en' | 'am'
   } catch (error) {
     console.error('Error formatting Ethiopian date:', error);
     const d = new Date(isoString);
-    return isNaN(d.getTime()) ? '—' : d.toLocaleDateString();
+    return isNaN(d.getTime()) ? '-' : d.toLocaleDateString();
   }
 }
 
@@ -257,7 +257,7 @@ export function formatEthiopianDateOnly(isoString: string, language: 'en' | 'am'
  * English: "Meskerem 15, 2017 at 9:00 AM"
  */
 export function formatEthiopianDateTime(isoString: string, language: 'en' | 'am' = 'en'): string {
-  if (!isoString) return '—';
+  if (!isoString) return '-';
   try {
     const { year, month, day, hour, minute } = parseToEthiopianTimezone(isoString);
 
@@ -280,7 +280,7 @@ export function formatEthiopianDateTime(isoString: string, language: 'en' | 'am'
   } catch (error) {
     console.error('Error formatting Ethiopian datetime:', error);
     const fallback = new Date(isoString);
-    return isNaN(fallback.getTime()) ? '—' : fallback.toLocaleString();
+    return isNaN(fallback.getTime()) ? '-' : fallback.toLocaleString();
   }
 }
 
@@ -289,13 +289,13 @@ export function formatEthiopianDateTime(isoString: string, language: 'en' | 'am'
  * Amharic: "2:30 ከቀኑ"   English: "8:30 AM"
  */
 export function formatEthiopianTimeOnly(isoString: string, language: 'en' | 'am' = 'en'): string {
-  if (!isoString) return '—';
+  if (!isoString) return '-';
   try {
     const { hour, minute } = parseToEthiopianTimezone(isoString);
     const ethTime = standardToEthiopianTime(hour, minute);
     return formatEthiopianTimeWithPeriod(ethTime.hour, ethTime.minute, ethTime.period, language);
   } catch {
-    return '—';
+    return '-';
   }
 }
 
