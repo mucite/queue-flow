@@ -17,6 +17,7 @@ export interface ClinicCopy {
     hearNote: string;
     morningTitle: string;
     morning: { title: string; body: string }[];
+    guideLink: string;
     featuresTitle: string;
     features: { title: string; body: string }[];
     whoTitle: string;
@@ -52,6 +53,7 @@ export const CLINIC_COPY: Record<'en' | 'am', ClinicCopy> = {
             { title: 'Patients sit and wait', body: 'Their number and place in the queue are on the TV.' },
             { title: 'The TV calls them in', body: 'The doctor presses Next. The TV shows the number and says it in Amharic, for example “ቁጥር አስራ ሁለት ወደ ክፍል ሁለት ይግቡ”.' },
         ],
+        guideLink: 'How a clinic queue system works, in detail',
         featuresTitle: 'Made for how clinics work',
         features: [
             { title: 'Card room first', body: 'Patients start at the card room and are sent on to the right doctor.' },
@@ -103,6 +105,7 @@ export const CLINIC_COPY: Record<'en' | 'am', ClinicCopy> = {
             { title: 'ታካሚዎች ተቀምጠው ይጠብቃሉ', body: 'ቁጥራቸውና በወረፋው ያሉበት ቦታ በቴሌቪዥኑ ላይ ይታያል።' },
             { title: 'ቴሌቪዥኑ ይጠራቸዋል', body: 'ሐኪሙ «ቀጣይ» ሲጫን ቴሌቪዥኑ ቁጥሩን ያሳያል፤ ጮክ ብሎም ይጠራል፦ «ቁጥር አስራ ሁለት ወደ ክፍል ሁለት ይግቡ።»' },
         ],
+        guideLink: 'የክሊኒክ ወረፋ ሥርዓት እንዴት እንደሚሰራ በዝርዝር',
         featuresTitle: 'ለክሊኒክ አሠራር የተሰራ',
         features: [
             { title: 'መጀመሪያ የካርድ ክፍል', body: 'ታካሚዎች ከካርድ ክፍል ጀምረው ወደ ትክክለኛው ሐኪም ይላካሉ።' },

@@ -8,6 +8,7 @@ import { usePageMeta } from '../../hooks/usePageMeta';
 import { TIERS } from '../../config/pricing';
 import { loadAmharicClips, callClips, playClips, type Clips } from '../../utils/amharicVoice';
 import { CLINIC_COPY } from './clinicContent';
+import { GUIDE_PATH } from './queueGuideContent';
 
 /**
  * The home page, for the person who buys Teraye: a clinic manager.
@@ -183,6 +184,9 @@ export default function ClinicLanding() {
                                 </li>
                             ))}
                         </ol>
+                        <p className="mt-10 text-[16px]">
+                            <Link to={`${base}${GUIDE_PATH}`} className="text-[var(--brand)] underline underline-offset-4">{copy.guideLink}</Link>
+                        </p>
                     </div>
                 </section>
 
